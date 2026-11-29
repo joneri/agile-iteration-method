@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-11-29 - AIM release v4.8.15
+## 2026-11-29 - AIM release v4.8.16
 
 Correct implementation work before Review and give genuinely new requests their
 own finite resource frame.
@@ -20,6 +20,10 @@ own finite resource frame.
   budgets count product-work attempts, including reads and diagnostics.
 - Include the helper and guidance in the complete portable skill; update AIM
   School and release material. GitHub #24 informed outcome-based expectations.
+- Keep the skill entry within its existing 24,000-byte limit by shortening
+  routing prose; detailed safeguards remain in the already required references.
+  The unpublished v4.8.15 candidate was stopped by that release check. Its tag
+  and failed CI evidence are preserved; it was not installed globally.
 
 Compatibility: no migration, automatic budget renewal, invented acceptance or
 interruption of active work. Corrections do not become new requests merely to

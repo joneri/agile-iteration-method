@@ -1,5 +1,5 @@
 {
-  "description": "Plan and deliver repository-aware AI-assisted software work through Agile Iteration Method using intent discovery, PO-owned Epics, TDO-owned User Stories, cross-Epic delivery planning, explicit gates, review, validation, and user-owned acceptance. Use for discussing product direction with repository context, creating and refining Epics and User Stories, planning delivery selections, implementing work, reviewing delivery, configuring project specialists, calibrating repositories and sharing local learning, consolidating knowledge across local AIM projects, controlling AIM modes and cost profiles, opening and controlling local AIM UI, and continuing AIM runs.",
+  "description": "Plan and deliver repository-aware AI-assisted software work through Agile Iteration Method using intent discovery, PO-owned Epics, TDO-owned User Stories, cross-Epic delivery planning, explicit gates, review, validation, and user-owned acceptance. Use for repository-aware product discussion, Epic and Story refinement, delivery planning, implementation, review, validation, project specialists, calibration, shared learning and knowledge consolidation across local AIM projects, modes and cost profiles, local AIM UI, and run continuation.",
   "files": [
     "SKILL.md",
     "aim-ui/app.js",
@@ -113,7 +113,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "4.8.15",
+  "productVersion": "4.8.16",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -126,7 +126,7 @@
     {
       "output": "SKILL.md",
       "source": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sourceSha256": "4170b5127551767685d1b7b9d5d4ac69c0889caf247f2c3bdb648ea44c1fcee2"
+      "sourceSha256": "e5b691dd6145c6e787b75a778cb0d7d932f1763707fdc898c6531a939c90f1ce"
     },
     {
       "output": "references/native-orchestration.md",
@@ -321,7 +321,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "58c20b98c589fe4a4a387ab5a7d2091aafb6df911504df8769405f58f59e011e"
+      "sourceSha256": "baa87e90884f1c44e17aeb82adfaf50e58d9e90baef6dd9b8c4755320a8eb294"
     },
     {
       "output": "references/version-and-installation.md",

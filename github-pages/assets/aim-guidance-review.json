@@ -1,25 +1,25 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.15",
+  "productVersion": "4.8.16",
   "reviewedOn": "2026-11-29",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "661bb1a12441b1a7462d04bbc1256f9958e60645fb618c7b41c533c7c91ba993"
+      "sha256": "01054556eb076e3168dfeef64e2cd0b61d4a005697ac99c79570d249128bc300"
     },
     {
       "path": "school.html",
-      "sha256": "662dd9d075d72e34b9547cd5c0dd3575e9812d51805b323fff937b1c614d8e78"
+      "sha256": "c865d24bf8cefa9566c9d73340e3d293a53f3dd57ae7d3bc6ec7c4215875009c"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "2206a35f420f85f4bab0848a871ee7eed835cff470e8719b0450e650787929ea"
+      "sha256": "c6cd51d2f6d161ad38f2149551bee1e79b4cd9f88be37db2d856ede5ea65834b"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "4170b5127551767685d1b7b9d5d4ac69c0889caf247f2c3bdb648ea44c1fcee2"
+      "sha256": "e5b691dd6145c6e787b75a778cb0d7d932f1763707fdc898c6531a939c90f1ce"
     },
     {
       "path": "docs/workflow/user-stories.md",
@@ -53,7 +53,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "Existing installation/start prompts and two preparation routes keep their semantics. Regenerate the complete portable skill from reviewed sources; the patch needs no active-project migration or restart. Reuse prior installation interaction proof and run required distribution checks. Upgrading itself renews neither scope nor resources."
+      "summary": "Existing installation/start prompts and two preparation routes keep their semantics. Regenerate the complete portable skill from reviewed sources; the patch needs no active-project migration or restart. Reuse prior installation interaction proof and run required distribution checks. Upgrading itself renews neither scope nor resources. The unpublished 4.8.15 candidate exceeded the existing entry-size ceiling. Shorten routing prose while retaining detailed reference obligations and the unchanged limit; preserve the failed tag."
     },
     "deliveryModes": {
       "conclusion": "updated",
@@ -77,7 +77,7 @@
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Homepage retains the dated 18 October 2026 AIM assessment (96.5/100), 30 September baseline (49.8), differing conditions, unfinished Native delivery and absence of a fresh paired or general quality/cost claim. AIM 4.8.15 inherits no new Enigma score. Dated 4.7.5 screenshots remain historical. School keeps its optional model setup as a suggestion, then explains exact approved pairs, task/risk/budget judgment and separate review. The revised conversation proposes a pool before approval, then distinguishes requested settings from reported/unknown settings. Actual host/account controls remain binding; a prompt cannot create capability. Three short native probes establish explicit requests and returned responses only; unavailable telemetry and relative model performance are not inferred."
+      "summary": "Homepage retains the dated 18 October 2026 AIM assessment (96.5/100), 30 September baseline (49.8), differing conditions, unfinished Native delivery and absence of a fresh paired or general quality/cost claim. AIM 4.8.16 inherits no new Enigma score. Dated 4.7.5 screenshots remain historical. School keeps its optional model setup as a suggestion, then explains exact approved pairs, task/risk/budget judgment and separate review. The revised conversation proposes a pool before approval, then distinguishes requested settings from reported/unknown settings. Actual host/account controls remain binding; a prompt cannot create capability. Three short native probes establish explicit requests and returned responses only; unavailable telemetry and relative model performance are not inferred."
     }
   }
 }

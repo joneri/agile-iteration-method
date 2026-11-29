@@ -5,11 +5,10 @@ description: >
   Iteration Method using intent discovery, PO-owned Epics, TDO-owned User Stories,
   cross-Epic delivery planning, explicit gates, review, validation, and
   user-owned acceptance.
-  Use for discussing product direction with repository context, creating and
-  refining Epics and User Stories, planning delivery selections, implementing work, reviewing delivery,
-  configuring project specialists, calibrating repositories and sharing local learning,
-  consolidating knowledge across local AIM projects, controlling AIM modes and
-  cost profiles, opening and controlling local AIM UI, and continuing AIM runs.
+  Use for repository-aware product discussion, Epic and Story refinement,
+  delivery planning, implementation, review, validation, project specialists,
+  calibration, shared learning and knowledge consolidation across local AIM
+  projects, modes and cost profiles, local AIM UI, and run continuation.
 ---
 
 <!--
@@ -31,12 +30,10 @@ are documented in `references/local-runtime-access.md`; load it when starting,
 inspecting or troubleshooting those features. These capabilities confer no
 additional task authority.
 
-Before the first Python helper, verify that an existing Python 3 interpreter
-actually runs in the agent's execution environment. Reuse a working interpreter;
-if unavailable, follow Python and installation readiness in
-`references/version-and-installation.md`: help with platform-specific setup and
-recheck before continuing. Do not assume the user already knows how to install
-Python or mistake skill installation for helper readiness.
+Before the first Python helper, verify a working Python 3 interpreter in the
+agent's actual environment. Reuse it; otherwise follow Python and installation
+readiness in `references/version-and-installation.md`: help with platform-specific
+setup and recheck. Skill installation alone does not establish helper readiness.
 
 ## Ship, Loop and Graph engineering
 
@@ -103,13 +100,10 @@ and returns an attributed answer. A projected route is not delivered. Apply the
 internal escalation contract in `references/native-orchestration.md`; outside
 Native use the existing owner/decision surface. Escalate outside-mandate choices
 through the owner without inventing a human answer or resource renewal.
-Classify owner feedback against the preserved commitment before spending it:
-in-scope correction uses `rework`, including before Review after a terminal
-write; pending human checks stay pending. A genuinely new requested outcome gets
-its own ready Stories/Intent, explicit finite plan resources and normal approval.
-Use `references/user-stories.md`'s new-request resource route; never silently debit the old
-frame, relabel a correction, reset an outer cap or ask for a technical start-gate
-exception. Reuse actual authority; preserve running work and prior commitments.
+Before spending on owner feedback, use the new-request resource route in
+`references/user-stories.md`: distinguish same-scope correction from a new
+outcome with its own approved finite frame. Preserve pending human checks,
+running work, commitments and outer limits; never relabel work to reset resources.
 Extra campaigns, material scope/resource changes and external effects need
 actual authority. Before another material diagnostic round after repeated
 failure, a new subsystem or unexpectedly large effort, reassess the real user
@@ -155,11 +149,10 @@ another tree. Contracts are bundled locally.
 
 ## Proportionate tools
 
-Use exposed native discovery for needed tools and source-side result limits.
-Reuse unchanged capability knowledge. For large results or routing uncertainty,
-load `references/tool-efficiency.md`: use supported programmatic filtering
-with inspectable evidence, partial errors and safe ordering, or bounded ordinary
-fallback. Keep small calls direct; code grants no extra authority.
+Use native tool discovery and source-side limits; reuse known capabilities.
+For large results or routing uncertainty, load `references/tool-efficiency.md`.
+Use supported filtering with inspectable evidence, partial errors and safe
+ordering, or bounded ordinary calls. Keep small calls direct; code grants no authority.
 
 ## Thin Front Door
 
