@@ -35,6 +35,13 @@ technical planning and evidence synthesis.
   Use the explicit human owner cancellation/replacement contract in
   `user-stories.md` for changed approved scope. Preserve the old snapshots and
   require a separate new plan approval; never rewrite history or invent acceptance.
+- Classify owner changes against the preserved commitment. In-scope corrections
+  use rework and remaining authority, even before Review after terminal Native
+  work. Truly new requested outcomes get their own ready Stories/Intent and
+  explicit bounded plan frame through the normal sequential new-request route
+  in `user-stories.md`. Reuse standing delegation; do not debit an unrelated old
+  frame, reset project caps, invent replacement consent or require a technical
+  exception from the user. Keep old work and human checks visible and unaccepted.
 - Before freezing a new material plan, obtain the separate Reviewer's expectation
   assessment: original intent/context first, proposed solution and checks second.
   Reconcile explicit and domain-supported implied core into the existing quality

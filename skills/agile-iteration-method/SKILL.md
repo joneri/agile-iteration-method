@@ -103,6 +103,13 @@ and returns an attributed answer. A projected route is not delivered. Apply the
 internal escalation contract in `references/native-orchestration.md`; outside
 Native use the existing owner/decision surface. Escalate outside-mandate choices
 through the owner without inventing a human answer or resource renewal.
+Classify owner feedback against the preserved commitment before spending it:
+in-scope correction uses `rework`, including before Review after a terminal
+write; pending human checks stay pending. A genuinely new requested outcome gets
+its own ready Stories/Intent, explicit finite plan resources and normal approval.
+Use `references/user-stories.md`'s new-request resource route; never silently debit the old
+frame, relabel a correction, reset an outer cap or ask for a technical start-gate
+exception. Reuse actual authority; preserve running work and prior commitments.
 Extra campaigns, material scope/resource changes and external effects need
 actual authority. Before another material diagnostic round after repeated
 failure, a new subsystem or unexpectedly large effort, reassess the real user

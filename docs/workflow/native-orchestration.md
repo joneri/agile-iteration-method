@@ -462,11 +462,20 @@ the new implementation or its dependent review. Start a fresh bounded activity
 before editing its source, then record current proof, independent review,
 validation and the actual owner decision through the normal gates.
 
+Before Review, `rework` also accepts an approved `in_progress` delivery, or one
+blocked from that phase, after a completed or failed write in its current round.
+It archives the current core observation in `coreVerificationHistory`, retaining
+negative and missing results. A new core observation is required before Review;
+waiting for a human trial neither blocks unrelated authorized correction nor
+counts as that trial passing. Empty initial work and repeated round resets
+without new terminal work are rejected. Actual running workers still block it.
+
 Rework never changes the frozen scope, owner mandate, attempt counters or resource
 allowance. An exhausted campaign still needs its real scoped owner decision before
 another work start. A late old worker result cannot finish the new round. Resolve
 actual running workers before rework; a stale graph label does not mean a worker
-has stopped. The one-active-delivery rule remains in force.
+has stopped. The one-active-delivery rule remains in force. Genuinely new user scope follows
+the separate plan/resource route in [User Stories](user-stories.md#new-user-requests-and-their-resource-frame).
 
 Reading or upgrading an older marker-free ledger does not rewrite or invalidate
 it automatically. If an older supported rework is already stuck in `in_progress`

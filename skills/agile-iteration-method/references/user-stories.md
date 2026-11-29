@@ -171,7 +171,8 @@ bounded claim. Preserve relevant counterevidence and limitations. Correct within
 scope, recheck affected behavior and reuse still-current results.
 
 `rework` corrects implementation against the frozen scope; it does not change
-requirements. An actual human owner can instead **cancel or replace an approved,
+requirements. Native work can open that round before Review after a completed or
+failed write in the current round, preserving pending owner checks. An actual human owner can instead **cancel or replace an approved,
 unaccepted delivery**, including one that is blocked. Use `disposition-context`
 and the exact scoped `cancel` or `replace` operation below. Preserve the original
 scope, decisions, proof, failures and work/resource history. This is a terminal
@@ -180,6 +181,43 @@ If authority is missing or an actual worker is still running, retain/block the
 commitment and present the concrete owner choice. Never edit the ledger by hand,
 silently discard Stories or fabricate migration. Done means accepted behavior,
 not deployment, publication or Epic closure.
+
+## New user requests and their resource frame
+
+Compare new feedback with the preserved intent and frozen criteria. Correcting
+missing or broken agreed behavior remains the original commitment: use bounded
+`rework`, not a new Intent to escape its expenditure. A genuinely new requested
+outcome gets new ready Stories under a distinct Intent and a normal new delivery
+plan. Record the actual request, the classification rationale and its own finite
+resource frame in existing `planEvidence`; no separate change form is required.
+
+State the frame in user terms before dispatch: selected child starts, product
+work attempts, any implementation-specific ceiling, monetary reserve or explicitly
+unknown cost, and remaining project-wide limits. Use the existing frozen
+`modelPool.budget` and Native `checkpointAttemptBudget` for their actual units.
+The latter counts product work, including diagnostic/read starts, not just code
+attempts. Account coordinator, setup and any other host usage under the standing
+outer mandate. A fresh pool does not grant money or reset that mandate.
+
+Reuse explicit standing plan/resource delegation. If it does not cover the new
+frame, present the concrete product change and bounded proposal to the real owner;
+do not ask for a method exception or infer unlimited resources from a change
+request. Normal scoped plan approval authorizes the new frame. Do not silently
+charge the exhausted old selection or recycle the old Intent into a fresh budget.
+
+Only one delivery is active. Preserve actual running work: record/refine the new
+request while it runs, and transition after completion or an actually authorized
+`disposition-context` / `replace` at a safe boundary. Replacement requires the
+real human scope decision, leaves the original unaccepted and retains its open
+Stories and historical scope. Plan the genuinely new ready Stories; do not promote
+old cancelled Stories to ready merely to get a new allowance. If a product priority
+choice is needed, ask that concrete choice, not permission to bypass the registry.
+Old campaign attempts, failed results, unknown costs and acceptance remain intact.
+
+Verify the new request through its decisive real outcome and reuse still-current
+checks. A trivial change does not require a new testing campaign. New resource
+accounting is not evidence that old requirements are done or that quality targets
+may be lowered.
 
 ## Ledger and trusted helper
 

@@ -1,33 +1,33 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.14",
-  "reviewedOn": "2026-11-19",
+  "productVersion": "4.8.15",
+  "reviewedOn": "2026-11-29",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "8af84472df218ef0f5101116f84aef4f194ef9389b3e6b6b63dfd27a30c9662d"
+      "sha256": "661bb1a12441b1a7462d04bbc1256f9958e60645fb618c7b41c533c7c91ba993"
     },
     {
       "path": "school.html",
-      "sha256": "76db775afdeb2674e0091cb73b724475fe50d94dd0164f3431f0dff5a0f8b30c"
+      "sha256": "662dd9d075d72e34b9547cd5c0dd3575e9812d51805b323fff937b1c614d8e78"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "f93765eba037034dc36093db8bee4f121d255ebb5beaa389562d578616ebf1d8"
+      "sha256": "2206a35f420f85f4bab0848a871ee7eed835cff470e8719b0450e650787929ea"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "2eae7ea1d929c7d08780963e7ae0d66d701ae50dbe74f215ed14211da4add8f2"
+      "sha256": "4170b5127551767685d1b7b9d5d4ac69c0889caf247f2c3bdb648ea44c1fcee2"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "b2a9c15ee5494a06213a268e23057f028dd3c9aca1ddf495cd369d1f7d3c9231"
+      "sha256": "d3b55d5f88d8d8f91cf9baf442490974c87efd0bdb56133f483cd186174ab649"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "a157a7347ac1cedbcfb4f7160b2e1fa17878120e889b69e6f3afdf69dac35200"
+      "sha256": "170354bcc804f8988c082b5321150297cf420ac9cc1799b548ce0b69b70cfc2b"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
@@ -53,7 +53,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "Existing installation/start prompts and two preparation routes keep their semantics; reuse their prior browser interactions. This patch includes model_budget.py in both the portable public skill and the adaptive installation manifest. Existing real-distribution and installed-recovery checks exercise helpers away from source across all footprints. The first tagged candidate exposed an adaptive-only omission and was not published; retain that failed evidence and correct the payload before publication. Upgrading preserves active project state and cannot renew scope or resources."
+      "summary": "Existing installation/start prompts and two preparation routes keep their semantics. Regenerate the complete portable skill from reviewed sources; the patch needs no active-project migration or restart. Reuse prior installation interaction proof and run required distribution checks. Upgrading itself renews neither scope nor resources."
     },
     "deliveryModes": {
       "conclusion": "updated",
@@ -65,19 +65,19 @@
     },
     "delegatedDecisions": {
       "conclusion": "updated",
-      "summary": "The School and homepage examples intentionally retain resource increases with the human. The generic supported pool extension also permits a delegated resource owner only with actual scoped orchestrate authority and remaining cumulative maxAdditionalAttempts. A fresh explicit answer is required; a plan, template, Auto or upgrade is no decision. Cancel/replace and final acceptance keep their separate authority. The extension supplies starts only, retaining the monetary cap."
+      "summary": "Existing homepage and School human-reserved resource and acceptance examples are unchanged. Source continuation now explicitly permits a bounded pre-review correction after terminal Native work, retaining pending human observations. New user scope uses normal ready Stories/Intent and its own approved finite plan frame; one active delivery and actual human replacement authority remain binding. A new request, Auto or pool never invents acceptance, replacement consent or an outer resource increase. School now explains that same-scope corrections keep their commitment, a genuinely new outcome needs its own approved finite plan, and actual human replacement authority remains binding."
     },
     "resourceUse": {
       "conclusion": "updated",
-      "summary": "AIM 4.8.14 appends bounded model-start extensions without rewriting frozen pools or historical receipts. Explicitly linked Native grants count once and retain pre-amendment spending. All activity starts after an extension consume slots, including coordinator and reviewer work. Reject overlapping allowances, replay, wrong owners and exceeded cumulative mandates. Original cost caps and unknown costs remain binding. The School adds this distinction beside its existing pool explanation; its human-reserved example mandate remains unchanged. No new cost or speed measurement is claimed."
+      "summary": "The existing start-extension contract and public teaching remain applicable. New source routing distinguishes original-scope correction from a genuinely new user request with its own normal finite plan frame. Old campaigns/receipts/unknown costs stay historical, new outcome approval is required, and outer resource limits cannot reset. Pool starts count selected children; Native checkpoint budgets count product work, including reads/diagnosis. Coordinator and other actual host usage remain in the standing mandate. No cost, speed or general prevention gain is measured. The current School paragraph makes these distinct routes visible without another form or approval ceremony."
     },
     "verificationAndAcceptance": {
-      "conclusion": "current",
-      "summary": "The substantive review and proportionate verification guidance from 4.8.12 remains unchanged. Reuse its independent instruction observations and prior rendered interaction checks. This patch has separate source acceptance, 28 pool controls, six existing delegation controls, independent review and a packaged CLI preview/apply. Required release checks still apply. More starts grant neither product acceptance nor a new monetary mandate; existing scope, readiness requirements and final owner decisions remain binding."
+      "conclusion": "updated",
+      "summary": "The source correction has actual owner acceptance and seven independently reviewed criteria. Installed pre-review deadlock evidence, five rework, 29 pool, 32 Story and 34 delivery-quality controls plus packaged CLI proof are reused. Pending human checks and earlier failed results remain historical; new core verification is required before Review. Every retained running receipt blocks restart. School describes this behavior and final owner acceptance. Required release gates remain applicable; no new product campaign or measured general gain."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Homepage retains the dated 18 October 2026 AIM assessment (96.5/100), 30 September baseline (49.8), differing conditions, unfinished Native delivery and absence of a fresh paired or general quality/cost claim. AIM 4.8.14 inherits no new Enigma score. Dated 4.7.5 screenshots remain historical. School keeps its optional model setup as a suggestion, then explains exact approved pairs, task/risk/budget judgment and separate review. The revised conversation proposes a pool before approval, then distinguishes requested settings from reported/unknown settings. Actual host/account controls remain binding; a prompt cannot create capability. Three short native probes establish explicit requests and returned responses only; unavailable telemetry and relative model performance are not inferred."
+      "summary": "Homepage retains the dated 18 October 2026 AIM assessment (96.5/100), 30 September baseline (49.8), differing conditions, unfinished Native delivery and absence of a fresh paired or general quality/cost claim. AIM 4.8.15 inherits no new Enigma score. Dated 4.7.5 screenshots remain historical. School keeps its optional model setup as a suggestion, then explains exact approved pairs, task/risk/budget judgment and separate review. The revised conversation proposes a pool before approval, then distinguishes requested settings from reported/unknown settings. Actual host/account controls remain binding; a prompt cannot create capability. Three short native probes establish explicit requests and returned responses only; unavailable telemetry and relative model performance are not inferred."
     }
   }
 }

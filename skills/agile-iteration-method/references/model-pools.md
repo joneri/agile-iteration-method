@@ -163,6 +163,17 @@ are rejected. Standalone pool grants count alongside campaign grants across the
 same mandate and all retained deliveries. Rework and recovery preserve them.
 This operation supplies neither product acceptance nor a new monetary mandate.
 
+## A new requested outcome has its own plan frame
+
+An in-scope correction retains the original pool and campaign. A genuinely new
+user outcome follows the [new-request route](user-stories.md#new-user-requests-and-their-resource-frame):
+new ready Stories/Intent, normal plan with its own finite pool and work-attempt
+allowance, and actual scoped approval/activation. Preserve old spending and
+unfinished requirements. No concurrency, resource renewal or human replacement
+decision is implied by the new request alone. Unknown monetary use stays unknown;
+outer mandate limits still bind. Use the existing plan evidence to explain the
+new frame; a pool budget is not all host usage or an implementation-only counter.
+
 ## Observe the actual result honestly
 
 Attach a hash-bound `modelObservation` JSON reference to a running observation

@@ -1377,10 +1377,17 @@ def _change(repo, document, command, request, *, cache=None):
         latest = {r['activityId']: r for r in delivery.get('activityReceipts', [])}
         recovery = (prior_phase == 'in_progress' and 'executionPlan' in delivery
                     and bool(delivery.get('reworkHistory')) and 'activityReworkRevision' not in delivery)
-        require(prior_phase in {"review", "validation", "acceptance"} or recovery,
-                "Rework requires an unaccepted review/validation/acceptance phase or explicit recovery of an older rework round.")
-        require(not any(r['status'] == 'running' for r in latest.values()),
+        require(not any(r['status'] == 'running' for r in delivery.get('activityReceipts', [])),
                 'Rework cannot invalidate an actual running activity; reconcile that worker first.')
+        tasks = {a['id']: a for a in delivery.get('executionPlan', {}).get('activities', [])}
+        current_round = delivery.get('activityReworkRevision', 0)
+        pre_review = (prior_phase == 'in_progress' and any(
+            tasks.get(identifier, {}).get('kind') == 'write'
+            and receipt['status'] in {'completed', 'failed'}
+            and receipt.get('reworkRevision', 0) == current_round
+            for identifier, receipt in latest.items()))
+        require(prior_phase in {"review", "validation", "acceptance"} or recovery or pre_review,
+                "Rework requires an unaccepted review/validation/acceptance phase, a terminal write in the current pre-review round, or explicit recovery of an older rework round.")
         record = {"reason": text(request["reason"], "Rework reason"), "from": prior_phase, "at": now()}
         if status == "blocked":
             record["blockedReason"] = delivery.pop("reason")
@@ -1388,6 +1395,10 @@ def _change(repo, document, command, request, *, cache=None):
         for key in ("productBindings", "reviewEvidence", "validationEvidence", "criterionEvidence", "qualityMeasurements", "acceptanceSha256", "correctionContextSha256"):
             if key in delivery:
                 record[key] = delivery.pop(key)
+        # The old core remains an observation, never current-round permission.
+        # A pending human check must still be established on the corrected result.
+        if pre_review and 'coreVerification' in delivery:
+            delivery.setdefault('coreVerificationHistory', []).append(delivery.pop('coreVerification'))
         delivery.setdefault("reworkHistory", []).append(record)
         if 'executionPlan' in delivery:
             delivery['activityReworkRevision'] = len(delivery['reworkHistory'])

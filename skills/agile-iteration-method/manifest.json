@@ -113,7 +113,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "4.8.14",
+  "productVersion": "4.8.15",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -126,17 +126,17 @@
     {
       "output": "SKILL.md",
       "source": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sourceSha256": "2eae7ea1d929c7d08780963e7ae0d66d701ae50dbe74f215ed14211da4add8f2"
+      "sourceSha256": "4170b5127551767685d1b7b9d5d4ac69c0889caf247f2c3bdb648ea44c1fcee2"
     },
     {
       "output": "references/native-orchestration.md",
       "source": "docs/workflow/native-orchestration.md",
-      "sourceSha256": "a157a7347ac1cedbcfb4f7160b2e1fa17878120e889b69e6f3afdf69dac35200"
+      "sourceSha256": "170354bcc804f8988c082b5321150297cf420ac9cc1799b548ce0b69b70cfc2b"
     },
     {
       "output": "references/model-pools.md",
       "source": "docs/workflow/model-pools.md",
-      "sourceSha256": "edc1c33b7b3b4b550f54609f4e1a6e1ddf0792a57365737e4d2976b8ad535c4f"
+      "sourceSha256": "e702c554808befbdaa7f95ac2888d5b7fa202c410b9bb61c6adc683abe2db3fe"
     },
     {
       "output": "references/tool-efficiency.md",
@@ -146,7 +146,7 @@
     {
       "output": "references/user-stories.md",
       "source": "docs/workflow/user-stories.md",
-      "sourceSha256": "b2a9c15ee5494a06213a268e23057f028dd3c9aca1ddf495cd369d1f7d3c9231"
+      "sourceSha256": "d3b55d5f88d8d8f91cf9baf442490974c87efd0bdb56133f483cd186174ab649"
     },
     {
       "output": "references/local-runtime-access.md",
@@ -186,7 +186,7 @@
     {
       "output": "references/role-skill-tdo.md",
       "source": "docs/workflow/role-skill-tdo.md",
-      "sourceSha256": "c3a18f86faad3d4e7f6ca09c64d1ddf4df662374014e3f9c25a04f3a65a8b752"
+      "sourceSha256": "f228e325dbe00391b39b2b95cdf118b946cb88da2532ed053265a18f78e7cb83"
     },
     {
       "output": "references/role-skill-dev.md",
@@ -321,7 +321,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "e0b8a0c0f853df13da980e34b8644839e2158e4f40f96ab49aba6a616e4c2535"
+      "sourceSha256": "58c20b98c589fe4a4a387ab5a7d2091aafb6df911504df8769405f58f59e011e"
     },
     {
       "output": "references/version-and-installation.md",
@@ -336,7 +336,7 @@
     {
       "output": "scripts/aim_stories.py",
       "source": "scripts/aim_stories.py",
-      "sourceSha256": "155f2c8e2086de6f5ab5523459c48b7b33e2b26490eaa14c25ec9e464c1535e2"
+      "sourceSha256": "a3a1fe338fa784adf5188ef20eb201f61d552a5546363a8067cd184f824b7856"
     },
     {
       "output": "scripts/aim_observations.py",

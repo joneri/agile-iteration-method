@@ -1,5 +1,6 @@
 """Bounded Native correction cycles; all owner evidence here is synthetic."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -55,6 +56,57 @@ class NativeReworkTests(unittest.TestCase):
         validate_document(document)
         (self.repo/'.aim/product-backlog.json').write_text(json.dumps(document)+'\n')
         self.document, self.token = load(self.repo)
+
+    def test_first_pre_review_correction_retains_pending_core_and_requires_new_proof(self):
+        from aim_stories import execute, digest
+        for blocked in (False, True):
+            with self.subTest(blocked=blocked):
+                self.setUp()
+                self.native_plan(budget=3)
+                self.start(); self.finish()
+                self.start(activity='integrate-review', session='reviewer-original')
+                receipt = self.document['deliveries'][0]['activityReceipts'][-1]
+                self.mutate('activity', dict(deliveryId='DI-1', activityId='integrate-review',
+                    status='failed', session=receipt['session'], attempt=receipt['attempt'],
+                    reason='Decisive owner observation is still pending; a separate UI correction is needed.'))
+                check = self.document['deliveries'][0]['qualityPlan']['checks'][0]
+                binding = dict(path='app.py', sha256=hashlib.sha256((self.repo/'app.py').read_bytes()).hexdigest())
+                pending = self.artifact('owner-pending.json', json.dumps(dict(
+                    qualityMeasurementVersion='1.0', measurements=[], qualityCheckVersion='1.0',
+                    checks=[dict(checkId=check['id'], **{k:check[k] for k in ('workload','environment','method')},
+                                 observed={}, productBindingsSha256=digest([binding]))])))
+                self.mutate('measure', dict(deliveryId='DI-1', qualityMeasurements=[pending],
+                    sourcePaths=['app.py'], response='Actual required owner observation remains unmeasured.'))
+                if blocked:
+                    self.mutate('block', dict(deliveryId='DI-1', reason='Pending owner observation, not acceptance.'))
+                original = copy.deepcopy(self.document['deliveries'][0])
+                campaign = copy.deepcopy(campaign_for(self.document, 'INT-ACCESS'))
+                source = (self.repo/'app.py').read_bytes()
+                # No fixture auto-measure: exercise the actual public mutation.
+                result = execute(self.repo, 'rework', dict(deliveryId='DI-1',
+                    reason='Correct the original obligation before the pending owner observation.'), self.token)
+                self.document, self.token = result['document'], result['storeSha256']
+                delivery = self.document['deliveries'][0]
+                self.assertEqual(delivery['activityReceipts'], original['activityReceipts'])
+                self.assertEqual(delivery['scopeSha256'], original['scopeSha256'])
+                self.assertEqual(delivery['approval'], original['approval'])
+                self.assertEqual(campaign_for(self.document, 'INT-ACCESS'), campaign)
+                self.assertEqual(delivery['coreVerificationHistory'][-1], original['coreVerification'])
+                self.assertNotIn('coreVerification', delivery)
+                if blocked:
+                    self.assertEqual(delivery['reworkHistory'][-1]['blockedReason'], original['reason'])
+                self.reject('rework', dict(deliveryId='DI-1', reason='No new work yet.'), 'requires an unaccepted')
+                self.start(key='first-pre-review-correction', session='correcting-author')
+                self.assertEqual(source, (self.repo/'app.py').read_bytes())
+                self.assertEqual(self.document['deliveries'][0]['activityReceipts'][-1]['reworkRevision'], 1)
+                self.reject('rework', dict(deliveryId='DI-1', reason='Do not interrupt author.'), 'actual running activity')
+                self.finish()
+                self.start(activity='integrate-review', session='fresh-reviewer', key='new-review')
+                self.finish(activity='integrate-review')
+                self.reject('review', dict(deliveryId='DI-1', sourcePaths=['app.py']), 'Early core verification not met')
+                self.assertNotIn('acceptance', self.document['deliveries'][0])
+                self.assertEqual(self.document['stories'][0]['status'], 'in_progress')
+                verify_evidence(self.repo, self.document)
 
     def test_rework_restarts_before_source_edits_and_reaches_real_gate_sequence(self):
         self.candidate()

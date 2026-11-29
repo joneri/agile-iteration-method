@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-11-29 - AIM release v4.8.15
+
+Correct implementation work before Review and give genuinely new requests their
+own finite resource frame.
+
+- Allow same-scope Native rework after completed or failed implementation work
+  in the current generation, including a delivery blocked from in-progress.
+- Retain pending human checks, failed results and earlier core verification in
+  history; require fresh core proof before Review. Any recorded running worker,
+  including an older retained receipt, prevents restart.
+- Reject premature or repeated resets without new terminal work. Preserve
+  existing later-phase rework, scope, authority and cumulative resources.
+- Distinguish original-scope corrections from genuinely new owner requests.
+  Use the existing separately approved plan for a new outcome and its own finite
+  frame; preserve prior spending and outer limits. One active delivery remains
+  the rule, with actual human authority required for replacement.
+- Clarify units: model-pool starts count selected children; Native checkpoint
+  budgets count product-work attempts, including reads and diagnostics.
+- Include the helper and guidance in the complete portable skill; update AIM
+  School and release material. GitHub #24 informed outcome-based expectations.
+
+Compatibility: no migration, automatic budget renewal, invented acceptance or
+interruption of active work. Corrections do not become new requests merely to
+reset resources. The separate-plan route reuses supported approval/activation;
+this patch does not add concurrent deliveries or a new budget command.
+
+Verification: the previously failing installed path, five rework controls,
+29 model-pool controls, 32 Story controls, 34 delivery-quality controls, packaged
+CLI use and independent review support the source correction. Two targeted
+regression tests were added; existing evidence is reused. Required release gates
+still apply. No new Enigma run or general productivity gain is claimed.
+
 ## 2026-11-19 - AIM release v4.8.14
 
 Extend an exhausted model-pool start allowance within the same delivery.

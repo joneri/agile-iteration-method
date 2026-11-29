@@ -234,6 +234,54 @@ class ModelPoolTests(unittest.TestCase):
             self.mutate('activity',request)
         self.assertEqual((self.repo/FILE).read_bytes(),before)
 
+    def test_new_user_request_has_own_approved_frame_without_refunding_old_work(self):
+        from aim_stories import disposition_context
+        from aim_quality.orchestration_runtime import campaign_for
+        self.plan_pool(max_starts=1, campaign_budget=1)
+        self.start(); self.end(status='failed')
+        self.assert_rejected_without_write(self.start_request(index=2), 'allowance is exhausted|request_owner_choice')
+        old = copy.deepcopy(self.document['deliveries'][0])
+        spent = copy.deepcopy(campaign_for(self.document, 'INT-ACCESS'))
+        ac = [dict(id='AC-NEW', text='The new user-requested export includes the separately requested audit trail.')]
+        request_proof = self.artifact('new-owner-request.md',
+            'Synthetic actual user requests a NEW audit trail, with one selected child start and one product-work attempt; '
+            'cost is unknown. Authorizes replacing the active selection without accepting original work. '
+            'No project-wide allowance is silently renewed.')
+        self.mutate('import', dict(
+            intents=[dict(id='INT-NEW', statement='Add the newly requested audit trail, separate from order recovery.')],
+            epics=[dict(id='EPIC-NEW', intentId='INT-NEW', title='Audit export', outcome='Trace the exported event', acceptanceCriteria=ac)],
+            stories=[dict(id='US-NEW', epicId='EPIC-NEW', title='Export an audit trail', persona='Auditor',
+                need='See the newly requested trail', benefit='Trace an event', priority=1, status='ready', acceptanceCriteria=ac)]))
+        quality = copy.deepcopy(old['qualityPlan'])
+        quality['checks'][0]['criteria'] = ['US-NEW/AC-NEW']
+        quality['sharedRequirements'] = [dict(source='INT-NEW', requirement=ac[0]['text'], checkIds=[quality['checks'][0]['id']])]
+        plan = json.loads(json.dumps(old['executionPlan']).replace('INT-ACCESS', 'INT-NEW').replace('US-BUYER', 'US-NEW'))
+        plan['orchestration']['outcomes'][0]['requirement'] = 'Add the newly requested audit trail, separate from order recovery.'
+        replacement = dict(id='DI-NEW',title='New separately bounded audit request',goal=ac[0]['text'],
+            storyIds=['US-NEW'],planEvidence=[request_proof],qualityPlan=quality,executionPlan=plan)
+        context = disposition_context(self.repo, dict(deliveryId='DI-1',operation='replace',
+            reason='Actual new scope and own finite resource frame, without acceptance of original.',replacement=replacement))
+        answer = self.artifact('actual-replacement-answer.json',json.dumps(context['decisionEvidence']))
+        self.mutate('replace',dict(deliveryId='DI-1',reason=context['context']['reason'],replacement=replacement,
+            authority=self.authority(context['scopeSha256'],answer)))
+        prior = self.document['deliveries'][0]
+        restored = copy.deepcopy(prior); disposition = restored.pop('disposition')
+        restored['status'] = disposition['context']['fromStatus']
+        self.assertEqual(restored, old)
+        self.assertNotIn('acceptance', prior)
+        self.assertNotEqual(self.document['stories'][0]['status'], 'done')
+        self.assertEqual(self.document['deliveries'][1]['status'], 'planned')
+        new = self.document['deliveries'][1]
+        self.mutate('approve',dict(deliveryId='DI-NEW',authority=self.authority(new['scopeSha256'],request_proof)))
+        self.activate(delivery='DI-NEW')
+        self.mutate('activity',{**self.start_request(), 'deliveryId':'DI-NEW','session':'new-request-worker'})
+        self.assertEqual(campaign_for(self.document,'INT-ACCESS'),spent)
+        self.assertEqual(len(self.document['deliveries'][0]['activityReceipts']),1)
+        self.assertEqual(len(self.document['deliveries'][1]['activityReceipts']),1)
+        self.assertEqual(self.document['deliveries'][1]['activityReceipts'][0]['attempt'],1)
+        self.assert_rejected_without_write({**self.start_request(index=2), 'deliveryId':'DI-NEW'},
+                                           'allowance is exhausted|request_owner_choice')
+
     def test_three_literal_pairs_reach_native_spawn_consumer_with_explicit_context(self):
         self.plan_pool(max_starts=3)
         calls=[]
