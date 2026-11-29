@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-11-29 - AIM release v4.8.16
+## 2026-11-29 - AIM release v4.8.17
 
 Correct implementation work before Review and give genuinely new requests their
 own finite resource frame.
@@ -24,6 +24,10 @@ own finite resource frame.
   routing prose; detailed safeguards remain in the already required references.
   The unpublished v4.8.15 candidate was stopped by that release check. Its tag
   and failed CI evidence are preserved; it was not installed globally.
+- Recheck the existing bundled-role claim against the reviewed TDO guidance
+  and refresh only its changed source fingerprint. The unpublished v4.8.16
+  candidate passed tests and installation checks but stopped at this stale
+  evidence record; retain its tag and failed CI without publishing it.
 
 Compatibility: no migration, automatic budget renewal, invented acceptance or
 interruption of active work. Corrections do not become new requests merely to

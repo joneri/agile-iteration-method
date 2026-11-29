@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.16",
+  "productVersion": "4.8.17",
   "reviewedOn": "2026-11-29",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "01054556eb076e3168dfeef64e2cd0b61d4a005697ac99c79570d249128bc300"
+      "sha256": "1c2932234a4601979d4902fe4f9b8c089538ff2dbe2a5ad4f1bf304d9a43b855"
     },
     {
       "path": "school.html",
-      "sha256": "c865d24bf8cefa9566c9d73340e3d293a53f3dd57ae7d3bc6ec7c4215875009c"
+      "sha256": "7b846d6413a506d9925e9c29db9cd6f8da23e573b970985bf88508456efe15d0"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "c6cd51d2f6d161ad38f2149551bee1e79b4cd9f88be37db2d856ede5ea65834b"
+      "sha256": "3bdea89896d524c66d59f59041affcecabcdc43e906834d6af8c6d68556a8ca4"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -77,7 +77,7 @@
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Homepage retains the dated 18 October 2026 AIM assessment (96.5/100), 30 September baseline (49.8), differing conditions, unfinished Native delivery and absence of a fresh paired or general quality/cost claim. AIM 4.8.16 inherits no new Enigma score. Dated 4.7.5 screenshots remain historical. School keeps its optional model setup as a suggestion, then explains exact approved pairs, task/risk/budget judgment and separate review. The revised conversation proposes a pool before approval, then distinguishes requested settings from reported/unknown settings. Actual host/account controls remain binding; a prompt cannot create capability. Three short native probes establish explicit requests and returned responses only; unavailable telemetry and relative model performance are not inferred."
+      "summary": "Homepage retains the dated 18 October 2026 AIM assessment (96.5/100), 30 September baseline (49.8), differing conditions, unfinished Native delivery and absence of a fresh paired or general quality/cost claim. AIM 4.8.17 inherits no new Enigma score. Dated 4.7.5 screenshots remain historical. School keeps its optional model setup as a suggestion, then explains exact approved pairs, task/risk/budget judgment and separate review. The revised conversation proposes a pool before approval, then distinguishes requested settings from reported/unknown settings. Actual host/account controls remain binding; a prompt cannot create capability. Three short native probes establish explicit requests and returned responses only; unavailable telemetry and relative model performance are not inferred."
     }
   }
 }
