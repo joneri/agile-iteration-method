@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
-from aim_backlog import BacklogError, MAX_BACKLOG_BYTES, normalize_sources
+from aim_backlog import BacklogError, normalize_sources
 from aim_decisions import next_step as decision_next_step
 from aim_actions import (
     ACTION_PROMPT_PREAMBLE,
@@ -57,8 +57,6 @@ PORTFOLIO_VERSION = "1.0"
 PORTFOLIO_FILE = "ui-portfolio.json"
 BACKLOG_VERSION = "1.0"
 BACKLOG_FILE = "portfolio-backlog.json"
-MAX_PORTFOLIO_BYTES = 1_000_000
-MAX_BACKLOG_ITEMS = 256
 MAX_ACCEPTANCE_DECISION_BYTES = 1_000_000
 MAX_GATE_B_DECISION_BYTES = 1_000_000
 RECENT_DELIVERIES_LIMIT = 10
@@ -155,9 +153,9 @@ def payload_fingerprint() -> str:
     return digest.hexdigest()
 
 
-def _read_json(path: Path, *, maximum: int = 1_000_000) -> dict[str, Any]:
+def _read_json(path: Path, *, maximum: int | None = 1_000_000) -> dict[str, Any]:
     try:
-        if path.is_symlink() or path.stat().st_size > maximum:
+        if path.is_symlink() or (maximum is not None and path.stat().st_size > maximum):
             raise AimUiError(f"{path.name} is not a bounded regular JSON file.")
         value = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
@@ -1438,11 +1436,7 @@ def _observed_workspace_roots(repo_root, aim_root, warnings, diagnostics):
         try:
             if not parent.is_dir():
                 raise OSError("Not a directory")
-            from itertools import islice
-            children = list(islice(parent.iterdir(), 501))
-            if len(children) > 500:
-                report(parent, f"Workspace discovery limit reached in {name}.")
-            candidates.extend(sorted(children[:500]))
+            candidates.extend(sorted(parent.iterdir()))
         except OSError:
             report(parent, f"Could not read workspace directory: {name}.")
     roots = []
@@ -1513,20 +1507,8 @@ def _workspace_roots(
             return mode, [workspace for _, workspace in recovered], diagnostics
     if not portfolio_path.is_file():
         return _observed_workspace_roots(repo_root, aim_root, warnings, diagnostics)
-    if portfolio_path.stat().st_size > MAX_PORTFOLIO_BYTES:
-        warning = f"{PORTFOLIO_FILE} is larger than {MAX_PORTFOLIO_BYTES} bytes."
-        warnings.append(warning)
-        diagnostics.append(
-            _workspace_diagnostic(
-                repo_root,
-                aim_root,
-                kind="invalid_portfolio_catalog",
-                reason=warning,
-            )
-        )
-        return _observed_workspace_roots(repo_root, aim_root, warnings, diagnostics)
     try:
-        portfolio = _read_json(portfolio_path)
+        portfolio = _read_json(portfolio_path, maximum=None)
     except AimUiError as exc:
         warnings.append(str(exc))
         diagnostics.append(
@@ -1658,11 +1640,8 @@ def _load_backlog(aim_root: Path, warnings: list[str]) -> list[dict[str, Any]]:
     path = aim_root / BACKLOG_FILE
     if not path.is_file():
         return []
-    if path.stat().st_size > MAX_BACKLOG_BYTES:
-        warnings.append(f"{BACKLOG_FILE} is larger than {MAX_BACKLOG_BYTES} bytes.")
-        return []
     try:
-        backlog = _read_json(path, maximum=MAX_BACKLOG_BYTES)
+        backlog = _read_json(path, maximum=None)
     except AimUiError as exc:
         warnings.append(str(exc))
         return []
@@ -1672,9 +1651,6 @@ def _load_backlog(aim_root: Path, warnings: list[str]) -> list[dict[str, Any]]:
     raw_items = backlog.get("items")
     if not isinstance(raw_items, list):
         warnings.append(f"{BACKLOG_FILE} must contain an items array.")
-        return []
-    if len(raw_items) > MAX_BACKLOG_ITEMS:
-        warnings.append(f"{BACKLOG_FILE} contains more than {MAX_BACKLOG_ITEMS} items.")
         return []
 
     items: list[dict[str, Any]] = []

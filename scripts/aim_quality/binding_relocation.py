@@ -42,8 +42,8 @@ def target(delivery, activity_id, attempt):
 
 
 def apply_mappings(bindings, mappings):
-    require(isinstance(mappings, list) and 1 <= len(mappings) <= 64,
-            "Supply 1–64 binding mappings.")
+    require(isinstance(mappings, list) and 1 <= len(mappings),
+            "Supply one or more binding mappings.")
     sources, destinations = [], []
     for item in mappings:
         fields(item, ("from", "to"))
@@ -141,7 +141,6 @@ def relocate(document, request, *, check_reference, bind_evidence, at):
     evidence = bind_evidence(request["evidence"])
     if existing is not None:
         return copy.deepcopy(existing), False
-    require(len(delivery.get("bindingRelocations", [])) < 128, "Binding relocation history is full.")
     record = {k: copy.deepcopy(request[k]) for k in REQUEST_FIELDS if k != "deliveryId"}
     record.update(version=1, scopeSha256=delivery["scopeSha256"],
                   reworkRevision=receipt.get("reworkRevision", 0), requestSha256=digest(request), at=at,

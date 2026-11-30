@@ -58,7 +58,7 @@ def normalize_policy(value):
                  "Delegate only explicit approve, accept or orchestrate decisions.")
         if "orchestrate" in decisions:
             _require(type(owner.get("maxAdditionalAttempts")) is int
-                     and 1 <= owner["maxAdditionalAttempts"] <= 128,
+                     and 1 <= owner["maxAdditionalAttempts"],
                      "Resource delegation requires a bounded maxAdditionalAttempts.")
         else:
             _require("maxAdditionalAttempts" not in owner,

@@ -16,8 +16,6 @@ from pathlib import Path
 
 from .files import MAX_BYTES, read_evidence
 
-MAX_GOALS = 32
-MAX_SAMPLES = 1000
 CONTEXT_FIELDS = ("workload", "environment", "method", "unit")
 TEXT_FIELDS = ("outcome", *CONTEXT_FIELDS, "owner", "action", "source")
 GOAL_FIELDS = {"id", *TEXT_FIELDS, "threshold", "operator", "aggregation", "minSamples"}
@@ -61,8 +59,8 @@ def _digest(value):
 
 def validate_goals(goals):
     """Validate a list of zero to 32 frozen numeric goals, raising ValueError."""
-    _require(isinstance(goals, list) and len(goals) <= MAX_GOALS,
-             f"Quality goals must be a list of at most {MAX_GOALS} items.")
+    _require(isinstance(goals, list),
+             "Quality goals must be a list.")
     identifiers = set()
     for goal in goals:
         _fields(goal, GOAL_FIELDS, "Quality goal")
@@ -78,8 +76,8 @@ def validate_goals(goals):
         _require(goal["operator"] in ("<=", ">="), "Quality goal operator must be <= or >=.")
         _require(goal["aggregation"] in ("median", "min", "max"),
                  "Quality goal aggregation must be median, min or max.")
-        _require(type(goal["minSamples"]) is int and 3 <= goal["minSamples"] <= MAX_SAMPLES,
-                 f"Quality goal minSamples must be an integer from 3 to {MAX_SAMPLES}.")
+        _require(type(goal["minSamples"]) is int and 3 <= goal["minSamples"],
+                 "Quality goal minSamples must be an integer of at least 3.")
 
 
 def _reference(reference, *, measurement):
@@ -147,14 +145,14 @@ def _measurements(payload, *, goals=None, scope_sha256=None):
     if "qualityCheckVersion" in result:
         expected |= {"qualityCheckVersion", "checks"}
         _require(result["qualityCheckVersion"] == "1.0" and isinstance(result.get("checks"), list)
-                 and 1 <= len(result["checks"]) <= MAX_GOALS, "Invalid consolidated quality checks.")
+                 and 1 <= len(result["checks"]), "Invalid consolidated quality checks.")
     _fields(result, expected, "Quality measurement envelope")
     _require(result["qualityMeasurementVersion"] == "1.0", "Unsupported quality measurement version.")
     context = _report_context(result, scope_sha256)
     records = result["measurements"]
     minimum = 0 if "qualityCheckVersion" in result else 1
-    _require(isinstance(records, list) and minimum <= len(records) <= MAX_GOALS,
-             f"Measurement envelope must contain {minimum}–{MAX_GOALS} records.")
+    _require(isinstance(records, list) and minimum <= len(records),
+             f"Measurement envelope must contain at least {minimum} records.")
     expanded = []
     for measurement in records:
         if context is not None:
@@ -171,8 +169,8 @@ def _measurements(payload, *, goals=None, scope_sha256=None):
             _text(measurement[name], f"Measurement {name}")
         _sha(measurement["productBindingsSha256"], "Measurement product binding")
         samples = measurement["samples"]
-        _require(isinstance(samples, list) and 1 <= len(samples) <= MAX_SAMPLES,
-                 f"Measurement samples must contain 1–{MAX_SAMPLES} raw numbers.")
+        _require(isinstance(samples, list) and 1 <= len(samples),
+                 "Measurement samples must contain one or more raw numbers.")
         for sample in samples:
             _number(sample, "Measurement sample")
         expanded.append(measurement)
@@ -211,10 +209,10 @@ def assess(repo, goals, measurement_refs, product_bindings, *, read_reference=No
     validate_goals(goals)
     repo = Path(repo)
     reader = _read_reference if read_reference is None else read_reference
-    _require(isinstance(measurement_refs, list) and len(measurement_refs) <= MAX_GOALS,
-             f"Quality measurements must be a list of at most {MAX_GOALS} references.")
-    _require(isinstance(product_bindings, list) and len(product_bindings) <= 256,
-             "Product bindings must be a list of at most 256 references.")
+    _require(isinstance(measurement_refs, list),
+             "Quality measurements must be a list.")
+    _require(isinstance(product_bindings, list),
+             "Product bindings must be a list.")
     known = {goal["id"]: goal for goal in goals}
     measurements = {}
     paths = set()

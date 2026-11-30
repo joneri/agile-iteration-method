@@ -2,8 +2,8 @@
 
 This helper validates a coordinator's plan; it neither launches agents nor
 predicts speedup. Paths are lexical ownership scopes, not filesystem authority.
-Input v1: maxWorkers (1..8), delegationAllowed (bool), parallelBenefit (text
-when >1 worker), activities (1..32 objects: id, kind read/write/review,
+Input v1: maxWorkers (positive integer), delegationAllowed (bool), parallelBenefit (text
+when >1 worker), activities (one or more objects: id, kind read/write/review,
 paths (nonempty literal scopes), dependsOn (ids)). Only write activities own
 write scopes. A final review depends transitively on every relevant writer.
 The caller decides materiality and actual host permissions. Higher-priority
@@ -32,8 +32,8 @@ def check_delegation(document: dict) -> dict:
     if not isinstance(document, dict) or type(document.get('version')) is not int or document['version'] != 1:
         raise ValueError('delegation plan version must be 1')
     workers = document.get('maxWorkers')
-    if type(workers) is not int or not 1 <= workers <= 8:
-        raise ValueError('maxWorkers must be an integer from 1 to 8')
+    if type(workers) is not int or not 1 <= workers:
+        raise ValueError('maxWorkers must be a positive integer')
     allowed = document.get('delegationAllowed')
     if type(allowed) is not bool:
         raise ValueError('delegationAllowed must reflect actual host/user policy')
@@ -41,8 +41,8 @@ def check_delegation(document: dict) -> dict:
                         or not document['parallelBenefit'].strip()):
         raise ValueError('parallel work requires a concrete expected benefit')
     activities = document.get('activities')
-    if not isinstance(activities, list) or not 1 <= len(activities) <= 32:
-        raise ValueError('activities must contain 1 to 32 items')
+    if not isinstance(activities, list) or not 1 <= len(activities):
+        raise ValueError('activities must contain one or more items')
     tasks = {}
     for item in activities:
         if not isinstance(item, dict):
@@ -53,13 +53,13 @@ def check_delegation(document: dict) -> dict:
         if not isinstance(item.get('kind'), str) or item['kind'] not in {'read', 'write', 'review'}:
             raise ValueError('activity kind must be read, write or review')
         paths = item.get('paths')
-        if not isinstance(paths, list) or not 1 <= len(paths) <= 128:
-            raise ValueError('each activity needs 1 to 128 ownership scopes')
+        if not isinstance(paths, list) or not 1 <= len(paths):
+            raise ValueError('each activity needs one or more ownership scopes')
         paths = [_scope(p) for p in paths]
         if len(set(paths)) != len(paths):
             raise ValueError('duplicate ownership scope')
         deps = item.get('dependsOn')
-        if not isinstance(deps, list) or len(deps) > 32 or any(not isinstance(x, str) for x in deps) or len(set(deps)) != len(deps):
+        if not isinstance(deps, list) or any(not isinstance(x, str) for x in deps) or len(set(deps)) != len(deps):
             raise ValueError('dependsOn must contain unique activity ids')
         if item['kind'] == 'write' and any((p == '.aim' or p.startswith('.aim/')) and not (p == '.aim/analysis' or p.startswith('.aim/analysis/')) for p in paths):
             raise ValueError('only the coordinator owns AIM runtime outside scoped analysis output')
@@ -67,20 +67,16 @@ def check_delegation(document: dict) -> dict:
     for identifier, item in tasks.items():
         if identifier in item['dependsOn'] or any(x not in tasks for x in item['dependsOn']):
             raise ValueError('self or unknown dependency')
-    visiting, closure = set(), {}
-    def ancestors(identifier):
-        if identifier in visiting:
-            raise ValueError('dependency cycle')
-        if identifier not in closure:
-            visiting.add(identifier)
-            closure[identifier] = set()
-            for dep in tasks[identifier]['dependsOn']:
-                closure[identifier].add(dep)
-                closure[identifier].update(ancestors(dep))
-            visiting.remove(identifier)
-        return closure[identifier]
-    for identifier in tasks:
-        ancestors(identifier)
+    from graphlib import TopologicalSorter, CycleError
+    try:
+        order = list(TopologicalSorter({key: item['dependsOn'] for key, item in tasks.items()}).static_order())
+    except CycleError as exc:
+        raise ValueError('dependency cycle') from exc
+    closure = {}
+    for identifier in order:
+        closure[identifier] = set(tasks[identifier]['dependsOn'])
+        for dep in tasks[identifier]['dependsOn']:
+            closure[identifier].update(closure[dep])
     diagnostics = []
     for identifier, item in tasks.items():
         if item['kind'] != 'review':

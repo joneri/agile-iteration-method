@@ -521,7 +521,9 @@ class ModelPoolTests(unittest.TestCase):
         pool_schema={'$ref':'#/$defs/modelPool','$defs':schema['$defs']}
         pool=dict(version=1,choices=copy.deepcopy(CHOICES),budget=dict(maxStarts=256))
         self.assertEqual(validate(pool,pool_schema),[])
-        for invalid in (-1,257,True):
+        pool['budget']['maxStarts']=257
+        self.assertEqual(validate(pool,pool_schema),[])
+        for invalid in (-1,1.5,True):
             pool['budget']['maxStarts']=invalid
             self.assertTrue(validate(pool,pool_schema))
         # Unsupported keywords inside an alternative must not evade inspection.

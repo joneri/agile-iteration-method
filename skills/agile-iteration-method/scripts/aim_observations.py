@@ -23,7 +23,6 @@ from aim_stories import FILE as LEDGER, MAX_PRODUCT_BACKLOG_BYTES
 
 FILE = '.aim/delivery-observations.json'
 LIMIT = 2_000_000
-HISTORY_LIMIT = 128
 STATES = {'pending', 'running', 'completed', 'failed', 'blocked'}
 
 
@@ -46,7 +45,7 @@ def identifier(value):
 
 
 def fingerprint(repo, path):
-    maximum = MAX_PRODUCT_BACKLOG_BYTES if path == LEDGER else LIMIT
+    maximum = None if path in {LEDGER, FILE} else LIMIT
     return hashlib.sha256(read_evidence(repo, path, maximum)).hexdigest()
 
 
@@ -69,7 +68,7 @@ def validate_entry(repo, entry, verify=True):
     if policy['owner']['kind'] == 'agent':
         reference(repo, policy['owner']['mandate'], verify)
     replaces = entry.get('replacesDeliveryIds', [])
-    require(isinstance(replaces, list) and len(replaces) <= 64 and len(set(replaces)) == len(replaces), 'Invalid replaced deliveries.')
+    require(isinstance(replaces, list) and len(set(replaces)) == len(replaces), 'Invalid replaced deliveries.')
     for item in replaces: identifier(item)
     for k in ('id', 'deliveryId'): identifier(entry[k])
     for k in ('title', 'goal', 'decisionBoundary'): text(entry[k])
@@ -77,7 +76,7 @@ def validate_entry(repo, entry, verify=True):
     epic = entry['epic']
     fields(epic, ('id', 'title', 'outcome'))
     identifier(epic['id']); text(epic['title']); text(epic['outcome'])
-    require(isinstance(entry['stories'], list) and 1 <= len(entry['stories']) <= 64, 'Observation requires bounded Stories.')
+    require(isinstance(entry['stories'], list) and 1 <= len(entry['stories']), 'Observation requires bounded Stories.')
     ids = set()
     for s in entry['stories']:
         fields(s, ('id', 'title', 'persona', 'need', 'benefit', 'acceptanceCriteria'), ('boardStatus', 'dependsOn', 'prerequisites', 'corrects'))
@@ -87,7 +86,7 @@ def validate_entry(repo, entry, verify=True):
         identifier(s['id']); require(s['id'].startswith('US-') and s['id'] not in ids, 'Duplicate or invalid Story identity.')
         ids.add(s['id'])
         for k in ('title', 'persona', 'need', 'benefit'): text(s[k])
-        require(isinstance(s['acceptanceCriteria'], list) and 1 <= len(s['acceptanceCriteria']) <= 32, 'Bounded criteria required.')
+        require(isinstance(s['acceptanceCriteria'], list) and 1 <= len(s['acceptanceCriteria']), 'Bounded criteria required.')
         acs = set()
         for ac in s['acceptanceCriteria']:
             fields(ac, ('id', 'text')); identifier(ac['id']); text(ac['text'])
@@ -95,7 +94,7 @@ def validate_entry(repo, entry, verify=True):
     from aim_stories import validate_story_dependencies
     validate_story_dependencies(entry['stories'], observation=True)
     acts = entry['activities']
-    require(isinstance(acts, list) and 1 <= len(acts) <= 64, 'Bounded activity graph required.')
+    require(isinstance(acts, list) and 1 <= len(acts), 'Bounded activity graph required.')
     nodes = {}
     for a in acts:
         fields(a, ('id', 'title', 'role', 'status', 'dependsOn', 'storyIds', 'reason'))
@@ -104,18 +103,18 @@ def validate_entry(repo, entry, verify=True):
         require(a['role'] in {'po', 'tdo', 'dev', 'reviewer', 'human'}, 'Invalid observed role.')
         require(a['status'] in STATES, 'Invalid observed activity state.')
         for key in ('dependsOn', 'storyIds'):
-            require(isinstance(a[key], list) and len(a[key]) <= 64
+            require(isinstance(a[key], list)
                     and all(isinstance(i, str) for i in a[key])
                     and len(set(a[key])) == len(a[key]), 'Invalid graph links.')
         require(bool(a['storyIds']) and set(a['storyIds']) <= ids, 'Unknown observed Story link.')
-    visited = set()
-    def visit(i, active):
-        require(i in nodes and i not in active, 'Unknown dependency or cyclic observation graph.')
-        if i in visited: return
-        for dep in nodes[i]['dependsOn']: visit(dep, active | {i})
-        visited.add(i)
-    for i in nodes: visit(i, set())
-    require(isinstance(entry['sources'], list) and 1 <= len(entry['sources']) <= 32, 'Bounded source references required.')
+    from graphlib import TopologicalSorter, CycleError
+    require(all(dep in nodes for item in nodes.values() for dep in item['dependsOn']),
+            'Unknown dependency or cyclic observation graph.')
+    try:
+        tuple(TopologicalSorter({key: item['dependsOn'] for key, item in nodes.items()}).static_order())
+    except CycleError as exc:
+        raise ValueError('Unknown dependency or cyclic observation graph.') from exc
+    require(isinstance(entry['sources'], list) and 1 <= len(entry['sources']), 'Bounded source references required.')
     require(len({r['path'] for r in entry['sources'] if isinstance(r, dict) and 'path' in r}) == len(entry['sources']), 'Duplicate observation sources.')
     for ref in entry['sources']: reference(repo, ref, verify)
 
@@ -135,11 +134,11 @@ def _stable_scopes(records):
 def load(repo):
     path = Path(repo) / FILE
     if not path.exists() and not path.is_symlink(): return None, None
-    raw = read_evidence(repo, FILE, LIMIT)
+    raw = read_evidence(repo, FILE, None)
     data = json.loads(raw)
     fields(data, ('observationVersion', 'revision', 'currentId', 'entries'), ('decisions',))
     require(data['observationVersion'] == 1 and type(data['revision']) is int and data['revision'] > 0, 'Invalid observation version/revision.')
-    require(isinstance(data['entries'], list) and 1 <= len(data['entries']) <= HISTORY_LIMIT, 'Bounded observation history required.')
+    require(isinstance(data['entries'], list) and 1 <= len(data['entries']), 'Bounded observation history required.')
     ids = set(); stories = {}; epics = {}
     for record in data['entries']:
         fields(record, ('entry', 'importedAt', 'ledgerSha256'))
@@ -149,7 +148,7 @@ def load(repo):
         require(epics.get(entry['epic']['id'], entry['deliveryId']) == entry['deliveryId'], 'Observed Epic collision.'); epics[entry['epic']['id']] = entry['deliveryId']
         for s in entry['stories']:
             require(stories.get(s['id'], entry['deliveryId']) == entry['deliveryId'], 'Observed Story collision.'); stories[s['id']] = entry['deliveryId']
-    require(len(stories) <= 256 and data['currentId'] in ids, 'Invalid current observation or excessive Stories.')
+    require(data['currentId'] in ids, 'Invalid current observation or excessive Stories.')
     latest = {r['entry']['deliveryId']: r['entry']['id'] for r in data['entries']}
     require(data['currentId'] in latest.values(), 'Current observation must select a latest delivery snapshot.')
     _stable_scopes(data['entries'])
@@ -190,7 +189,6 @@ def import_entry(repo, request, expected_sha256=None):
         from aim_story_links import validate_links
         validate_links(entry['stories'], native, data)
         raw = (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()
-        require(len(raw) <= LIMIT and len(data['entries']) <= HISTORY_LIMIT, 'Observation history limit reached.')
         # Validate the aggregate before writing, without touching the original ledger.
         require(len({r['entry']['id'] for r in data['entries']}) == len(data['entries']), 'Snapshot identity already imported.')
         story_owners = {}; epic_owners = {}
@@ -202,7 +200,6 @@ def import_entry(repo, request, expected_sha256=None):
             eid = item['epic']['id']
             require(epic_owners.get(eid, item['deliveryId']) == item['deliveryId'], 'Observed Epic collision.')
             epic_owners[eid] = item['deliveryId']
-        require(len(story_owners) <= 256, 'Too many observed Stories.')
         validate_entry(repo, entry)  # Detect changed producer evidence before commit.
         require(fingerprint(repo, LEDGER) == request['ledgerSha256'], 'Native ledger changed during import.')
         _write_store(path, raw)
@@ -226,7 +223,7 @@ def digest(value):
 def selected_scope(entry, story_ids):
     """Requirement selection and declared owner; never transient activity/card state."""
     from aim_quality.delivery_policy import normalize_policy, DEFAULT_POLICY
-    require(isinstance(story_ids, list) and 0 < len(story_ids) <= 64
+    require(isinstance(story_ids, list) and 0 < len(story_ids)
             and all(isinstance(i, str) for i in story_ids)
             and len(set(story_ids)) == len(story_ids), 'Select distinct named Stories.')
     stories = {s['id']: s for s in entry['stories']}
@@ -299,14 +296,14 @@ def validate_decision(repo, request, entry, verify=True):
     if 'correctionContextSha256' in request:
         require(isinstance(request['correctionContextSha256'], str) and re.fullmatch('[a-f0-9]{64}', request['correctionContextSha256']), 'Invalid correction decision context.')
     refs = request['evidence']
-    require(isinstance(refs, list) and 1 <= len(refs) <= 32, 'Supply bounded current assessment evidence.')
+    require(isinstance(refs, list) and 1 <= len(refs), 'Supply bounded current assessment evidence.')
     require(len({r['path'] for r in refs}) == len(refs), 'Duplicate decision evidence.')
     for ref in refs: reference(repo, ref, verify)
 
 
 def validate_decisions(repo, data, verify=False):
     records = data.get('decisions', [])
-    require(isinstance(records, list) and len(records) <= 256, 'Decision journal limit reached.')
+    require(isinstance(records, list), 'Decision journal must be a list.')
     snapshots = {r['entry']['id']:r['entry'] for r in data['entries']}
     ids = set()
     for record in records:
@@ -332,7 +329,6 @@ def record_decision(repo, request, expected_sha256=None):
             return dict(storeSha256=before, decisionId=request['id'], alreadyRecorded=True,
                         currentId=data['currentId'], nativeLedgerChanged=False)
         require(before == expected_sha256, 'Stale decision context; reload before recording.')
-        require(len(data.get('decisions', [])) < 256, 'Decision journal limit reached.')
         record = next((r for r in reversed(data['entries']) if r['entry']['deliveryId'] == request['deliveryId']), None)
         require(record is not None, 'Unknown observation delivery.')
         entry = record['entry']
@@ -351,7 +347,6 @@ def record_decision(repo, request, expected_sha256=None):
             requestSha256=digest(request), recordedAt=datetime.now(timezone.utc).isoformat()))
         data['revision'] += 1
         raw = (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()
-        require(len(raw) <= LIMIT, 'Observation store size limit reached.')
         validate_decisions(repo, data)
         validate_decision(repo, request, entry)  # Fresh proof immediately before the single commit.
         validate_entry(repo, entry)

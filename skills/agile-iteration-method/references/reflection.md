@@ -196,3 +196,7 @@ No `.aim/` history is required for a registry view. Active work and dirty trees
 are normal: views/audits never advance the active phase or reinterpret scope.
 Expand only for the named uncertainty, stop when it is answered or cannot be
 verified within the mandate, and leave unrelated safe product work moving.
+
+The shared local SQLite learning registry has no fixed total-database byte, card-count or per-card revision quota.
+Per-card input validation, bounded query responses, safe database paths and
+SQLite integrity remain applicable; database growth grants no task authority.

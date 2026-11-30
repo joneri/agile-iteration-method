@@ -101,7 +101,7 @@ def validate_ownership(delivery, activation, previous=None, *, read_reference=No
             _need(all(record[k] == v for k, v in expected.items()), 'Human handoff mandate does not match this scope and receiving/coordinating sessions.')
             _text(record['originalMessage'], 'Actual human handoff instruction', 8000)
             retained = record.get('retainedDecisions', [])
-            _need(isinstance(retained, list) and len(retained) <= 16,
+            _need(isinstance(retained, list),
                   'Retained owner decisions must be a bounded list.')
             for decision in retained:
                 _text(decision, 'Explicitly retained owner decision', 1000)
@@ -233,12 +233,12 @@ def validate_native_document(document):
     if state is not None:
         _fields(state, ('version', 'campaigns'), ('ownerPriority',), label='Native ledger')
         _need(state['version'] == 1 and type(state['version']) is int, 'Native ledger version must be 1.')
-        _need(isinstance(state['campaigns'], list) and len(state['campaigns']) <= 256, 'Bounded campaigns required.')
+        _need(isinstance(state['campaigns'], list), 'Bounded campaigns required.')
         ids = []
         for c in state['campaigns']:
             _fields(c, ('outcomeId', 'campaign', 'attempts', 'observations', 'decisions'), ('checkpointStart', 'checkpointBudget', 'ownerChoicePending', 'nextActionKey'), 'Stored campaign')
             if 'checkpointBudget' in c:
-                _need(type(c['checkpointBudget']) is int and 1 <= c['checkpointBudget'] <= 128,
+                _need(type(c['checkpointBudget']) is int and 1 <= c['checkpointBudget'],
                       'Invalid bounded checkpoint allowance.')
             _need(c['outcomeId'] in {i['id'] for i in document['intents']}, 'Unknown original campaign Intent.')
             _need(type(c.get('ownerChoicePending', False)) is bool, 'Invalid owner choice pending state.')
@@ -247,8 +247,8 @@ def validate_native_document(document):
             ids.append(c['outcomeId'])
             _need(c['campaign']['outcomeId'] == c['outcomeId'], 'Campaign identity mismatch.')
             assess_campaign(c['campaign'])
-            _need(len(c['attempts']) <= 128 and len(c['observations']) <= 512 and len(c['decisions']) <= 128,
-                  'Native campaign history is full; retain evidence and ask the owner for disposition.')
+            _need(all(isinstance(c[key], list) for key in ('attempts', 'observations', 'decisions')),
+                  'Native campaign history must contain lists.')
             for index, attempt in enumerate(c['attempts'], 1):
                 _fields(attempt, ('number', 'deliveryId', 'activityId', 'attempt', 'session', 'actionKey'), label='Campaign attempt')
                 _need(attempt['number'] == index, 'Campaign attempts must be sequential.')
@@ -290,7 +290,7 @@ def validate_native_document(document):
                 _fields(decision, ('decision', 'actionKey', 'reason', 'contextSha256', 'evidence', 'at'), ('authority', 'priority', 'targetOutcomeId', 'additionalAttempts', 'delegation', 'deliveryId', 'grantReceiptCount'), 'Campaign decision')
                 _need(decision['decision'] in DECISIONS, 'Unknown orchestration decision.')
                 if 'additionalAttempts' in decision:
-                    _need(type(decision['additionalAttempts']) is int and 1 <= decision['additionalAttempts'] <= 128,
+                    _need(type(decision['additionalAttempts']) is int and 1 <= decision['additionalAttempts'],
                           'Invalid recorded additional-attempt allowance.')
                 if 'delegation' in decision:
                     from .delivery_policy import validate_authority_binding
@@ -308,7 +308,7 @@ def validate_native_document(document):
             _fields(activation, ('scopeSha256', 'coordinatorSession', 'dispatchers', 'evidence', 'at'), ('ownership',), label='Activation')
             _need(activation['scopeSha256'] == delivery['scopeSha256'], 'Stale activation scope.')
             history = delivery.get('orchestrationActivationHistory', [])
-            _need(len(history) <= 128, 'Activation history is full.')
+            _need(isinstance(history, list), 'Activation history must be a list.')
             first = history[0] if history else activation
             _need(first['coordinatorSession'] == graph['coordinator']['session'], 'Initial coordinator differs from frozen graph.')
             for prior in history:
@@ -417,7 +417,6 @@ def record_start(document, delivery, request, receipt):
         if node['kind'] != 'review':
             c.pop('nextActionKey', None)
         number = len(c['attempts']) + 1
-        _need(number <= 128, 'Campaign attempt history is full; preserve it for owner disposition.')
         c['attempts'].append(dict(number=number, deliveryId=delivery['id'], activityId=node['id'],
                                   attempt=receipt['attempt'], session=receipt['session'], actionKey=request['actionKey']))
         c['campaign']['observations'].append(dict(outcomeId=outcome, kind='review' if node['kind'] == 'review' else 'activity', session=receipt['session'],
@@ -441,7 +440,7 @@ def change_orchestration(document, delivery, request, *, bind_evidence, bind_sou
         else:
             _need(request['coordinatorSession'] == graph['coordinator']['session'], 'Coordinator differs from frozen scope.')
         dispatchers = copy.deepcopy(request['dispatchers'])
-        _need(isinstance(dispatchers, list) and 1 <= len(dispatchers) <= 8, 'Supply actual coordinator and upstream dispatchers.')
+        _need(isinstance(dispatchers, list) and 1 <= len(dispatchers), 'Supply actual coordinator and upstream dispatchers.')
         for actor in dispatchers:
             _fields(actor, ('session', 'capability', 'evidence'), label='Dispatcher')
             actor['evidence'] = bind_evidence(actor['evidence'])
@@ -566,7 +565,7 @@ def change_orchestration(document, delivery, request, *, bind_evidence, bind_sou
             _need(authority.get('kind') == 'user', 'A scoped actual owner decision is required to change budget or priority.')
         if 'additionalAttempts' in request:
             _need(result['budgetExhausted'] and type(request['additionalAttempts']) is int
-                  and 1 <= request['additionalAttempts'] <= 128, 'Additional attempts require an exhausted bounded checkpoint.')
+                  and 1 <= request['additionalAttempts'], 'Additional attempts require an exhausted bounded checkpoint.')
             decision['additionalAttempts'] = request['additionalAttempts']
             decision['grantReceiptCount'] = len(delivery.get('activityReceipts', []))
             decision['deliveryId'] = delivery['id']

@@ -66,9 +66,9 @@ def _path(value) -> str:
     return path
 
 
-def _list(value, label: str, minimum: int, maximum: int = 256) -> list:
-    if not isinstance(value, list) or not minimum <= len(value) <= maximum:
-        raise ValueError(f"{label} must contain {minimum} to {maximum} entries")
+def _list(value, label: str, minimum: int) -> list:
+    if not isinstance(value, list) or len(value) < minimum:
+        raise ValueError(f"{label} must contain at least {minimum} entries")
     return value
 
 
@@ -143,7 +143,7 @@ def check_review(root: Path, document: dict, changed_paths: list[str], *,
             raise ValueError("source paths must be unique")
         sources[path] = digest
     implementers = [_identity(value, "implementer")
-                    for value in _list(document.get("implementers"), "implementers", 1, 32)]
+                    for value in _list(document.get("implementers"), "implementers", 1)]
     for field in ("id", "session"):
         if len({value[field] for value in implementers}) != len(implementers):
             raise ValueError(f"implementer {field} values must be unique")

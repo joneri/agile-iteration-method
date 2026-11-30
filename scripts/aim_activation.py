@@ -10,12 +10,11 @@ from pathlib import Path
 from pathlib import PurePosixPath
 from typing import Any, Iterable
 
-from aim_backlog import MAX_BACKLOG_BYTES
 from aim_portfolio import activation_decision, load_portfolio_control
 
 
 BACKLOG_FILE = "portfolio-backlog.json"
-MAX_CATALOG_BYTES = 1_000_000
+MAX_CATALOG_BYTES = None  # Accumulated catalog has no project-size quota.
 MAX_STATE_BYTES = 1_000_000
 CANDIDATE_PATTERN = re.compile(r"INC-[A-Z0-9-]+")
 EPIC_PATTERN = re.compile(r"EPIC-[A-Z0-9-]+")
@@ -73,12 +72,12 @@ def _inside_aim(repo_root: Path) -> tuple[Path, Path]:
     return root, resolved
 
 
-def _read_bytes(path: Path, *, maximum: int, label: str) -> bytes:
+def _read_bytes(path: Path, *, maximum: int | None, label: str) -> bytes:
     if path.is_symlink():
         raise ActivationPreflightError(f"{label} must not be a symbolic link.")
     if not path.is_file():
         raise ActivationPreflightError(f"Missing {label}.")
-    if path.stat().st_size > maximum:
+    if maximum is not None and path.stat().st_size > maximum:
         raise ActivationPreflightError(f"{label} is larger than {maximum} bytes.")
     return path.read_bytes()
 
@@ -287,8 +286,6 @@ def _read_backlog(aim_root: Path) -> tuple[dict[str, Any], bytes]:
         raise ActivationPreflightError(f"{BACKLOG_FILE} must not be a symbolic link.")
     if not path.is_file():
         raise ActivationPreflightError(f"Missing {BACKLOG_FILE}.")
-    if path.stat().st_size > MAX_BACKLOG_BYTES:
-        raise ActivationPreflightError(f"{BACKLOG_FILE} is larger than {MAX_BACKLOG_BYTES} bytes.")
     payload = path.read_bytes()
     try:
         value = json.loads(payload)

@@ -41,7 +41,7 @@
           "type": "string"
         },
         "attempt": {
-          "description": "Sequential attempts 1\u20138 per activity; enforced by helper.",
+          "description": "Sequential positive attempt number; actual resource allowances remain binding.",
           "type": "integer"
         },
         "coordinatorSession": {
@@ -54,7 +54,6 @@
           "items": {
             "$ref": "#/$defs/activityDependency"
           },
-          "maxItems": 32,
           "minItems": 0,
           "type": "array"
         },
@@ -66,7 +65,6 @@
           "items": {
             "$ref": "#/$defs/evidence"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -77,7 +75,6 @@
           "items": {
             "$ref": "#/$defs/modelObservation"
           },
-          "maxItems": 64,
           "minItems": 0,
           "type": "array"
         },
@@ -174,7 +171,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 128,
           "minItems": 1,
           "type": "array"
         },
@@ -276,7 +272,6 @@
           "items": {
             "$ref": "#/$defs/evidence"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -329,7 +324,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -409,7 +403,6 @@
             "pattern": "^QC-[A-Z0-9]+(?:-[A-Z0-9]+)*$",
             "type": "string"
           },
-          "maxItems": 32,
           "minItems": 1,
           "type": "array"
         },
@@ -451,7 +444,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 256,
           "minItems": 1,
           "type": "array"
         },
@@ -459,7 +451,6 @@
           "items": {
             "$ref": "#/$defs/evidence"
           },
-          "maxItems": 32,
           "minItems": 1,
           "type": "array"
         },
@@ -510,7 +501,6 @@
           "items": {
             "$ref": "#/$defs/evidence"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -547,7 +537,6 @@
           "items": {
             "$ref": "#/$defs/activityReceipt"
           },
-          "maxItems": 256,
           "minItems": 0,
           "type": "array"
         },
@@ -562,7 +551,6 @@
           "items": {
             "$ref": "#/$defs/bindingRelocation"
           },
-          "maxItems": 128,
           "type": "array"
         },
         "blockedFrom": {
@@ -580,7 +568,6 @@
           "items": {
             "$ref": "#/$defs/coreVerification"
           },
-          "maxItems": 256,
           "minItems": 0,
           "type": "array"
         },
@@ -598,7 +585,6 @@
           "items": {
             "$ref": "#/$defs/criterionEvidence"
           },
-          "maxItems": 16384,
           "minItems": 1,
           "type": "array"
         },
@@ -612,7 +598,6 @@
           "items": {
             "$ref": "#/$defs/epicSnapshot"
           },
-          "maxItems": 256,
           "minItems": 1,
           "type": "array"
         },
@@ -634,7 +619,6 @@
           "items": {
             "$ref": "#/$defs/intent"
           },
-          "maxItems": 256,
           "minItems": 1,
           "type": "array"
         },
@@ -643,7 +627,6 @@
             "description": "Append-only original-pool budget context and actual scoped owner decision. Validated by the runtime.",
             "type": "object"
           },
-          "maxItems": 128,
           "type": "array"
         },
         "orchestrationActivation": {
@@ -654,14 +637,12 @@
           "items": {
             "type": "object"
           },
-          "maxItems": 128,
           "type": "array"
         },
         "planEvidence": {
           "items": {
             "$ref": "#/$defs/evidence"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -685,7 +666,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 256,
           "minItems": 1,
           "type": "array"
         },
@@ -693,7 +673,6 @@
           "items": {
             "$ref": "#/$defs/qualityGoal"
           },
-          "maxItems": 32,
           "minItems": 0,
           "type": "array"
         },
@@ -701,7 +680,6 @@
           "items": {
             "$ref": "#/$defs/evidence"
           },
-          "maxItems": 32,
           "minItems": 0,
           "type": "array"
         },
@@ -718,7 +696,6 @@
           "items": {
             "$ref": "#/$defs/evidence"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -750,7 +727,6 @@
                 "items": {
                   "$ref": "#/$defs/criterionEvidence"
                 },
-                "maxItems": 16384,
                 "minItems": 1,
                 "type": "array"
               },
@@ -782,7 +758,6 @@
                   ],
                   "type": "object"
                 },
-                "maxItems": 256,
                 "minItems": 1,
                 "type": "array"
               },
@@ -790,7 +765,6 @@
                 "items": {
                   "$ref": "#/$defs/evidence"
                 },
-                "maxItems": 32,
                 "minItems": 0,
                 "type": "array"
               },
@@ -804,7 +778,6 @@
                 "items": {
                   "$ref": "#/$defs/evidence"
                 },
-                "maxItems": 64,
                 "minItems": 1,
                 "type": "array"
               },
@@ -812,7 +785,6 @@
                 "items": {
                   "$ref": "#/$defs/evidence"
                 },
-                "maxItems": 64,
                 "minItems": 1,
                 "type": "array"
               }
@@ -824,7 +796,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 256,
           "minItems": 0,
           "type": "array"
         },
@@ -848,7 +819,6 @@
           "items": {
             "$ref": "#/$defs/storySnapshot"
           },
-          "maxItems": 256,
           "minItems": 1,
           "type": "array"
         },
@@ -862,7 +832,6 @@
           "items": {
             "$ref": "#/$defs/evidence"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         }
@@ -924,14 +893,12 @@
               "items": {
                 "type": "string"
               },
-              "maxItems": 256,
               "type": "array"
             },
             "ownerPriorityBefore": {
               "items": {
                 "type": "string"
               },
-              "maxItems": 256,
               "type": "array"
             },
             "reason": {
@@ -1058,7 +1025,6 @@
           "items": {
             "$ref": "#/$defs/criterion"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -1078,7 +1044,6 @@
               "items": {
                 "$ref": "#/$defs/epicCriterionEvidence"
               },
-              "maxItems": 64,
               "minItems": 1,
               "type": "array"
             }
@@ -1107,14 +1072,12 @@
             "pattern": "\\S",
             "type": "string"
           },
-          "maxItems": 64,
           "type": "array"
         },
         "originalAcceptanceCriteria": {
           "items": {
             "$ref": "#/$defs/criterion"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -1173,7 +1136,6 @@
           "items": {
             "$ref": "#/$defs/evidence"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         }
@@ -1191,7 +1153,6 @@
           "items": {
             "$ref": "#/$defs/criterion"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -1212,7 +1173,6 @@
             "pattern": "\\S",
             "type": "string"
           },
-          "maxItems": 64,
           "type": "array"
         },
         "outcome": {
@@ -1279,7 +1239,6 @@
             "pattern": "\\S",
             "type": "string"
           },
-          "maxItems": 32,
           "minItems": 0,
           "type": "array"
         },
@@ -1303,7 +1262,6 @@
             "pattern": "\\S",
             "type": "string"
           },
-          "maxItems": 128,
           "minItems": 1,
           "type": "array"
         },
@@ -1322,7 +1280,6 @@
             "pattern": "\\S",
             "type": "string"
           },
-          "maxItems": 16,
           "minItems": 0,
           "type": "array"
         },
@@ -1333,7 +1290,6 @@
             "pattern": "\\S",
             "type": "string"
           },
-          "maxItems": 256,
           "minItems": 1,
           "type": "array"
         },
@@ -1362,7 +1318,6 @@
           "items": {
             "$ref": "#/$defs/executionActivity"
           },
-          "maxItems": 32,
           "minItems": 1,
           "type": "array"
         },
@@ -1370,7 +1325,7 @@
           "type": "boolean"
         },
         "maxWorkers": {
-          "description": "1\u20138; enforced by delegation validator.",
+          "description": "Positive worker allowance; enforced by delegation validator and actual host authority.",
           "type": "integer"
         },
         "modelPool": {
@@ -1523,7 +1478,6 @@
               "$ref": "#/$defs/modelCost"
             },
             "maxStarts": {
-              "maximum": 256,
               "minimum": 0,
               "type": "integer"
             }
@@ -1563,7 +1517,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 32,
           "minItems": 1,
           "type": "array"
         },
@@ -1589,7 +1542,6 @@
           "type": "string"
         },
         "budgetRevision": {
-          "maximum": 128,
           "minimum": 1,
           "type": "integer"
         },
@@ -1714,7 +1666,6 @@
             "pattern": "\\S",
             "type": "string"
           },
-          "maxItems": 16384,
           "minItems": 0,
           "type": "array"
         },
@@ -1735,7 +1686,6 @@
             "pattern": "\\S",
             "type": "string"
           },
-          "maxItems": 32,
           "minItems": 0,
           "type": "array"
         },
@@ -1762,7 +1712,6 @@
             "$ref": "#/$defs/rawObservationField"
           },
           "description": "Optional frozen extraction from fingerprinted raw JSON; covers exactly expected keys, enforced by helper.",
-          "maxProperties": 32,
           "minProperties": 1,
           "type": "object"
         },
@@ -1898,7 +1847,6 @@
           "items": {
             "$ref": "#/$defs/qualityCheck"
           },
-          "maxItems": 32,
           "minItems": 1,
           "type": "array"
         },
@@ -1943,7 +1891,6 @@
           "items": {
             "$ref": "#/$defs/sharedQualityRequirement"
           },
-          "maxItems": 16,
           "minItems": 1,
           "type": "array"
         }
@@ -1984,7 +1931,6 @@
             "pattern": "\\S",
             "type": "string"
           },
-          "maxItems": 32,
           "minItems": 1,
           "type": "array"
         },
@@ -2015,7 +1961,6 @@
           "items": {
             "$ref": "#/$defs/criterion"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -2034,7 +1979,6 @@
                   "maxLength": 100,
                   "type": "string"
                 },
-                "maxItems": 64,
                 "minItems": 1,
                 "type": "array"
               },
@@ -2059,7 +2003,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 32,
           "type": "array"
         },
         "dependsOn": {
@@ -2067,7 +2010,6 @@
             "maxLength": 100,
             "type": "string"
           },
-          "maxItems": 64,
           "type": "array"
         },
         "epicId": {
@@ -2090,7 +2032,6 @@
           "items": {
             "$ref": "#/$defs/criterion"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -2133,7 +2074,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 32,
           "type": "array"
         },
         "priority": {
@@ -2182,7 +2122,6 @@
           "items": {
             "$ref": "#/$defs/criterion"
           },
-          "maxItems": 64,
           "minItems": 1,
           "type": "array"
         },
@@ -2201,7 +2140,6 @@
                   "maxLength": 100,
                   "type": "string"
                 },
-                "maxItems": 64,
                 "minItems": 1,
                 "type": "array"
               },
@@ -2226,7 +2164,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 32,
           "type": "array"
         },
         "dependsOn": {
@@ -2234,7 +2171,6 @@
             "maxLength": 100,
             "type": "string"
           },
-          "maxItems": 64,
           "type": "array"
         },
         "epicId": {
@@ -2292,7 +2228,6 @@
             ],
             "type": "object"
           },
-          "maxItems": 32,
           "type": "array"
         },
         "revision": {
@@ -2327,7 +2262,6 @@
       "items": {
         "$ref": "#/$defs/delivery"
       },
-      "maxItems": 256,
       "minItems": 0,
       "type": "array"
     },
@@ -2335,7 +2269,6 @@
       "items": {
         "$ref": "#/$defs/epic"
       },
-      "maxItems": 256,
       "minItems": 0,
       "type": "array"
     },
@@ -2343,7 +2276,6 @@
       "items": {
         "$ref": "#/$defs/intent"
       },
-      "maxItems": 256,
       "minItems": 0,
       "type": "array"
     },
@@ -2359,7 +2291,6 @@
       "items": {
         "type": "object"
       },
-      "maxItems": 256,
       "type": "array"
     },
     "revision": {
@@ -2369,7 +2300,6 @@
       "items": {
         "$ref": "#/$defs/story"
       },
-      "maxItems": 256,
       "minItems": 0,
       "type": "array"
     },

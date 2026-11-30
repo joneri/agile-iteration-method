@@ -24,7 +24,6 @@
     "snapshot": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 256,
       "items": {
         "type": "object",
         "required": ["candidateId", "epicId", "epicTitle", "title", "priority", "createdAt"],
@@ -42,12 +41,10 @@
     "activeCandidateId": {"type": "string", "pattern": "^INC-[A-Z0-9-]+$", "maxLength": 80},
     "completedCandidateIds": {
       "type": "array",
-      "maxItems": 256,
       "items": {"type": "string", "pattern": "^INC-[A-Z0-9-]+$", "maxLength": 80}
     },
     "skippedCandidateIds": {
       "type": "array",
-      "maxItems": 256,
       "items": {"type": "string", "pattern": "^INC-[A-Z0-9-]+$", "maxLength": 80}
     },
     "checkpoint": {

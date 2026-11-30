@@ -34,7 +34,7 @@ CONTEXT_FIELDS = ('id', 'storyIds', 'originalPlan', 'reviewEvidence', 'packageEv
 
 def _selection(document, ids):
     s = _api()
-    s.require(isinstance(ids, list) and 1 <= len(ids) <= 256, 'Select 1–256 original Native Stories.')
+    s.require(isinstance(ids, list) and 1 <= len(ids), 'Select one or more original Native Stories.')
     s.unique(ids, 'reconciliation Stories')
     stories = [s._by_id(document, 'stories', sid) for sid in ids]
     # Never steal an existing delivery, including an unapproved or cancelled plan.
@@ -58,7 +58,7 @@ def build_context(repo, document, request, cache):
     s.identity(request['id'], 'REC')
     scope = _selection(document, request['storyIds'])
     s.text(request['deviation'], 'Missing original activation and execution deviation', 4000)
-    s.require(isinstance(request['limitations'], list) and 1 <= len(request['limitations']) <= 32,
+    s.require(isinstance(request['limitations'], list) and 1 <= len(request['limitations']),
               'Retain explicit evidence limitations.')
     for limitation in request['limitations']:
         s.text(limitation, 'Reconciliation limitation', 4000)
@@ -91,7 +91,7 @@ def build_context(repo, document, request, cache):
     sources = s._source_bindings(repo, request['sourcePaths'], cache=cache)
     # Validate declared implementer identities using the same independent review
     # contract later; preserve them inside the digest now.
-    s.require(isinstance(request['implementers'], list) and 1 <= len(request['implementers']) <= 32,
+    s.require(isinstance(request['implementers'], list) and 1 <= len(request['implementers']),
               'Identify the actual implementers.')
     for actor in request['implementers']:
         s.fields(actor, ('id', 'session'))
@@ -106,7 +106,7 @@ def validate_records(document):
     """Pure journal validation and association, without fresh product reads."""
     s = _api()
     records = document.get('reconciliations', [])
-    s.require(isinstance(records, list) and len(records) <= 256, 'Invalid reconciliation journal.')
+    s.require(isinstance(records, list), 'Invalid reconciliation journal.')
     s.unique([r.get('id') for r in records], 'reconciliation IDs')
     owned = {}
     for record in records:

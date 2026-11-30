@@ -232,9 +232,9 @@ class AimBacklogTests(unittest.TestCase):
                 self.assertTrue(validate_schema(backlog, schema))
                 self.assertTrue(validate_backlog(backlog))
 
-    def test_writer_ui_and_activation_share_backlog_size_limit(self) -> None:
+    def test_writer_ui_and_activation_retain_more_than_256_candidates_and_former_store_size(self) -> None:
         items = []
-        for index in range(128):
+        for index in range(257):
             sources = []
             for source_index in range(8):
                 sources.append({
@@ -255,15 +255,15 @@ class AimBacklogTests(unittest.TestCase):
             merge_backlog(repo, imported, NOW)
             path = repo / ".aim/portfolio-backlog.json"
             self.assertGreater(path.stat().st_size, 1_000_000)
-            self.assertLessEqual(path.stat().st_size, MAX_BACKLOG_BYTES)
+            self.assertGreater(path.stat().st_size, MAX_BACKLOG_BYTES)
             board = build_board(repo)
             activation_backlog, raw = _read_backlog(repo / ".aim")
             self.assertEqual(len(raw), path.stat().st_size)
-            self.assertEqual(len(activation_backlog["items"]), 128)
+            self.assertEqual(len(activation_backlog["items"]), 257)
             self.assertEqual(
                 sum(len(epic["planning"]["candidates"]) for epic in board["epics"]
                     if epic["lifecycle"] == "planned"),
-                128,
+                257,
             )
 
     def test_planned_board_exposes_source_identity_without_activation(self) -> None:

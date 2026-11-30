@@ -25,7 +25,6 @@ PHASES = ("planning", "implementation", "review", "diagnosis")
 MAX_QUERY = 2000
 MAX_RECORD_BYTES = 32_000
 MAX_OUTPUT_BYTES = 64_000
-MAX_DB_BYTES = 128 * 1024 * 1024
 TEXT_LIMITS = {"title": 160, "context": 800, "problem": 800, "action": 1200, "check": 800}
 LIST_LIMITS = {"topics": 8, "terms": 12, "phases": 4, "technologies": 8}
 
@@ -116,8 +115,6 @@ def _path(value):
     for suffix in ("-wal", "-shm", "-journal"):
         sidecar = Path(str(path) + suffix)
         _require(not sidecar.is_symlink() and (not sidecar.exists() or sidecar.is_file()), "Unsafe SQLite sidecar.")
-    if path.exists():
-        _require(path.stat().st_size <= MAX_DB_BYTES, "Registry exceeds its size limit.")
     return path
 
 
@@ -210,8 +207,8 @@ def _proof(repo, reference):
     verification = "fingerprinted-source"
     if isinstance(record, dict) and any(key in record for key in ("reviewMode", "reviewer", "implementers", "sources")):
         sources = record.get("sources")
-        _require(isinstance(sources, list) and 1 <= len(sources) <= 256,
-                 "Structured review requires one to 256 source bindings.")
+        _require(isinstance(sources, list) and bool(sources),
+                 "Structured review requires source bindings.")
         declared_paths = [source.get("path") if isinstance(source, dict) else None for source in sources]
         # Check the declared source set; this does not establish that every
         # changed file was declared or that reviewer identity is authenticated.
@@ -290,10 +287,8 @@ def share(path, repo, lesson, evidence_ref, *, lesson_id=None, expected_revision
             if same:
                 return {"changed": False, "record": previous}
             _require(expected_revision == previous["revision"], "Lesson changed or requires an explicit expected revision.")
-            _require(previous["revision"] < 1000, "Lesson history reached its bounded revision limit.")
         else:
             _require(expected_revision is None, "Cannot update a missing lesson revision.")
-            _require(connection.execute("SELECT count(*) FROM lessons").fetchone()[0] < 10000, "Registry lesson limit reached.")
         timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         record = {**normalized, "id": identifier, "revision": previous["revision"] + 1 if previous else 1,
                   "state": "active", "createdAt": previous["createdAt"] if previous else timestamp,
@@ -318,7 +313,6 @@ def withdraw(path, repo, lesson_id, expected_revision, reason, evidence_ref):
                 and previous["sourceVerification"] == verification):
             return {"changed": False, "record": previous}
         _require(previous["revision"] == expected_revision, "Lesson changed; stale withdrawal revision.")
-        _require(previous["revision"] < 1000, "Lesson history reached its bounded revision limit.")
         record = {**previous, "revision": previous["revision"] + 1, "state": "withdrawn",
                   "updatedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                   "withdrawalReason": reason, "evidenceSha256": evidence, "originSha256": origin,
@@ -340,7 +334,7 @@ def triage(record, limit=3):
              "Triage record must be a bounded object.")
     _require(type(limit) is int and 1 <= limit <= 100, "Triage limit must be 1–100.")
     rows = record.get('reviewedLessons', record.get('lessonAssessments'))
-    _require(isinstance(rows, list) and len(rows) <= 10000, "Triage requires bounded recorded lessons.")
+    _require(isinstance(rows, list), "Triage requires recorded lessons.")
     known = {'existing_correction_no_new_failure', 'historical_case_covered_by_existing_correction',
              'caught_before_readiness', 'related_to_existing_open_issue', 'method_cause_unknown',
              'method_cause_excluded', 'confirmed_method_defect', 'missing_method_control',
@@ -369,7 +363,7 @@ def triage(record, limit=3):
         if state == 'caught_before_readiness':
             refs = assessment.get('evidence', row.get('evidence', []))
             historical_refs = record.get('existingProofReferences', [])
-            _require(isinstance(historical_refs, list) and len(historical_refs) <= 10000,
+            _require(isinstance(historical_refs, list),
                      'Invalid retained proof references.')
             if not trace(refs):
                 refs = [r for r in historical_refs if isinstance(r, dict)
@@ -395,7 +389,7 @@ def triage(record, limit=3):
             item['methodCause']['missingEvidence'] = missing
         lessons.append(item); counts[state] = counts.get(state, 0) + 1
     queue = record.get('queue', [])
-    _require(isinstance(queue, list) and len(queue) <= 1024, 'Invalid method repair queue.')
+    _require(isinstance(queue, list), 'Invalid method repair queue.')
     opened, queue_ids = [], set()
     for issue in queue:
         _require(isinstance(issue, dict), 'Invalid method queue item.')
@@ -411,7 +405,7 @@ def triage(record, limit=3):
     metadata = record.get('observedLessonMetadata', {})
     _require(isinstance(metadata, dict), 'Invalid lesson metadata snapshot.')
     cards = metadata.get('cards', [])
-    _require(isinstance(cards, list) and len(cards) <= 10000, 'Invalid lesson metadata cards.')
+    _require(isinstance(cards, list), 'Invalid lesson metadata cards.')
     _require(all(isinstance(c, dict) for c in cards), 'Invalid metadata card.')
     metadata_ids = [_identifier(c.get('id')) for c in cards]
     _require(len(metadata_ids) == len(set(metadata_ids)), 'Duplicate metadata card identity.')

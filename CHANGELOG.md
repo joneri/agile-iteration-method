@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-11-30 - AIM release v4.8.18
+
+Let projects keep growing without arbitrary lifetime limits.
+
+- Remove the 256-Story limit and related count ceilings for requirements,
+  deliveries, history, evidence and review records. Keep original identities,
+  requirements, decisions and actual acceptance intact.
+- Remove accumulated-store quotas that can block valid continuation. Retain
+  terminal Codex dispatch receipts instead of discarding them after 128 entries.
+- Remove arbitrary count and revision ceilings from the shared learning registry
+  and the older portfolio catalog and snapshot paths.
+- Accept valid resource amounts beyond former representation ceilings while
+  preserving the exact owner-approved allowance, monetary caps, cumulative
+  spending and host capacity. Upgrading grants no additional resources.
+- Use topological traversal for deep dependency chains, retaining cycle and
+  unknown-dependency checks. Synchronize normal readers, writers, schemas,
+  independent review and the complete portable skill package.
+- Preserve safe paths, atomic writes, stale-source/revision rejection and limits
+  for individual requests, evidence, transport messages and compact outputs.
+
+Compatibility: no project migration or history deletion is needed. Upgrade
+consuming helpers consistently before growing data beyond older versions' limits.
+There is no claim of unlimited hardware capacity or a new Enigma benchmark.
+This patch does not change startup resource-frame approval behavior.
+
 ## 2026-11-29 - AIM release v4.8.17
 
 Correct implementation work before Review and give genuinely new requests their

@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.17",
-  "reviewedOn": "2026-11-29",
+  "productVersion": "4.8.18",
+  "reviewedOn": "2026-11-30",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "1c2932234a4601979d4902fe4f9b8c089538ff2dbe2a5ad4f1bf304d9a43b855"
+      "sha256": "8a72d0c1cf57a91f94f0304fb1ce38455c4c55608327761243cdfa36afca66d5"
     },
     {
       "path": "school.html",
-      "sha256": "7b846d6413a506d9925e9c29db9cd6f8da23e573b970985bf88508456efe15d0"
+      "sha256": "588e36e9c45679108738a82570a385ee323d935ea419afe9b3f746a5dd0aadd7"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "3bdea89896d524c66d59f59041affcecabcdc43e906834d6af8c6d68556a8ca4"
+      "sha256": "716d092225d87363632b6d864215f1eeb045eb394d4e5c1ef41c7765d77ddec1"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -23,11 +23,11 @@
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "d3b55d5f88d8d8f91cf9baf442490974c87efd0bdb56133f483cd186174ab649"
+      "sha256": "7392d8656cb8c1b88858c5b094065052d683938794bf1d2c290dea7bc600bf23"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "170354bcc804f8988c082b5321150297cf420ac9cc1799b548ce0b69b70cfc2b"
+      "sha256": "72bfacc91f3763573c689d82da21a1256cfc2fde3c2d0bfd1c070cde56a85e59"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
@@ -53,7 +53,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "Existing installation/start prompts and two preparation routes keep their semantics. Regenerate the complete portable skill from reviewed sources; the patch needs no active-project migration or restart. Reuse prior installation interaction proof and run required distribution checks. Upgrading itself renews neither scope nor resources. The unpublished 4.8.15 candidate exceeded the existing entry-size ceiling. Shorten routing prose while retaining detailed reference obligations and the unchanged limit; preserve the failed tag."
+      "summary": "Existing installation/start prompts and two preparation routes keep their semantics. Regenerate the complete portable skill from reviewed sources; the patch needs no active-project migration or restart. Reuse prior installation interaction proof and run required distribution checks. Upgrading itself renews neither scope nor resources. The unpublished 4.8.15 candidate exceeded the existing entry-size ceiling. Shorten routing prose while retaining detailed reference obligations and the unchanged limit; preserve the failed tag. The source correction removes arbitrary retained-project count/store quotas without migration; consuming helpers must be upgraded consistently before grown data can be read by older versions. Release4.8.18 installs the accepted no-quota correction through the same complete skill and adaptive paths; individual input and actual resource boundaries remain."
     },
     "deliveryModes": {
       "conclusion": "updated",
@@ -69,15 +69,15 @@
     },
     "resourceUse": {
       "conclusion": "updated",
-      "summary": "The existing start-extension contract and public teaching remain applicable. New source routing distinguishes original-scope correction from a genuinely new user request with its own normal finite plan frame. Old campaigns/receipts/unknown costs stay historical, new outcome approval is required, and outer resource limits cannot reset. Pool starts count selected children; Native checkpoint budgets count product work, including reads/diagnosis. Coordinator and other actual host usage remain in the standing mandate. No cost, speed or general prevention gain is measured. The current School paragraph makes these distinct routes visible without another form or approval ceremony."
+      "summary": "The existing start-extension contract and public teaching remain applicable. New source routing distinguishes original-scope correction from a genuinely new user request with its own normal finite plan frame. Old campaigns/receipts/unknown costs stay historical, new outcome approval is required, and outer resource limits cannot reset. Pool starts count selected children; Native checkpoint budgets count product work, including reads/diagnosis. Coordinator and other actual host usage remain in the standing mandate. No cost, speed or general prevention gain is measured. The current School paragraph makes these distinct routes visible without another form or approval ceremony. Semantic storage and numeric encoding ceilings are removed. Exact approved attempts, costs, delegated cumulative allowance and actual host capacity remain binding; growth does not grant resources or claim new performance."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The source correction has actual owner acceptance and seven independently reviewed criteria. Installed pre-review deadlock evidence, five rework, 29 pool, 32 Story and 34 delivery-quality controls plus packaged CLI proof are reused. Pending human checks and earlier failed results remain historical; new core verification is required before Review. Every retained running receipt blocks restart. School describes this behavior and final owner acceptance. Required release gates remain applicable; no new product campaign or measured general gain."
+      "summary": "The source correction has actual owner acceptance and seven independently reviewed criteria. Installed pre-review deadlock evidence, five rework, 29 pool, 32 Story and 34 delivery-quality controls plus packaged CLI proof are reused. Pending human checks and earlier failed results remain historical; new core verification is required before Review. Every retained running receipt blocks restart. School describes this behavior and final owner acceptance. Required release gates remain applicable; no new product campaign or measured general gain. Capacity regression expectations retain original Story identities, pending requirements and acceptance; independent deep-DAG counterevidence is corrected with iterative traversal. Public pages and historical scores are unchanged."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Homepage retains the dated 18 October 2026 AIM assessment (96.5/100), 30 September baseline (49.8), differing conditions, unfinished Native delivery and absence of a fresh paired or general quality/cost claim. AIM 4.8.17 inherits no new Enigma score. Dated 4.7.5 screenshots remain historical. School keeps its optional model setup as a suggestion, then explains exact approved pairs, task/risk/budget judgment and separate review. The revised conversation proposes a pool before approval, then distinguishes requested settings from reported/unknown settings. Actual host/account controls remain binding; a prompt cannot create capability. Three short native probes establish explicit requests and returned responses only; unavailable telemetry and relative model performance are not inferred."
+      "summary": "Homepage retains the dated 18 October 2026 AIM assessment (96.5/100), 30 September baseline (49.8), differing conditions, unfinished Native delivery and absence of a fresh paired or general quality/cost claim. AIM 4.8.18 inherits no new Enigma score. Dated 4.7.5 screenshots remain historical. School keeps its optional model setup as a suggestion, then explains exact approved pairs, task/risk/budget judgment and separate review. The revised conversation proposes a pool before approval, then distinguishes requested settings from reported/unknown settings. Actual host/account controls remain binding; a prompt cannot create capability. Three short native probes establish explicit requests and returned responses only; unavailable telemetry and relative model performance are not inferred."
     }
   }
 }

@@ -373,18 +373,23 @@ class AimUiTests(unittest.TestCase):
         }
         self.assertEqual(validate(large_history, schema), [])
 
-    def test_portfolio_catalog_payload_and_symlink_remain_fail_closed(self) -> None:
+    def test_portfolio_catalog_growth_and_invalid_json_or_symlink_boundaries(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             repo = self._repo(Path(temporary))
             catalog = repo / ".aim/ui-portfolio.json"
+            catalog.write_text(json.dumps({"portfolioVersion": "1.0", "workspaces": [{"path": "."}]})
+                               + " " * 1_000_001, encoding="utf-8")
+            grown = build_board(repo)
+            self.assertEqual(grown["health"], "healthy")
+            self.assertEqual(len(grown["epics"]), 1)
+            self.assertFalse(grown["epics"][0].get("observationOnly", False))
             catalog.write_text(" " * 1_000_001, encoding="utf-8")
-
             oversized = build_board(repo)
 
             self.assertEqual(len(oversized["epics"]), 1)
             self.assertTrue(oversized["epics"][0]["observationOnly"])
             self.assertTrue(
-                any("larger than 1000000 bytes" in item for item in oversized["warnings"])
+                any("JSON" in item for item in oversized["warnings"])
             )
 
         with tempfile.TemporaryDirectory() as temporary:

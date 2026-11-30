@@ -11,7 +11,6 @@ from typing import Any, Iterable
 CONTROL_FILE = "portfolio-control.json"
 CONTROL_VERSION = "1.0"
 MAX_CONTROL_BYTES = 16_384
-MAX_ACTIVE_EPICS = 16
 ALLOWED_FIELDS = {
     "controlVersion",
     "maxActiveEpics",
@@ -57,10 +56,10 @@ def validate_control_document(value: Any) -> list[str]:
     if (
         not isinstance(maximum, int)
         or isinstance(maximum, bool)
-        or not 1 <= maximum <= MAX_ACTIVE_EPICS
+        or maximum < 1
     ):
         issues.append(
-            f"{CONTROL_FILE} maxActiveEpics must be an integer from 1 to {MAX_ACTIVE_EPICS}."
+            f"{CONTROL_FILE} maxActiveEpics must be a positive integer."
         )
     focused = value.get("focusedEpicId")
     if focused is not None and (

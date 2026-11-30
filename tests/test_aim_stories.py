@@ -172,15 +172,28 @@ class StoryDeliveryTests(unittest.TestCase):
         self.assertTrue(board["valid"], board["issues"])
         self.assertEqual(board["storeSha256"], token)
 
-    def test_native_store_and_cli_request_keep_separate_byte_limits(self):
+    def test_native_import_grows_past_256_and_keeps_original_requirements(self):
+        before = copy.deepcopy(self.document)
+        incoming = [{**copy.deepcopy(self.request['stories'][2]),
+                     'id': f'US-GROW-{i}', 'title': f'Requirement {i}'} for i in range(1100)]
+        for i, story in enumerate(incoming[:-1]):
+            story['dependsOn'] = [incoming[i + 1]['id']]
+        self.mutate('import', {'stories': incoming})
+        self.assertEqual(len(self.document['stories']), len(before['stories']) + 1100)
+        self.assertEqual(self.document['stories'][:len(before['stories'])], before['stories'])
+        self.assertEqual(load(self.repo)[0], self.document)
+        self.plan()
+        self.assertEqual(len(self.document['deliveries'][0]['stories']), 2)
+        self.unchanged_failure('refine', {'stories': [{**incoming[0], 'epicId': 'EPIC-UNKNOWN'}]}, 'unknown Epic')
+
+    def test_native_store_has_no_lifetime_byte_quota_but_cli_request_stays_bounded(self):
         path = self.repo / FILE
         original = path.read_bytes()
         path.write_bytes(original.ljust(10_000_000, b" "))
         self.assertEqual(load(self.repo)[0], self.document)
         oversized = original.ljust(10_000_001, b" ")
         path.write_bytes(oversized)
-        with self.assertRaisesRegex(StoryError, "Cannot read product backlog"):
-            load(self.repo)
+        self.assertEqual(load(self.repo)[0], self.document)
         path.write_bytes(original)
         result = subprocess.run([
             sys.executable, str(ROOT / "scripts/aim_stories.py"), "--repo", str(self.repo),

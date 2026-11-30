@@ -113,7 +113,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "4.8.17",
+  "productVersion": "4.8.18",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -131,12 +131,12 @@
     {
       "output": "references/native-orchestration.md",
       "source": "docs/workflow/native-orchestration.md",
-      "sourceSha256": "170354bcc804f8988c082b5321150297cf420ac9cc1799b548ce0b69b70cfc2b"
+      "sourceSha256": "72bfacc91f3763573c689d82da21a1256cfc2fde3c2d0bfd1c070cde56a85e59"
     },
     {
       "output": "references/model-pools.md",
       "source": "docs/workflow/model-pools.md",
-      "sourceSha256": "e702c554808befbdaa7f95ac2888d5b7fa202c410b9bb61c6adc683abe2db3fe"
+      "sourceSha256": "88789043f209e17cbd78bbdfc2e1822e5c9db3d40b9c7822cf6f93f968cd3bf6"
     },
     {
       "output": "references/tool-efficiency.md",
@@ -146,7 +146,7 @@
     {
       "output": "references/user-stories.md",
       "source": "docs/workflow/user-stories.md",
-      "sourceSha256": "d3b55d5f88d8d8f91cf9baf442490974c87efd0bdb56133f483cd186174ab649"
+      "sourceSha256": "7392d8656cb8c1b88858c5b094065052d683938794bf1d2c290dea7bc600bf23"
     },
     {
       "output": "references/local-runtime-access.md",
@@ -241,7 +241,7 @@
     {
       "output": "references/reflection.md",
       "source": "docs/workflow/reflection.md",
-      "sourceSha256": "d682e074c373a84e8eb1eec989a70e381ccd23890b19d91b16adab58c82512c3"
+      "sourceSha256": "27eef9d7e7be7a0da8b2f93c2f20510a67458786aa797fdc8745fbd0d7990d84"
     },
     {
       "output": "references/operating-modes.md",
@@ -291,7 +291,7 @@
     {
       "output": "references/schemas/aim-project-roles.schema.json",
       "source": "schemas/aim-project-roles.schema.json",
-      "sourceSha256": "02f950ac34d8cc7871d9f48a34ff75350edaef0bc8357b6d0351aef86bbe2078"
+      "sourceSha256": "8a4fafe2f13e48b934a1cefe3df7f85d369ec4e26827fba6cb7d15316824d7f4"
     },
     {
       "output": "references/schemas/aim-runtime-state.schema.json",
@@ -301,12 +301,12 @@
     {
       "output": "references/schemas/aim-portfolio-run.schema.json",
       "source": "schemas/aim-portfolio-run.schema.json",
-      "sourceSha256": "394fda89699d2d1a08b9c793f134a9e1aece5da1e31b5ab02d5a3b4680d2b594"
+      "sourceSha256": "fb08ce4cc45f2b1b2f2d6622182d532e4b6aa6c668ce6a8072ca0096b2a5828b"
     },
     {
       "output": "references/schemas/aim-product-backlog.schema.json",
       "source": "schemas/aim-product-backlog.schema.json",
-      "sourceSha256": "5b3b3cb724ff967a9ca045f02a126d56bcd9727b8abd021be729ca227bbb0674"
+      "sourceSha256": "99c6e3e4d686a4602358e6d01cf31bd607dda823459f671710315e3db6fa235c"
     },
     {
       "output": "references/install/aim-install-manifest.yaml",
@@ -321,7 +321,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "e57e6c612f9c455323ac451db37a0011754ce878fbe45160f51e591100ad4196"
+      "sourceSha256": "e312307356a8053d408067a96f46f71f51bc1bc9812fe4ae2ad1113ce279991b"
     },
     {
       "output": "references/version-and-installation.md",
@@ -336,17 +336,17 @@
     {
       "output": "scripts/aim_stories.py",
       "source": "scripts/aim_stories.py",
-      "sourceSha256": "a3a1fe338fa784adf5188ef20eb201f61d552a5546363a8067cd184f824b7856"
+      "sourceSha256": "3c833be57d5b6901ee069a30d2322e9eaf0c53b1c27b7ec2780be068675e6548"
     },
     {
       "output": "scripts/aim_observations.py",
       "source": "scripts/aim_observations.py",
-      "sourceSha256": "dc332cc81bc14763a88f8f05dea50c093576fa6d21b8f9f42e98708617c05d77"
+      "sourceSha256": "61a381e2ce34d458285564af2d30a440810846454de91e244cc54a93d25531b6"
     },
     {
       "output": "scripts/aim_story_links.py",
       "source": "scripts/aim_story_links.py",
-      "sourceSha256": "171c9d0868629b7d8ed4e0f69fb6484032f37bfec43e4f1a41ad9863d37ad586"
+      "sourceSha256": "ad82ca40702dffb578375eeae90a8b18a462596ec21858a01dabd1bf30200fa0"
     },
     {
       "output": "scripts/aim_interaction.py",
@@ -371,22 +371,22 @@
     {
       "output": "scripts/aim_quality/files.py",
       "source": "scripts/aim_quality/files.py",
-      "sourceSha256": "45a7023bc7acf0a9695bc94cfd94c3a0143b5cc3aab74f8c17ae2f710192f664"
+      "sourceSha256": "30cd0117ca621aed578e83886d5fa6b5c5d2af94a22dfb19d2356d32014e55d8"
     },
     {
       "output": "scripts/aim_quality/goals.py",
       "source": "scripts/aim_quality/goals.py",
-      "sourceSha256": "4bfb32b6e7a573a972485f525f405113f5b779cd9710f42cc8b5b33dbd13d91b"
+      "sourceSha256": "f0dcfdf78a926f8ca4a02f57af1f873fa308ec2c5b89c1e891bcf5291c60a69b"
     },
     {
       "output": "scripts/aim_quality/delivery.py",
       "source": "scripts/aim_quality/delivery.py",
-      "sourceSha256": "4e461853b27b6d90ee4d00f123bf6576c51d01ae6aa5ec33a55d089a86c95e4f"
+      "sourceSha256": "b984549e65ea78d00fc00445cb6695bd8b9d2b80bc54fc18f6d9ceddb8781b02"
     },
     {
       "output": "scripts/aim_quality/delivery_policy.py",
       "source": "scripts/aim_quality/delivery_policy.py",
-      "sourceSha256": "c783df6f6a2f00eb840707c19dd3497bca09c3d399d0f64767224117439dd7b3"
+      "sourceSha256": "1dc692c38302848312b3b708cdc7914e6339daa6c80965bcdffbee1801838b04"
     },
     {
       "output": "scripts/aim_quality/skills.py",
@@ -396,7 +396,7 @@
     {
       "output": "scripts/aim_quality/evidence.py",
       "source": "scripts/aim_quality/evidence.py",
-      "sourceSha256": "8137e2cd3e0393ec7ca2c422595654aa93f8661b469e39bfe9c3ffa8e54bd790"
+      "sourceSha256": "013591a4fce3ad1559fdc4111b2e14638866e9a8241ed98a99751a73e34e12d7"
     },
     {
       "output": "scripts/aim_quality/timing.py",
@@ -416,32 +416,32 @@
     {
       "output": "scripts/aim_quality/delegation.py",
       "source": "scripts/aim_quality/delegation.py",
-      "sourceSha256": "6b6cc8ad066616a47914382db71eaead26620ca7bb1ebea62d2b596a1007e918"
+      "sourceSha256": "7fb4d92f166677fbd5f75839571b55c42f82be75fb2ed4aaa7fe3cfa3f756be6"
     },
     {
       "output": "scripts/aim_quality/graph.py",
       "source": "scripts/aim_quality/graph.py",
-      "sourceSha256": "db66a6f57c4afe78cc555a943ac2bafc12c5884192516c0811bf4f8151f588ab"
+      "sourceSha256": "582cc94732454177c8ff8644c04d6ea1df0b44daafdab235c4abd6e683020141"
     },
     {
       "output": "scripts/aim_quality/orchestration.py",
       "source": "scripts/aim_quality/orchestration.py",
-      "sourceSha256": "d4935cbabe5b857d6dafb32f9317b04141da9b88ab9b1fe7f8e10d8ee6d77507"
+      "sourceSha256": "fef7febfe708af2e25dccb048a44e852b1e28167976e00bf481d6190cffaf07b"
     },
     {
       "output": "scripts/aim_quality/orchestration_runtime.py",
       "source": "scripts/aim_quality/orchestration_runtime.py",
-      "sourceSha256": "9887cf6d7829c6dad0375be1a653f65a0f3fd766edeac164394169815bbddc7e"
+      "sourceSha256": "ed92fe3eda62e58eaee6461a2c5269127fcd9032b43e0b3518ede3c56b300d2b"
     },
     {
       "output": "scripts/aim_quality/model_pool.py",
       "source": "scripts/aim_quality/model_pool.py",
-      "sourceSha256": "396c30468a5bb7c729ba265e855e7a94a754d5615b3a9092971a9d191e2e6146"
+      "sourceSha256": "b42dec61c7f5f3b67044e56a6fbf291728023e60699c18acdf71034254127d21"
     },
     {
       "output": "scripts/aim_quality/model_budget.py",
       "source": "scripts/aim_quality/model_budget.py",
-      "sourceSha256": "67b5846dea397bf236af2509c43a33b55ea41f01a2ff8f45fcf8cc65bd84d6d2"
+      "sourceSha256": "c13020a92091b5bda00f2f4a9e306e199fdac3e6dada2c2633b9dc164c6ac594"
     },
     {
       "output": "scripts/aim_orchestrate.py",
@@ -451,12 +451,12 @@
     {
       "output": "scripts/aim_quality/review.py",
       "source": "scripts/aim_quality/review.py",
-      "sourceSha256": "aa067a711be130c90386365eb35b1ac73781bf1baa63b25d8edd686cfff9d0b5"
+      "sourceSha256": "9b8d55402be2e75713cf5c00e4ac82dea7ebd2f65888cd15bcec0b6312d4a3d6"
     },
     {
       "output": "scripts/aim_quality/reconciliation.py",
       "source": "scripts/aim_quality/reconciliation.py",
-      "sourceSha256": "9bd65b8d6389da2225ddabc76925876f8063af5af85ab0c9a8fae7be1ba974b0"
+      "sourceSha256": "456bc73cc39a509955c064d79ee1e33ff65ecee9bed1e55fc9d7f3cf603896c3"
     },
     {
       "output": "scripts/aim_quality/disposition.py",
@@ -466,12 +466,12 @@
     {
       "output": "scripts/aim_quality/binding_relocation.py",
       "source": "scripts/aim_quality/binding_relocation.py",
-      "sourceSha256": "6abc7065a78ded94a16f723e15105e15908de4e08b96d8a5c8d0d8e692243596"
+      "sourceSha256": "5cf9ac675da3056555066d0f51c0bbe5dbe4ea02d3222e7030a33e59e794a5e3"
     },
     {
       "output": "scripts/aim_quality/knowledge.py",
       "source": "scripts/aim_quality/knowledge.py",
-      "sourceSha256": "4d458c9295dadedc3ad797d7e20a87991c94c82ddb370481410c0e48e721ef84"
+      "sourceSha256": "179ac347c05f5f83d2b03d8c08067a4fcac2834e059df1b99f0085cd5e451c91"
     },
     {
       "output": "scripts/aim_quality/patterns.py",
@@ -481,7 +481,7 @@
     {
       "output": "scripts/aim_quality/learning.py",
       "source": "scripts/aim_quality/learning.py",
-      "sourceSha256": "a8e76015ef8de36abb8780ce173ec1d8a6492f4e77d1dc7a5683bfd8d456c8bb"
+      "sourceSha256": "a92419d1e1998b72157724fda9e6f60cac94c9833ff08b8c6099f10dfcb23491"
     },
     {
       "output": "scripts/aim_quality/error_patterns.json",
@@ -531,17 +531,17 @@
     {
       "output": "scripts/aim_activation.py",
       "source": "scripts/aim_activation.py",
-      "sourceSha256": "f23180ce6d847d6b60f4e8ba5ca9c6160e61665000e5106fb816122199c3322a"
+      "sourceSha256": "0b051f3cb458b256168119d83cbc22464f601bf24983756baeaa07e04c2f5d38"
     },
     {
       "output": "scripts/aim_start.py",
       "source": "scripts/aim_start.py",
-      "sourceSha256": "497cab0580cc72452020f17e1ced0b9c44c790ad6477bce9462b82e1280e4412"
+      "sourceSha256": "c757eb2f7b46761886ce0513dc053f90dc93b1ef10cd8cd42d890fd131b4b0b0"
     },
     {
       "output": "scripts/aim_recovery.py",
       "source": "scripts/aim_recovery.py",
-      "sourceSha256": "1c1ee038dad75721a7201963b4803a5e09dfd7a964b0fd4f1f303befff1aa5e0"
+      "sourceSha256": "01d7cf68396acf470a2eef6d5d8610a4c2d028e1cd68a7f4304a96f7c2f4bb51"
     },
     {
       "output": "scripts/aim_catalog_repair.py",
@@ -551,7 +551,7 @@
     {
       "output": "scripts/aim_backlog.py",
       "source": "scripts/aim_backlog.py",
-      "sourceSha256": "cbc967ec0feb8a1e5d8bee13cfcbb4d94e46b0e9178e9ac3bbed593ba5efae08"
+      "sourceSha256": "c14bfbddfdab39359692a54b3099bb24ae2021438c8263d38f98cdacc3a45fa9"
     },
     {
       "output": "scripts/aim_actions.py",
@@ -561,17 +561,17 @@
     {
       "output": "scripts/aim_portfolio.py",
       "source": "scripts/aim_portfolio.py",
-      "sourceSha256": "234da104f310a196c0c97706d1a4ebdf9b9be09516a9912aed543b0892342ce4"
+      "sourceSha256": "a6be013c70912134a7908b700501eb4dd3366efebb1f95747681c2b86e2ef1a7"
     },
     {
       "output": "scripts/aim_portfolio_run.py",
       "source": "scripts/aim_portfolio_run.py",
-      "sourceSha256": "5b1f2538b8f50cd1e241cb71fb10c836969c93ea7aadd263c20e996c5b776a88"
+      "sourceSha256": "fa3b85052df98893cd25a966fd5199537499f68427e359abb6d2f52be269234f"
     },
     {
       "output": "scripts/aim_ui.py",
       "source": "scripts/aim_ui.py",
-      "sourceSha256": "40e6c776d41013b1efe1e9edc0cbd2d0cc6d905395b3d7deda77b10c6ab4a707"
+      "sourceSha256": "b968721c427613da6c727f92306f9b5b1e353fdc1955a8dedb23b468e1ff8745"
     },
     {
       "output": "scripts/aim_ui_product.py",
@@ -591,7 +591,7 @@
     {
       "output": "scripts/aim_codex_bridge.py",
       "source": "scripts/aim_codex_bridge.py",
-      "sourceSha256": "c7bee168820d20bde83f0fc804c3a87564dae7e68a417ee9c7aeb3235e1cb6d0"
+      "sourceSha256": "89d795103c058d85c7a18b949a394845dddab138d9f879378e12505b1c4c3497"
     },
     {
       "output": "aim-ui/index.html",

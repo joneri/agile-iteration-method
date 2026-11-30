@@ -23,7 +23,7 @@ def digest(value):
 
 
 class QualityGoalTests(unittest.TestCase):
-    def test_raw_observation_schema_enforces_property_count_boundaries(self):
+    def test_raw_observation_schema_requires_nonempty_well_formed_properties(self):
         schema = json.loads((ROOT / "schemas/aim-product-backlog.schema.json").read_text())
         definition = {"$ref": "#/$defs/qualityCheck"}
         check = {"id": "QC-OBSERVATIONS", "criteria": ["US-EXAMPLE/AC-1"], "kind": "behavior", "stage": "core",
@@ -32,7 +32,7 @@ class QualityGoalTests(unittest.TestCase):
         # Validate through the published definition, including its local references.
         envelope = {"$defs": schema["$defs"], **definition}
         self.assertTrue(any("at least 1 properties" in issue.message for issue in validate(check, envelope)))
-        for count, accepted in ((1, True), (32, True), (33, False)):
+        for count, accepted in ((1, True), (32, True), (33, True)):
             check["observation"] = {str(i): {"pointer": "/result"} for i in range(count)}
             self.assertEqual(not validate(check, envelope), accepted)
 
@@ -177,10 +177,11 @@ class QualityGoalTests(unittest.TestCase):
                     self.result()
 
     def test_goal_shape_bounds_and_duplicates(self):
-        variants = [{**self.goal, "minSamples": item} for item in (True, 2, 1001, 3.0)]
+        variants = [{**self.goal, "minSamples": item} for item in (True, 2, 3.0)]
         variants += [{**self.goal, field: ""} for field in ("outcome", "source", "action", "method")]
         variants += [{**self.goal, "id": "kpi-invalid"}, {**self.goal, "operator": "=="},
                      {**self.goal, "aggregation": "average"}, {**self.goal, "passed": True}]
+        validate_goals([{**self.goal, "minSamples": 1001}])
         for goal in variants:
             with self.subTest(goal=goal):
                 with self.assertRaises(ValueError):
@@ -252,7 +253,9 @@ class QualityGoalTests(unittest.TestCase):
         for refs in ([reference] * 33, [reference, reference], None):
             with self.assertRaises(ValueError):
                 assess(self.repo, [self.goal], refs, self.bindings)
-        for samples in ([], [0.1] * 1001):
+        self.measurement["samples"] = [0.1] * 1001
+        self.assertEqual(self.result()["sampleCount"], 1001)
+        for samples in ([], [True] * 1001):
             self.measurement["samples"] = samples
             with self.assertRaises(ValueError):
                 self.result()

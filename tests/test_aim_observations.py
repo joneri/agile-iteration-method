@@ -68,35 +68,30 @@ class ObservationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate snapshot'):
             load(self.repo)
 
-    def test_history_append_reaches_128_then_rejects_without_losing_records(self):
-        original = self._seed_history(127)
+    def test_history_append_passes_the_former_128_boundary_without_losing_records(self):
+        original = self._seed_history(128)
         _, token = load(self.repo)
         request = copy.deepcopy(self.request)
-        request['entry']['id'] = 'snapshot-128'
+        request['entry']['id'] = 'snapshot-129'
         receipt = import_entry(self.repo, request, token)
         saved, _ = load(self.repo)
         self.assertEqual(saved['entries'][:-1], original['entries'])
-        self.assertEqual(len(saved['entries']), 128)
+        self.assertEqual(len(saved['entries']), 129)
         before = (self.repo / FILE).read_bytes()
-        request['entry']['id'] = 'snapshot-129'
-        with self.assertRaisesRegex(ValueError, 'history limit'):
-            import_entry(self.repo, request, receipt['storeSha256'])
+        with self.assertRaisesRegex(ValueError, 'Stale'):
+            import_entry(self.repo, request, token)
         self.assertEqual((self.repo / FILE).read_bytes(), before)
         self.assertEqual((self.repo / '.aim/product-backlog.json').read_bytes(), self.original)
-        saved['entries'].append(copy.deepcopy(saved['entries'][-1]))
-        saved['entries'][-1]['entry']['id'] = 'snapshot-129'
-        (self.repo / FILE).write_text(json.dumps(saved))
-        with self.assertRaisesRegex(ValueError, 'Bounded observation history'):
-            load(self.repo)
+        self.assertEqual(receipt['storeSha256'], hashlib.sha256(before).hexdigest())
 
-    def test_history_byte_limit_still_rejects_append_atomically(self):
+    def test_history_write_failure_still_preserves_prior_bytes(self):
         self._seed_history(33)
         _, token = load(self.repo)
         before = (self.repo / FILE).read_bytes()
         request = copy.deepcopy(self.request)
         request['entry']['id'] = 'snapshot-34'
-        with patch.object(aim_observations, 'LIMIT', len(before) + 1):
-            with self.assertRaisesRegex(ValueError, 'history limit'):
+        with patch.object(aim_observations.os, 'replace', side_effect=OSError('disk unavailable')):
+            with self.assertRaisesRegex(OSError, 'disk unavailable'):
                 import_entry(self.repo, request, token)
         self.assertEqual((self.repo / FILE).read_bytes(), before)
         self.assertEqual((self.repo / '.aim/product-backlog.json').read_bytes(), self.original)

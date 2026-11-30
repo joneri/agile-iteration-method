@@ -2,43 +2,114 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://joneri.github.io/agile-iteration-method/schemas/aim-ui-backlog.schema.json",
   "title": "AIM UI portfolio backlog",
-  "description": "Bounded Epic planning input written by the main AIM thread and projected read-only by AIM UI. INC items preserve candidate intent and activation identity; they are not runtime Increment cards, gate, scheduling, or acceptance authority.",
+  "description": "Epic planning catalog written by the main AIM thread and projected read-only by AIM UI. INC items preserve candidate intent and activation identity; they are not runtime Increment cards, gate, scheduling, or acceptance authority.",
   "type": "object",
-  "required": ["backlogVersion", "updatedAt", "items"],
+  "required": [
+    "backlogVersion",
+    "updatedAt",
+    "items"
+  ],
   "properties": {
-    "backlogVersion": {"const": "1.0"},
-    "updatedAt": {"type": "string", "minLength": 1, "maxLength": 64},
+    "backlogVersion": {
+      "const": "1.0"
+    },
+    "updatedAt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
     "items": {
       "type": "array",
-      "maxItems": 256,
       "items": {
         "type": "object",
-        "required": ["id", "epicId", "epicTitle", "title", "priority", "createdAt"],
+        "required": [
+          "id",
+          "epicId",
+          "epicTitle",
+          "title",
+          "priority",
+          "createdAt"
+        ],
         "properties": {
-          "id": {"type": "string", "pattern": "^INC-[A-Z0-9-]+$", "maxLength": 80},
-          "epicId": {"type": "string", "minLength": 1, "maxLength": 120},
-          "epicTitle": {"type": "string", "minLength": 1, "maxLength": 200},
-          "title": {"type": "string", "minLength": 1, "maxLength": 240},
-          "summary": {"type": "string", "maxLength": 1000},
-          "priority": {"type": "integer"},
-          "createdAt": {"type": "string", "minLength": 1, "maxLength": 64},
-          "runtimeIncrementId": {"type": "string", "pattern": "^DI-[0-9]+$", "maxLength": 32},
+          "id": {
+            "type": "string",
+            "pattern": "^INC-[A-Z0-9-]+$",
+            "maxLength": 80
+          },
+          "epicId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "epicTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "runtimeIncrementId": {
+            "type": "string",
+            "pattern": "^DI-[0-9]+$",
+            "maxLength": 32
+          },
           "sources": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 8,
             "items": {
               "type": "object",
-              "required": ["system", "proposalId", "proposalSha256", "evidenceIds", "sourcePath"],
+              "required": [
+                "system",
+                "proposalId",
+                "proposalSha256",
+                "evidenceIds",
+                "sourcePath"
+              ],
               "properties": {
-                "system": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40},
-                "proposalId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$", "maxLength": 120},
-                "proposalSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                "evidenceIds": {
-                  "type": "array", "minItems": 1, "maxItems": 16,
-                  "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$", "maxLength": 120}
+                "system": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 40
                 },
-                "sourcePath": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\/$)[A-Za-z0-9._/-]+$", "minLength": 1, "maxLength": 240}
+                "proposalId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                  "maxLength": 120
+                },
+                "proposalSha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "evidenceIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                    "maxLength": 120
+                  }
+                },
+                "sourcePath": {
+                  "type": "string",
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\/$)[A-Za-z0-9._/-]+$",
+                  "minLength": 1,
+                  "maxLength": 240
+                }
               },
               "additionalProperties": false
             }

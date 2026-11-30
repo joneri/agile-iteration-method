@@ -18,7 +18,7 @@ def check_claims(root: Path, document: dict) -> dict:
     if not isinstance(document, dict) or document.get("version") != 1:
         raise ValueError("knowledge evidence version must be 1")
     claims = document.get("claims")
-    if not isinstance(claims, list) or not claims or len(claims) > 256:
+    if not isinstance(claims, list) or not claims:
         raise ValueError("claims must contain between 1 and 256 entries")
     cache: dict[str, str | Exception] = {}
     results = []
@@ -32,8 +32,8 @@ def check_claims(root: Path, document: dict) -> dict:
         seen.add(identifier)
         problems = []
         sources = claim.get("sources")
-        if not isinstance(sources, list) or not sources or len(sources) > 32:
-            raise ValueError(f"{identifier}: sources must contain 1 to 32 file references")
+        if not isinstance(sources, list) or not sources:
+            raise ValueError(f"{identifier}: sources must contain one or more file references")
         if not isinstance(claim.get("claim"), str) or not claim["claim"].strip():
             raise ValueError(f"{identifier}: claim text is required")
         for reference in [claim.get("document"), *sources]:

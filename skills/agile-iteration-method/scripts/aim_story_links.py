@@ -29,7 +29,7 @@ def digest(value):
 
 def validate_shape(story):
     links = story.get('corrects', [])
-    require(isinstance(links, list) and len(links) <= 32, 'Invalid correction links.')
+    require(isinstance(links, list), 'Invalid correction links.')
     seen = set()
     for link in links:
         require(isinstance(link, dict) and set(link) == {'deliveryId', 'storyId', 'criterionIds', 'scopeSha256'},
@@ -40,7 +40,7 @@ def validate_shape(story):
         require(isinstance(link['scopeSha256'], str) and re.fullmatch('[a-f0-9]{64}', link['scopeSha256']),
                 'Invalid correction requirement scope.')
         ids = link['criterionIds']
-        require(isinstance(ids, list) and 0 < len(ids) <= 64 and all(isinstance(i, str) for i in ids)
+        require(isinstance(ids, list) and 0 < len(ids) and all(isinstance(i, str) for i in ids)
                 and len(ids) == len(set(ids)), 'Select distinct original correction criteria.')
         key = (link['deliveryId'], link['storyId'])
         require(key not in seen, 'Duplicate correction target.')

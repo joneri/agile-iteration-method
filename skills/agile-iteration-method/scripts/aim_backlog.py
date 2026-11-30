@@ -20,12 +20,9 @@ from typing import Any, Sequence
 BACKLOG_VERSION = "1.0"
 BACKLOG_FILE = "portfolio-backlog.json"
 MAX_BACKLOG_BYTES = 1_048_576
-MAX_ITEMS = 256
 IMPORT_FIELDS = {"id", "epicId", "epicTitle", "title", "summary", "priority", "sources"}
 OUTPUT_FIELDS = IMPORT_FIELDS | {"createdAt", "runtimeIncrementId"}
 SOURCE_FIELDS = {"system", "proposalId", "proposalSha256", "evidenceIds", "sourcePath"}
-MAX_SOURCES_PER_ITEM = 8
-MAX_EVIDENCE_IDS = 16
 
 
 class BacklogError(ValueError):
@@ -81,8 +78,8 @@ def _source_key(source: dict[str, Any]) -> tuple[str, str]:
 def normalize_sources(value: Any, field: str) -> list[dict[str, Any]]:
     """Validate bounded source metadata as data; never dereference sourcePath."""
 
-    if not isinstance(value, list) or not 1 <= len(value) <= MAX_SOURCES_PER_ITEM:
-        raise BacklogError(f"{field} must contain 1–{MAX_SOURCES_PER_ITEM} sources.")
+    if not isinstance(value, list) or not 1 <= len(value):
+        raise BacklogError(f"{field} must contain one or more sources.")
     normalized: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
     for index, raw in enumerate(value):
@@ -104,8 +101,8 @@ def normalize_sources(value: Any, field: str) -> list[dict[str, Any]]:
                 or any(part in {"", ".", ".."} for part in source_path.split("/"))):
             raise BacklogError(f"{label}.sourcePath must be a contained relative POSIX path.")
         evidence_ids = raw["evidenceIds"]
-        if not isinstance(evidence_ids, list) or not 1 <= len(evidence_ids) <= MAX_EVIDENCE_IDS:
-            raise BacklogError(f"{label}.evidenceIds must contain 1–{MAX_EVIDENCE_IDS} IDs.")
+        if not isinstance(evidence_ids, list) or not 1 <= len(evidence_ids):
+            raise BacklogError(f"{label}.evidenceIds must contain one or more IDs.")
         if any(not isinstance(item, str) or len(item) > 120 or
                not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", item)
                for item in evidence_ids) or len(set(evidence_ids)) != len(evidence_ids):
@@ -129,8 +126,6 @@ def normalize_import(value: Any, timestamp: str) -> list[dict[str, Any]]:
     raw_items = value["items"]
     if not isinstance(raw_items, list) or not raw_items:
         raise BacklogError("items must be a non-empty array.")
-    if len(raw_items) > MAX_ITEMS:
-        raise BacklogError(f"items may contain at most {MAX_ITEMS} candidates.")
 
     normalized: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -229,8 +224,6 @@ def validate_backlog(value: Any) -> list[str]:
     if not isinstance(items, list):
         issues.append("items must be an array.")
         return issues
-    if len(items) > MAX_ITEMS:
-        issues.append(f"items may contain at most {MAX_ITEMS} candidates.")
     seen: set[str] = set()
     source_owners: dict[tuple[str, str], str] = {}
     for index, item in enumerate(items):
@@ -291,8 +284,6 @@ def _load_existing(path: Path) -> dict[str, Any]:
         return {"backlogVersion": BACKLOG_VERSION, "updatedAt": "initial", "items": []}
     if not path.is_file():
         raise BacklogError(f"{BACKLOG_FILE} must be a regular file.")
-    if path.stat().st_size > MAX_BACKLOG_BYTES:
-        raise BacklogError(f"{BACKLOG_FILE} is larger than {MAX_BACKLOG_BYTES} bytes.")
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -376,8 +367,6 @@ def merge_backlog(repo: Path, imported: list[dict[str, Any]], timestamp: str) ->
     if issues:
         raise BacklogError("Merged backlog is invalid: " + " ".join(issues))
     encoded = (json.dumps(output, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-    if len(encoded) > MAX_BACKLOG_BYTES:
-        raise BacklogError(f"merged {BACKLOG_FILE} would exceed {MAX_BACKLOG_BYTES} bytes.")
 
     aim_root.mkdir(parents=True, exist_ok=True)
     if aim_root.is_symlink() or not aim_root.is_dir():

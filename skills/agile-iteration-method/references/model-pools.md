@@ -204,3 +204,8 @@ existing resource/owner mechanisms rather than claiming continuous billing
 enforcement. Native test probes may verify explicit launch requests and returned
 responses even when the host exposes no actual model/effort/cost telemetry;
 those unavailable observations must stay unknown.
+
+Model choices and retained observations/extensions have no fixed item quota.
+An approved start allowance and its genuinely authorized extensions can exceed
+old encoding ceilings; the exact granted amounts, cumulative owner mandate and
+monetary limits still bind. Storage growth grants no resource authority.

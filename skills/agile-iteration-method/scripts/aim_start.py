@@ -23,7 +23,7 @@ from typing import Any, Callable
 
 PORTFOLIO_FILE = "ui-portfolio.json"
 PORTFOLIO_VERSION = "1.0"
-MAX_PORTFOLIO_BYTES = 1_000_000
+MAX_PORTFOLIO_BYTES = None  # Accumulated catalog has no project-size quota.
 MAX_STATE_BYTES = 1_000_000
 EPIC_ID_PATTERN = re.compile(r"EPIC-[A-Z0-9-]+")
 INCREMENT_ID_PATTERN = re.compile(r"DI-[0-9]+")
@@ -87,12 +87,12 @@ def _inside_aim(repo_root: Path) -> tuple[Path, Path]:
     return root, resolved
 
 
-def _read_bytes(path: Path, *, maximum: int, label: str) -> bytes:
+def _read_bytes(path: Path, *, maximum: int | None, label: str) -> bytes:
     if path.is_symlink():
         raise AimStartError(f"{label} must not be a symbolic link.")
     if not path.is_file():
         raise AimStartError(f"Missing {label}.")
-    if path.stat().st_size > maximum:
+    if maximum is not None and path.stat().st_size > maximum:
         raise AimStartError(f"{label} is larger than {maximum} bytes.")
     return path.read_bytes()
 

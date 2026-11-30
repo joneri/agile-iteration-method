@@ -96,7 +96,7 @@ class ReviewRecordTests(unittest.TestCase):
             {"reviewer": self.review_input["implementer"]},
             {"reviewer": {"id": "other", "session": "fixture-implementation"}},
             {"reviewMode": "self"},
-            {"observations": ["extra"] * 33},
+            {"observations": [None]},
             {"notes": "x" * 4097},
             {"sources": [{"path": "/absolute/method/path", "sha256": "0" * 64}]},
             {"findings": [{"id": "F1", "severity": "critical", "status": "open", "description": "Bad schema"}]},
@@ -160,7 +160,7 @@ class ReviewRecordTests(unittest.TestCase):
             (self.repo/name).write_text(f'value = {number}\n')
             paths.append(name)
         before = (self.repo/stories.FILE).read_bytes()
-        with self.assertRaisesRegex(stories.StoryError, '1–256 source paths'):
+        with self.assertRaisesRegex(stories.StoryError, 'Cannot safely bind source'):
             stories.execute(self.repo, 'review', {'deliveryId':'DI-1',
                 'sourcePaths':paths + [f'extra-{n}' for n in range(192)]}, self.token)
         self.assertEqual((self.repo/stories.FILE).read_bytes(), before)

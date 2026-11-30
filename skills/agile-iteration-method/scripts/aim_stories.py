@@ -35,9 +35,8 @@ from aim_runtime_lock import runtime_lock
 from aim_validator.schema_subset import validate as schema_validate
 
 FILE = ".aim/product-backlog.json"
-MAX_PRODUCT_BACKLOG_BYTES = 10_000_000
+MAX_PRODUCT_BACKLOG_BYTES = None  # Retained local history has no project-size quota.
 MAX_REQUEST_BYTES = 1_000_000
-MAX_ITEMS = 256
 COLUMNS = (("backlog", "Backlog"), ("ready", "Ready"),
            ("in_progress", "In progress"), ("review", "Review"),
            ("validation", "Validation"), ("acceptance", "Acceptance"),
@@ -97,8 +96,8 @@ def unique(items, label):
 
 
 def criteria(value):
-    require(isinstance(value, list) and 1 <= len(value) <= 64,
-            "Acceptance criteria must contain 1–64 items.")
+    require(isinstance(value, list) and 1 <= len(value),
+            "Acceptance criteria must contain one or more items.")
     for item in value:
         fields(item, ("id", "text"))
         identity(item["id"], "AC")
@@ -123,19 +122,16 @@ def _empty():
 def validate_story_dependencies(stories, observation=False):
     """Explicit Story links and external inputs; neither creates a readiness decision."""
     by_id = {s['id']: s for s in stories}
-    visited = set()
-    def visit(sid, active):
-        require(sid in by_id and sid not in active, "Unknown or cyclic Story dependency.")
-        if sid in visited: return
-        story = by_id[sid]
+    from graphlib import TopologicalSorter, CycleError
+    for sid, story in by_id.items():
         from aim_story_links import validate_shape
         validate_shape(story)
         deps = story.get('dependsOn', [])
-        require(isinstance(deps, list) and len(deps) <= 64 and all(isinstance(i, str) for i in deps)
+        require(isinstance(deps, list) and all(isinstance(i, str) for i in deps)
                 and len(set(deps)) == len(deps), "Invalid Story dependency list.")
-        for dep in deps: visit(dep, active | {sid})
+        require(all(dep in by_id for dep in deps), "Unknown or cyclic Story dependency.")
         inputs = story.get('prerequisites', [])
-        require(isinstance(inputs, list) and len(inputs) <= 32, "Invalid external prerequisites.")
+        require(isinstance(inputs, list), "Invalid external prerequisites.")
         for item in inputs:
             fields(item, ('id', 'text', 'resolved'), ('blocking', 'kind'))
             require(item.get('kind', 'input') in {'input', 'owner_assessment'}, 'Invalid prerequisite kind.')
@@ -145,8 +141,10 @@ def validate_story_dependencies(stories, observation=False):
         if story.get('status', story.get('boardStatus')) == 'ready':
             require(all(by_id[d].get('status', by_id[d].get('boardStatus')) == 'done' for d in deps)
                     and all(i['resolved'] or i.get('kind') == 'owner_assessment' or not i.get('blocking', True) for i in inputs), "Ready Story has unresolved prerequisites.")
-        visited.add(sid)
-    for sid in by_id: visit(sid, set())
+    try:
+        tuple(TopologicalSorter({sid: story.get('dependsOn', []) for sid, story in by_id.items()}).static_order())
+    except CycleError as exc:
+        raise StoryError("Unknown or cyclic Story dependency.") from exc
 
 
 def _story_snapshot(story):
@@ -366,7 +364,7 @@ def _ref(repo, reference, *, product=False, cache=None):
                 refs = []
                 if isinstance(report, dict) and report.get("qualityCheckVersion") == "1.0":
                     items = report.get("checks", [])
-                    require(isinstance(items, list) and len(items) <= 32, "Invalid raw observation check list.")
+                    require(isinstance(items, list), "Invalid raw observation check list.")
                     refs = [item["raw"] for item in items if isinstance(item, dict) and "raw" in item]
                     for raw in refs:
                         fields(raw, ("path", "sha256"))
@@ -389,9 +387,8 @@ def _ref(repo, reference, *, product=False, cache=None):
 
 
 def _refs(repo, values, *, product=False, cache=None):
-    maximum = 256 if product else 64
-    require(isinstance(values, list) and 1 <= len(values) <= maximum,
-            f"Supply 1–{maximum} {'product source' if product else 'evidence'} references.")
+    require(isinstance(values, list) and 1 <= len(values),
+            "Supply one or more source or evidence references.")
     result = [_ref(repo, value, product=product, cache=cache) for value in values]
     unique([item["path"] for item in result], "evidence paths")
     return result
@@ -524,7 +521,7 @@ def _one_input(request, first, second):
 
 def _source_bindings(repo, paths, *, cache=None):
     """Freeze explicitly selected current sources at entry to review."""
-    require(isinstance(paths, list) and 1 <= len(paths) <= 256, "Supply 1–256 source paths.")
+    require(isinstance(paths, list) and 1 <= len(paths), "Supply one or more source paths.")
     for path in paths:
         text(path, "Source path", 1000)
     unique(paths, "source paths")
@@ -903,8 +900,8 @@ def review_record(repo, request, expected_sha256=None):
         text(request["notes"], "Review notes", 4096)
     if "observations" in request:
         observations = request["observations"]
-        require(isinstance(observations, list) and len(observations) <= 32,
-                "Review observations must contain at most 32 entries.")
+        require(isinstance(observations, list),
+                "Review observations must be a list.")
         for observation in observations:
             text(observation, "Review observation", 4096)
     repo = Path(repo).resolve()
@@ -1078,7 +1075,7 @@ def _import(document, request):
     }
     for collection in definitions:
         incoming = request.get(collection, [])
-        require(isinstance(incoming, list) and len(incoming) <= MAX_ITEMS, "Import exceeds collection limit.")
+        require(isinstance(incoming, list), "Imported requirements must be lists.")
         seen = []
         for raw in incoming:
             fields(raw, *definitions[collection])
@@ -1215,7 +1212,7 @@ def _change(repo, document, command, request, *, cache=None):
         validate_goals(request.get("qualityGoals", []))
         identity(request["id"], "DI")
         require(not any(item["id"] == request["id"] for item in document["deliveries"]), "Delivery identity is already allocated.")
-        require(isinstance(request["storyIds"], list) and 1 <= len(request["storyIds"]) <= MAX_ITEMS, "Select 1–256 Stories.")
+        require(isinstance(request["storyIds"], list) and 1 <= len(request["storyIds"]), "Select one or more Stories.")
         unique(request["storyIds"], "selected Stories")
         selected = [_by_id(document, "stories", item) for item in request["storyIds"]]
         require(all(item["status"] == "ready" for item in selected), "Only refined ready Stories can be selected.")
@@ -1531,11 +1528,11 @@ def execute(repo, command, request, expected_sha256=None):
         # never make a confirmed write look like a rejected operation.
         quality = quality_result(repo, candidate, cache=cache) if command == "measure" else None
         payload = (json.dumps(candidate, ensure_ascii=False, indent=2) + "\n").encode()
-        if len(payload) > MAX_PRODUCT_BACKLOG_BYTES:
+        if MAX_PRODUCT_BACKLOG_BYTES is not None and len(payload) > MAX_PRODUCT_BACKLOG_BYTES:
             # Keep the complete history within the same byte limit when
             # only indentation would prevent the write.
             payload = (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
-        require(len(payload) <= MAX_PRODUCT_BACKLOG_BYTES, "Product backlog exceeds the bounded store size.")
+        require(MAX_PRODUCT_BACKLOG_BYTES is None or len(payload) <= MAX_PRODUCT_BACKLOG_BYTES, "Product backlog exceeds the bounded store size.")
         result = status_result(candidate, hashlib.sha256(payload).hexdigest(), quality=quality)
         if command == "reconcile":
             result["reconciliation"] = copy.deepcopy(record)

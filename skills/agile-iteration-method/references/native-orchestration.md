@@ -460,6 +460,10 @@ or lifecycle fallback. AIM UI Graph shows Story dependencies, not a new live
 agent scheduler. Copying an assignment does not launch work. Neither graph view
 proves product correctness, speedup, token savings or owner acceptance.
 
+Native activity/campaign histories have no fixed lifetime attempt or record count.
+The current scoped checkpoint and resource allowance still controls each new
+start; historical receipts, reassessment and actual owner decisions remain binding.
+
 ## Continue the same delivery after rework
 
 A requested correction keeps the approved delivery and its original commitment.

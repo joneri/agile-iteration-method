@@ -1,9 +1,9 @@
 AIM
 Turn your intent into a complete product.
 
-Suggested announcement copy · AIM 4.8.17 · 29 November 2026.
+Suggested announcement copy · AIM 4.8.18 · 30 November 2026.
 
-AIM 4.8.17 lets agents correct completed or failed work before Review while preserving pending human checks, earlier results and resource limits. A correction keeps its original commitment. A genuinely new request gets its own finite plan budget and actual approval; old spending is retained. AIM refuses a restart while a recorded worker is still running. The patch includes the complete helper and guidance in the portable skill.
+AIM 4.8.18 removes the fixed 256-Story limit and other arbitrary ceilings that can stop a growing project. Keep your requirements, decisions, review evidence and correction history. AIM also retains old dispatch receipts instead of discarding them after a fixed count. Your approved resource and cost limits still apply. The complete skill includes matching helpers, schemas and guidance; existing projects need no migration.
 
 Describe the product you want. AIM plans, builds and verifies the complete agreed result with your coding agent. Ship is the default. Choose Loop when you want to assess useful Done Increments and shape the next step through recurring feedback.
 

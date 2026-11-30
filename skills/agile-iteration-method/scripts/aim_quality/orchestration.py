@@ -33,7 +33,6 @@ OBSERVATION_KINDS = {
     "heartbeat", "falsifier", "crash", "freeze", "review",
 }
 ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
-MAX_CAMPAIGN_OBSERVATIONS = 512
 
 
 def _need(ok, message):
@@ -51,17 +50,17 @@ def _id(value, label):
           f"{label} must be a bounded stable identifier.")
 
 
-def _text_list(value, label, *, minimum=1, maximum=32):
-    _need(isinstance(value, list) and minimum <= len(value) <= maximum,
-          f"{label} must contain {minimum} to {maximum} items.")
+def _text_list(value, label, *, minimum=1):
+    _need(isinstance(value, list) and minimum <= len(value),
+          f"{label} must contain at least {minimum} items.")
     for item in value:
         _text(item, label + " item")
     return value
 
 
-def _id_list(value, label, *, minimum=1, maximum=256):
-    _need(isinstance(value, list) and minimum <= len(value) <= maximum,
-          f"{label} must contain {minimum} to {maximum} IDs.")
+def _id_list(value, label, *, minimum=1):
+    _need(isinstance(value, list) and minimum <= len(value),
+          f"{label} must contain at least {minimum} IDs.")
     for item in value:
         _id(item, label + " item")
     _need(len(value) == len(set(value)), f"{label} must be unique.")
@@ -75,8 +74,8 @@ def _fields(value, required, optional=(), label="Document"):
 
 
 def _outcomes(value):
-    _need(isinstance(value, list) and 1 <= len(value) <= 32,
-          "Outcomes must contain 1 to 32 items.")
+    _need(isinstance(value, list) and 1 <= len(value),
+          "Outcomes must contain one or more items.")
     seen = set()
     normalized = []
     for outcome in value:
@@ -86,8 +85,8 @@ def _outcomes(value):
         seen.add(outcome["id"])
         _text(outcome["requirement"], "Outcome requirement")
         paths = outcome["paths"]
-        _need(isinstance(paths, list) and 1 <= len(paths) <= 128,
-              "Each outcome needs 1 to 128 literal paths.")
+        _need(isinstance(paths, list) and 1 <= len(paths),
+              "Each outcome needs one or more literal paths.")
         for path in paths:
             _scope(path)
         _need(len(paths) == len(set(paths)), "Outcome paths must be unique.")
@@ -114,11 +113,11 @@ def _policy(value):
     _fields(value, ("delegationAllowed", "maxWorkers", "checkpointAttemptBudget"),
             ("parallelBenefit", "noProgressLimit"), "Policy")
     _need(type(value["delegationAllowed"]) is bool, "delegationAllowed must be boolean.")
-    _need(type(value["maxWorkers"]) is int and 1 <= value["maxWorkers"] <= 8,
-          "maxWorkers must be an integer from 1 to 8.")
+    _need(type(value["maxWorkers"]) is int and 1 <= value["maxWorkers"],
+          "maxWorkers must be an positive integer.")
     _need(type(value["checkpointAttemptBudget"]) is int
-          and 1 <= value["checkpointAttemptBudget"] <= 8,
-          "checkpointAttemptBudget must be an integer from 1 to 8.")
+          and 1 <= value["checkpointAttemptBudget"],
+          "checkpointAttemptBudget must be an positive integer.")
     if "noProgressLimit" in value:
         _need(type(value["noProgressLimit"]) is int and 1 <= value["noProgressLimit"] <= value["checkpointAttemptBudget"],
               "noProgressLimit must be a positive integer within the checkpoint budget.")
@@ -150,10 +149,8 @@ def construct_default_graph(pattern, outcomes, coordinator, policy):
     _policy(policy)
     ids = [item["id"] for item in outcomes]
     all_paths = list(dict.fromkeys(path for item in outcomes for path in item["paths"]))
-    _need(len(all_paths) <= 128, "A default graph may own at most 128 distinct literal paths.")
     nodes = []
     if pattern == "independent_branches":
-        _need(len(outcomes) <= 31, "Independent branches allow at most 31 outcomes plus integration review.")
         for index, outcome in enumerate(outcomes, start=1):
             nodes.append(_node(
                 "branch-" + str(index), "write", "dev", outcome["paths"], [],
@@ -246,8 +243,8 @@ def validate_graph(graph):
     _fields(execution, ("launchesAgents", "grantsAuthority"), label="Execution boundary")
     _need(execution["launchesAgents"] is False and execution["grantsAuthority"] is False,
           "The orchestration kernel cannot launch agents or grant authority.")
-    _need(isinstance(graph["nodes"], list) and 1 <= len(graph["nodes"]) <= 32,
-          "Graph nodes must contain 1 to 32 activities.")
+    _need(isinstance(graph["nodes"], list) and 1 <= len(graph["nodes"]),
+          "Graph nodes must contain one or more activities.")
     covered = set()
     dag_nodes = []
     for node in graph["nodes"]:
@@ -259,17 +256,17 @@ def validate_graph(graph):
         _need(isinstance(node["role"], str) and node["role"] in ROLES,
               "Node role must be po, tdo, dev or reviewer.")
         paths = node["paths"]
-        _need(isinstance(paths, list) and 1 <= len(paths) <= 128, "Each node needs literal ownership paths.")
+        _need(isinstance(paths, list) and 1 <= len(paths), "Each node needs literal ownership paths.")
         for path in paths:
             _scope(path)
         _need(len(paths) == len(set(paths)), "Node paths must be unique.")
-        outcome_ids = _id_list(node["outcomeIds"], "Node outcomeIds", maximum=32)
+        outcome_ids = _id_list(node["outcomeIds"], "Node outcomeIds")
         _need(set(outcome_ids) <= set(by_id), "Node refers to an unknown outcome.")
         covered.update(outcome_ids)
         allowed_paths = [path for outcome_id in outcome_ids for path in by_id[outcome_id]["paths"]]
         _need(all(any(path == scope or path.startswith(scope + "/") for scope in allowed_paths)
                   for path in paths), "Node ownership path exceeds its linked outcome paths.")
-        _id_list(node["dependsOn"], "Node dependencies", minimum=0, maximum=32)
+        _id_list(node["dependsOn"], "Node dependencies", minimum=0)
         _text_list(node["inputs"], "Node inputs")
         _text_list(node["outputs"], "Node outputs")
         _text_list(node["proofExpectations"], "Proof expectations")
@@ -291,18 +288,18 @@ def _campaign_fields(campaign):
     _need(type(campaign["version"]) is int and campaign["version"] == VERSION,
           "Campaign version must be 1.")
     _id(campaign["outcomeId"], "Campaign outcomeId")
-    _need(type(campaign["attemptBudget"]) is int and 1 <= campaign["attemptBudget"] <= 8,
-          "Campaign attemptBudget must be an integer from 1 to 8.")
+    _need(type(campaign["attemptBudget"]) is int and 1 <= campaign["attemptBudget"],
+          "Campaign attemptBudget must be an positive integer.")
     if "noProgressLimit" in campaign:
         _need(type(campaign["noProgressLimit"]) is int
-              and 1 <= campaign["noProgressLimit"] <= MAX_CAMPAIGN_OBSERVATIONS,
+              and 1 <= campaign["noProgressLimit"],
               "Campaign noProgressLimit must be a bounded positive integer.")
     _id_list(campaign["waitingOriginalGoals"], "waitingOriginalGoals", minimum=0)
     for field in ("ownerPriority", "independentReady"):
         if field in campaign:
             _id_list(campaign[field], field, minimum=0)
     observations = campaign["observations"]
-    _need(isinstance(observations, list) and len(observations) <= MAX_CAMPAIGN_OBSERVATIONS,
+    _need(isinstance(observations, list),
           "Campaign observations must be a bounded chronological list.")
 
 
@@ -326,7 +323,7 @@ def _validate_observation(item, outcome_id, previous_attempt):
     if "graphRevision" in item:
         _text(item["graphRevision"], "Observation graphRevision", 128)
     attempt = item["attempt"]
-    _need(type(attempt) is int and 0 <= attempt <= 128 and attempt >= previous_attempt,
+    _need(type(attempt) is int and 0 <= attempt and attempt >= previous_attempt,
           "Observation attempts must be chronological nonnegative integers.")
     if item["kind"] in {"integrated_progress", "component_pass", "activity", "falsifier", "crash", "freeze"}:
         _need(attempt > 0, "Work observations require a positive attempt number.")
@@ -351,7 +348,7 @@ def _validate_observation(item, outcome_id, previous_attempt):
               "Metric direction must be higher or lower.")
         _number(item["value"], "Metric value")
     delta = item.get("resourceDelta", {})
-    _need(isinstance(delta, dict) and len(delta) <= 16, "resourceDelta must be a bounded object.")
+    _need(isinstance(delta, dict), "resourceDelta must be a bounded object.")
     for unit, amount in delta.items():
         _id(unit, "Resource unit")
         if amount is not None:

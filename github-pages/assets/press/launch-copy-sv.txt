@@ -1,9 +1,9 @@
 AIM
 Från din idé till en komplett produkt.
 
-Förslag till lanseringstext · AIM 4.8.17 · 29 november 2026.
+Förslag till lanseringstext · AIM 4.8.18 · 30 november 2026.
 
-AIM 4.8.17 låter agenter rätta slutfört eller misslyckat arbete före Review och samtidigt bevara väntande mänskliga kontroller, tidigare resultat och resursgränser. En korrigering behåller sitt ursprungliga åtagande. En verkligt ny beställning får en egen ändlig resursram och faktiskt plangodkännande; tidigare förbrukning bevaras. AIM avvisar omstart medan någon registrerad arbetare fortfarande kör. Rättelsen finns i den kompletta skillens hjälpprogram och vägledning.
+AIM 4.8.18 tar bort taket på 256 Stories och andra godtyckliga gränser som kan stoppa ett växande projekt. Behåll krav, beslut, granskningsbevis och korrigeringshistorik. AIM sparar också gamla dispatchkvitton i stället för att kasta dem efter ett visst antal. Dina faktiskt beslutade resurs- och kostnadsgränser gäller fortfarande. Den kompletta skillen innehåller samordnade hjälpprogram, scheman och vägledning; befintliga projekt behöver ingen migrering.
 
 Beskriv produkten du vill ha. AIM planerar, bygger och verifierar hela det överenskomna resultatet med din kodagent. Ship är standard. Välj Loop när du vill bedöma användbara Done Increments och låta återkommande feedback styra nästa steg.
 

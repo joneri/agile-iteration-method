@@ -30,7 +30,6 @@ def _projection_fields(observation, expected):
         pointer = recipe["pointer"]
         _require(isinstance(pointer, str) and len(pointer) <= 512
                  and (pointer == "" or pointer.startswith("/"))
-                 and len(pointer.split("/")) <= 17
                  and re.search(r"~(?![01])", pointer) is None,
                  "Raw observation requires a bounded JSON pointer.")
         if "transform" in recipe:
@@ -93,8 +92,8 @@ def validate_plan(plan, goals, stories, *, require_current_contract=False):
     _require(bool(goals) == (plan["numericGoals"] == "required"),
              "Applicable numeric goals must be declared; otherwise justify non-applicability.")
     checks = plan["checks"]
-    _require(isinstance(checks, list) and 1 <= len(checks) <= 32,
-             "Quality plan requires 1–32 checks, reusing checks across criteria.")
+    _require(isinstance(checks, list) and 1 <= len(checks),
+             "Quality plan requires one or more checks, reusing checks across criteria.")
     wanted = {f"{s['id']}/{ac['id']}" for s in stories for ac in s["acceptanceCriteria"]}
     known_goals = {g["id"] for g in goals}
     covered, linked_goals, ids = set(), set(), set()
@@ -118,17 +117,17 @@ def validate_plan(plan, goals, stories, *, require_current_contract=False):
                  and len(set(refs)) == len(refs), "Quality check must reference selected Story/criterion IDs.")
         covered.update(refs)
         goal_ids = check["goalIds"]
-        _require(isinstance(goal_ids, list) and len(goal_ids) <= 32
+        _require(isinstance(goal_ids, list)
                  and all(isinstance(g, str) and g in known_goals for g in goal_ids)
                  and len(set(goal_ids)) == len(goal_ids), "Quality check refers to unknown/duplicate numeric goals.")
         linked_goals.update(goal_ids)
         expected = check["expected"]
-        _require(isinstance(expected, dict) and len(expected) <= 32,
+        _require(isinstance(expected, dict),
                  "Expected observations must be a bounded object.")
         _require(bool(expected) or bool(goal_ids), "Supply expected observations or raw numeric goals.")
         _require(not set(expected) & {"passed", "verified", "success"},
                  "Use concrete expected observations, not a caller's pass flag.")
-        _require(len(json.dumps(expected, allow_nan=False)) <= 4000, "Expected observations exceed the bound.")
+        json.dumps(expected, allow_nan=False)  # Preserve finite JSON validation, without an item quota.
         if "observation" in check:
             _projection_fields(check["observation"], expected)
         if check["kind"] == "performance":
@@ -142,7 +141,7 @@ def validate_plan(plan, goals, stories, *, require_current_contract=False):
                          "Performance check and every linked goal must describe the same workload, environment and method.")
     _require(covered == wanted, "Quality plan must cover every selected criterion.")
     shared = plan["sharedRequirements"]
-    _require(isinstance(shared, list) and 1 <= len(shared) <= 16,
+    _require(isinstance(shared, list) and 1 <= len(shared),
              "Assess relevant intent/Epic/shared quality requirements explicitly.")
     for requirement in shared:
         _fields(requirement, {"source", "requirement", "checkIds"}, "Shared quality requirement")
@@ -230,7 +229,7 @@ def assess_checks(repo, plan, refs, bindings, *, read_reference=None,
         _require(report["qualityCheckVersion"] == "1.0", "Unsupported quality check version.")
         context = _report_context(report, scope_sha256)
         items = report.get("checks")
-        _require(isinstance(items, list) and 1 <= len(items) <= 32, "Quality report requires 1–32 checks.")
+        _require(isinstance(items, list) and 1 <= len(items), "Quality report requires one or more checks.")
         for item in items:
             identifier = item.get("checkId") if isinstance(item, dict) else None
             _require(isinstance(identifier, str) and identifier in known,

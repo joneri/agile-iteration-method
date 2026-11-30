@@ -12,13 +12,13 @@ from pathlib import Path
 MAX_BYTES = 1_000_000
 
 
-def _read_regular(stream, maximum: int, expected=None) -> bytes:
+def _read_regular(stream, maximum: int | None, expected=None) -> bytes:
     metadata = os.fstat(stream.fileno())
     if not stat.S_ISREG(metadata.st_mode):
         raise ValueError("evidence must be a bounded regular file")
     if expected is not None and (metadata.st_dev, metadata.st_ino) != (expected.st_dev, expected.st_ino):
         raise ValueError("evidence identity changed while opening")
-    if metadata.st_size > maximum:
+    if maximum is not None and metadata.st_size > maximum:
         raise ValueError("evidence exceeds the size limit")
     content = stream.read(metadata.st_size + 1)
     if len(content) != metadata.st_size:
@@ -26,7 +26,7 @@ def _read_regular(stream, maximum: int, expected=None) -> bytes:
     return content
 
 
-def _portable_read(root: Path, path: Path, maximum: int) -> bytes:
+def _portable_read(root: Path, path: Path, maximum: int | None) -> bytes:
     """Identity-checked fallback where directory-relative open is unavailable.
 
     Check reparse points as well as symbolic links. The opened file must match
@@ -52,7 +52,7 @@ def _portable_read(root: Path, path: Path, maximum: int) -> bytes:
     return content
 
 
-def read_evidence(root: Path, relative: str, maximum: int = MAX_BYTES) -> bytes:
+def read_evidence(root: Path, relative: str, maximum: int | None = MAX_BYTES) -> bytes:
     """Read a contained regular file, rejecting symlinks in every component.
 
     Directory descriptors prevent a concurrently replaced parent from redirecting

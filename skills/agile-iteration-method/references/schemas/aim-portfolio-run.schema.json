@@ -72,7 +72,6 @@
         "pattern": "^INC-[A-Z0-9-]+$",
         "type": "string"
       },
-      "maxItems": 256,
       "type": "array"
     },
     "mandate": {
@@ -126,7 +125,6 @@
         "pattern": "^INC-[A-Z0-9-]+$",
         "type": "string"
       },
-      "maxItems": 256,
       "type": "array"
     },
     "snapshot": {
@@ -172,7 +170,6 @@
         ],
         "type": "object"
       },
-      "maxItems": 256,
       "minItems": 1,
       "type": "array"
     },

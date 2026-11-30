@@ -26,8 +26,8 @@ def rule_fingerprint(rule: dict) -> str:
 
 
 def check_knowledge_use(root: Path, record: dict | None, selected_localities: list[str]) -> dict:
-    if not isinstance(selected_localities, list) or not selected_localities or len(selected_localities) > 32 or any(not isinstance(x, str) or not x for x in selected_localities):
-        raise ValueError('select 1 to 32 concrete locality IDs')
+    if not isinstance(selected_localities, list) or not selected_localities or any(not isinstance(x, str) or not x for x in selected_localities):
+        raise ValueError('select one or more concrete locality IDs')
     profile_check = check_profiles(root, 'repo')
     if not profile_check['valid']:
         return {'version': 1, 'valid': False, 'diagnostics': profile_check['diagnostics'], 'semanticTruthVerified': False}
@@ -40,7 +40,7 @@ def check_knowledge_use(root: Path, record: dict | None, selected_localities: li
     if record is not None and (not isinstance(record, dict) or type(record.get('version')) is not int or record['version'] != 1):
         raise ValueError('knowledge-use record version must be 1')
     claims = [] if record is None else record.get('claims')
-    if not isinstance(claims, list) or len(claims) > 256:
+    if not isinstance(claims, list):
         raise ValueError('claims must be a list of at most 256 records')
     indexed = {}
     for claim in claims:
@@ -52,8 +52,8 @@ def check_knowledge_use(root: Path, record: dict | None, selected_localities: li
         indexed[key] = claim
     cache = {}
     def references(items):
-        if not isinstance(items, list) or not 1 <= len(items) <= 32:
-            raise ValueError('evidence needs 1 to 32 fingerprinted references')
+        if not isinstance(items, list) or not 1 <= len(items):
+            raise ValueError('evidence needs one or more fingerprinted references')
         problems = []
         for ref in items:
             if not isinstance(ref, dict) or not isinstance(ref.get('path'), str) or not isinstance(ref.get('sha256'), str) or not re.fullmatch('[0-9a-f]{64}', ref['sha256']):

@@ -17,7 +17,6 @@ from .files import read_evidence
 from .skills import BASE_SKILLS, role_skill_issues
 from . import model_pool
 
-MAX_ATTEMPTS = 8
 ROLES = set(BASE_SKILLS)
 STATES = ("pending", "ready", "running", "completed", "failed", "stale", "blocked")
 
@@ -59,11 +58,11 @@ def validate_execution_plan(plan, stories, repo=None):
         _text(item["title"], "Activity title")
         _require(item["role"] in ROLES, "Activity role must be po, tdo, dev or reviewer.")
         ids = item["storyIds"]
-        _require(isinstance(ids, list) and 1 <= len(ids) <= 256
+        _require(isinstance(ids, list) and 1 <= len(ids)
                  and all(isinstance(x, str) for x in ids) and len(ids) == len(set(ids))
                  and set(ids) <= selected, "Activity Story links must name selected Stories exactly once.")
         skills = item.get("skills", [])
-        _require(isinstance(skills, list) and len(skills) <= 16
+        _require(isinstance(skills, list)
                  and all(isinstance(x, str) and len(x) <= 128
                          and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]*", x) for x in skills)
                  and len(skills) == len(set(skills)), "Activity skills must contain bounded actual skill IDs.")
@@ -144,8 +143,8 @@ def validate_activity_receipts(delivery):
                      'Only a bounded continuation can have an activity attempt.')
         _require(identifier in tasks, "Receipt refers to an unknown activity.")
         counters[identifier] = counters.get(identifier, 0) + 1
-        _require(record["attempt"] == counters[identifier] <= MAX_ATTEMPTS,
-                 "Activity attempts must be sequential and bounded.")
+        _require(record["attempt"] == counters[identifier],
+                 "Activity attempts must be sequential.")
         _require(record["scopeSha256"] == delivery["scopeSha256"], "Activity receipt scope mismatch.")
         deps = record["dependencies"]
         _require(len(deps) == len(tasks[identifier]["dependsOn"])
@@ -167,9 +166,9 @@ def validate_activity_receipts(delivery):
 
 
 def _source_scope(task, paths):
-    _require(isinstance(paths, list) and 1 <= len(paths) <= 128
+    _require(isinstance(paths, list) and 1 <= len(paths)
              and all(isinstance(p, str) for p in paths) and len(paths) == len(set(paths)),
-             "Supply 1–128 unique activity source paths.")
+             "Supply one or more unique activity source paths.")
     for path in paths:
         _scope(path)
         _require(any(path == scope or path.startswith(scope + "/") for scope in task["paths"]),
@@ -232,7 +231,7 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
         if identifier in nodes:
             return nodes[identifier]
         task, receipt = tasks[identifier], receipts.get(identifier)
-        dependencies = [node(dep) for dep in task["dependsOn"]]
+        dependencies = [nodes[dep] for dep in task["dependsOn"]]
         status, reason = "pending", "Waiting for prerequisite activities."
         obsolete = any(dep["status"] == "stale" for dep in dependencies)
         if receipt:
@@ -295,7 +294,16 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
                  "assignment": assignment}
         nodes[identifier] = value
         return value
-    result["activities"] = [node(identifier) for identifier in tasks]
+    from graphlib import TopologicalSorter, CycleError
+    _require(all(dep in tasks for task in tasks.values() for dep in task['dependsOn']),
+             'Unknown activity dependency.')
+    try:
+        order = list(TopologicalSorter({key: task['dependsOn'] for key, task in tasks.items()}).static_order())
+    except CycleError as exc:
+        raise ValueError('Activity dependency cycle.') from exc
+    for identifier in order:
+        node(identifier)
+    result["activities"] = [nodes[identifier] for identifier in tasks]
     if 'modelPool' in plan:
         result['modelPool'] = model_pool.projection(delivery)
         for item in result['activities']:
@@ -311,7 +319,6 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
     result["retryIds"] = [a["id"] for a in result["activities"]
                           if approved and a["status"] in {"failed", "stale"}
                           and not a['reassessmentRequired']
-                          and receipts.get(a["id"], {}).get("attempt", 0) < MAX_ATTEMPTS
                           and all(nodes[dep]["status"] == "completed" for dep in a["dependsOn"])]
     # A stale running receipt may still own files. It continues to consume a
     # slot until explicitly restarted or failed; projected staleness is no lease.
@@ -446,7 +453,6 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
             _require(request['reassessment']['decision'] == 'continue_bounded',
                      'Use an actual owner decision or independent work; this assessment does not authorize another retry.')
         attempt = previous["attempt"] + 1 if previous else 1
-        _require(attempt <= MAX_ATTEMPTS, "Activity attempt history is full; retain evidence and plan a new delivery.")
         selection = model_pool.prepare_selection(delivery, request)
         records.append(dict(activityId=task["id"], session=request["session"], attempt=attempt,
                             status="running", at=at, updatedAt=at, scopeSha256=delivery["scopeSha256"],

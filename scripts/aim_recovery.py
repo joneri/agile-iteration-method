@@ -13,7 +13,6 @@ import os
 import tempfile
 from pathlib import Path
 
-MAX_WORKSPACES = 500
 
 
 def discover_catalog(aim_root: Path):
@@ -31,8 +30,6 @@ def discover_catalog(aim_root: Path):
             raise AimStartError("The saved workspace locations cannot be resolved safely.")
         if parent.is_dir():
             children = sorted(parent.iterdir())
-            if len(children) > MAX_WORKSPACES:
-                raise AimStartError("Too many saved workspaces to recover in one bounded operation.")
             candidates.extend(children)
     declared, bindings = [], {}
     epics, increments = set(), set()

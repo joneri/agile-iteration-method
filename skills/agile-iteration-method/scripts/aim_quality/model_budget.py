@@ -37,10 +37,8 @@ def context(document, delivery, request):
     current = usage({**pool, 'budget': effective_budget(delivery, records)}, records)
     _need(current['remainingStarts'] == 0, 'Use the remaining model allowance before requesting an extension.')
     count = request['additionalStarts']
-    _need(type(count) is int and 1 <= count <= 128, 'Additional model starts must be an integer from 1 to 128.')
+    _need(type(count) is int and 1 <= count, 'Additional model starts must be a positive integer.')
     history = delivery.get('modelPoolExtensions', [])
-    _need(len(history) < 128 and pool['budget']['maxStarts'] + sum(r['context']['additionalStarts'] for r in history) + count <= 256,
-          'Model-start allowance exceeds its retained storage boundary.')
     _need(isinstance(request['reason'], str) and 0 < len(request['reason'].strip()) <= 2000, 'A bounded model budget reason is required.')
     owner = delivery.get('deliveryPolicy', {}).get('owner', {'kind': 'human'})
     kind = request.get('ownerKind', owner['kind'])
@@ -95,11 +93,10 @@ def validate_extensions(document, read_reference=None):
     used_grants = set()
     for delivery in document['deliveries']:
         history = delivery.get('modelPoolExtensions', [])
-        _need(isinstance(history, list) and len(history) <= 128, 'Model budget history is invalid.')
+        _need(isinstance(history, list), 'Model budget history is invalid.')
         pool = delivery.get('executionPlan', {}).get('modelPool')
         records = delivery.get('activityReceipts', [])
         previous = []
-        total = pool['budget']['maxStarts'] if pool else 0
         for record in history:
             _fields(record, ('context', 'authority', 'at'))
             value, authority = record['context'], record['authority']
@@ -117,9 +114,7 @@ def validate_extensions(document, read_reference=None):
             prior_usage = usage({**pool, 'budget': effective_budget(prior_delivery, records[:anchor])}, records[:anchor])
             _need(prior_usage['remainingStarts'] == 0, 'Overlapping model budget allowances are not supported; spend the prior allowance first.')
             count = value['additionalStarts']
-            _need(type(count) is int and 1 <= count <= 128, 'Invalid recorded model allowance.')
-            total += count
-            _need(total <= 256, 'Retained model allowance exceeds its storage boundary.')
+            _need(type(count) is int and 1 <= count, 'Invalid recorded model allowance.')
             validate_authority_binding(authority, delivery.get('deliveryPolicy'), 'orchestrate')
             _need(authority['scopeSha256'] == digest(value), 'Model budget answer is stale or bound to a different context.')
             expected_owner = {k: authority[k] for k in value['owner']}

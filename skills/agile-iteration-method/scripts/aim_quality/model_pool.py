@@ -71,7 +71,7 @@ def validate_pool(pool):
     _fields(pool, ('version', 'choices', 'budget'))
     _need(type(pool['version']) is int and pool['version'] == 1, 'Unsupported model-pool version.')
     choices = pool['choices']
-    _need(isinstance(choices, list) and 1 <= len(choices) <= 32, 'Supply 1–32 approved model/effort pairs.')
+    _need(isinstance(choices, list) and 1 <= len(choices), 'Supply one or more approved model/effort pairs.')
     ids, pairs = set(), set()
     for choice in choices:
         _fields(choice, ('id', 'model', 'reasoningEffort'))
@@ -82,8 +82,8 @@ def validate_pool(pool):
         ids.add(choice['id']); pairs.add(pair)
     budget = pool['budget']
     _fields(budget, ('maxStarts',), ('costLimit',))
-    _need(type(budget['maxStarts']) is int and 0 <= budget['maxStarts'] <= 256,
-          'Model-pool maxStarts must be an integer from 0 to 256.')
+    _need(type(budget['maxStarts']) is int and 0 <= budget['maxStarts'],
+          'Model-pool maxStarts must be an nonnegative integer.')
     if 'costLimit' in budget:
         _cost(budget['costLimit'])
     return pool
@@ -235,7 +235,6 @@ def record_observation(receipt, observation):
     previous = receipt.get('modelObservation')
     if previous is not None and previous != observation:
         history = receipt.setdefault('modelObservationHistory', [])
-        _need(len(history) < 64, 'Model-observation history is full; preserve evidence and escalate before further updates.')
         history.append(copy.deepcopy(previous))
     receipt['modelObservation'] = copy.deepcopy(observation)
 
@@ -267,7 +266,7 @@ def validate_receipts(delivery, *, read_reference=None):
                        budget=effective_budget(delivery, previous), revision=revision)
             observation = receipt.get('modelObservation')
             history = receipt.get('modelObservationHistory', [])
-            _need(isinstance(history, list) and len(history) <= 64, 'Model-observation history must be bounded.')
+            _need(isinstance(history, list), 'Model-observation history must be bounded.')
             for observation in history + ([observation] if observation is not None else []):
                 _validate_observed(observation, pool)
                 if read_reference and observation['evidence']:

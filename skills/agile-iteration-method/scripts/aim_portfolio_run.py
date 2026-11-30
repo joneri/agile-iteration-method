@@ -56,12 +56,12 @@ def _inside_aim(repo_root: Path) -> Path:
     return aim_root.resolve()
 
 
-def _read_object(path: Path, *, maximum: int = MAX_RUN_BYTES) -> dict[str, Any]:
+def _read_object(path: Path, *, maximum: int | None = None) -> dict[str, Any]:
     if path.is_symlink():
         raise PortfolioRunError(f"{path.name} must not be a symbolic link.")
     if not path.is_file():
         raise PortfolioRunError(f"Missing {path.name}.")
-    if path.stat().st_size > maximum:
+    if maximum is not None and path.stat().st_size > maximum:
         raise PortfolioRunError(f"{path.name} is larger than {maximum} bytes.")
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
@@ -77,8 +77,8 @@ def _read_object(path: Path, *, maximum: int = MAX_RUN_BYTES) -> dict[str, Any]:
 def _snapshot(backlog: dict[str, Any]) -> list[dict[str, Any]]:
     if backlog.get("backlogVersion") != "1.0" or not isinstance(backlog.get("items"), list):
         raise PortfolioRunError("portfolio-backlog.json is not a supported Backlog contract.")
-    if not 1 <= len(backlog["items"]) <= 256:
-        raise PortfolioRunError("The Backlog must contain 1 to 256 candidates.")
+    if not backlog["items"]:
+        raise PortfolioRunError("The Backlog must contain at least one candidate.")
     result: list[dict[str, Any]] = []
     seen: set[str] = set()
     for index, raw in enumerate(backlog["items"]):
@@ -165,8 +165,8 @@ def validate_run(value: Any) -> list[str]:
             issues.append("mandate snapshotHash is invalid")
     snapshot = value.get("snapshot")
     ids: list[str] = []
-    if not isinstance(snapshot, list) or not 1 <= len(snapshot) <= 256:
-        issues.append("snapshot must contain 1 to 256 candidates")
+    if not isinstance(snapshot, list) or not snapshot:
+        issues.append("snapshot must contain at least one candidate")
     else:
         expected_fields = {"candidateId", "epicId", "epicTitle", "title", "priority", "createdAt"}
         for index, item in enumerate(snapshot):
@@ -581,7 +581,7 @@ def _terminal_relation_issues(
         if workspace.is_symlink() or state_path.is_symlink() or not state_path.is_file():
             continue
         try:
-            state = _read_object(state_path)
+            state = _read_object(state_path, maximum=MAX_RUN_BYTES)
         except PortfolioRunError:
             continue
         if state.get("epicId") == snapshot_item["epicId"]:

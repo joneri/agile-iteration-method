@@ -57,6 +57,21 @@ class NativeReworkTests(unittest.TestCase):
         (self.repo/'.aim/product-backlog.json').write_text(json.dumps(document)+'\n')
         self.document, self.token = load(self.repo)
 
+    def test_successful_correction_can_use_ninth_attempt_with_remaining_actual_budget(self):
+        self.native_plan(budget=10)
+        original = copy.deepcopy(self.document['deliveries'][0]['approval'])
+        for number in range(1, 10):
+            self.start(key=f'correct-{number}')
+            self.finish()
+            if number < 9:
+                self.mutate('rework', dict(deliveryId='DI-1', reason='Further correction of the same frozen commitment.'))
+        delivery = self.document['deliveries'][0]
+        self.assertEqual([r['attempt'] for r in delivery['activityReceipts']], list(range(1, 10)))
+        self.assertEqual(delivery['approval'], original)
+        self.assertEqual(assessment(campaign_for(self.document, 'INT-ACCESS'))['totalAttempts'], 9)
+        self.assertNotIn('acceptance', delivery)
+        verify_evidence(self.repo, self.document)
+
     def test_first_pre_review_correction_retains_pending_core_and_requires_new_proof(self):
         from aim_stories import execute, digest
         for blocked in (False, True):

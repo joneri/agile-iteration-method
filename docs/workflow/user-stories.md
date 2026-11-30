@@ -175,6 +175,24 @@ commitment and present the concrete owner choice. Never edit the ledger by hand,
 silently discard Stories or fabricate migration. Done means accepted behavior,
 not deployment, publication or Epic closure.
 
+## Project growth and retained history
+
+Intents, Epics, Stories, deliveries and their historical journals have no fixed
+item-count or accumulated-store byte quota. Completed work and unaccepted old
+requirements remain recorded as the project grows. Do not delete or relabel them
+to free capacity, and do not switch to an exception journal merely because the
+project has grown. Existing ledgers need no migration or acceptance changes.
+
+Selection size, criteria, source links, graphs and history are validated by their
+content and relationships. Finite approved resource allowances, actual host
+capacity, money limits and scoped owner authority still apply exactly as recorded.
+Removing a storage ceiling grants no new starts or approval. Requests and separate
+evidence artifacts retain their input-size and safe-path checks; agents may use
+normal smaller import batches without limiting the total retained requirements.
+Large stores still depend on available machine resources; no scale or latency
+performance guarantee is implied. Older AIM helpers may reject grown stores;
+use the current reviewed package consistently before continuing them.
+
 ## New user requests and their resource frame
 
 Compare new feedback with the preserved intent and frozen criteria. Correcting
@@ -269,7 +287,7 @@ risks; its bytes are bound into approval.
 
 Evidence references are `{path, sha256}` for existing contained non-symlink
 files under `.aim/`. Product bindings allow repository-relative sources outside
-`.aim/`; `sourcePaths` fingerprints 1–64 explicitly selected files. Derive the
+`.aim/`; `sourcePaths` fingerprints the explicitly selected files. Derive the
 complete changed set, including additions and relevant dependencies. Review,
 validation and pending acceptance reject changed product bytes. Rework binds the
 correction afresh; accepted bindings remain historical, allowing later authorized
@@ -895,8 +913,8 @@ Keep the request and confirmed receipt. After an uncertain response, retry the
 same decision ID and exact payload with the original context: an existing commit
 is acknowledged without duplicating or reapplying it. Same ID with different
 payload, stale CAS, changed scope, missing delegation or changed proof reject
-without a partial write. Decisions append to the existing local store, bounded
-to 256 records and its size limit. Old snapshots remain intact. Edited/missing
+without a partial write. Decisions append to the existing local store without
+a fixed lifetime record quota. Old snapshots remain intact. Edited/missing
 decision evidence leaves the recorded stage readable with an explicit verification
 warning, not new native authority or assignments. Browser polling stays read only.
 
@@ -931,3 +949,8 @@ starts and the supported Codex bridge consult those records. Neither a new
 delivery nor a restarted coordinator resets earlier effort. Plans without this
 optional contract and historical accepted deliveries retain their original
 semantics. No automatic migration or second parent ledger is required.
+
+Legacy portfolio catalogs and snapshots follow the same growth rule. Explicit
+owner-selected admission capacity remains binding; it is not capped by an
+arbitrary representation range. Codex dispatch retains terminal operation
+receipts rather than dropping them after a fixed history count.

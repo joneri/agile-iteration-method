@@ -18,8 +18,6 @@ from pathlib import Path
 from typing import Any, Callable
 
 
-MAX_LEDGER_BYTES = 1_000_000
-MAX_OPERATIONS = 128
 MAX_MESSAGE_BYTES = 1_000_000
 TERMINAL_STATUSES = {"completed", "failed", "rejected"}
 ATTENTION_METHODS = {
@@ -449,8 +447,6 @@ class DispatchManager:
         if not path.exists():
             return {"version": "1.0", "operations": {}}
         try:
-            if path.stat().st_size > MAX_LEDGER_BYTES:
-                raise CodexBridgeError("Dispatch ledger exceeded the safe limit.")
             value = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise CodexBridgeError("Dispatch ledger is unreadable.") from exc
@@ -471,16 +467,6 @@ class DispatchManager:
         self.ledger_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         if self.ledger_path.is_symlink():
             raise CodexBridgeError("Dispatch ledger must not be a symlink.")
-        operations = ledger["operations"]
-        if len(operations) > MAX_OPERATIONS:
-            ordered = sorted(
-                operations.items(), key=lambda item: item[1].get("updatedAt", "")
-            )
-            for key, operation in ordered:
-                if len(operations) <= MAX_OPERATIONS:
-                    break
-                if operation.get("status") in TERMINAL_STATUSES:
-                    operations.pop(key, None)
         temporary = self.ledger_path.with_suffix(f".{os.getpid()}.tmp")
         temporary.write_text(
             json.dumps(ledger, ensure_ascii=False, indent=2, sort_keys=True) + "\n",

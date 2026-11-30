@@ -39,7 +39,7 @@ class DelegationTests(unittest.TestCase):
         plan = self.plan();plan['activities'][1]['paths'] = ['src/api2']
         self.assertEqual(check_delegation(plan)['waves'][0], ['api', 'ui'])
     def test_invalid_graph_scope_and_limits(self):
-        for change in [lambda p:p.update(maxWorkers=True),lambda p:p.update(maxWorkers=9),
+        for change in [lambda p:p.update(maxWorkers=True),lambda p:p.update(maxWorkers=0),
                        lambda p:p.update(parallelBenefit=''),
                        lambda p:p['activities'][0].update(kind=[]),
                        lambda p:p['activities'][0].update(dependsOn=['review']),
