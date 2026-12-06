@@ -1,15 +1,15 @@
 AIM
 Från din idé till en komplett produkt.
 
-Förslag till lanseringstext · AIM 4.8.18 · 30 november 2026.
+Förslag till lanseringstext · AIM 4.8.19 · 6 december 2026.
 
-AIM 4.8.18 tar bort taket på 256 Stories och andra godtyckliga gränser som kan stoppa ett växande projekt. Behåll krav, beslut, granskningsbevis och korrigeringshistorik. AIM sparar också gamla dispatchkvitton i stället för att kasta dem efter ett visst antal. Dina faktiskt beslutade resurs- och kostnadsgränser gäller fortfarande. Den kompletta skillen innehåller samordnade hjälpprogram, scheman och vägledning; befintliga projekt behöver ingen migrering.
+AIM 4.8.19 förtydligar hur verifieringen ska kontrollera slutresultatet i det vanliga utvecklingsarbetet. Kontrollera faktiskt sparat tillstånd och argument hos mottagaren, med tillåten normalisering. Frivilliga, isolerade felprov ska upptäcka det relevanta produktfelet; ett trasigt testverktyg bevisar ingen sådan upptäckt. Ett begränsat testurval behåller sitt tydliga syfte, obligatoriska kontroller och överenskomna kriterier. Uppdateringen ändrar inga runtimescheman och kräver ingen projektmigrering. Det lilla parade instruktionsprovet blev oavgjort och visar ingen generell kvalitets- eller kostnadsvinst.
 
 Beskriv produkten du vill ha. AIM planerar, bygger och verifierar hela det överenskomna resultatet med din kodagent. Ship är standard. Välj Loop när du vill bedöma användbara Done Increments och låta återkommande feedback styra nästa steg.
 
 Följ produkten i AIM UI. Granska Stories, den aktuella leveransen, granskningsbevis och hinder i en lokal kontrollvy. Graph engineering knyter ihop ansvar, beroenden och bevis; Graph-vyn visar de registrerade sambanden. En ägaragent behöver ditt uttryckliga mandat för de produktbeslut den får fatta.
 
-AIM fastställer kvalitetsmål före implementation. En separat granskare utmanar den första fungerande kärnan innan arbetet byggs ut. Verkliga användarflöden och sparade råresultat ger underlag för slutbedömningen. En underhållen verifieringsväg hjälper kommande ändringar att återanvända rätt kontroller.
+AIM fastställer kvalitetsmål före implementation. En separat granskare utmanar den första fungerande kärnan innan arbetet byggs ut. Verkliga användarflöden och sparade råresultat ger underlag för slutbedömningen. Återanvänd en körbar verifieringsväg när risken eller återkommande användning motiverar det.
 
 Projektkunskap, kompakta kontrollpunkter och relevanta gemensamma lärdomar hjälper agenterna att återanvända arbete som fortfarande gäller. Lärande ingår i den vanliga leveransen utan ett separat reflektionssteg. Product Owner äger Epic-mål och prioritet; Technical Delivery Owner äger Stories, kriterier och increment. Du accepterar resultatet.
 

@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-06 - AIM release v4.8.19
+
+Make consequential verification evidence explicit in ordinary engineering work.
+
+- Observe final state and relevant consumer effects, including received arguments
+  under the boundary's specified normalization contract. A success message or
+  copied producer request alone cannot establish the outcome.
+- Keep fault challenges optional and isolated. Require a passing valid control
+  and the relevant behavioral assertion failure before calling a fault detected;
+  setup failures and unrelated crashes do not establish that detection.
+- Use meaningful mutation survivors to investigate missing input combinations,
+  assertions and exercised dependencies. Add no fixed mutation score, test quota
+  or mandatory per-item mutation campaign.
+- Distinguish failure-seeking test selection from representative quality
+  evaluation. Preserve required checks and every agreed acceptance criterion.
+- Add concise Dev/Reviewer applicability cues, regenerate the complete portable
+  package and update the homepage and AIM School teaching. Preserve the existing
+  independent expectation review before coding and historical evaluation results.
+
+Compatibility: no runtime/schema change or active-project migration. Existing
+scope, resource limits and human acceptance authority remain unchanged. Upgrade
+the complete skill through the normal installation/update route.
+
+Evidence: independent review and a frozen ten-case paired instruction-use
+exercise. Both variants matched eight oracle verdicts, produced six inconclusive
+verdicts and tied. Two oracle mismatches reflect underspecified evidence semantics
+or schema. The exercise demonstrates no improvement in false-pass detection and
+supports no general quality, adherence, time or cost claim. See
+`docs/features/verification-evidence-results.md` and its retained raw comparison.
+Required exact-source release and publication checks still apply.
+
 ## 2026-11-30 - AIM release v4.8.18
 
 Let projects keep growing without arbitrary lifetime limits.

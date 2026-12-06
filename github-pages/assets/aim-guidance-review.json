@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.18",
-  "reviewedOn": "2026-11-30",
+  "productVersion": "4.8.19",
+  "reviewedOn": "2026-12-06",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "8a72d0c1cf57a91f94f0304fb1ce38455c4c55608327761243cdfa36afca66d5"
+      "sha256": "2f3af3c3600611bc18a5902ff96f42e6a2a2b402577aa62b38fd035035fd8d13"
     },
     {
       "path": "school.html",
-      "sha256": "588e36e9c45679108738a82570a385ee323d935ea419afe9b3f746a5dd0aadd7"
+      "sha256": "1b1cc2e68c84cb3da815e99a79ff6d529f329d2878f24f6b6f4ece91dbbf6f4c"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "716d092225d87363632b6d864215f1eeb045eb394d4e5c1ef41c7765d77ddec1"
+      "sha256": "12574a96191ca5b25c52a381f55d219f75e1ec77be79cb618a695820baadd78b"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -52,32 +52,32 @@
   ],
   "assessments": {
     "installationAndStart": {
-      "conclusion": "updated",
-      "summary": "Existing installation/start prompts and two preparation routes keep their semantics. Regenerate the complete portable skill from reviewed sources; the patch needs no active-project migration or restart. Reuse prior installation interaction proof and run required distribution checks. Upgrading itself renews neither scope nor resources. The unpublished 4.8.15 candidate exceeded the existing entry-size ceiling. Shorten routing prose while retaining detailed reference obligations and the unchanged limit; preserve the failed tag. The source correction removes arbitrary retained-project count/store quotas without migration; consuming helpers must be upgraded consistently before grown data can be read by older versions. Release4.8.18 installs the accepted no-quota correction through the same complete skill and adaptive paths; individual input and actual resource boundaries remain."
+      "conclusion": "current",
+      "summary": "Homepage and both School preparation routes retain the official complete skill installation, Python/Node readiness checks, supported project adapters, reuse of existing setup and explicit permission for system software. Empty and existing project paths and /aim upgrade remain accurate. Version 4.8.19 adds no prerequisite or project migration; the regenerated complete package remains the distribution."
     },
     "deliveryModes": {
-      "conclusion": "updated",
-      "summary": "Homepage and School consistently default new work to Ship, reserve Loop for actual feedback on useful increments, and separate delivery style from Strict/Auto and cost depth. School explicitly chooses Ship/Auto and grants bounded plan approval only after confirming scope/resources. This is an explicit example mandate, not an unselected default or invented acceptance. Existing frozen deliveries retain their original policy. Release 4.8.10 makes the usable artifact available during Ship; optional early feedback adds no approval, routine stop or implied acceptance."
+      "conclusion": "current",
+      "summary": "Homepage defaults new work to Ship and reserves Loop for actual increment feedback. School separates Ship/Loop from Strict/Auto and cost depth, states Strict is the unselected default and makes its Ship/Auto example an explicit bounded mandate. Existing frozen deliveries and final owner acceptance remain binding."
     },
     "orchestration": {
-      "conclusion": "updated",
-      "summary": "Receiving-agent coordination and explicit session-bound handoff remain accurate. The homepage and School now explain approval-bound per-child model/reasoning choices without transferring coordination. Exact plan pairs and cumulative allowances authorize later choices; profile candidates alone do not. Supported native starts/preflight retain the actual child and rationale; the current bound-thread UI bridge cannot dispatch pooled children. Independent expectations before material plan freeze and early functioning-core scrutiny supplement final integrated review. Historical relocation and attempt rules remain unchanged; declarations authenticate neither host identity nor arbitrary host calls. Release 4.8.10 continues the same review from the usable core to final readiness and changes default review prompts to reuse current evidence and assess relevant deltas; graph authority and dependencies are unchanged."
+      "conclusion": "current",
+      "summary": "School and homepage preserve receiving-chat coordination, bounded implementation work, independent review and explicit handoff. The exact model/reasoning pool requires approval and real supported host controls; role labels, prompts and profiles do not create capabilities. Existing graph, follow-up and session/resource-history explanations remain consistent with Native orchestration."
     },
     "delegatedDecisions": {
-      "conclusion": "updated",
-      "summary": "Existing homepage and School human-reserved resource and acceptance examples are unchanged. Source continuation now explicitly permits a bounded pre-review correction after terminal Native work, retaining pending human observations. New user scope uses normal ready Stories/Intent and its own approved finite plan frame; one active delivery and actual human replacement authority remain binding. A new request, Auto or pool never invents acceptance, replacement consent or an outer resource increase. School now explains that same-scope corrections keep their commitment, a genuinely new outcome needs its own approved finite plan, and actual human replacement authority remains binding."
+      "conclusion": "current",
+      "summary": "The actual setup mandate and Lesson 4 delegate plan approval and routine choices only within agreed scope/resources. Human scope changes, resource increases, publication and final acceptance remain reserved. Auto alone grants neither acceptance nor resource renewal, and delivery acceptance does not close an Epic."
     },
     "resourceUse": {
-      "conclusion": "updated",
-      "summary": "The existing start-extension contract and public teaching remain applicable. New source routing distinguishes original-scope correction from a genuinely new user request with its own normal finite plan frame. Old campaigns/receipts/unknown costs stay historical, new outcome approval is required, and outer resource limits cannot reset. Pool starts count selected children; Native checkpoint budgets count product work, including reads/diagnosis. Coordinator and other actual host usage remain in the standing mandate. No cost, speed or general prevention gain is measured. The current School paragraph makes these distinct routes visible without another form or approval ceremony. Semantic storage and numeric encoding ceilings are removed. Exact approved attempts, costs, delegated cumulative allowance and actual host capacity remain binding; growth does not grant resources or claim new performance."
+      "conclusion": "current",
+      "summary": "Lesson 5 accounts for planning, implementation, review and correction, distinguishes attempts/time/tokens/money, asks whether the host can track its example limit and preserves unknown figures. Same-scope correction retains its commitment; a genuinely new outcome needs its own finite approved frame. Cost Control narrows context/narration without reducing quality. No new measured saving is claimed."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The source correction has actual owner acceptance and seven independently reviewed criteria. Installed pre-review deadlock evidence, five rework, 29 pool, 32 Story and 34 delivery-quality controls plus packaged CLI proof are reused. Pending human checks and earlier failed results remain historical; new core verification is required before Review. Every retained running receipt blocks restart. School describes this behavior and final owner acceptance. Required release gates remain applicable; no new product campaign or measured general gain. Capacity regression expectations retain original Story identities, pending requirements and acceptance; independent deep-DAG counterevidence is corrected with iterative traversal. Public pages and historical scores are unchanged."
+      "summary": "Retained Lesson 2 refinement derives independent expectations before coding and exposes the lost-completed-state reload gap without requiring test-first development. New Lesson 6 teaching checks final saved state, uses optional disposable-data fault challenges with a passing valid control/relevant assertion failure, rejects runner failure as detection and separates failure-seeking selection from representative evidence. Required checks, agreed criteria and actual final acceptance remain binding; the homepage adds the same final-outcome principle."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Homepage retains the dated 18 October 2026 AIM assessment (96.5/100), 30 September baseline (49.8), differing conditions, unfinished Native delivery and absence of a fresh paired or general quality/cost claim. AIM 4.8.18 inherits no new Enigma score. Dated 4.7.5 screenshots remain historical. School keeps its optional model setup as a suggestion, then explains exact approved pairs, task/risk/budget judgment and separate review. The revised conversation proposes a pool before approval, then distinguishes requested settings from reported/unknown settings. Actual host/account controls remain binding; a prompt cannot create capability. Three short native probes establish explicit requests and returned responses only; unavailable telemetry and relative model performance are not inferred."
+      "summary": "The current model-pool paragraph is labelled 4.8.19 while remaining conditional on actual host/account controls and approval; requested and reported/unknown settings remain distinct. Historical Enigma dates, exact assessed build, scores, differing conditions, unfinished delivery and lack of a new paired claim are preserved. Changelog accurately reports the tied ten-case exercise, six inconclusives and no demonstrated false-pass, quality, adherence, time or cost gain."
     }
   }
 }

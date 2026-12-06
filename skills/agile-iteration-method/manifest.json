@@ -113,7 +113,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "4.8.18",
+  "productVersion": "4.8.19",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -321,7 +321,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "e312307356a8053d408067a96f46f71f51bc1bc9812fe4ae2ad1113ce279991b"
+      "sourceSha256": "77f854d0e0cfcc56a51bd628728b8ac7a65fb8d01a18073cd739295ee1a186ef"
     },
     {
       "output": "references/version-and-installation.md",

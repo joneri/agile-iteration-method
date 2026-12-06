@@ -21,20 +21,59 @@ concurrency:
 jobs:
   release-gate:
     uses: ./.github/workflows/release-readiness.yml
+    with:
+      release_ref: ${{ github.sha }}
     permissions:
       contents: read
 
   build:
     needs: release-gate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Wait for the declared release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="v$(tr -d '[:space:]' < VERSION)"
+          release_json="${RUNNER_TEMP}/aim-pages-release.json"
+          release_error="${RUNNER_TEMP}/aim-pages-release-error.txt"
+          for attempt in $(seq 1 60); do
+            if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${version}" > "${release_json}" 2> "${release_error}"; then
+              if python3 - "${release_json}" "${version}" <<'PY'
+          import json, sys
+          release = json.load(open(sys.argv[1]))
+          tag = sys.argv[2]
+          expected = {f"aim-pages-{tag}.tar.gz", f"aim-install-{tag}.sh", f"aim-release-manifest-{tag}.json"}
+          actual = {asset['name'] for asset in release.get('assets', []) if asset.get('state') == 'uploaded' and asset.get('size', 0) > 0}
+          valid = release.get('tag_name') == tag and not release.get('draft') and expected <= actual
+          sys.exit(0 if valid else 1)
+          PY
+              then
+                echo "Declared release ${version} has its validated public assets."
+                exit 0
+              fi
+            elif ! grep -q 'HTTP 404' "${release_error}"; then
+              cat "${release_error}" >&2
+              exit 1
+            fi
+            echo "Waiting for declared release ${version} (${attempt}/60)."
+            sleep 10
+          done
+          echo "Declared release ${version} is not ready; Pages will not publish availability claims." >&2
+          exit 1
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
