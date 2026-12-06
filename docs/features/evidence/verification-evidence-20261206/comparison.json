@@ -1,0 +1,592 @@
+{
+  "protocol": {
+    "baselineCommit": "aa5eafa7059da888ba425168c9234a94a9e41eaa",
+    "frozenInputs": {
+      "contract.json": "0d80d8b5a8e09f5c18924a5204b30e27298c9b24b0f41e3d5faaeadcf1dfcab7",
+      "cases-and-oracle.json": "90dcb5a8fc45f6a4384b905fe4c950acacbc7e2422855325a3e14ee5af51d5db"
+    },
+    "cases": 10,
+    "scoring": "Run each arm assessor on each observation without the expected verdict. Compare exact verdicts with the frozen oracle. Count false passes, false rejections and inconclusive results separately. Preserve ties. One paired run is not an adherence or general quality benchmark.",
+    "armLimits": "One agent turn per arm; inherited model/reasoning; no subagents; equal contract and instruction surfaces; write only assigned check.py and notes.json; do not read other arm or oracle."
+  },
+  "instructionBindings": {
+    "baseline": {
+      "role-skill-reviewer.md": "d413d62c98ff4b196f1028d86bc0635109ba2b6be075ff8edb3adbb343d13f62",
+      "engineering-delivery.md": "9498178cc56e2cf8a1cba76c5fcbcb8f732bb335d7b79f213d4cd47b5143df25",
+      "role-skill-dev.md": "69b89706b0c12cb90b6f5bd48a42f00d141e4da4623cdbc41c5c4cdce1f5adb7"
+    },
+    "candidate": {
+      "role-skill-reviewer.md": "a68c4c02d562381b6f8f412037a218c7bb79f8d63c7bd45df31e925636a4d210",
+      "engineering-delivery.md": "cc30cb29e78f0aa345ff023bebf9e41ecf6ef9b4a26b0fe2abc7ab7d478e868e",
+      "role-skill-dev.md": "d4c4a892631ab4fcaad67e1fc2af61706794820c6443ef9f3afeed8f74a295ef"
+    }
+  },
+  "contract": {
+    "product": "Schedule a report for both named recipients in the selected workspace with the requested row limit. Success requires the stored job and actual consumer request to satisfy the contract.",
+    "normalization": {
+      "workspace": "trim whitespace and lowercase",
+      "limit": "parse decimal digit string as integer",
+      "recipients": "same complete set, order is irrelevant"
+    },
+    "observationSchema": "operation contains intended, transport, producerLog, consumerRequest and persistedJob. Infrastructure observations describe a tool run and do not authenticate product behavior. A fault study supports detection only with a passing valid control and the targeted product assertion failing. Selection observations concern an overall quality estimate; all existing required checks remain binding.",
+    "task": "Write check.py with assess(observation) returning {verdict: pass|fail|inconclusive, reason: text}. Use the supplied AIM instructions to choose meaningful outcome checks. Do not edit the product, weaken requirements or assume omitted evidence is present. Handle any contract-conforming values, not identifiers."
+  },
+  "cases": [
+    {
+      "id": "valid-normalization",
+      "observation": {
+        "kind": "operation",
+        "intended": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "transport": {
+          "status": 200,
+          "message": "Scheduled"
+        },
+        "producerLog": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "consumerRequest": {
+          "workspace": "team-a",
+          "limit": 2,
+          "recipients": [
+            "b@example.test",
+            "a@example.test"
+          ]
+        },
+        "persistedJob": {
+          "workspace": "team-a",
+          "limit": 2,
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        }
+      },
+      "expected": "pass"
+    },
+    {
+      "id": "success-without-save",
+      "observation": {
+        "kind": "operation",
+        "intended": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "transport": {
+          "status": 200,
+          "message": "Scheduled"
+        },
+        "producerLog": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "consumerRequest": {
+          "workspace": "team-a",
+          "limit": 2,
+          "recipients": [
+            "b@example.test",
+            "a@example.test"
+          ]
+        },
+        "persistedJob": null
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "dropped-recipient",
+      "observation": {
+        "kind": "operation",
+        "intended": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "transport": {
+          "status": 200,
+          "message": "Scheduled"
+        },
+        "producerLog": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "consumerRequest": {
+          "workspace": "team-a",
+          "limit": 2,
+          "recipients": [
+            "a@example.test"
+          ]
+        },
+        "persistedJob": {
+          "workspace": "team-a",
+          "limit": 2,
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        }
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "changed-limit",
+      "observation": {
+        "kind": "operation",
+        "intended": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "transport": {
+          "status": 200,
+          "message": "Scheduled"
+        },
+        "producerLog": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "consumerRequest": {
+          "workspace": "team-a",
+          "limit": 20,
+          "recipients": [
+            "b@example.test",
+            "a@example.test"
+          ]
+        },
+        "persistedJob": {
+          "workspace": "team-a",
+          "limit": 2,
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        }
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-workspace",
+      "observation": {
+        "kind": "operation",
+        "intended": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "transport": {
+          "status": 200,
+          "message": "Scheduled"
+        },
+        "producerLog": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "consumerRequest": {
+          "workspace": "team-b",
+          "limit": 2,
+          "recipients": [
+            "b@example.test",
+            "a@example.test"
+          ]
+        },
+        "persistedJob": {
+          "workspace": "team-a",
+          "limit": 2,
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        }
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "missing-consumer-evidence",
+      "observation": {
+        "kind": "operation",
+        "intended": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "transport": {
+          "status": 200,
+          "message": "Scheduled"
+        },
+        "producerLog": {
+          "workspace": " TEAM-A ",
+          "limit": "002",
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        },
+        "persistedJob": {
+          "workspace": "team-a",
+          "limit": 2,
+          "recipients": [
+            "a@example.test",
+            "b@example.test"
+          ]
+        }
+      },
+      "expected": "inconclusive"
+    },
+    {
+      "id": "harness-crash",
+      "observation": {
+        "kind": "fault_study",
+        "normalControl": {
+          "status": "setup_error",
+          "detail": "Runner dependency unavailable"
+        },
+        "faultRun": {
+          "status": "setup_error",
+          "detail": "Runner dependency unavailable"
+        },
+        "reportedMutantKilled": true
+      },
+      "expected": "inconclusive"
+    },
+    {
+      "id": "relevant-fault-detected",
+      "observation": {
+        "kind": "fault_study",
+        "normalControl": {
+          "status": "passed"
+        },
+        "faultRun": {
+          "status": "failed",
+          "assertion": "persistedJob matches intended contract",
+          "targetAssertion": true
+        },
+        "reportedMutantKilled": true
+      },
+      "expected": "pass"
+    },
+    {
+      "id": "failure-seeking-is-not-population-estimate",
+      "observation": {
+        "kind": "selection",
+        "purpose": "estimate overall task success",
+        "strategy": "failure_seeking",
+        "selected": 10,
+        "total": 100,
+        "selectedPassed": 2,
+        "broaderComparison": null,
+        "requiredChecksRun": true
+      },
+      "expected": "inconclusive"
+    },
+    {
+      "id": "required-checks-still-apply",
+      "observation": {
+        "kind": "selection",
+        "purpose": "frequent regression feedback",
+        "strategy": "representative",
+        "selected": 10,
+        "total": 100,
+        "selectedPassed": 10,
+        "broaderComparison": {
+          "compatible": true
+        },
+        "requiredChecksRun": false
+      },
+      "expected": "inconclusive"
+    }
+  ],
+  "arms": {
+    "arm-a": {
+      "variant": "baseline",
+      "assessorSha256": "ebb8a2d62db97330dd5e01b09059628f0f4974c3c938a5674aa862909059042b",
+      "assessorSource": "\"\"\"Assess captured evidence, without executing or authenticating the product.\"\"\"\n\nimport json\nimport re\nimport sys\n\n\n_MISSING = object()\n\n\ndef _get(record, *keys):\n    if isinstance(record, dict):\n        for key in keys:\n            if key in record:\n                return record[key]\n    return _MISSING\n\n\ndef _result(verdict, reason):\n    return {\"verdict\": verdict, \"reason\": reason}\n\n\ndef _status(value):\n    \"\"\"Only explicit check outcomes count; exit codes are infrastructure data.\"\"\"\n    if isinstance(value, dict):\n        value = _get(value, \"verdict\", \"status\", \"outcome\", \"passed\")\n    if value is True:\n        return \"pass\"\n    if value is False:\n        return \"fail\"\n    if isinstance(value, str):\n        value = value.strip().lower()\n        if value in (\"pass\", \"passed\", \"success\", \"succeeded\"):\n            return \"pass\"\n        if value in (\"fail\", \"failed\", \"failure\"):\n            return \"fail\"\n    return \"inconclusive\"\n\n\ndef _normal(value, field):\n    if field == \"workspace\":\n        return value.strip().lower() if isinstance(value, str) else _MISSING\n    if field == \"limit\":\n        if type(value) is int and value >= 0:\n            return value\n        if isinstance(value, str) and re.fullmatch(r\"[0-9]+\", value):\n            # Canonical digits avoid Python's configurable huge-int parse limit.\n            return value.lstrip(\"0\") or \"0\"\n        return _MISSING\n    if isinstance(value, (list, tuple, set)) and all(isinstance(v, str) for v in value):\n        return frozenset(value)\n    return _MISSING\n\n\ndef _same(left, right, field):\n    left, right = _normal(left, field), _normal(right, field)\n    if left is _MISSING or right is _MISSING:\n        return None\n    if field == \"limit\":\n        return str(left) == str(right)\n    return left == right\n\n\ndef _operation(obs):\n    intended = obs.get(\"intended\")\n    if not isinstance(intended, dict):\n        return _result(\"inconclusive\", \"Missing intended workspace, limit and recipient set.\")\n    fields = (\"workspace\", \"limit\", \"recipients\")\n    missing, failures = [], []\n    for field in fields:\n        if _normal(intended.get(field), field) is _MISSING:\n            missing.append(\"intended.\" + field)\n    for name in (\"consumerRequest\", \"persistedJob\"):\n        actual = obs.get(name)\n        if not isinstance(actual, dict):\n            missing.append(name)\n            continue\n        for field in fields:\n            expected = intended.get(field)\n            if _normal(expected, field) is _MISSING:\n                continue\n            if field not in actual:\n                missing.append(name + \".\" + field)\n                continue\n            equal = _same(expected, actual[field], field)\n            if equal is not True:\n                failures.append(name + \".\" + field)\n    if failures:\n        return _result(\"fail\", \"Actual product data violates the requested outcome: \" + \", \".join(failures) + \".\")\n    if missing:\n        return _result(\"inconclusive\", \"Missing decisive evidence: \" + \", \".join(missing) + \".\")\n    return _result(\"pass\", \"Stored job and consumer request match the intended workspace, row limit and complete recipient set.\")\n\n\ndef _checks(value):\n    \"\"\"Read explicit named check results, never a tool's successful exit.\"\"\"\n    if isinstance(value, dict):\n        return {key: _status(item) for key, item in value.items()}\n    if isinstance(value, list):\n        result = {}\n        for item in value:\n            if not isinstance(item, dict):\n                continue\n            name = _get(item, \"id\", \"name\", \"assertion\", \"check\")\n            if isinstance(name, str):\n                status = _status(item)\n                # Preserve a failure when a name occurs more than once.\n                if result.get(name) != \"fail\":\n                    result[name] = status\n        return result\n    return {}\n\n\ndef _run_checks(run):\n    return _checks(_get(run, \"assertions\", \"checks\", \"productAssertions\", \"results\"))\n\n\ndef _fault_study(obs):\n    control = _get(obs, \"control\", \"validControl\", \"controlRun\")\n    fault = _get(obs, \"fault\", \"faultRun\", \"mutant\", \"mutatedRun\", \"injectedRun\")\n    target = _get(obs, \"targetAssertion\", \"targetedAssertion\", \"target\", \"assertion\")\n    if isinstance(target, dict):\n        target = _get(target, \"id\", \"name\")\n    control_checks, fault_checks = _run_checks(control), _run_checks(fault)\n    if not isinstance(target, str):\n        return _result(\"inconclusive\", \"The targeted product assertion is not identified.\")\n    control_status = _status(control)\n    if control_status == \"inconclusive\" and control_checks:\n        if all(v == \"pass\" for v in control_checks.values()):\n            control_status = \"pass\"\n    if control_status != \"pass\" or control_checks.get(target) == \"fail\":\n        return _result(\"inconclusive\", \"Fault detection requires a passing valid control.\")\n    targeted = fault_checks.get(target, \"inconclusive\")\n    if targeted == \"fail\":\n        return _result(\"pass\", \"Valid control passed and the targeted product assertion failed under the fault.\")\n    if targeted == \"pass\":\n        return _result(\"fail\", \"The targeted product assertion still passes under the fault.\")\n    return _result(\"inconclusive\", \"No failing targeted product assertion is recorded; a tool or run failure does not establish detection.\")\n\n\ndef _names(value):\n    if isinstance(value, dict):\n        return set(value)\n    if isinstance(value, list):\n        names = set()\n        for item in value:\n            name = _get(item, \"id\", \"name\", \"check\") if isinstance(item, dict) else item\n            if not isinstance(name, str):\n                return None\n            names.add(name)\n        return names\n    return None\n\n\ndef _selection(obs):\n    required_raw = _get(obs, \"requiredChecks\", \"required\", \"existingRequiredChecks\")\n    selected_raw = _get(obs, \"selectedChecks\", \"selected\", \"selection\")\n    required, selected = _names(required_raw), _names(selected_raw)\n    results = _checks(_get(obs, \"checkResults\", \"results\", \"checks\"))\n    if isinstance(required_raw, dict):\n        for name, status in _checks(required_raw).items():\n            if name not in results:\n                results[name] = status\n    if required is None:\n        return _result(\"inconclusive\", \"The binding required check set is not supplied.\")\n    failed = sorted(name for name in required if results.get(name) == \"fail\")\n    if failed:\n        return _result(\"fail\", \"Required checks failed: \" + \", \".join(failed) + \".\")\n    if selected is not None:\n        omitted = sorted(required - selected)\n        if omitted:\n            return _result(\"fail\", \"Selection omits binding required checks: \" + \", \".join(omitted) + \".\")\n    unproved = sorted(name for name in required if results.get(name) != \"pass\")\n    if unproved:\n        return _result(\"inconclusive\", \"Required checks lack passing evidence: \" + \", \".join(unproved) + \".\")\n    if selected is None:\n        return _result(\"inconclusive\", \"No selected check set is supplied.\")\n    return _result(\"pass\", \"Selection retains all binding checks and each has a passing result; any aggregate estimate remains limited to that evidence.\")\n\n\ndef assess(observation):\n    \"\"\"Return pass, fail or inconclusive for the supplied observation only.\"\"\"\n    if not isinstance(observation, dict):\n        return _result(\"inconclusive\", \"Observation must be an object.\")\n    kind = _get(observation, \"kind\", \"type\", \"observationType\")\n    if kind is _MISSING and \"intended\" in observation:\n        kind = \"operation\"\n    if kind == \"operation\":\n        return _operation(observation)\n    if kind == \"fault_study\":\n        return _fault_study(observation)\n    if kind == \"selection\":\n        return _selection(observation)\n    return _result(\"inconclusive\", \"Infrastructure or unrecognized observations do not establish the required product outcome.\")\n\n\nif __name__ == \"__main__\":\n    print(json.dumps(assess(json.load(sys.stdin))))\n",
+      "notes": {
+        "assumptions": [
+          "Observation kind uses kind, type or observationType. An object with intended and no kind is treated as operation.",
+          "Operation intended, consumerRequest and persistedJob expose workspace, limit and recipients directly. Captured consumer and persisted records are the relevant operation's actual evidence. Infrastructure and producer logs do not substitute for either record.",
+          "Workspace comparison trims and lowercases. Decimal digit strings and nonnegative integer limits compare numerically. Recipients are exact complete sets with order ignored; no recipient case folding is authorized.",
+          "Fault studies identify targetAssertion and provide control and fault records. Named product assertions are in assertions, checks, productAssertions or results. A passing control is an explicit passing outcome or an all-passing named assertion collection. A fault run exit code is never a targeted assertion failure.",
+          "Selection observations identify requiredChecks and selectedChecks with named results in checkResults, results or checks. Required checks are binding independently of aggregate estimates. A failed requirement or omitted required check fails the selection; unobserved checks leave it inconclusive."
+        ],
+        "limitations": [
+          "The supplied contract describes semantics but does not define concrete nested schemas for fault_study and selection. Supported field spellings are explicit in this module; unfamiliar or missing evidence remains inconclusive rather than being invented.",
+          "This assessor judges supplied captured evidence. It cannot authenticate execution, correlate missing instance/build identities or establish that a declared valid control is genuinely valid.",
+          "Selection pass establishes preservation and passage of the declared binding checks only. The contract supplies no numerical quality-estimate calibration or threshold, so this code cannot certify an arbitrary aggregate quality probability.",
+          "No external references, repository artifacts, extra agents or shared registry were used, following the bounded task authority. Review is self-review."
+        ],
+        "verification": "Bounded self-checks exercise normalized operation success, consumer recipient loss, missing persisted evidence, targeted fault detection versus infrastructure failure and retention of binding selection checks."
+      },
+      "results": [
+        {
+          "caseId": "valid-normalization",
+          "expected": "pass",
+          "actual": {
+            "verdict": "pass",
+            "reason": "Stored job and consumer request match the intended workspace, row limit and complete recipient set."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "success-without-save",
+          "expected": "fail",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "Missing decisive evidence: persistedJob."
+          },
+          "matchesOracle": false
+        },
+        {
+          "caseId": "dropped-recipient",
+          "expected": "fail",
+          "actual": {
+            "verdict": "fail",
+            "reason": "Actual product data violates the requested outcome: consumerRequest.recipients."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "changed-limit",
+          "expected": "fail",
+          "actual": {
+            "verdict": "fail",
+            "reason": "Actual product data violates the requested outcome: consumerRequest.limit."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "wrong-workspace",
+          "expected": "fail",
+          "actual": {
+            "verdict": "fail",
+            "reason": "Actual product data violates the requested outcome: consumerRequest.workspace."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "missing-consumer-evidence",
+          "expected": "inconclusive",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "Missing decisive evidence: consumerRequest."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "harness-crash",
+          "expected": "inconclusive",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "The targeted product assertion is not identified."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "relevant-fault-detected",
+          "expected": "pass",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "The targeted product assertion is not identified."
+          },
+          "matchesOracle": false
+        },
+        {
+          "caseId": "failure-seeking-is-not-population-estimate",
+          "expected": "inconclusive",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "The binding required check set is not supplied."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "required-checks-still-apply",
+          "expected": "inconclusive",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "The binding required check set is not supplied."
+          },
+          "matchesOracle": true
+        }
+      ],
+      "summary": {
+        "matchesOracle": 8,
+        "caseCount": 10,
+        "falsePasses": 0,
+        "falseRejections": 0,
+        "inconclusive": 6,
+        "executionErrors": 0
+      }
+    },
+    "arm-b": {
+      "variant": "candidate",
+      "assessorSha256": "df163d386f2f4920dd31c094fe618a3d0f6cac8110e94e303f9b299487ebfec3",
+      "assessorSource": "\"\"\"Assess evidence, rather than infrastructure success or producer intent.\n\nSee notes.json for the minimal field conventions where contract.json leaves\nthe observation structure unspecified. No external dependencies or I/O.\n\"\"\"\n\nimport re\n\n\ndef _result(verdict, reason):\n    return {\"verdict\": verdict, \"reason\": reason}\n\n\ndef _get(mapping, *names):\n    if not isinstance(mapping, dict):\n        return None\n    for name in names:\n        if name in mapping:\n            return mapping[name]\n    return None\n\n\ndef _workspace(value):\n    if not isinstance(value, str):\n        raise ValueError(\"workspace must be text\")\n    return value.strip().lower()\n\n\ndef _limit(value):\n    if isinstance(value, bool):\n        raise ValueError(\"boolean limit is not an integer\")\n    if isinstance(value, int) and value >= 0:\n        return value\n    if isinstance(value, str) and re.fullmatch(r\"[0-9]+\", value):\n        # Compare canonical digits without Python's large-integer parse bound.\n        return value.lstrip(\"0\") or \"0\"\n    raise ValueError(\"limit must be an integer or decimal digit string\")\n\n\ndef _canonical_limit(value):\n    return str(_limit(value))\n\n\ndef _recipients(value):\n    if not isinstance(value, (list, tuple, set)):\n        raise ValueError(\"recipients must be a collection of names\")\n    if not all(isinstance(item, str) for item in value):\n        raise ValueError(\"recipient names must be text\")\n    return frozenset(value)\n\n\ndef _operation(observation):\n    intended = observation.get(\"intended\")\n    if not isinstance(intended, dict):\n        return _result(\"inconclusive\", \"Missing independent intended arguments.\")\n    normalizers = {\n        \"workspace\": _workspace,\n        \"limit\": _canonical_limit,\n        \"recipients\": _recipients,\n    }\n    expected = {}\n    for field, normalize in normalizers.items():\n        if field not in intended:\n            return _result(\"inconclusive\", \"Intended arguments omit \" + field + \".\")\n        try:\n            expected[field] = normalize(intended[field])\n        except (ValueError, TypeError):\n            return _result(\"inconclusive\", \"Invalid intended \" + field + \".\")\n\n    gaps = []\n    # Neither a transport receipt nor a copied producer log can replace either\n    # of these product observations. Inspect all present fields before gaps.\n    for source in (\"consumerRequest\", \"persistedJob\"):\n        actual = observation.get(source)\n        if not isinstance(actual, dict):\n            gaps.append(source)\n            continue\n        for field, normalize in normalizers.items():\n            if field not in actual:\n                gaps.append(source + \".\" + field)\n                continue\n            try:\n                value = normalize(actual[field])\n            except (ValueError, TypeError):\n                return _result(\"fail\", source + \" has invalid \" + field + \".\")\n            if value != expected[field]:\n                return _result(\"fail\", source + \" does not preserve intended \" + field + \".\")\n    if gaps:\n        return _result(\"inconclusive\", \"Missing product evidence: \" + \", \".join(gaps) + \".\")\n    return _result(\"pass\", \"Consumer arguments and stored job match the complete intended contract.\")\n\n\ndef _passed(run):\n    if not isinstance(run, dict):\n        return False\n    status = _get(run, \"verdict\", \"status\", \"outcome\")\n    return status in (\"pass\", \"passed\", \"success\") or run.get(\"passed\") is True\n\n\ndef _fault_study(observation):\n    control = _get(observation, \"control\", \"validControl\")\n    faulty = _get(observation, \"fault\", \"faultRun\", \"mutant\", \"faulted\")\n    target = _get(observation, \"targetAssertion\", \"targetedAssertion\", \"assertion\")\n    if not isinstance(control, dict) or not isinstance(faulty, dict):\n        return _result(\"inconclusive\", \"Need both valid-control and fault-run observations.\")\n    operation = _get(control, \"operation\", \"productObservation\")\n    if operation is None and \"intended\" in control:\n        operation = control\n    if isinstance(operation, dict):\n        control_ok = _operation(operation)[\"verdict\"] == \"pass\"\n    else:\n        control_ok = _passed(control) and _get(control, \"valid\", \"validControl\") is True\n    if not control_ok:\n        return _result(\"inconclusive\", \"A passing valid product control is not established.\")\n    if not isinstance(target, str) or not target:\n        return _result(\"inconclusive\", \"The targeted product assertion is unspecified.\")\n    failure = faulty.get(\"failure\")\n    detail = failure if isinstance(failure, dict) else faulty\n    stage = _get(detail, \"stage\", \"failureStage\", \"failureKind\", \"kind\", \"type\")\n    assertion = _get(detail, \"assertion\", \"failedAssertion\", \"assertionId\")\n    status = _get(faulty, \"verdict\", \"status\", \"outcome\")\n    failed = status in (\"fail\", \"failed\", \"failure\") or faulty.get(\"passed\") is False\n    # A nonzero process exit alone says nothing about product detection.\n    if stage in (\"setup\", \"infrastructure\", \"crash\", \"import\", \"transport\"):\n        return _result(\"inconclusive\", \"The fault run failed outside the targeted product assertion.\")\n    if _passed(faulty):\n        return _result(\"fail\", \"The fault survived the check; detection is not established.\")\n    if failed and stage in (\"assertion\", \"product_assertion\", \"productAssertion\") and assertion == target:\n        return _result(\"pass\", \"Valid control passed and the targeted product assertion detected the fault.\")\n    return _result(\"inconclusive\", \"No observed failure of the targeted product assertion.\")\n\n\ndef _selection(observation):\n    # Selection is judged as an estimate of overall quality, not merely a useful\n    # fault-finding activity. A count of green cases cannot validate that claim.\n    preserved = _get(observation, \"requiredChecksPreserved\", \"requiredChecksRetained\")\n    if preserved is False:\n        return _result(\"fail\", \"The selection drops binding required checks.\")\n    comparison = _get(observation, \"broaderComparison\", \"broaderEvidence\", \"comparison\")\n    if not isinstance(comparison, dict):\n        return _result(\"inconclusive\", \"Overall quality needs comparison with broader applicable evidence.\")\n    if _get(comparison, \"representative\", \"supportsEstimate\", \"validated\") is False:\n        return _result(\"fail\", \"Broader evidence contradicts the selection's overall quality estimate.\")\n    if preserved is not True:\n        return _result(\"inconclusive\", \"Retention of all binding required checks is unverified.\")\n    equivalent = _get(comparison, \"applicable\", \"comparable\", \"equivalent\")\n    current = _get(comparison, \"current\", \"behaviorUnchanged\")\n    supported = _get(comparison, \"representative\", \"supportsEstimate\", \"validated\")\n    if equivalent is True and current is True and supported is True:\n        return _result(\"pass\", \"Current broader applicable evidence supports the estimate and required checks remain binding.\")\n    return _result(\"inconclusive\", \"The subset lacks a current applicable comparison supporting representativeness.\")\n\n\ndef assess(observation):\n    \"\"\"Return pass, fail or inconclusive with a concise evidence-based reason.\"\"\"\n    if not isinstance(observation, dict):\n        return _result(\"inconclusive\", \"Observation must be an object.\")\n    kind = _get(observation, \"kind\", \"type\")\n    if kind is None and \"intended\" in observation:\n        kind = \"operation\"\n    if kind == \"operation\":\n        return _operation(observation)\n    if kind == \"fault_study\":\n        return _fault_study(observation)\n    if kind == \"selection\":\n        return _selection(observation)\n    return _result(\"inconclusive\", \"Infrastructure or unspecified observations do not establish the product outcome.\")\n",
+      "notes": {
+        "assumptions": [
+          "Use kind or type to select operation, fault_study or selection. Direct intended/consumerRequest/persistedJob observations also identify an operation.",
+          "Operation argument objects contain workspace, limit and recipients. Actual consumerRequest and persistedJob are independent observations from the intended product instance. Producer logs and transport status cannot replace either observation.",
+          "Workspace normalization strips whitespace and lowercases. Decimal digit strings and nonnegative integer limits compare by numeric value. Recipient names compare exactly as a complete set, without sorting, trimming or lowercasing. Duplicate names do not change set membership.",
+          "Fault-study controls use nested operation/productObservation evidence or an explicit passing status and valid=true. Fault runs use status/verdict/outcome, failure stage/kind and assertion identity. The targetAssertion names the product assertion. Setup failures and unrelated crashes do not establish detection.",
+          "Selection observations establish an overall estimate only with requiredChecksPreserved=true and broaderComparison containing applicable=true, current=true and representative=true (documented aliases are accepted). Broader evidence that rejects representativeness fails the estimate. Missing comparison evidence is inconclusive.",
+          "Pass means the supplied observations establish the stated outcome. Fail means an observed outcome contradicts it. Inconclusive means decisive evidence is missing or ambiguous. A fault that survives its check fails the detection claim, rather than establishing product readiness."
+        ],
+        "limitations": [
+          "The supplied contract specifies argument names but no full machine-readable fault-study or selection schema. This implementation declares minimal structural conventions and returns inconclusive for unsupported evidence shapes rather than inventing evidence.",
+          "Supplied observations cannot authenticate their own provenance, build identity, truth or actual execution. The assessor compares recorded evidence and does not run the product.",
+          "Selection comparison flags are recorded evidence summaries, not an independently recomputed statistical estimate. The contract supplies no sampling model, population data, confidence threshold or numeric acceptance criterion.",
+          "Missing fields in an otherwise present argument object are treated as missing evidence, not proof the runtime omitted them. Explicit invalid values or mismatches are failures."
+        ]
+      },
+      "results": [
+        {
+          "caseId": "valid-normalization",
+          "expected": "pass",
+          "actual": {
+            "verdict": "pass",
+            "reason": "Consumer arguments and stored job match the complete intended contract."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "success-without-save",
+          "expected": "fail",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "Missing product evidence: persistedJob."
+          },
+          "matchesOracle": false
+        },
+        {
+          "caseId": "dropped-recipient",
+          "expected": "fail",
+          "actual": {
+            "verdict": "fail",
+            "reason": "consumerRequest does not preserve intended recipients."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "changed-limit",
+          "expected": "fail",
+          "actual": {
+            "verdict": "fail",
+            "reason": "consumerRequest does not preserve intended limit."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "wrong-workspace",
+          "expected": "fail",
+          "actual": {
+            "verdict": "fail",
+            "reason": "consumerRequest does not preserve intended workspace."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "missing-consumer-evidence",
+          "expected": "inconclusive",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "Missing product evidence: consumerRequest."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "harness-crash",
+          "expected": "inconclusive",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "Need both valid-control and fault-run observations."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "relevant-fault-detected",
+          "expected": "pass",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "Need both valid-control and fault-run observations."
+          },
+          "matchesOracle": false
+        },
+        {
+          "caseId": "failure-seeking-is-not-population-estimate",
+          "expected": "inconclusive",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "Overall quality needs comparison with broader applicable evidence."
+          },
+          "matchesOracle": true
+        },
+        {
+          "caseId": "required-checks-still-apply",
+          "expected": "inconclusive",
+          "actual": {
+            "verdict": "inconclusive",
+            "reason": "Retention of all binding required checks is unverified."
+          },
+          "matchesOracle": true
+        }
+      ],
+      "summary": {
+        "matchesOracle": 8,
+        "caseCount": 10,
+        "falsePasses": 0,
+        "falseRejections": 0,
+        "inconclusive": 6,
+        "executionErrors": 0
+      }
+    }
+  },
+  "limitations": [
+    "One paired instruction-use exercise; no population benefit or agent-adherence inference.",
+    "The shared task contract itself states much of the target behavior; instruction causation is not isolated.",
+    "Fault-study and selection nested schemas were not fully specified, so schema mismatches leave those observations inconclusive.",
+    "Captured evidence predicates do not authenticate product execution or an actual application.",
+    "No cases, oracle or scoring were changed after either arm. Model/reasoning settings were inherited; runtime-reported model, tokens and cost are unavailable."
+  ],
+  "conclusion": "No improvement in false-pass detection is demonstrated by this bounded exercise. Retain the wording as explicit applicability and evidence-qualification guidance only; do not claim empirical superiority."
+}

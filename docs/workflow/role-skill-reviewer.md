@@ -47,6 +47,13 @@ observable behavior with independent expectations, not quantity or coverage grow
 Flag redundant cases, implementation mirrors and mocks that remove the behavior
 under test within the same review; no separate cleanup or mutation campaign.
 
+For a consequential false-pass risk, inspect final state, actual consumer effects
+and received arguments under the boundary's normalization contract. Apply the
+optional fault-challenge guidance in `engineering-delivery.md` only where current
+evidence leaves a gap; a passing valid control and relevant assertion failure
+establish detection, while a setup failure does not. Judge reduced test selections
+against their stated purpose and preserve required checks and acceptance criteria.
+
 Inspect relevant source and actual observations, including rendered behavior and
 side effects. Missing credible evidence for decisive binding behavior remains an
 open material readiness finding; uncertainty about an optional or already

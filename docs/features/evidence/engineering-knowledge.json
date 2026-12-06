@@ -23,11 +23,11 @@
         },
         {
           "path": "docs/workflow/role-skill-dev.md",
-          "sha256": "69b89706b0c12cb90b6f5bd48a42f00d141e4da4623cdbc41c5c4cdce1f5adb7"
+          "sha256": "d4c4a892631ab4fcaad67e1fc2af61706794820c6443ef9f3afeed8f74a295ef"
         },
         {
           "path": "docs/workflow/role-skill-reviewer.md",
-          "sha256": "d413d62c98ff4b196f1028d86bc0635109ba2b6be075ff8edb3adbb343d13f62"
+          "sha256": "a68c4c02d562381b6f8f412037a218c7bb79f8d63c7bd45df31e925636a4d210"
         }
       ]
     },
