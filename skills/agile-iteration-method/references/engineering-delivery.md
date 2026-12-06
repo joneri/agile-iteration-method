@@ -119,6 +119,24 @@ results or observations and relevant limitations in existing evidence. A launch,
 round trip or author's assertion alone cannot establish the outcome. Clean up
 only resources created for the check.
 
+For a consequential user journey, check the intended final state and relevant
+side effects, not only that controls were found, clicks succeeded or a success
+message appeared. Where a false pass would affect readiness and current evidence
+does not already address it, challenge the check with a small representative
+failure, such as a rejected save, and confirm the reported verdict. Restore the
+normal state and retain the actual outcome. For action boundaries, compare the
+intended and received arguments and relevant recorded evidence when a dropped or
+changed value could matter; an allow/deny result alone may miss it.
+
+Use a targeted mutation or other fault injection when it can answer a specific
+question about an important test's ability to detect a plausible defect. Inspect
+survivors for meaningful missing cases or assertions, including relevant input
+combinations; equivalent or unrealistic mutations do not automatically justify
+new tests. Choose a representative subset for frequent checks when appropriate,
+and compare it with broader evidence before relying on its coverage. These are
+risk-based choices within the existing budget, not mandatory checks, a fixed
+mutation-score target or grounds to remove tests based on count alone.
+
 In new plans, describe qualitative checks by the outcome and proportionate ways
 to observe it, rather than committing to an exhaustive script. A controlled
 boundary state can establish a transition; representative normal use establishes
