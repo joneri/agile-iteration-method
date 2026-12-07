@@ -232,6 +232,8 @@ class DeliveryQualityTests(unittest.TestCase):
         self.unchanged_failure('plan', omitted, 'New plans require reviewPolicy')
         omitted = copy.deepcopy(request); omitted['qualityPlan']['reviewPolicy'] = dict(mode='self')
         self.unchanged_failure('plan', omitted, 'Review policy requires exactly')
+        omitted = copy.deepcopy(request); omitted['qualityPlan']['reviewPolicy']['outcomeAssessment'] = False
+        self.unchanged_failure('plan', omitted, 'cannot be disabled')
         omitted = copy.deepcopy(request); omitted.pop('qualityPlan')
         self.unchanged_failure('plan', omitted, 'qualityPlan')
         omitted = copy.deepcopy(request); omitted.pop('qualityGoals')
@@ -371,7 +373,8 @@ class DeliveryQualityTests(unittest.TestCase):
         self.unchanged_failure('plan', request, 'non-applicability reason')
         plan['primaryResult']['notApplicableReason'] = 'A static copy correction has no new calculation, I/O or latency-sensitive operation.'
         self.mutate('plan', request)
-        self.assertEqual(self.document['deliveries'][0]['qualityPlan'], plan)
+        self.assertEqual(self.document['deliveries'][0]['qualityPlan'],
+                         {**plan, 'reviewPolicy': {**plan['reviewPolicy'], 'outcomeAssessment': True}})
 
     def test_existing_primaryless_plan_is_readable_without_scope_or_byte_migration(self):
         self.mutate('plan', self.plan_request())

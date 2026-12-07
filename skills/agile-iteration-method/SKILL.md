@@ -149,10 +149,9 @@ another tree. Contracts are bundled locally.
 
 ## Proportionate tools
 
-Use native tool discovery and source-side limits; reuse known capabilities.
-For large results or routing uncertainty, load `references/tool-efficiency.md`.
-Use supported filtering with inspectable evidence, partial errors and safe
-ordering, or bounded ordinary calls. Keep small calls direct; code grants no authority.
+Reuse native discovery, source-side limits and known tools. For large results or routing uncertainty,
+load `references/tool-efficiency.md`. Keep small calls direct, filtering inspectable
+and partial errors visible; code grants no authority.
 
 ## Thin Front Door
 
@@ -178,10 +177,9 @@ For Stories use `.aim/product-backlog.json` through the trusted helper.
 `status --compact` restores active requirements/digests/next step once on
 startup/resume or an unknown outcome. Mutations take stdin and `--compact`
 returns a confirmed revision, phase, scope/binding digests and next step.
-Keep request/receipt; no routine status reread, request-only file or copied log.
-Reconcile unknown outcomes before retrying. Historical scope/acceptance stays
-immutable; no automatic migration. Only the main AIM thread mutates runtime;
-delegates write assigned product files or `.aim/analysis/` evidence.
+Keep request/receipt, without status rereads, request-only files or copied logs.
+Reconcile unknown outcomes before retrying; retain immutable scope/acceptance.
+Only the main AIM thread mutates runtime; delegates write assigned product/evidence.
 Before Dev implementation, the main AIM session establishes or recovers the
 approved native delivery (or its explicit existing legacy continuation). Before
 normal Native host dispatch, use `aim_stories.py dispatch-check` on the exact
@@ -192,12 +190,9 @@ need the explicit present-authorized reconciliation contract in
 that confirmed scope/phase receipt to Dev; reading roles alone is not activation
 of the delivery gates. Reuse the receipt instead of another status round.
 
-Use `/aim help` for the next useful action. On first use show current position, recommended next action, reason and next
-step. Without a supplied intent, route Installed but not calibrated to `/aim calibrate-repo`, Ready for new work
-to `/aim start "<outcome>"`, existing intent to Story selection/refinement and
-approved work to its exact continuation. An empty repo is normal; authorized Auto
-work starts with provisional skills without an onboarding round-trip. A bounded
-experiment needs a consequential unresolved assumption.
+On first use show current position, recommended next action, reason and next step via `/aim help`. Route Installed but not calibrated
+to `/aim calibrate-repo`, Ready for new work to `/aim start "<outcome>"`, or resume
+existing Stories. Empty repos use provisional skills; experiments need consequential uncertainty.
 
 ## Plan, prevent errors and act on measured quality
 
@@ -313,6 +308,10 @@ returned or invent expertise when a capability is missing.
 
 Gate A establishes direction/requirements; Gate B approves exact selection/plan;
 Gate E requires actual user or explicitly delegated owner acceptance of proven Stories.
+Recognize contextual owner decisions promptly and reuse them for the unchanged candidate;
+separate readiness from registration. Give reviewers original assignment context,
+not only checks. Use immutable `review-record --save` versions, never append.
+With complete proof, `validate` plus `acceptance` prepares one owner decision.
 At final Ship readiness, present one original-context owner decision with linked
 corrections and current proof; use a structured host question when available and
 await a real answer. Record the actual owner's decision in the canonical runtime before reporting it

@@ -1,9 +1,9 @@
 AIM
 Från din idé till en komplett produkt.
 
-Förslag till lanseringstext · AIM 4.8.19 · 6 december 2026.
+Förslag till lanseringstext · AIM 4.8.20 · 7 december 2026.
 
-AIM 4.8.19 förtydligar hur verifieringen ska kontrollera slutresultatet i det vanliga utvecklingsarbetet. Kontrollera faktiskt sparat tillstånd och argument hos mottagaren, med tillåten normalisering. Frivilliga, isolerade felprov ska upptäcka det relevanta produktfelet; ett trasigt testverktyg bevisar ingen sådan upptäckt. Ett begränsat testurval behåller sitt tydliga syfte, obligatoriska kontroller och överenskomna kriterier. Uppdateringen ändrar inga runtimescheman och kräver ingen projektmigrering. Det lilla parade instruktionsprovet blev oavgjort och visar ingen generell kvalitets- eller kostnadsvinst.
+AIM 4.8.20 för med de ursprungliga produktkraven till utveckling och granskning. Nya leveransplaner kräver en kort bedömning av produktens helhet, utöver gröna delkontroller. Fortsatt granskning sparar oföränderliga bevisversioner, och färdig validering och acceptansförberedelse kan registreras i en atomisk operation. Faktiska ägarbesked tas emot separat från administrationen. Historiska godkända omfattningar bevaras; uppdatera hela färdigheten och dess hjälpprogram tillsammans. Regressionerna visar upptäckt i provade fall, inte garanterad följsamhet eller generell kvalitets- eller kostnadsvinst.
 
 Beskriv produkten du vill ha. AIM planerar, bygger och verifierar hela det överenskomna resultatet med din kodagent. Ship är standard. Välj Loop när du vill bedöma användbara Done Increments och låta återkommande feedback styra nästa steg.
 

@@ -91,6 +91,12 @@ work and Story continuation. The main thread owns runtime mutations and actual
 user authority. Review and validation cover every selected Story criterion;
 Gate E acceptance and whole-Epic closure remain separate decisions. Auto grants
 no invented acceptance. Read status and bind current digests before mutations.
+Pass the `review` receipt's original product context to the reviewer; new plans
+require a brief whole-outcome assessment in the existing report. Save bound review
+versions immutably with `review-record --save`, never append to a bound file.
+With complete proof, `validate` plus its `acceptance` payload prepares the owner
+decision in one commit. Acknowledge actual contextual owner decisions promptly,
+separate remaining readiness from registration, and reuse the unchanged decision.
 
 Existing Epic/DI checkpoints and explicit `EPIC:` or `PORTFOLIO` commands retain
 legacy semantics. Their runtime details below apply only to those workspaces.

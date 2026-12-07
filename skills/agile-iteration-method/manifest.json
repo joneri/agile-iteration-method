@@ -113,7 +113,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "4.8.19",
+  "productVersion": "4.8.20",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -126,7 +126,7 @@
     {
       "output": "SKILL.md",
       "source": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sourceSha256": "e5b691dd6145c6e787b75a778cb0d7d932f1763707fdc898c6531a939c90f1ce"
+      "sourceSha256": "7fc6ea7e69b3db829f81e0729798e1267cd1302ec7ec07dc0bf1e331a756e11b"
     },
     {
       "output": "references/native-orchestration.md",
@@ -146,7 +146,7 @@
     {
       "output": "references/user-stories.md",
       "source": "docs/workflow/user-stories.md",
-      "sourceSha256": "7392d8656cb8c1b88858c5b094065052d683938794bf1d2c290dea7bc600bf23"
+      "sourceSha256": "71f51071d8c157f4b0add07d9113124ed9746025418ae767774c4477578d9dff"
     },
     {
       "output": "references/local-runtime-access.md",
@@ -181,7 +181,7 @@
     {
       "output": "references/role-skill-po.md",
       "source": "docs/workflow/role-skill-po.md",
-      "sourceSha256": "982d026a0637eb0b35e4d6fb6d5ccc4c9885a49910eebf6915de4c5056f10fc2"
+      "sourceSha256": "58d47e302dba8e39d09409f283d473e96db78822e399c7cd26528baa49eaf2e7"
     },
     {
       "output": "references/role-skill-tdo.md",
@@ -196,7 +196,7 @@
     {
       "output": "references/role-skill-reviewer.md",
       "source": "docs/workflow/role-skill-reviewer.md",
-      "sourceSha256": "a68c4c02d562381b6f8f412037a218c7bb79f8d63c7bd45df31e925636a4d210"
+      "sourceSha256": "f95081604f6dc8ef82f997e49c2cc1323f798a09ebf4cec8d47aa2437323d6fd"
     },
     {
       "output": "references/skill-user-guide.md",
@@ -206,7 +206,7 @@
     {
       "output": "references/skill-command-runtime.md",
       "source": "docs/workflow/skill-command-runtime.md",
-      "sourceSha256": "5ae299f60cc21b95a8a1aa86ec051d5cf813db122bee254b90b36eb94140d42b"
+      "sourceSha256": "ebe8acdc2983e30ef89e592ec558f226b4ae4233ac528d33d468545ee1fddfeb"
     },
     {
       "output": "references/skill-completion.md",
@@ -306,7 +306,7 @@
     {
       "output": "references/schemas/aim-product-backlog.schema.json",
       "source": "schemas/aim-product-backlog.schema.json",
-      "sourceSha256": "99c6e3e4d686a4602358e6d01cf31bd607dda823459f671710315e3db6fa235c"
+      "sourceSha256": "0543f91ce3b326db2b4f45e7cc8419dfaf3f7bb5abcf2e0c178aee8b55416340"
     },
     {
       "output": "references/install/aim-install-manifest.yaml",
@@ -321,7 +321,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "77f854d0e0cfcc56a51bd628728b8ac7a65fb8d01a18073cd739295ee1a186ef"
+      "sourceSha256": "06d930db7eadcde524f2875d45a1cdade3b6111ff187490d0d0b404d156a2a20"
     },
     {
       "output": "references/version-and-installation.md",
@@ -336,7 +336,7 @@
     {
       "output": "scripts/aim_stories.py",
       "source": "scripts/aim_stories.py",
-      "sourceSha256": "3c833be57d5b6901ee069a30d2322e9eaf0c53b1c27b7ec2780be068675e6548"
+      "sourceSha256": "e8fd0336ed96e7f8150da5e4c137e98aed566306576c213d09a9a12468f00817"
     },
     {
       "output": "scripts/aim_observations.py",
@@ -381,7 +381,7 @@
     {
       "output": "scripts/aim_quality/delivery.py",
       "source": "scripts/aim_quality/delivery.py",
-      "sourceSha256": "b984549e65ea78d00fc00445cb6695bd8b9d2b80bc54fc18f6d9ceddb8781b02"
+      "sourceSha256": "aa927f37d62a9ba653640f2e760fb2eefea1a25e28c2ff189efaa026c26ec59d"
     },
     {
       "output": "scripts/aim_quality/delivery_policy.py",
@@ -421,7 +421,7 @@
     {
       "output": "scripts/aim_quality/graph.py",
       "source": "scripts/aim_quality/graph.py",
-      "sourceSha256": "582cc94732454177c8ff8644c04d6ea1df0b44daafdab235c4abd6e683020141"
+      "sourceSha256": "c2c95f90f144ff7f342f3f6290cfc0f2310fef72f6c0deedc9274c684945d654"
     },
     {
       "output": "scripts/aim_quality/orchestration.py",
@@ -451,7 +451,7 @@
     {
       "output": "scripts/aim_quality/review.py",
       "source": "scripts/aim_quality/review.py",
-      "sourceSha256": "9b8d55402be2e75713cf5c00e4ac82dea7ebd2f65888cd15bcec0b6312d4a3d6"
+      "sourceSha256": "14faa9301a5f822ee9e087894b8b3a7fc01e3816bd5b5243ea4325e0ddf7b023"
     },
     {
       "output": "scripts/aim_quality/reconciliation.py",

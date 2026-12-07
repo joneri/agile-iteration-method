@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-07 - AIM release v4.8.20
+
+Preserve original product requirements and keep review administration moving.
+
+- Include original Intent/Epic context, shared requirements and plan evidence in
+  Native assignments before development and independent review.
+- Activate a brief whole-product assessment in new delivery plans. A declared
+  product gap or missing decisive evidence blocks readiness even when narrow
+  checks pass; the assessment remains reviewer judgment, not machine proof.
+- Save immutable review versions with `review-record --save`. Continuing review
+  retains previous evidence; identical retries reuse the saved version.
+- Prepare validation and acceptance in one atomic operation when proof is
+  complete, retaining independent review, quality, coverage and correction-link
+  checks. Failed preparation leaves the ledger unchanged.
+- Recognize actual contextual owner decisions promptly and distinguish remaining
+  verification from recording the decision. No approval formula, extra owner
+  gate, universal GUI check or automatic acceptance is introduced.
+
+Compatibility: historical scopes and acceptance remain unchanged, with no
+migration or resource renewal. New scopes activate the outcome-assessment policy;
+upgrade the complete skill and bundled helpers together. Existing work retains
+its frozen policy and benefits from updated assignment context and instructions.
+
+Evidence: all 1,038 committed tests passed on the reviewed correction, including
+real CLI/ledger counterexamples and valid controls, with independent review and
+clean source validation. Required exact-source release and publication checks
+still apply. These results establish detection for exercised cases, not a
+measured productivity improvement or guaranteed future agent adherence. See
+`docs/features/aim-product-continuity.md`.
+
 ## 2026-12-06 - AIM release v4.8.19
 
 Make consequential verification evidence explicit in ordinary engineering work.

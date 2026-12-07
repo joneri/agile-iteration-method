@@ -147,6 +147,27 @@ class StoryLinkTests(unittest.TestCase):
         # New native plans do not silently accept the original observed obligation.
         self.assertNotEqual(project_story_board(self.repo)['stories'][-1]['column'], 'done')
 
+    def test_combined_readiness_rejects_changed_original_correction_requirements(self):
+        f = self.case.fixture
+        story = copy.deepcopy(f.request['stories'][0])
+        story['corrects'] = [self.link()]
+        f.mutate('refine', dict(stories=[story]))
+        f.approve()
+        f.mutate('review', dict(deliveryId='DI-1', bindings=[f.binding]))
+        from test_aim_stories import review_evidence
+        review = review_evidence(f)
+        changed = copy.deepcopy(self.case.request)
+        changed['ledgerSha256'] = obs.fingerprint(self.repo, obs.LEDGER)
+        changed['entry']['id'] = 'original-changed-after-review'
+        changed['entry']['stories'][0]['acceptanceCriteria'][0]['text'] = 'A changed original requirement after correction review.'
+        self.publish(changed)
+        path = self.repo/'.aim/product-backlog.json'
+        before = path.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'Original correction requirements changed'):
+            execute(self.repo, 'validate', dict(deliveryId='DI-1', evidence=[review],
+                acceptance=dict(evidence=[f.evidence], criteria=f.criterion_evidence())), f.token)
+        self.assertEqual(path.read_bytes(), before)
+
     def test_native_original_target_and_readonly_cli_context(self):
         self.case.fixture.approve()
         self.correction['ledgerSha256'] = obs.fingerprint(self.repo, obs.LEDGER)

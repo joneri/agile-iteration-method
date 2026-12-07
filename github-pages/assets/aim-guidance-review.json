@@ -1,29 +1,29 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.19",
-  "reviewedOn": "2026-12-06",
+  "productVersion": "4.8.20",
+  "reviewedOn": "2026-12-07",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "2f3af3c3600611bc18a5902ff96f42e6a2a2b402577aa62b38fd035035fd8d13"
+      "sha256": "0a8fc7b1d03871222c72ef5b23232cf9f9b1e4acae888e85443293639c46a891"
     },
     {
       "path": "school.html",
-      "sha256": "1b1cc2e68c84cb3da815e99a79ff6d529f329d2878f24f6b6f4ece91dbbf6f4c"
+      "sha256": "2261e5083680356a74616417a4ca00f08122caccb8c4791d77a39d2a2f9b2feb"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "12574a96191ca5b25c52a381f55d219f75e1ec77be79cb618a695820baadd78b"
+      "sha256": "a70975aa2168a4d7e7dfae747d337399a6e136c2cc6232563bdce3612244358f"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "e5b691dd6145c6e787b75a778cb0d7d932f1763707fdc898c6531a939c90f1ce"
+      "sha256": "7fc6ea7e69b3db829f81e0729798e1267cd1302ec7ec07dc0bf1e331a756e11b"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "7392d8656cb8c1b88858c5b094065052d683938794bf1d2c290dea7bc600bf23"
+      "sha256": "71f51071d8c157f4b0add07d9113124ed9746025418ae767774c4477578d9dff"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
@@ -31,7 +31,7 @@
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
-      "sha256": "5ae299f60cc21b95a8a1aa86ec051d5cf813db122bee254b90b36eb94140d42b"
+      "sha256": "ebe8acdc2983e30ef89e592ec558f226b4ae4233ac528d33d468545ee1fddfeb"
     },
     {
       "path": "docs/workflow/adapter-command-contract.md",
@@ -53,7 +53,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "current",
-      "summary": "Homepage and both School preparation routes retain the official complete skill installation, Python/Node readiness checks, supported project adapters, reuse of existing setup and explicit permission for system software. Empty and existing project paths and /aim upgrade remain accurate. Version 4.8.19 adds no prerequisite or project migration; the regenerated complete package remains the distribution."
+      "summary": "Reviewed homepage and both School preparation routes retain complete official skill installation, Python/Node readiness, supported adapters and reuse of existing setup. AIM4.8.20 requires updating the complete skill and helpers together; historical approved scopes are retained without migration or new resource authority."
     },
     "deliveryModes": {
       "conclusion": "current",
@@ -73,11 +73,11 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "Retained Lesson 2 refinement derives independent expectations before coding and exposes the lost-completed-state reload gap without requiring test-first development. New Lesson 6 teaching checks final saved state, uses optional disposable-data fault challenges with a passing valid control/relevant assertion failure, rejects runner failure as detection and separates failure-seeking selection from representative evidence. Required checks, agreed criteria and actual final acceptance remain binding; the homepage adds the same final-outcome principle."
+      "summary": "Lesson6 and the homepage now connect review to original outcomes and shared workflows. New plans require a brief whole-product assessment; gap/unproven blocks readiness. Continuing review saves immutable versions and retains prior evidence. Existing validation/acceptance preparation can be atomic without weakening review, coverage, quality or correction checks. Actual contextual owner decisions are recognized and reused for the unchanged candidate with disclosed limitations. No approval formula, extra owner gate or universal GUI campaign is introduced. Existing final-state checks and early independent review remain applicable."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "The current model-pool paragraph is labelled 4.8.19 while remaining conditional on actual host/account controls and approval; requested and reported/unknown settings remain distinct. Historical Enigma dates, exact assessed build, scores, differing conditions, unfinished delivery and lack of a new paired claim are preserved. Changelog accurately reports the tied ten-case exercise, six inconclusives and no demonstrated false-pass, quality, adherence, time or cost gain."
+      "summary": "Current model-pool teaching is labelled4.8.20 and remains conditional on actual host controls and approved resources. Historical Enigma builds, dates, scores and different conditions remain unchanged. The earlier4.8.19 paired exercise remains historical and supports no new quality/time/cost claim. The4.8.20 regression and independent review establish detection in exercised cases, not guaranteed adherence or measured future benefit."
     }
   }
 }

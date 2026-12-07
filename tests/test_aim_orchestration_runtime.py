@@ -83,6 +83,21 @@ class NativeRuntimeTests(unittest.TestCase):
         self.assertEqual(c['campaign']['observations'][0]['attempt'],1)
         self.assertIn('tokens',assessment(c)['resources']['unknownUnits'])
 
+    def test_dispatch_assignment_preserves_original_product_requirements_before_review(self):
+        self.native_plan()
+        from aim_quality.graph import project_graph
+        graph = project_graph(self.repo, self.document, self.token)
+        delivery = self.document['deliveries'][0]
+        self.assertEqual(delivery['status'], 'in_progress')
+        for activity in graph['activities']:
+            assignment = activity['assignment']
+            self.assertEqual(assignment['intents'], delivery['intents'])
+            self.assertEqual(assignment['epics'], delivery['epics'])
+            self.assertEqual(assignment['planEvidence'], delivery['planEvidence'])
+            self.assertEqual(assignment['sharedRequirements'], delivery['qualityPlan']['sharedRequirements'])
+            self.assertTrue(assignment['stories'])
+        self.assertIn('reviewer', {a['role'] for a in graph['activities']})
+
     def test_failure_budget_cannot_reset_at_node_session_or_delivery_boundary(self):
         self.native_plan(budget=2)
         self.start(); self.fail()

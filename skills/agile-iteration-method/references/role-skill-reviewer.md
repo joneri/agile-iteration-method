@@ -78,7 +78,9 @@ do not use that label to waive correction or missing decisive evidence. Return
 material findings for authorized correction and affected re-review; an actual
 scope/quality/resource conflict uses the existing owner decision path. User
 acceptance is not a substitute for required engineering verification. Retain
-findings and dispositions in the same review without a new form or test quota.
+findings and dispositions in one logical review without a new form or test quota.
+Once an evidence version is hash-bound, continue at a new immutable path;
+never append to that bound file, including early-core notes. Reuse older references.
 
 Use domain checks only where they address the changed behavior or a concrete
 unresolved risk. For algorithms/state logic, use independent expected results
@@ -104,13 +106,20 @@ artifacts; do not accept work or mutate runtime. Re-review affected corrections,
 not every passed fact. For early read inputs, preserved original baselines and
 verified identical-byte relocations remain distinct from current output proof.
 
-Prepare the original version-1 report with `aim_stories.py review-record` and the
+Use the coordinator's `reviewContext` before judging readiness: original Intent,
+Epic, Stories and shared obligations, not just the implementation's checks.
+Prepare the version-1 report with `aim_stories.py review-record --save` and the
 coordinator's confirmed review receipt digest when saving the actual assessment.
 Supply `deliveryId`, actual `implementer`/`implementers` and `reviewer` id/session
 pairs, `reviewMode` and explicit `findings` (id, material/advisory severity,
-open/resolved status, description). Retain observations/counterexamples there.
-The helper supplies frozen source bindings/scope; check success before writing
-and preserve prior evidence on failure. The first `validate.evidence` reference
+open/resolved status, description). New plans require a brief `outcomeAssessment`
+with `status: met/gap/unproven` and `summary` assessing the delivered whole,
+decisive evidence and limitations. A known requirement gap or missing decisive
+evidence stays `gap`/`unproven`, regardless of passing checks or advisory labels.
+Retain observations/counterexamples in the continuing review.
+The helper supplies frozen source bindings/scope and original requirements;
+`--save` returns the immutable evidence reference, reusing identical versions.
+It never invents your product judgment. The first `validate.evidence` reference
 consumes that report without another eligibility round. Inspect the complete
 changed set and relevant dependencies; declared identities do not authenticate
 separation. Justified self-review never becomes independent review.

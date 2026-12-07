@@ -271,6 +271,9 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
                           skillsToResolve=task.get("skills", []), skillAvailabilityVerified=False,
                           storyIds=task["storyIds"], paths=task["paths"], dependsOn=task["dependsOn"],
                           stories=copy.deepcopy(selected_stories), checks=copy.deepcopy(checks),
+                          intents=copy.deepcopy(delivery["intents"]), epics=copy.deepcopy(delivery["epics"]),
+                          planEvidence=copy.deepcopy(delivery["planEvidence"]),
+                          sharedRequirements=copy.deepcopy(delivery.get("qualityPlan", {}).get("sharedRequirements", [])),
                           boundary="Work only in these approved paths; record actual session, attempt and proof. Activity completion does not advance native gates.")
         retry = _retry_context(delivery, identifier)
         reassessment_required = status in {'failed', 'stale'} and retry['required'] and 'orchestration' not in plan

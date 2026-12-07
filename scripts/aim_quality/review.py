@@ -178,6 +178,15 @@ def check_review(root: Path, document: dict, changed_paths: list[str], *,
         _text(exception.get("reason"), "exception reason")
 
     diagnostics = []
+    if "outcomeAssessment" in document:
+        outcome = document["outcomeAssessment"]
+        if not isinstance(outcome, dict) or set(outcome) != {"status", "summary"}:
+            raise ValueError("outcomeAssessment requires status and summary")
+        if outcome["status"] not in ("met", "gap", "unproven"):
+            raise ValueError("outcomeAssessment status must be met, gap or unproven")
+        _text(outcome["summary"], "Original product outcome assessment")
+        if outcome["status"] != "met":
+            diagnostics.append("Original product outcome remains " + outcome["status"])
     missing = [path for path in changed if path not in sources]
     diagnostics.extend(f"Changed path is not covered: {path}" for path in missing)
     stale = []

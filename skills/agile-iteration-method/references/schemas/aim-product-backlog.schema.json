@@ -1875,6 +1875,12 @@
                 "self"
               ]
             },
+            "outcomeAssessment": {
+              "description": "Activated by new plans; review assesses the original product outcome in its existing report. Historical scopes remain unchanged.",
+              "enum": [
+                true
+              ]
+            },
             "reason": {
               "maxLength": 2000,
               "minLength": 1,

@@ -29,6 +29,10 @@ def review_evidence(case, **changes):
                   reviewer=dict(id='fixture-reviewer', session='fixture-review'),
                   reviewMode='independent', findings=[])
     record.update(changes)
+    if delivery.get('qualityPlan', {}).get('reviewPolicy', {}).get('outcomeAssessment'):
+        from aim_stories import review_requirements
+        record.setdefault('originalRequirements', review_requirements(delivery))
+        record.setdefault('outcomeAssessment', dict(status='met', summary='Synthetic fixture: both personas retain usable order recovery; no decisive product gap observed.'))
     return case.artifact('fixture-review-'+str(case.document['revision'])+'.json', json.dumps(record))
 
 

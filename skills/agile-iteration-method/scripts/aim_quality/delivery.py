@@ -85,7 +85,12 @@ def validate_plan(plan, goals, stories, *, require_current_contract=False):
         _require(isinstance(policy, dict), "Review policy must be an object.")
         _require(policy.get("mode") in ("independent", "self"),
                  "Review policy must require independent review or justify self-review of nonmaterial work.")
-        _fields(policy, {"mode", "reason"} if policy["mode"] == "self" else {"mode"}, "Review policy")
+        policy_fields = {"mode", "reason"} if policy["mode"] == "self" else {"mode"}
+        if "outcomeAssessment" in policy:
+            policy_fields.add("outcomeAssessment")
+            _require(policy["outcomeAssessment"] is True,
+                     "Original product outcome assessment cannot be disabled.")
+        _fields(policy, policy_fields, "Review policy")
         if policy["mode"] == "self":
             _text(policy["reason"], "Nonmaterial self-review reason")
     _text(plan["rationale"], "Quality applicability rationale")

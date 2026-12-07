@@ -278,22 +278,23 @@ def _verification_cache(document, request=None, *, command=None):
                 refs = request.get("evidence", [])
                 if isinstance(refs, list) and refs and isinstance(refs[0], dict) and isinstance(refs[0].get("path"), str):
                     retained.add(refs[0]["path"])
-    if isinstance(request, dict):
-        values = request.get("qualityMeasurements", [])
+    consumer = request.get("acceptance", request) if command == "validate" and isinstance(request, dict) else request
+    if isinstance(consumer, dict):
+        values = consumer.get("qualityMeasurements", [])
         if isinstance(values, list):
             retained.update(ref["path"] for ref in values if isinstance(ref, dict)
                             and isinstance(ref.get("path"), str))
-        ref = request.get("criteriaFrom")
+        ref = consumer.get("criteriaFrom")
         if isinstance(ref, dict) and isinstance(ref.get("path"), str):
             retained.add(ref["path"])
     measurements = {ref["path"]: ref for delivery in document.get("deliveries", [])
                     for record in (delivery, delivery.get("coreVerification", {}),
                                    *delivery.get("coreVerificationHistory", []), *delivery.get("reworkHistory", []))
                     for ref in record.get("qualityMeasurements", [])}
-    if isinstance(request, dict):
-        measurements.update({ref["path"]: ref for ref in request.get("qualityMeasurements", [])
+    if isinstance(consumer, dict):
+        measurements.update({ref["path"]: ref for ref in consumer.get("qualityMeasurements", [])
                              if isinstance(ref, dict) and isinstance(ref.get("path"), str)})
-    return _EvidenceCache(retained, _coverage_paths(request), measurements)
+    return _EvidenceCache(retained, _coverage_paths(consumer), measurements)
 
 
 def _finish_verification(repo, cache):
@@ -874,6 +875,7 @@ def _require_review(repo, delivery, *, cache, document=None):
         record = json.loads(cache.payloads[reference["path"]], object_pairs_hook=pairs)
         require(isinstance(record, dict) and record.get("scopeSha256") == delivery["scopeSha256"],
                 "Review evidence must bind the approved scopeSha256.")
+        _require_outcome_assessment(delivery, record)
         assessment = check_review(repo, record, [r["path"] for r in delivery["productBindings"]],
                                   require_independent=policy["mode"] == "independent",
                                   allowed_exceptions=("trivial",) if policy["mode"] == "self" else (),
@@ -884,6 +886,22 @@ def _require_review(repo, delivery, *, cache, document=None):
 
 
 
+def review_requirements(delivery):
+    """The preserved product context, not a reconstruction from passing checks."""
+    return copy.deepcopy({"goal": delivery["goal"], "intents": delivery["intents"],
+                          "epics": delivery["epics"], "stories": delivery["stories"],
+                          "planEvidence": delivery["planEvidence"],
+                          "sharedRequirements": delivery.get("qualityPlan", {}).get("sharedRequirements", [])})
+
+
+def _require_outcome_assessment(delivery, record):
+    if delivery.get("qualityPlan", {}).get("reviewPolicy", {}).get("outcomeAssessment"):
+        require("outcomeAssessment" in record,
+                "Review must assess the original product outcome and decisive limitations in outcomeAssessment; passing checks alone are insufficient.")
+        require(record.get("originalRequirements") == review_requirements(delivery),
+                "Review must retain the frozen originalRequirements, including shared product obligations.")
+
+
 def review_record(repo, request, expected_sha256=None):
     """Format supplied reviewer observations against a confirmed review snapshot.
 
@@ -892,7 +910,7 @@ def review_record(repo, request, expected_sha256=None):
     the review. Open material findings can be recorded, but still block validate.
     """
     fields(request, ("deliveryId", "reviewer", "reviewMode", "findings"),
-           ("implementer", "implementers", "exception", "notes", "observations"))
+           ("implementer", "implementers", "exception", "notes", "observations", "outcomeAssessment"))
     _one_input(request, "implementer", "implementers")
     _sha(expected_sha256, "Confirmed review receipt")
     identity(request["deliveryId"], "DI")
@@ -915,9 +933,11 @@ def review_record(repo, request, expected_sha256=None):
               "implementers": copy.deepcopy([request["implementer"]] if "implementer" in request
                                             else request["implementers"]),
               **{key: copy.deepcopy(request[key]) for key in ("reviewer", "reviewMode", "findings")}}
-    for key in ("exception", "notes", "observations"):
+    for key in ("exception", "notes", "observations", "outcomeAssessment"):
         if key in request:
             record[key] = copy.deepcopy(request[key])
+    record["originalRequirements"] = review_requirements(delivery)
+    _require_outcome_assessment(delivery, record)
     require(len((json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()) <= EVIDENCE_MAX_BYTES,
             "Review record exceeds the bounded evidence size.")
     cache = _EvidenceCache(())
@@ -936,11 +956,38 @@ def review_record(repo, request, expected_sha256=None):
     # may remain here; the native validate consumer still requires eligibility.
     recorded_findings = {f"Unresolved material finding: {identifier}"
                          for identifier in assessment["unresolvedMaterialFindings"]}
+    if record.get("outcomeAssessment", {}).get("status") in {"gap", "unproven"}:
+        recorded_findings.add("Original product outcome remains " + record["outcomeAssessment"]["status"])
     failures = [message for message in assessment["diagnostics"] if message not in recorded_findings]
     require(not failures, "Review record requirements not met: " + "; ".join(failures))
     _finish_verification(repo, cache)
     require(before == _evidence_stamp(repo, FILE), "Review receipt changed during record creation.")
     return record
+
+
+def save_review_record(repo, record):
+    """Save one immutable review version, reusing identical bytes on retry."""
+    repo = Path(repo).resolve()
+    aim = repo / ".aim"
+    require(aim.is_dir() and not aim.is_symlink(), "Unsafe or missing .aim directory.")
+    payload = (json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+    require(len(payload) <= EVIDENCE_MAX_BYTES, "Review record exceeds the bounded evidence size.")
+    sha = hashlib.sha256(payload).hexdigest()
+    relative = f".aim/review-{sha}.json"
+    target = repo / relative
+    descriptor, temporary = tempfile.mkstemp(prefix=".review-", dir=aim)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            os.link(temporary, target)
+        except FileExistsError:
+            pass  # Never replace an existing version, including a hostile link.
+        return _ref(repo, {"path": relative, "sha256": sha})
+    finally:
+        os.unlink(temporary)
 
 def _require_quality(repo, delivery, *, cache=None):
     results = _quality_assessment(repo, delivery, cache=cache)
@@ -1228,6 +1275,9 @@ def _change(repo, document, command, request, *, cache=None):
                     "intents": [_intent_snapshot(item) for item in selected_intents],
                     "epics": [_epic_snapshot(item) for item in selected_epics]}
         delivery["qualityPlan"] = copy.deepcopy(request["qualityPlan"])
+        # New scopes activate the product assessment. Historical scopes retain
+        # their exact policy and hashes; callers cannot opt a new scope out.
+        delivery["qualityPlan"]["reviewPolicy"]["outcomeAssessment"] = True
         delivery["deliveryPolicy"] = policy
         if "qualityGoals" in request:
             delivery["qualityGoals"] = copy.deepcopy(request["qualityGoals"])
@@ -1289,6 +1339,7 @@ def _change(repo, document, command, request, *, cache=None):
                 "rework": ("reason",), "block": ("reason",), "unblock": ("reason",)}
     require(command in required, "Unknown Story command.")
     optional = {"review": ("bindings", "sourcePaths"),
+                "validate": ("acceptance",),
                 "measure": ("bindings", "sourcePaths", "response"),
                 "acceptance": ("qualityMeasurements", "criteria", "criteriaFrom")}
     fields(request, ("deliveryId", *required[command]), optional.get(command, ()))
@@ -1315,6 +1366,10 @@ def _change(repo, document, command, request, *, cache=None):
             require(not failures, "Recorded quality failure requires rework or a blocked decision before validation.")
         delivery["reviewEvidence"] = _refs(repo, request["evidence"], cache=cache)
         delivery["status"] = "validation"
+        if "acceptance" in request:
+            acceptance = request["acceptance"]
+            fields(acceptance, ("evidence",), ("qualityMeasurements", "criteria", "criteriaFrom"))
+            _change(repo, document, "acceptance", {"deliveryId": delivery["id"], **acceptance}, cache=cache)
     elif command == "measure":
         require(status in {"in_progress", "review", "validation"}, "Record measurements during core implementation or review/validation.")
         refs = _refs(repo, request["qualityMeasurements"], cache=cache)
@@ -1458,6 +1513,7 @@ def dispatch_check(repo, request, expected_sha256=None):
 def execute(repo, command, request, expected_sha256=None):
     """Apply one CAS mutation under a process lock, atomically replacing one file."""
     repo = Path(repo).resolve()
+    prepares_acceptance = command == "validate" and "acceptance" in request
     require(repo.is_dir(), "Repository directory does not exist.")
     aim = repo / ".aim"
     require(not aim.is_symlink(), ".aim must not be a symbolic link.")
@@ -1514,7 +1570,7 @@ def execute(repo, command, request, expected_sha256=None):
         selected_delivery_id = (request.get('replacement', {}).get('id') if command == 'replace'
                                 else request.get('deliveryId', request.get('id')))
         changed_links = [story for story in candidate['stories'] if story.get('corrects') and
-                         ((command in {'plan', 'replace', 'approve', 'review', 'acceptance', 'accept'} and
+                         (((command in {'plan', 'replace', 'approve', 'review', 'acceptance', 'accept'} or prepares_acceptance) and
                            any(story['id'] in [item['id'] for item in delivery['stories']]
                                for delivery in candidate['deliveries'] if delivery['id'] == selected_delivery_id
                                and delivery['status'] != 'cancelled')) or
@@ -1534,6 +1590,8 @@ def execute(repo, command, request, expected_sha256=None):
             payload = (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
         require(MAX_PRODUCT_BACKLOG_BYTES is None or len(payload) <= MAX_PRODUCT_BACKLOG_BYTES, "Product backlog exceeds the bounded store size.")
         result = status_result(candidate, hashlib.sha256(payload).hexdigest(), quality=quality)
+        if command == "review":
+            result["reviewContext"] = review_requirements(_by_id(candidate, "deliveries", request["deliveryId"]))
         if command == "reconcile":
             result["reconciliation"] = copy.deepcopy(record)
             result["idempotent"] = False
@@ -1543,7 +1601,7 @@ def execute(repo, command, request, expected_sha256=None):
             result["executionGraph"] = project_graph(repo, candidate, result["storeSha256"], request["deliveryId"],
                                                      check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
         _finish_verification(repo, cache)
-        if command in {'acceptance', 'accept'}:
+        if command in {'acceptance', 'accept'} or prepares_acceptance:
             from aim_story_links import incoming_context
             delivery = _by_id(candidate, 'deliveries', request['deliveryId'])
             incoming = incoming_context(repo, delivery['id'], [s['id'] for s in delivery['stories']])
@@ -1626,6 +1684,7 @@ def compact_result(result, *, receipt=False, delivery_id=None):
         confirmed["deliveries"] = deliveries
         return {"view": "receipt", "storeSha256": result["storeSha256"], "document": confirmed,
                 "nextStep": result["nextStep"], **({"quality": result["quality"]} if "quality" in result else {}),
+                **({"reviewContext": result["reviewContext"]} if "reviewContext" in result else {}),
                 **({"executionGraph": result["executionGraph"]} if "executionGraph" in result else {}),
                 **({"orchestration": result["orchestration"]} if "orchestration" in result else {}),
                 **({"reconciliation": result["reconciliation"], "idempotent": result["idempotent"]} if "reconciliation" in result else {}),
@@ -1756,8 +1815,10 @@ def main(argv=None):
     parser.add_argument("--input", default="-", help="JSON file, or - for stdin")
     parser.add_argument("--expected-sha256", help="Digest returned by the last successful read or write")
     parser.add_argument("--compact", action="store_true", help="Current context for status; confirmed receipt for mutations; full history stays in the ledger")
+    parser.add_argument("--save", action="store_true", help="review-record only: save an immutable version and return its evidence reference")
     args = parser.parse_args(argv)
     try:
+        require(not args.save or args.command == "review-record", "--save is only supported for review-record.")
         if args.command == "quality":
             document, _ = load(args.repo, check_evidence=False)
             result = quality_result(args.repo, document)
@@ -1788,6 +1849,8 @@ def main(argv=None):
                 result = dispatch_check(args.repo, request, args.expected_sha256)
             elif args.command == "review-record":
                 result = review_record(args.repo, request, args.expected_sha256)
+                if args.save:
+                    result = save_review_record(args.repo, result)
             elif args.command == "closure-preview":
                 result = closure_preview(args.repo, request)
             else:

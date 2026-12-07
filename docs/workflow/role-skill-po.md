@@ -45,7 +45,11 @@ and acceptance. Read binding requirements and the current acceptance evidence.
   linked corrections, earlier scoped decisions and current proof. Ask one concrete
   structured owner question when supported: approve the named scope, request
   changes, or review/play first. Await the actual answer and finish the supported
-  decision recording; never infer acceptance from silence or another request.
+  decision recording. First reuse an actual response to the presented candidate:
+  contextual "OK, continue" needs no prescribed approval formula. Acknowledge
+  that decision immediately and distinguish a concrete readiness blocker from
+  an uncommitted ledger write. Preserve it for valid recording of the unchanged
+  candidate; do not ask again. Silence or an unrelated request is not approval.
 - Judge demonstrated user value against the original requirements. Missing or
   contradictory evidence stays failed or unverified even if every role signed
   off. Known central failures cannot be hidden by an aggregate score.

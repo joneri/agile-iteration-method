@@ -430,5 +430,14 @@ Reuse applicable authority and saved answers before asking. Prepare only current
 needed independent choices; use supported structured controls or equivalent text.
 A pending, dismissed or defaulted question is not an answer. Resume from the
 original sources and recorded answer before presenting another copy. These rules
+distinguish receiving an actual contextual owner decision from committing its
+ledger record: acknowledge it promptly, preserve it, and complete authorized
+registration without a new approval formula. Explain any concrete remaining
+readiness blocker separately. A bookkeeping error never revokes a real decision.
+For Stories with complete review and coverage, use `validate` with its optional
+`acceptance` payload to prepare the owner decision in one verified commit;
+reuse the confirmed receipt. Continue independent authorized product work while
+an internal registration issue is diagnosed within the existing bounded mandate.
+These rules
 also guide read-only Discuss, which cannot persist questions or decisions; any
 promotion remains a separately authorized action.

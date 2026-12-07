@@ -170,6 +170,16 @@ cases and real delivered behavior. A passing suite or file hash proves only its
 bounded claim. Preserve relevant counterevidence and limitations. Correct within
 scope, recheck affected behavior and reuse still-current results.
 
+Recognize an actual owner response in its presented context. An explicit
+"OK, continue with the next stage" can approve the candidate just presented,
+including its disclosed limitations; no prescribed approval formula is required.
+Silence or an unrelated request is not approval. Acknowledge and preserve the
+actual decision immediately, separately from any remaining readiness blocker or
+ledger write. Complete valid registration using that decision for the unchanged
+candidate; do not ask for it again or claim it was committed before the receipt.
+A material new limitation or changed candidate needs the corresponding owner
+decision. An owner's response never fabricates missing engineering evidence.
+
 `rework` corrects implementation against the frozen scope; it does not change
 requirements. Native work can open that round before Review after a completed or
 failed write in the current round, preserving pending owner checks. An actual human owner can instead **cancel or replace an approved,
@@ -430,7 +440,10 @@ with concrete expected product results on the same timed workload and matching
 context for every linked goal. Other purely numeric checks may use `expected: {}`.
 Review must judge representativeness; structural links alone cannot do that.
 
-`reviewPolicy` is `{"mode":"independent"}` for material work. Only nonmaterial
+`reviewPolicy` is `{"mode":"independent"}` for material work. New `plan` and
+replacement plans activate `outcomeAssessment: true` before freezing scope;
+it cannot be disabled. Historical policies and scope hashes stay unchanged.
+Only nonmaterial
 work may freeze `{"mode":"self","reason":"<concrete scope justification>"}`.
 This does not create independent review or waive freshness, coverage or findings.
 Unavailability is not a material-review waiver. The policy is part of Gate B
@@ -530,7 +543,7 @@ Required project/release checks and unresolved decisive behavior still apply. In
 the actual result and relevant source, including rendered behavior, visible
 errors and result states for UI changes. Record missing or contradictory
 evidence for decisive in-scope behavior as an open material finding tied to the
-original obligation. Keep observations and findings in the original review;
+original obligation. Keep observations and findings in one continuing logical review;
 the coordinator adds only new validation facts or material limitations.
 Before readiness, reconcile advisory findings with their described consequences
 to original obligations. An advisory label or green checks cannot waive a
@@ -541,27 +554,44 @@ the helper checks declared evidence and cannot infer a misclassified defect.
 
 For new plans, the first `validate.evidence` reference is that existing review
 record in bounded version-1 form. When preparing it, use the read-only
-`review-record --expected-sha256 <confirmed review receipt>` operation in the
+`review-record --expected-sha256 <confirmed review receipt> --save` operation in the
 existing report-writing invocation. Supply only the reviewer's actual input:
 
 ```json
 {"deliveryId":"DI-EXAMPLE",
  "implementer":{"id":"author-id","session":"author-session"},
  "reviewer":{"id":"reviewer-id","session":"reviewer-session"},
- "reviewMode":"independent","findings":[]}
+ "reviewMode":"independent","findings":[],
+ "outcomeAssessment":{"status":"met",
+   "summary":"The delivered whole satisfies the original workflow and shared obligations; describe the actual evidence and decisive limitations here."}}
 ```
 
-The helper copies `scopeSha256` and `sources` from the confirmed review snapshot
-and emits the consumable `version: 1` report. Multiple authors use `implementers`
+Native activity assignments already carry the preserved Intent, Epic and shared
+requirements alongside their Stories before dispatch. Pass this original context
+to Dev and Reviewer with the actual candidate; green checks cannot replace it.
+The confirmed `review` receipt also includes `reviewContext` for the formal
+record. The helper copies this
+context into `originalRequirements` alongside frozen `scopeSha256` and `sources`.
+The reviewer supplies a brief `outcomeAssessment` of the delivered whole against
+those requirements, decisive evidence and limitations. `gap` or `unproven` blocks
+readiness even with passing checks and no material finding. `met` is the
+reviewer's judgment, not machine certification of completeness. No new matrix,
+GUI gate or test campaign is required. Multiple authors use `implementers`
 instead of `implementer`. Explicit `findings` is required; optional `notes` and
 `observations` hold new reviewer evidence. It never updates old hashes to new
-bytes, advances a phase or invents a review. Capture a successful return before
-writing the existing evidence file; do not truncate prior evidence on an error.
+bytes, advances a phase or invents a review. `--save` writes an immutable
+content-addressed version under `.aim/` and returns its `{path,sha256}` directly;
+an identical retry reuses it. Without `--save`, the report is returned as before.
 No request-only input file or intermediate formatted-report receipt is needed.
 
 Findings have `id`, `severity` (`material`/`advisory`), `status` (`open`/`resolved`)
 and `description`; retain resolved findings, relevant counterexamples and raw
-observations in the same record. Do not generate an extra receipt/report or run
+observations in the continuing review. Once any early or final evidence version
+is hash-bound, never append to that file: save the next version at a new path,
+retain prior references and add only new observations or changed dispositions.
+This applies to early Markdown notes as well as saved JSON. Do not reconstruct
+old bytes, refresh historical hashes or restart product work to add review text.
+Do not generate a second review narrative or run
 a separate eligibility-check round. Native validation uses the existing review checker in
 the same verified invocation: exact scope, current sources, coverage of all
 bound product paths, reviewer ID **and** session distinct from every implementer,
@@ -582,6 +612,16 @@ reviewed sources. Opaque historical evidence remains supported. Semantic coverag
 is still TDO/Reviewer judgment: qualified or failed results stay qualified/failed.
 A quality pass does not create missing coverage. A final quality report may
 supply both `evidence` and `criteriaFrom`; do not write another validation narrative.
+
+When that evidence is already available, use one `validate` request with optional
+`acceptance: {"evidence":[...],"criteriaFrom":{...}}` (or `criteria`, plus
+applicable `qualityMeasurements`). It performs the existing validation and
+acceptance preparation under one CAS and one commit. Any failure leaves the
+ledger unchanged. Review, quality, criterion and linked-correction requirements
+are identical to the separate operations. It returns the scoped owner-decision
+context in phase `acceptance`; it never accepts on the owner's behalf. Reuse its
+receipt and the actual owner response rather than rereading status or generating
+another report.
 
 Owner acceptance is a separate scoped decision after readiness. PO then evaluates
 remaining Epic outcomes/counterevidence, every Epic criterion and all in-scope
