@@ -42,7 +42,7 @@ def validate(document):
         seen.add(r['operationId'])
 
 
-def prepare(repo,document,store_hash,selection,*,graph):
+def prepare(repo,document,store_hash,selection,*,graph,quality=None):
     fields(selection,(),('deliveryId','nextRequest'))
     ds=document['deliveries'];identifier=selection.get('deliveryId')
     d=next((d for d in ds if d['id']==identifier),None) if identifier else next((d for d in ds if execution_active(document,d)),None)
@@ -50,22 +50,58 @@ def prepare(repo,document,store_hash,selection,*,graph):
     action=None;template={};reason='';pending=False;g=None
     if d is not None:
         identifier=d['id'];template={'deliveryId':identifier};phase=d['status']
-        if is_deferred(document,d):
+        recovery=None;readiness_stale=False
+        if (phase in {'review','validation','acceptance'} and not is_deferred(document,d)
+                and not (phase=='acceptance' and 'nextRequest' in selection)):
+            from pathlib import Path
+            from .files import fingerprint
+            g=graph(identifier);nodes={a['id']:a for a in g['activities']}
+            receipts={r['activityId']:r for r in d.get('activityReceipts',[])}
+            readiness_stale=any(a['status'] in {'stale','failed'} for a in g['activities'])
+            for a in g['activities']:
+                r=receipts.get(a['id'])
+                if a['status']!='stale' or not is_review_task(a) or not r or r['status']!='completed':continue
+                if r.get('reworkRevision',0)!=d.get('activityReworkRevision',0):continue
+                if not all(nodes[dep]['status']=='completed' for dep in a['dependsOn']):continue
+                try:current=all(fingerprint(Path(repo),ref['path'])==ref for ref in a['sourceBindings'])
+                except (OSError,ValueError):current=False
+                if current:recovery=(a,r);break
+        if recovery is not None:
+            a,r=recovery;action='repair-review'
+            template.update(activityId=a['id'],attempt=r['attempt'],receiptSha256=digest(r),
+                coordinatorSession=d.get('orchestrationActivation',{}).get('coordinatorSession'))
+            reason='Readiness has stale completed Reviewer proof on unchanged reviewed inputs. Publish its actual finalized handoff and apply exact repair; all unrelated proof, authority and resource fences remain.'
+        elif readiness_stale:
+            action='rework'
+            reason='Readiness contains changed product or other unresolved work; preserve its history and use ordinary rework rather than a proof-only waiver.'
+        elif is_deferred(document,d):
             action='execution-focus';need('nextRequest' in selection,'Deferred resumption needs the actual current request reference.')
-            c=focus_context(document,d,'resume',selection['nextRequest'])
-            template.update(action='resume',originalRequest=selection['nextRequest'],contextSha256=digest(c))
-            reason='Resume only through fresh readiness; use the explicit resume_rework operation if product changed.'
+            from pathlib import Path
+            from .files import fingerprint
+            try:
+                current=all(fingerprint(Path(repo),ref['path'])==ref for ref in d.get('productBindings',[]))
+            except (OSError,ValueError):
+                current=False
+            resume='resume' if current else 'resume_rework'
+            c=focus_context(document,d,resume,selection['nextRequest'])
+            template.update(action=resume,originalRequest=selection['nextRequest'],contextSha256=digest(c))
+            reason=('Resume only through fresh readiness.' if current else
+                    'The historical product differs from the current workspace; resume atomically into rework, preserving the pending decision and resource history.')
         elif phase=='acceptance' and 'nextRequest' in selection:
             action='execution-focus';c=focus_context(document,d,'defer',selection['nextRequest'])
             template.update(action='defer',originalRequest=selection['nextRequest'],contextSha256=digest(c))
             reason='Preserve the pending owner decision while executing a genuinely separately authorized request.'
         elif phase=='planned':action='approve';reason='Apply the actual existing scoped plan authority.'
+        elif phase=='in_progress' and d.get('executionPlan',{}).get('orchestration') and not d.get('orchestrationActivation'):
+            action='orchestrate'
+            template.update(action='activate',coordinatorSession=d['executionPlan']['orchestration']['coordinator']['session'])
+            reason='Bind the actual approved coordinator and dispatchers with their capability evidence before dispatch; activation grants no new owner authority or allowance.'
         elif phase=='in_progress':
             g=graph(d['id'])
             running=[a for a in g['activities'] if a['status']=='running']
             stale=[a for a in g['activities'] if a['status']=='stale']
             ready=[a for a in g['activities'] if a['status']=='ready']
-            a=(running or stale or ready or [None])[0]
+            a=(running or stale or ready or [None])[0] if g.get('configured') else None
             if a:
                 template.update(activityId=a['id'])
                 receipt=next((r for r in reversed(d.get('activityReceipts',[])) if r['activityId']==a['id']),None)
@@ -106,18 +142,31 @@ def prepare(repo,document,store_hash,selection,*,graph):
     else:
         action='plan' if any(s['status']=='ready' for s in document['stories']) else 'refine'
         reason='Prepare the next genuinely authorized outcome with its original request; no approval or allowance is inferred.'
+    quality_assessment=None
+    if quality is not None and d is not None and action in {'review','validate','acceptance'}:
+        quality_assessment=quality(d)
+        failures=[r for r in quality_assessment if r['state']!='passed']
+        if failures:
+            action=('rework' if d['status']!='in_progress' and 'qualityMeasurements' in d else 'measure')
+            template={'deliveryId':d['id']}
+            reason=('Recorded quality needs correction through ordinary rework; retain earlier evidence and resource history.' if action=='rework' else
+                    'Record the missing current quality observations through the existing measurement operation before readiness; no new work attempt or owner exception is implied.')
     c=dict(version=1,storeSha256=store_hash,revision=document['revision'],selection=copy.deepcopy(selection),
         deliveryId=identifier,scopeSha256=d['scopeSha256'] if d else None,action=action,template=template,
         reason=reason,ownerDecisionPending=pending,originalRequest=read_context(repo,d) if d else None,
         pendingOwnerDeliveries=[dict(deliveryId=x['id'],acceptanceSha256=x.get('acceptanceSha256'),executionDeferred=is_deferred(document,x))
             for x in ds if x['status']=='acceptance'],deferredDeliveries=projection(document))
+    if quality_assessment is not None:
+        c['qualityAssessment']=quality_assessment
+        c['qualityPlan']=copy.deepcopy(d.get('qualityPlan'))
+        c['productBindings']=copy.deepcopy(d.get('productBindings',[]))
     if g is not None:c['assignment']=next((a['assignment'] for a in g['activities'] if a['id']==template.get('activityId')),None)
     return dict(storeSha256=store_hash,context=c,contextSha256=digest(c),nextAction=dict(operation=action,requestTemplate=copy.deepcopy(template),reason=reason))
 
 
-def resolve(repo,document,store_hash,request,*,graph):
+def resolve(repo,document,store_hash,request,*,graph,quality=None):
     replay(document,request)
-    prepared=prepare(repo,document,store_hash,request.get('selection',{}),graph=graph)
+    prepared=prepare(repo,document,store_hash,request.get('selection',{}),graph=graph,quality=quality)
     c=prepared['context'];need(request['contextSha256']==prepared['contextSha256'],'Continuation context changed; recover the current context before a new action.')
     need(c['action'] is not None,'Continuation is blocked by actual unfinished dependencies or decisions.')
     supplied=request['input'];template=c['template']

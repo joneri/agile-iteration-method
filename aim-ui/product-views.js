@@ -422,6 +422,33 @@ function renderCurrentHistory(model, content) {
   content.append(history);
 }
 
+function renderProductProgress(board, content) {
+  if (board.storyBoard?.valid && board.storyBoard?.progress) {
+    const feedback = board.storyBoard.progress;
+    const details = el("details", "product-boundary");
+    details.dataset.productDetail = "progress";
+    details.append(el("summary", "", "Product progress and resource observations"));
+    const core = feedback.productProgress?.latestCoreCheckpoint;
+    const admin = feedback.administration?.knownAdministrativeTransitions;
+    details.append(el("p", "", core
+      ? `Latest independently passed core: ${core.deliveryId}. This historical checkpoint does not replace final review or owner acceptance.`
+      : "No independently passed core checkpoint is recorded."));
+    details.append(el("p", "", `Recorded bookkeeping transitions since the checkpoint: ${admin ?? "unknown"}. This counts successful continuation commands; other attempts and host costs remain unknown.`));
+    const action = board.storyBoard.continuation?.nextAction;
+    if (action?.reason) details.append(el("p", "", action.reason));
+    const active = new Set((feedback.recommendation?.nativeConsequences || []).filter((item) => item.executionActive).map((item) => item.outcomeId));
+    const campaigns = feedback.resources?.perCampaign || [];
+    campaigns.filter((campaign) => active.has(campaign.outcomeId)).forEach((campaign) => {
+      const reported = Object.entries(campaign.knownTotals || {}).map(([unit, value]) => `${value} ${unit === "elapsedSeconds" ? "seconds" : unit}`).join(", ");
+      const unknown = (campaign.unknownUnits || []).map((unit) => unit === "elapsedSeconds" ? "elapsed time" : unit).join(", ");
+      details.append(el("p", "", `${campaign.outcomeId}: ${reported || "no quantified usage reported"}. ${unknown ? `Unknown: ${unknown}.` : ""}`));
+    });
+    if (campaigns.some((campaign) => !active.has(campaign.outcomeId))) details.append(el("p", "", "Earlier campaign resources remain recorded. Figures may overlap and are not added into a global total."));
+    if (feedback.recommendation?.why && feedback.recommendation.why !== action?.reason) details.append(el("p", "", feedback.recommendation.why));
+    content.append(details);
+  }
+}
+
 function renderProductWorkspace(board) {
   const model = productViewModel(board);
   const content = $("product-content");
@@ -479,6 +506,7 @@ function renderProductWorkspace(board) {
     }
     return;
   }
+  if (state.view === "board") renderProductProgress(board, content);
   if (state.view === "board") renderCurrentDelivery(model, content);
   if (state.view === "graph") renderCurrentGraph(board, model, content);
   if (state.view === "portfolio") renderCurrentPortfolio(model, content);

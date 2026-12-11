@@ -65,14 +65,12 @@ No extra question is needed for each in-pool choice. Preserve coordinator model,
 historical plans and cumulative resources; never silently substitute unsupported
 settings, infer missing cost as zero, or create a coordinating layer.
 
-Default new delivery plans to **AIM 4.8 Native**. Small work uses a small graph;
-no extra agent is implied. Before planning or dispatch,
-load `references/native-orchestration.md`: choose the smallest useful built-in graph or
-preserve the user's graph, bind it to original outcomes and activate the actual
-coordinator and upstream dispatchers. Keep campaign history in the same product
-ledger across sessions and deliveries. Apply its consequential next action at
-each supported dispatch boundary; component passes and heartbeats cannot reset
-stagnation. Existing frozen plans keep their original contract.
+Default new plans to **AIM 4.9 Native**; small graphs imply no extra agent.
+Load `references/native-orchestration.md` before planning/dispatch. Preserve the
+user's graph or choose the smallest useful default, original outcomes, actual
+coordinator/dispatchers and cumulative campaign history in the same ledger.
+Apply consequential dispatch decisions; component passes and heartbeats cannot
+reset stagnation. Frozen legacy scopes and graph capability versions stay unchanged.
 
 Default new intent-led work to **Ship**: complete the agreed product outcome
 before final owner acceptance. Explicit **Loop** uses useful Done Increments
@@ -162,23 +160,23 @@ never override current evidence or method. Read directly affected files and shor
 authoritative docs; use broader repository docs for a concrete uncertainty.
 No full workflow scan at handoff.
 
-When the user has supplied a new intent, start it directly. As part of that
-start, calibrate missing or stale repo knowledge and configure missing or stale
-project agents and actual skill bindings using the intent as initial context.
-For an empty repo, mark inferred facts and capabilities provisional, then refine
-them as the stack takes shape. Do not ask the user to run either command first.
-Reuse current profiles, preserve native overrides, and report unresolved gaps.
-Follow the existing write footprint and actual host capabilities; intentionally
-absent repo profiles/native files are not missing setup in protected or
-portable-only use. Use the runtime reference’s checks/fallbacks. Later `/aim calibrate-repo` and `/aim configure-agents` remain available.
+Start a supplied new intent directly: calibrate missing/stale repo knowledge and
+configure agents/actual skill bindings from it, without asking the user to run
+setup commands. Mark empty-repo inferences provisional and refine with the stack.
+Reuse current profiles, preserve native overrides and report unresolved gaps.
+Respect the existing write footprint/host capabilities: deliberately absent files
+in protected or portable-only use are not missing setup. Use runtime-reference
+checks/fallbacks; later calibration/configuration commands remain available.
 
-For Stories use `.aim/product-backlog.json` through the trusted helper.
-`status --compact` restores active requirements/digests/next step once on
-startup/resume or an unknown outcome. Mutations take stdin and `--compact`
-returns a confirmed revision, phase, scope/binding digests and next step.
-Keep request/receipt, without status rereads, request-only files or copied logs.
-Reconcile unknown outcomes before retrying; retain immutable scope/acceptance.
+Use trusted `aim_stories.py` for `.aim/product-backlog.json`.
 Only the main AIM thread mutates runtime; delegates write assigned product/evidence.
+Normally use
+`continuation-context`, then `continue` with its context digest, current CAS,
+stable `operationId` and one action's actual input. Retain the confirmed compact
+receipt; identical confirmed replay returns it without another commit, even with
+old CAS. Reconcile unknown outcomes; do not loop over status or recreate requests.
+Use `references/user-stories.md` for source publication, safe defer/resume and
+proof repair. Pending owner decisions, scopes and resources remain intact.
 Before Dev implementation, the main AIM session establishes or recovers the
 approved native delivery (or its explicit existing legacy continuation). Before
 normal Native host dispatch, use `aim_stories.py dispatch-check` on the exact
@@ -195,13 +193,14 @@ existing Stories. Empty repos use provisional skills; experiments need consequen
 
 ## Plan, prevent errors and act on measured quality
 
-For new Stories use frozen-quality and measurement in
-`references/user-stories.md`. Preserve selected criteria **and** relevant original
-intent/Epic/shared quality obligations. Choose concrete likely failures,
-consequential variants, representative workload families and independent expected
-results. Complete-result latency needs its own justified goal or technical
-non-applicability; responsiveness alone cannot cover it. Do not invent convenient
-metrics or quietly omit quality because Stories describe only features.
+New plans default to protocol 4.9: publish actual human text and adopted context
+with `request-record`, keeping their attribution separate, and bind `requestContext`
+outcomes to criteria. Material plans require independent core review. Explicit
+`protocol: legacy` is older/unassessed, never a current guarantee. Use frozen
+quality in `references/user-stories.md`: preserve original/shared obligations,
+likely failures, consequential variants and independent expected results.
+Complete-result latency needs a justified goal or technical non-applicability;
+responsiveness and convenient metrics cannot replace it.
 
 Before freezing a new material plan, reuse the separate Reviewer for an
 independent expectation review: first derive decisive expectations from the
@@ -219,30 +218,25 @@ For existing verified identical-byte input-location corrections, use
 `relocate-bindings` in `references/native-orchestration.md`; retain original
 receipts/attempts and keep actual output/review proof fresh.
 
-Use the first working core through its real consumer before costly expansion.
-For material work, the same separate Reviewer starts one continuing review of
-usefulness, workflow, experience and correctness. Give the user the usable
-artifact or preview while Ship continues, without another approval or feedback
-stop. Correct material gaps and recheck
-affected behavior. Final integrated review reuses current independent observations
-and examines the delivered whole, changes and consequential remaining uncertainty;
-a new phase alone does not require another test campaign.
+Use the first usable core through its real consumer before expansion. In the
+same running writer attempt, publish `core-checkpoint`, obtain the actual separate
+continuing Reviewer's immutable `core-review-record`, record `core-review`, then
+`expand-core`. Gaps require correction, a new checkpoint with response and re-review;
+changed core bytes invalidate expansion. Preserve the Git/inline historical core;
+final proof still checks current product. Share the usable preview while Ship
+continues: no extra owner gate, model start or resource grant. Reuse current
+independent observations for final whole-product review; phase changes alone
+need no new campaign.
 
-Choose the smallest sufficient checks for the product outcome. Reuse the normal
-entry and existing checks; direct use can suffice without a new harness or route
-map. Default to restraint in new automated tests: reuse or extend meaningful
-existing tests and add new ones for consequential regression risks not already
-covered. Zero new tests is valid when existing checks and actual use suffice.
-Test observable behavior with independent expectations; avoid duplicates,
-implementation mirrors and mocks that remove the behavior under test. Test count
-and coverage growth are not goals. Add a witness or counterexample for a concrete
-unresolved risk. New qualitative check methods allow
-proportionate observations; historical frozen plans and comparable numeric
-measurements keep their contract. Preserve real failures and quality targets.
-Stop extending verification when it is unlikely to improve the product or change
-the readiness decision. Missing evidence for decisive behavior remains unresolved;
-required project/release checks still apply. See only the relevant section of
-`references/engineering-delivery.md` for a remaining engineering question.
+Choose sufficient outcome checks; reuse the real entry, actual use and existing
+tests. Zero new tests is valid. Add meaningful regression tests only for uncovered
+consequential risks; use independent expectations, avoiding duplicates, mirrored
+implementation and mocks that remove tested behavior. Test count/coverage growth
+are not goals. Qualitative observations can suffice; preserve frozen numeric
+contracts, real failures and quality targets. Stop when more verification cannot
+improve the product or change readiness. Decisive missing evidence remains open;
+required project/release checks still apply. Read only the relevant engineering
+reference section for a remaining question.
 
 Reduce redundant checks, not review depth. Classify findings by consequences to
 binding outcomes and agreed quality; green tests, repair effort or an advisory
@@ -284,11 +278,11 @@ The entry, Story contract and active role contain normal delivery rules. Read
 only the relevant `references/engineering-delivery.md` section for an unresolved
 engineering question, or `references/adaptive-execution.md` section for unclear
 ownership/parallel allocation/recovery. Do not preload full companion documents.
-Their shared obligations remain binding without another read. Use existing
-traces for admin budgets: include coordinator/children, distinguish method from
-product work and elapsed/overlapping/unknown time. Never invent filesystem/model
-time or Usage percentages. Remove repeated narratives before redesigning storage;
-file count is not a productivity KPI.
+Their obligations remain binding. Use normal progress receipts/status/Board:
+committed administration, retained product proof and known/unknown resources.
+Per-campaign totals may overlap; rejected calls and unseen host cost stay unknown.
+No new quota/forms follow. Include coordinator/children in existing traces; never
+invent time or Usage. Remove repeated narratives; file count is no productivity KPI.
 
 ## Roles, gates and output
 
@@ -305,13 +299,14 @@ that path and actual `aim.roles.yaml` bindings. Without a checkpoint use
 Retain shared rules; do not preload future roles, reread an assessment already
 returned or invent expertise when a capability is missing.
 
-Gate A establishes direction/requirements; Gate B approves exact selection/plan;
-Gate E requires actual user or explicitly delegated owner acceptance of proven Stories.
-Recognize contextual owner decisions promptly and reuse them for the unchanged candidate;
-separate readiness from registration. Give reviewers original assignment context,
-not only checks. Before review activity completion use `review-handoff`; otherwise
-`review-record --save`. For old premature bindings use `repair-review` in
-`references/user-stories.md`; preserve receipts/resources. Never append bound proof.
+Gate A establishes requirements; Gate B approves the exact plan; Gate E records actual user
+or explicitly delegated owner acceptance. Reuse applicable contextual decisions
+for the unchanged candidate; readiness and registration differ. Give reviewers
+original source, not only checks. Before review completion use `review-handoff`;
+otherwise `review-record --save`. `repair-review` also supports genuine reviewer
+read assessments, never diagnostic reads or clearing known gaps. Preserve bound
+proof/receipts/resources; see `references/user-stories.md`. Declared provenance and
+checks cannot certify semantics, honest review or arbitrary host behavior.
 With complete proof, `validate` plus `acceptance` prepares one owner decision.
 At final Ship readiness, present one original-context owner decision with linked
 corrections and current proof; use a structured host question when available and

@@ -53,7 +53,8 @@ def seed_graph(repo):
                     activity("review", "Review capture and recovery", ["contract.py", "view.py", "storage.py"],
                              ["capture", "storage"], "review")])
     evidence = reference(repo, ".aim/graph-plan.md", "Synthetic Graph browser fixture; no real product acceptance.\n")
-    result = aim_stories.execute(repo, "plan", dict(id="DI-GRAPH-FIXTURE", title="Idea wall verification fixture",
+    # This retained UI example exercises the explicit older graph contract.
+    result = aim_stories.execute(repo, "plan", dict(protocol="legacy", id="DI-GRAPH-FIXTURE", title="Idea wall verification fixture",
         goal="Capture an idea and keep it after refreshing", storyIds=["US-VERIFY-ONE"],
         planEvidence=[evidence], qualityPlan=quality, executionPlan=plan), imported["storeSha256"])
     delivery = result["document"]["deliveries"][0]

@@ -1,4 +1,8 @@
-"""Goal-derived checks through the actual atomic Story boundary (no benchmark)."""
+"""Older quality contracts through the actual atomic Story boundary (no benchmark).
+
+Plans explicitly select legacy; current 4.9 workflow protection is tested by
+the current-workflow and core-continuation suites, not claimed by this fixture.
+"""
 import copy
 import hashlib
 import json
@@ -44,7 +48,7 @@ class DeliveryQualityTests(unittest.TestCase):
                     sharedRequirements=[dict(source='INT-ACCESS and EPIC-BUY',
                         requirement='Results remain correct and reachable through the delivered entry point',
                         checkIds=['QC-CORE','QC-TIME','QC-ENTRY'])])
-        return dict(id='DI-1', title='Useful delivery', goal='The actual user outcome',
+        return dict(protocol='legacy', id='DI-1', title='Useful delivery', goal='The actual user outcome',
                     storyIds=['US-BUYER','US-AGENT'], planEvidence=[self.plan_evidence],
                     qualityGoals=[goal], qualityPlan=plan)
 

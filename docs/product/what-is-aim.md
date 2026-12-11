@@ -43,6 +43,33 @@ that operation. Assess the actual result and disclosed limitations before relyin
 Portable instructions cannot intercept arbitrary tool calls or direct edits
 outside the supported runtime paths. Existing approved work keeps its frozen policy.
 
+## Continue without losing the request
+
+AIM 4.9 provides one supported continuation route for the next current action.
+New plans bind an immutable source record containing the actual user request and
+any adopted context, separately from interpreted outcomes and criterion mappings.
+A complete mapping cannot prove that the interpretation captured every intention.
+For new material work, the runtime requires a separately declared core reviewer
+and a recorded expansion transition within the same implementation attempt.
+Negative core findings require correction and re-review; a later final pass does
+not substitute for that sequence. Historical core snapshots remain checkable
+while final proof concerns the current product.
+
+A quiescent candidate awaiting its owner can leave execution focus for a genuinely
+separately authorized request. Its pending decision, requirements, receipts and
+resources remain intact. This is no acceptance or resource renewal; current
+readiness must be re-established before resuming the old candidate. The runtime
+cannot determine whether two natural-language requests are semantically independent.
+Supported proof-only repair can also recover actual early Reviewer assessments
+without replacing unchanged product work or clearing known material gaps.
+
+Normal receipts and views show committed bookkeeping, independently assessed core
+checkpoints and reported resources. Missing usage and unobserved rejected calls stay
+unknown; overlapping campaign figures are not summed as a host-wide bill. This
+feedback creates no new quota or administrative exception question. Existing frozen
+plans keep their contract; the explicit older-plan route is labelled unassessed
+for the new original-request and early-review controls.
+
 ## Choose feedback and decision ownership
 
 **Ship** is the default delivery style: work toward the complete agreed outcome

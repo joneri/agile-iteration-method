@@ -167,8 +167,10 @@ class StoryLinkTests(unittest.TestCase):
             execute(self.repo, 'validate', dict(deliveryId='DI-1', evidence=[review],
                 acceptance=dict(evidence=[f.evidence], criteria=f.criterion_evidence())), f.token)
         self.assertEqual(path.read_bytes(), before)
-        from aim_quality.continuation import prepare
-        c=prepare(self.repo,f.document,f.token,{},graph=lambda identifier:None)
+        process=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/'scripts/aim_stories.py'),
+            '--repo',str(self.repo),'continuation-context'],input='{}',text=True,capture_output=True)
+        self.assertEqual(process.returncode,0,process.stderr)
+        c=json.loads(process.stdout)
         with self.assertRaisesRegex(ValueError,'Original correction requirements changed'):
             execute(self.repo,'continue',dict(operationId='combined-readiness-context',contextSha256=c['contextSha256'],
                 input=dict(evidence=[review],acceptance=dict(evidence=[f.evidence],criteria=f.criterion_evidence()))),f.token)

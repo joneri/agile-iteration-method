@@ -1,9 +1,9 @@
 AIM
 Delegate the work. Keep the outcome in view.
 
-Suggested announcement copy · AIM 4.8.23 · 11 December 2026.
+Suggested announcement copy · AIM 4.9.0 · 12 December 2026.
 
-AIM 4.8.23 describes the method as it is today: a method and toolkit for delegated AI-assisted product development. Its ambition is a complete usable result within an explicit mandate. Supported runtime checks cover recorded scope, evidence, activity dependencies, declared authority and applicable attempt/model-start limits. People and agents must still judge completeness, usefulness and adequate verification. A green workflow does not certify the product or guarantee agent obedience. Strict and manual approval remain supported; Auto grants no extra authority. The update changes the description, not existing runtime policy or historical results.
+AIM 4.9 adds a supported continuation route that retains the original request, pending owner decisions and resource history. New material plans require a separately declared early core review before checked expansion within the same implementation attempt. Typed proof repair preserves receipts and known negative findings. Progress feedback distinguishes recorded product evidence from bookkeeping and unknown costs. The ambition remains a complete usable result within an explicit mandate. Runtime checks cannot certify semantic completeness, authenticate people or guarantee agent compliance; Strict and manual approval remain supported.
 
 Describe the product you want. Use AIM to structure your coding agent’s work toward that result within an explicit mandate. Ship is the default. Choose Loop when you want to assess useful Done Increments and shape the next step through recurring feedback.
 

@@ -3,9 +3,11 @@
 
 # Native Graph engineering and orchestration
 
-AIM 4.8 Native connects original product outcomes, work dependencies, ownership
-and proof to durable continuation decisions. Default new delivery plans to Native;
-small work uses a small graph without extra agents.
+AIM 4.9 Native connects the actual original request, product outcomes, dependencies,
+ownership and proof to durable continuation decisions. Default new plans to the
+4.9 Story protocol; small graphs need no extra agents. The existing Native graph
+kernel and historical capability versions remain compatible, separately from the
+new request/core-review protocol.
 A user can supply a goal without designing a graph. TDO selects the smallest
 useful pattern, checks the real ownership boundaries and freezes it with the
 usual delivery plan. A node describes work; it does not require another agent.
@@ -27,9 +29,14 @@ available for optional early user feedback while Ship continues. Final review
 assesses the delivered whole and relevant deltas, reusing current independent
 evidence without a fresh campaign for a phase change. Scale checks to risk;
 nonmaterial work keeps justified self-review. Planning assessment precedes the
-frozen graph and core feedback occurs within implementation. Preserve actual
-dependencies and final readiness records; add no node, owner approval or role.
-Correct material gaps before costly dependent expansion.
+frozen graph. In a material 4.9 plan, core feedback is a checked stage inside the
+same running writer attempt: `core-checkpoint` → actual separate review published
+with `core-review-record` → `core-review` → `expand-core`. Gaps require correction,
+a new checkpoint with response and re-review; changed core sources prevent expansion.
+Keep the immutable Git/inline core as historical evidence after expansion, then
+verify final current product. Preserve dependencies and final readiness; add no
+node, owner gate, model start or resource grant. See the
+[core contract](user-stories.md#independently-review-the-core-before-expansion).
 
 Use the trusted package's `scripts/aim_orchestrate.py default --input graph-input.json`
 to construct a graph. Its input is:
@@ -75,8 +82,12 @@ original Intent IDs. Check semantic coverage: a structurally valid graph cannot
 prove that the chosen Stories fulfil the user's whole goal.
 
 Plan approval freezes the graph, original requirements and quality obligations.
-Preserve historical scope. An unsupported scope change needs a supported new
-plan and its applicable decision; it cannot edit accepted history or reset a
+New plans bind `requestContext` to a content-addressed actual request plus separately
+attributed adopted context, decisive outcomes and criterion coverage. Normal Native
+assignments carry that raw source, not only derived Stories. Material plans freeze
+`workflow.coreReviewRequired`; explicit `protocol: "legacy"` leaves the newer
+controls unassessed. Preserve historical scope. An unsupported scope change needs
+a supported new plan and its applicable decision; it cannot edit accepted history or reset a
 campaign by renaming work.
 
 ## Approved child model pools
@@ -298,6 +309,14 @@ Keep the last usable source checkpoint recoverable and preserve negative proof.
 
 ## Make continuation consequential
 
+Normally use read-only `continuation-context`, then `continue` with the returned
+context digest, current CAS, stable `operationId`, matching selection and one
+action's actual input. The helper selects an ordinary gated operation; it neither
+launches an agent nor infers an owner answer. An identical committed request can
+replay with old CAS without another revision; changed input cannot reuse its
+identity, and current evidence must still verify. Reconcile unknown host outcomes
+before replay. See the [single-action contract](user-stories.md#continue-through-one-supported-action).
+
 Before actual dispatch, consult the current campaign assessment. At the bounded
 no-progress boundary, choose a different concrete diagnostic action, preserve a
 usable baseline, work an authorized independent waiting goal, follow the owner's
@@ -389,7 +408,12 @@ proof expectations and confirmed receipt. Bind actual returned host session IDs
 and the attempt. Reconcile uncertain launches/results before repeating them.
 Report open original goals, last proven usable result, largest blocker, next
 concrete action, observed/unknown resources and any coordinator-induced wait.
-No separate progress database is required.
+No separate progress database is required. Normal continuation/status/Board feedback
+uses committed continuation receipts and retained passed-core/comparable Native
+observations. It exposes administrative repetition and the next consequential
+action without another quota or report form. These projections do not recheck
+current readiness. Ordering can be partial; per-campaign resource reports may
+overlap, and unseen host usage/rejected commands remain unknown rather than zero.
 
 ## Enforcement and host limits
 
@@ -461,9 +485,12 @@ start; historical receipts, reassessment and actual owner decisions remain bindi
 
 For a prematurely bound **review proof** with unchanged product and prerequisites,
 use the append-only `repair-review` route in [user-stories.md](user-stories.md#recover-a-prematurely-bound-final-review).
-Do not invalidate current product work or restart a campaign merely to register
-the final assessment. All new review completions require the immutable finalized
-`review-handoff` before the activity receipt is completed. This applies to every
+It also covers genuine typed reviewer-read assessments, never ordinary diagnostic
+reads or changed product. Pending descendants may remain unstarted; running work,
+changed prerequisites, unrelated stale proof and known negative findings retain
+their guards. Preserve exact baseline inputs before later writes. Do not restart
+product work or a campaign merely to register the existing assessment. All new
+review completions require the immutable finalized `review-handoff` before the activity receipt is completed. This applies to every
 supported activity completion, including older frozen plans, without changing
 their approved scopes. Existing terminal receipts remain readable. The correction
 changes only effective proof; product/model starts and campaign history remain.
@@ -487,8 +514,16 @@ Rework never changes the frozen scope, owner mandate, attempt counters or resour
 allowance. An exhausted campaign still needs its real scoped owner decision before
 another work start. A late old worker result cannot finish the new round. Resolve
 actual running workers before rework; a stale graph label does not mean a worker
-has stopped. The one-active-delivery rule remains in force. Genuinely new user scope follows
-the separate plan/resource route in [User Stories](user-stories.md#new-user-requests-and-their-resource-frame).
+has stopped. One delivery retains execution focus. A quiescent older owner-waiting
+delivery can use explicit `execution-focus` deferral to preserve its pending decision
+while genuinely authorized independent work proceeds. It remains unaccepted with
+unchanged scope, proof and resources; unfinished dependencies remain blocked and
+current readiness is not asserted. An optional retained Git candidate helps later
+review, but missing candidate bytes do not block independent authorized work.
+No ordinary target mutation is allowed until safe explicit `resume`, or atomic
+`resume_rework` when product changed. Independence is declared, not machine-proven.
+See [execution focus](user-stories.md#preserve-owner-waiting-work-while-continuing)
+and the [new-request resource frame](user-stories.md#new-user-requests-and-their-resource-frame).
 
 Reading or upgrading an older marker-free ledger does not rewrite or invalidate
 it automatically. If an older supported rework is already stuck in `in_progress`
@@ -510,7 +545,9 @@ New Native plans explicitly opt into `executionPlan.orchestration`. Existing
 plans without that field, imported observations and legacy Epic/Increment
 workspaces keep their original contracts. Upgrade does not rewrite approved
 scope, accepted evidence or runtime files. Resume those plans honestly under
-their existing checks; adopt Native in a newly approved plan when appropriate.
+their existing checks; adopt the current request/core protocol in a newly approved
+plan when appropriate. Keep older graph/kernel capability versions as historical
+facts rather than rewriting them to the product release version.
 
 No graph framework, Superpowers installation or external service is required.
 The paired level-building experiment informed the owner's choice of Native;

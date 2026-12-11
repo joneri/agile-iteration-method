@@ -1,9 +1,9 @@
 AIM
 Delegera arbetet. Behåll målet i sikte.
 
-Förslag till lanseringstext · AIM 4.8.23 · 11 december 2026.
+Förslag till lanseringstext · AIM 4.9.0 · 12 december 2026.
 
-AIM 4.8.23 beskriver dagens metod: en metod och verktyg för delegerad AI-assisterad produktutveckling. Ambitionen är ett komplett användbart resultat inom ett tydligt mandat. Stödda runtimevägar kontrollerar registrerad omfattning, bevis, aktivitetsberoenden, deklarerad behörighet och tillämpliga gränser för försök och modellstarter. Människor och agenter måste fortfarande bedöma fullständighet, användbarhet och meningsfull verifiering. Ett grönt arbetsflöde intygar inte produktens kvalitet eller agentens följsamhet. Strict och manuellt godkännande finns kvar; Auto ger inga extra befogenheter. Beskrivningen uppdateras utan ändrad runtimepolicy eller omtolkade historiska resultat.
+AIM 4.9 ger en stödd fortsättningsväg som bevarar originalbeställning, väntande ägarbeslut och resurshistorik. Nya väsentliga leveranser kräver en separat deklarerad granskning av kärnan före kontrollerad utbyggnad inom samma implementationsförsök. Spårbar bevisrättning bevarar kvitton och kända negativa fynd. Uppföljningen skiljer registrerade produktbevis från bokföring och okända kostnader. Ambitionen är fortfarande ett komplett användbart resultat inom ett tydligt mandat. Runtimekontroller kan inte intyga semantisk fullständighet, autentisera människor eller garantera agenters följsamhet; Strict och manuellt godkännande finns kvar.
 
 Beskriv produkten du vill ha. Använd AIM för att strukturera kodagentens arbete mot resultatet inom ett tydligt mandat. Ship är standard. Välj Loop när du vill bedöma användbara Done Increments och låta återkommande feedback styra nästa steg.
 

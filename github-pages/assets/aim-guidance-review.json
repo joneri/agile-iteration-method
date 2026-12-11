@@ -1,33 +1,33 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.23",
-  "reviewedOn": "2026-12-11",
+  "productVersion": "4.9.0",
+  "reviewedOn": "2026-12-12",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "83b9274e9c2062d050ee212e59c952efeb0d536a1dca62d9402fbe76536c55e2"
+      "sha256": "4e9cd0de9e6a60e101106b5210522447f461b37bad7f8e267d89ef37b7a23b26"
     },
     {
       "path": "school.html",
-      "sha256": "8e4fb4015612e8c55a3b2fcd6a8d6e03d4ab7e6ceca0bfbfb5d88d888cc49cfa"
+      "sha256": "a55205a8943a41c5f8ea78805cfc3b77cc09454bec61c4c953422e1084c0e98e"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "ce67235e90b211a80f21eace8bee1cc9c250b7fc76d10cba33f0fc0041a21012"
+      "sha256": "8e321594c428ea2e7b0e5fe43c21380763440121e7b72b6709acd048e5cb822d"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "d07af17e49f8c126f7edb958704598d4309ad99b7a3e9749fdb49b2e6de694e3"
+      "sha256": "f67a035ea93f05b4610dd89d6428a7d74a7f7c84a08ca5576bec4277674fdb5f"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "55885e69345d560514ffddb7f502c6e2a2c8f087dd08707a4085c17f4dc13954"
+      "sha256": "23207ec0772b2cb0bc4bc3d427a0aa238c056115de5df6937d740ed95522cd65"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "a173d88d4bd1091568afc1f7d7386a4dee4e9ec189d026fafb98f5053007d4cd"
+      "sha256": "c5ecc410f1f2ca6ff39abd8e4f49120203412be17bf7164e569da941e2f32733"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
@@ -53,31 +53,31 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "Homepage, README, product guides and School now identify AIM as a method and toolkit for delegated AI-assisted product development. Existing complete official skill installation, prerequisites, setup prompts and reuse of authorized context remain. Upgrade the whole4.8.23 package; no runtime migration or new resource authority."
+      "summary": "AIM 4.9 installs the complete 103-file public skill, runtime, schemas and references. New planning defaults bind the actual request; explicit legacy planning is labelled unassessed. Existing frozen scopes are not rewritten. Host/Python readiness and actual authority still apply."
     },
     "deliveryModes": {
       "conclusion": "updated",
-      "summary": "Ship remains the default delivery commitment toward the complete agreed result; Loop uses useful increments and actual owner feedback. Strict/Auto remains separate, with Strict the unspecified default and manual approval supported. Auto continues only within the actual mandate; no mode is being deprecated or granted extra authority."
+      "summary": "Ship remains the default complete-outcome commitment; Loop uses real increment feedback. Strict/manual approval remains supported and the unspecified default; Auto gains no additional authority. Core review and continuation add no owner gate or mandatory feedback stop."
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The new identity explains original intent, explicit responsibilities, continuing review and recorded continuity across sessions. The coding platform runs agents. Graph and role names do not grant authority, authenticate independence or intercept arbitrary tool calls. Supported runtime checks are distinguished from instructions and the agent behavior needed to use current state."
+      "summary": "The supported continuation route derives one current action and uses idempotent CAS mutations, including activation, quality readiness, typed proof repair and independently authorized next work. New material plans require a separately declared core review before same-attempt expansion. Historical snapshots remain checkable; final proof still concerns the current product. Graph/role/session declarations do not authenticate identities or intercept arbitrary host calls."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
-      "summary": "Actual human mandates determine delegated owner decisions and retained boundaries. Role names, Auto and Graph grant none. Scope changes, resources, publication and acceptance follow that mandate; whole-Epic closure remains separately human-owned. Declared identity/authority records are not authenticated human provenance."
+      "summary": "Actual human mandates determine delegated decisions. A deferred owner-waiting candidate retains its original decision, scope, receipts and resources while separate authorized work executes. It is not accepted or cancelled; current readiness is not asserted. Semantic independence and genuine authority remain attributed judgments. Publication, scope/resource changes and acceptance retain their actual authorization requirements."
     },
     "resourceUse": {
       "conclusion": "updated",
-      "summary": "Copy distinguishes recorded attempt/model-start limits and history from unavailable actual spending. The method retains resource obligations across sessions; host-hidden usage remains unknown. Focused context/shared advice are designed for reuse without guaranteed memory, self-improvement or measured time/token/cost savings."
+      "summary": "Ordinary receipts/status/Board distinguish committed administration, assessed checkpoints and reported known/unknown resources. Overlapping campaign figures are not summed as a host-wide bill; hidden usage and unobserved rejected calls stay unknown. Same-attempt continuation and proof correction do not renew attempts or model starts. Existing actual resource limits remain binding; feedback creates no additional quota or exception form."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The visible homepage ambition/checks/judgment distinction matches the core intro and product guide. Supported helpers compare scope, source/evidence fingerprints, receipts, declared authority and applicable recorded allowances. Acceptance through the supported native operation checks its configured workflow conditions; green checks or a Done display do not certify product completeness, correctness, usability or agent compliance. Rejected calls do not necessarily create journal entries. Independent review, meaningful observations and the actual owner decision remain necessary under their approved policy."
+      "summary": "Original source text and adopted context are retained separately from interpreted outcome mappings. Helpers check declared reviewer separation, scope/start/generation/dependencies, immutable proof and checked expansion; known material gaps cannot be administratively cleared. People and agents still judge completeness and meaningful verification. Final acceptance checks configured evidence and the actual scoped owner decision; a green workflow does not certify the product or agent compliance."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Historical Enigma versions, dates, scores, different conditions and unfinished native delivery remain unchanged, including the verbatim what-is evidence paragraph. No general quality, adherence, productivity or cost improvement is inferred. Model controls remain dependent on actual host capabilities/approved resources. Public claims are bounded descriptions of existing behavior, not new runtime enforcement or empirical effectiveness evidence."
+      "summary": "Historical Enigma versions, dates, scores, different conditions and unfinished delivery remain unchanged. Actual separate host agents exercised one controlled negative/corrected product flow and a controlled running-agent interruption/resume, with explicitly synthetic owner protocol decisions. This is bounded workflow evidence, not a paired effectiveness comparison, OS-crash test, authenticated human acceptance or general quality/cost guarantee. Model controls remain dependent on actual host capability and mandate."
     }
   }
 }

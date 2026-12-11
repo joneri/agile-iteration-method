@@ -8,7 +8,7 @@ The ambition is a complete, usable product that satisfies the original intent. S
 
 **Ship is the default** delivery style; choose **Loop** for useful Done Increments with recurring owner feedback. **Strict** and **Auto** separately control decision handling within the actual mandate. Agent-owner decisions require explicit human delegation.
 
-Follow recorded Stories, dependencies, blockers and evidence in **AIM UI**. **AIM 4.8 Native Graph engineering** connects original goals, work and proof across sessions. Continuing the commitment depends on agents using the current record; a graph or green checks cannot certify the product.
+Follow recorded Stories, dependencies, blockers and evidence in **AIM UI**. **AIM Native Graph engineering** connects original goals, work and proof across sessions. Continuing the commitment depends on agents using the current record; a graph or green checks cannot certify the product.
 
 ## Install
 
@@ -74,8 +74,7 @@ Give AIM the desired outcome:
 /aim start "<desired outcome>"
 ```
 
-Within that start, AIM prepares applicable missing or stale knowledge, agents and available skills within the existing write footprint.
-Empty repos use provisional knowledge and bundled skills; use `/aim calibrate-repo` or `/aim configure-agents` for a later refresh.
+Within that start, AIM prepares applicable missing or stale knowledge, agents and available skills within the existing write footprint. Empty repos use provisional knowledge and bundled skills; use `/aim calibrate-repo` or `/aim configure-agents` for a later refresh.
 
 Record a durable project rule when AIM should remember it on later runs:
 
@@ -89,8 +88,7 @@ Use `/aim help` when you want the next useful action. The same command family al
 
 ## Ship by default. Loop when feedback should lead.
 
-**Ship** completes the agreed product outcome before final acceptance. Choose **Loop** for useful Done Increments and recurring owner feedback.
-Both include independent review and verification. Strict/Auto controls approvals separately.
+**Ship** completes the agreed product outcome before final acceptance. Choose **Loop** for useful Done Increments and recurring owner feedback. Both include independent review and verification. Strict/Auto controls approvals separately.
 
 Use **Graph engineering** to let your agent coordinate outcome ownership, delivery dependencies, evidence and feedback:
 
@@ -159,6 +157,7 @@ AIM instructs agents to apply **audience-context integrity**: write the intended
 
 ## What is new
 
+- **AIM 4.9 continuation.** One supported next-action route retains the actual original request, pending owner decisions and resource history. New material plans require an independently declared core review before expansion in the same writer attempt. Typed proof corrections preserve old receipts and known negative findings; compact feedback distinguishes product proof from bookkeeping and unknown costs. [Supported workflow and limits](docs/workflow/user-stories.md#continue-through-one-supported-action).
 - **Native Graph engineering.** Choose a small default or supply a graph. Bind actual coordinating sessions and retain original campaign progress, priorities and recoverable source checkpoints across restarts.
 - **Quality and independent review.** Use the first usable core early. Continue the same independent review through delivery, reusing current observations and checking meaningful changes.
 - **Reusable project knowledge.** Reuse existing product routes, checks, compact receipts and unchanged evidence. Add new tests for uncovered consequential regression risks; zero new tests can be the right result. Recall and share verified reusable lessons.
@@ -174,5 +173,4 @@ The product score does not establish general superiority, lower cost or completi
 
 ## Versions and compatibility
 
-See [VERSION](VERSION) for the current release and [CHANGELOG.md](CHANGELOG.md) for changes.
-Product versions and runtime/schema contracts are separate. Upgrades preserve active work and accepted evidence.
+See [VERSION](VERSION) for the current release and [CHANGELOG.md](CHANGELOG.md) for changes. Product versions and runtime/schema contracts are separate. Upgrades preserve active work and accepted evidence.

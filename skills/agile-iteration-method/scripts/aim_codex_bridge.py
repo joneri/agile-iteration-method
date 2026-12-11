@@ -226,7 +226,8 @@ def native_action_prompt(envelope):
     validate_native_envelope(envelope)
     return ('Use the installed AIM Native contract. The bridge has started the exact approved activity in the sole ledger. '
             'Read its current assignment and receipt, preserve original requirements and authority, then perform the bounded work. '
-            'Record completed/failed using aim_stories.py activity with this exact actual session and attempt; attach real source/proof bindings. '
+            'Use aim_stories.py continuation-context for the exact current stage and apply its selected action through continue with current CAS and a stable operationId; attach real source/proof bindings. '
+            'For new material work, deliver only the usable core before actual independent core-review and checked expand-core in this same attempt. Preserve the actual original request returned in the assignment. '
             'A finished turn is not completion or acceptance. Do not restart this activity or expand its scope. '
             + json.dumps(envelope, ensure_ascii=False, sort_keys=True))
 

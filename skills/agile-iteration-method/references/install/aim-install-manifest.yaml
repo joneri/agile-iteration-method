@@ -147,6 +147,11 @@ aimInstallManifest:
         - scripts/aim_quality/disposition.py
         - scripts/aim_quality/binding_relocation.py
         - scripts/aim_quality/review_proof.py
+        - scripts/aim_quality/deferral.py
+        - scripts/aim_quality/source_request.py
+        - scripts/aim_quality/core_review.py
+        - scripts/aim_quality/continuation.py
+        - scripts/aim_quality/progress.py
         - scripts/aim_quality/knowledge.py
         - scripts/aim_quality/patterns.py
         - scripts/aim_quality/learning.py

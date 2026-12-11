@@ -83,6 +83,9 @@ def read_handoff(repo, delivery, receipt, reference, bindings, read_reference, *
                  completing=False, eligible=False):
     task, _ = target(delivery, receipt['activityId'], receipt['attempt'])
     early = task['kind'] == 'read'
+    if early and receipt['status'] == 'completed':
+        require(bindings == receipt['sourceBindings'],
+                'Historical review handoff must retain the exact original source bindings.')
     def pairs(items):
         result = {}
         for key, value in items:
@@ -106,10 +109,23 @@ def read_handoff(repo, delivery, receipt, reference, bindings, read_reference, *
                 and report['reviewer'].get('session') == receipt["session"],
                 "Only the actual reviewer may finalize this handoff.")
     policy = delivery.get("qualityPlan", {}).get("reviewPolicy", {"mode": "independent"})
+    historical_sources = {}
+    if early:
+        from .binding_relocation import effective_bindings
+        preserved = effective_bindings(delivery, receipt) if receipt['status'] == 'completed' else bindings
+        # Only the exact original source pair resolves to its already recorded
+        # identical input. The handoff payload above and other proof references
+        # always use their own immutable references, never this source mapping.
+        historical_sources = {original['path']: (original, effective)
+                              for original, effective in zip(bindings, preserved)}
+    def reviewed_source(root, reference):
+        pair = historical_sources.get(reference['path'])
+        effective = pair[1] if pair is not None and pair[0] == reference else reference
+        return read_reference(effective), True
     assessment = check_review(repo, report, [r["path"] for r in bindings],
         require_independent=early or policy["mode"] == "independent",
         allowed_exceptions=("trivial",) if not early and policy["mode"] == "self" else (),
-        read_reference=lambda root, ref: (read_reference(ref), True))
+        read_reference=reviewed_source)
     allowed = set() if eligible else {"Unresolved material finding: " + i
                                       for i in assessment["unresolvedMaterialFindings"]}
     if not eligible and report.get("outcomeAssessment", {}).get("status") in {"gap", "unproven"}:
@@ -243,9 +259,15 @@ def repair(repo, document, request, *, bind, observe, read_reference, check_grap
             return old, False
     bindings = receipt["sourceBindings"]
     product = delivery.get("productBindings", bindings)
-    require((all(ref in product for ref in bindings) if task['kind'] == 'read' else product == bindings),
+    preserved = bindings
+    if task['kind'] == 'read':
+        from .binding_relocation import effective_bindings
+        preserved = effective_bindings(delivery, receipt)
+    require((all(original != effective or original in product
+                 for original, effective in zip(bindings, preserved))
+             if task['kind'] == 'read' else product == bindings),
             "Review-proof recovery cannot replace reviewed product bindings.")
-    for ref in bindings:
+    for ref in preserved:
         bind(ref, product=True)
     handoff = bind(request["handoff"])
     report = read_handoff(repo, delivery, receipt, handoff, bindings, read_reference)

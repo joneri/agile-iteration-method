@@ -58,7 +58,7 @@ class OwnerDispositionTests(unittest.TestCase):
         self.mutate("import", dict(stories=[story]))
         quality = copy.deepcopy(self.document["deliveries"][0]["qualityPlan"])
         quality["checks"][0]["criteria"] = ["US-NEXT/AC-NEXT"]
-        return dict(id="DI-2", title="Owner's current direction", goal="Deliver current intent",
+        return dict(protocol="legacy", id="DI-2", title="Owner's current direction", goal="Deliver current intent",
                     storyIds=["US-NEXT"], planEvidence=[self.plan_evidence], qualityPlan=quality)
 
     def test_cancel_each_approved_phase_preserves_full_snapshot_and_releases_slot(self):

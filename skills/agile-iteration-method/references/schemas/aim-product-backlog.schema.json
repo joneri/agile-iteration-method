@@ -136,6 +136,10 @@
           ],
           "type": "object"
         },
+        "reviewAssessment": {
+          "description": "Original known verdict; proof-only correction cannot clear a known material gap.",
+          "type": "object"
+        },
         "reworkRevision": {
           "description": "Work round at this attempt start; missing means the historical pre-marker round.",
           "type": "integer"
@@ -561,6 +565,27 @@
             "acceptance"
           ]
         },
+        "coreCheckpoints": {
+          "description": "Append-only same-attempt independent core review history; validated by runtime.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "coreExpansions": {
+          "description": "Append-only same-attempt independent core review history; validated by runtime.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "coreReviews": {
+          "description": "Append-only same-attempt independent core review history; validated by runtime.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
         "coreVerification": {
           "$ref": "#/$defs/coreVerification"
         },
@@ -691,6 +716,10 @@
           "minLength": 1,
           "pattern": "\\S",
           "type": "string"
+        },
+        "requestContext": {
+          "description": "Frozen current workflow contract; validated by runtime.",
+          "type": "object"
         },
         "reviewEvidence": {
           "items": {
@@ -841,6 +870,10 @@
           },
           "minItems": 1,
           "type": "array"
+        },
+        "workflow": {
+          "description": "Frozen current workflow contract; validated by runtime.",
+          "type": "object"
         }
       },
       "required": [
@@ -2271,11 +2304,25 @@
   "additionalProperties": false,
   "description": "PO-owned Intent and Epic requirements, TDO-owned Stories and coherent delivery execution. Cross-record relationships, positive revisions and priorities, evidence fingerprints and gate sequencing are additionally enforced by aim_stories.py. This contract never grants user authority.",
   "properties": {
+    "continuationReceipts": {
+      "description": "Idempotent supported continuation journal; validated by runtime.",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "deliveries": {
       "items": {
         "$ref": "#/$defs/delivery"
       },
       "minItems": 0,
+      "type": "array"
+    },
+    "deliveryDeferrals": {
+      "description": "Scoped append-only execution-focus changes; original pending owner decisions and frozen candidates remain unaccepted.",
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "epics": {

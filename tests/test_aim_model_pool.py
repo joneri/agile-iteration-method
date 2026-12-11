@@ -257,7 +257,7 @@ class ModelPoolTests(unittest.TestCase):
         quality['sharedRequirements'] = [dict(source='INT-NEW', requirement=ac[0]['text'], checkIds=[quality['checks'][0]['id']])]
         plan = json.loads(json.dumps(old['executionPlan']).replace('INT-ACCESS', 'INT-NEW').replace('US-BUYER', 'US-NEW'))
         plan['orchestration']['outcomes'][0]['requirement'] = 'Add the newly requested audit trail, separate from order recovery.'
-        replacement = dict(id='DI-NEW',title='New separately bounded audit request',goal=ac[0]['text'],
+        replacement = dict(protocol='legacy',id='DI-NEW',title='New separately bounded audit request',goal=ac[0]['text'],
             storyIds=['US-NEW'],planEvidence=[request_proof],qualityPlan=quality,executionPlan=plan)
         context = disposition_context(self.repo, dict(deliveryId='DI-1',operation='replace',
             reason='Actual new scope and own finite resource frame, without acceptance of original.',replacement=replacement))

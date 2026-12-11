@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-12 - AIM release v4.9.0
+
+Continue authorized product work with original intent and early independent review.
+
+- Bind new plans to immutable original-request text and adopted context, separately
+  from interpreted outcomes; carry them into assignments, review and owner context.
+- Select one current action with `continuation-context` and apply it through
+  idempotent CAS `continue`, preserving all existing readiness and authority checks.
+- Preserve a pending owner decision while explicitly deferring execution focus
+  for separately authorized work; retain old scope, receipts and all resources.
+- Require usable-core publication, separately declared independent assessment and
+  checked expansion within the same writer attempt for new material plans.
+- Extend exact append-only proof recovery to actual early Reviewer reads, retaining
+  original receipts, prerequisites, known negative findings and current proof fences.
+- Show committed administration, assessed product checkpoints and reported/unknown
+  resources in ordinary receipts, status and the local Board.
+- Exercise the supported path with actual separate host agents, meaningful negative
+  review, correction and controlled interruption/resume; label synthetic decisions.
+
+Historical frozen plans retain their contract. Explicit legacy planning is labelled
+unassessed for the new controls. These checks do not authenticate identities, prove
+semantic completeness, measure unavailable usage or intercept arbitrary host calls.
+The complete skill, runtime, schemas, references and release assets must update together.
+
 ## 2026-12-11 - AIM release v4.8.23
 
 Describe AIM as a method and toolkit for delegated AI-assisted product development.

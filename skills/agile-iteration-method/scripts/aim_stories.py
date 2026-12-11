@@ -31,6 +31,7 @@ from aim_quality.review import check_review
 from aim_quality.graph import (change_activity, project_graph, validate_activity_receipts,
                                validate_execution_plan)
 from aim_quality.skills import BUNDLE_ROOT
+from aim_quality.deferral import execution_active, is_deferred
 from aim_runtime_lock import runtime_lock
 from aim_validator.schema_subset import validate as schema_validate
 
@@ -43,7 +44,7 @@ COLUMNS = (("backlog", "Backlog"), ("ready", "Ready"),
            ("done", "Done"))
 PHASES = {"planned", "in_progress", "review", "validation", "acceptance", "accepted", "cancelled", "blocked"}
 COMMANDS = ("import", "refine", "plan", "approve", "review", "validate", "acceptance",
-            "accept", "measure", "rework", "cancel", "replace", "block", "unblock", "close-epic", "activity", "orchestrate", "reconcile", "relocate-bindings", "repair-review", "model-budget")
+            "accept", "measure", "rework", "cancel", "replace", "block", "unblock", "close-epic", "activity", "orchestrate", "reconcile", "relocate-bindings", "repair-review", "model-budget", "execution-focus", "core-checkpoint", "core-review", "expand-core", "continue")
 
 
 class StoryError(ValueError):
@@ -163,7 +164,7 @@ def _intent_snapshot(intent):
 
 def _scope(delivery):
     result = {key: delivery[key] for key in ("id", "title", "goal", "stories", "epics", "intents", "planEvidence")}
-    for key in ("qualityGoals", "qualityPlan", "executionPlan", "deliveryPolicy"):
+    for key in ("qualityGoals", "qualityPlan", "executionPlan", "deliveryPolicy", "requestContext", "workflow"):
         if key in delivery:
             result[key] = delivery[key]
     return result
@@ -276,7 +277,7 @@ def _verification_cache(document, request=None, *, command=None):
             tasks = {a['id']:a for a in delivery.get('executionPlan',{}).get('activities',[])}
             latest = {r['activityId']:r for r in delivery.get('activityReceipts',[])}
             for identifier, receipt in latest.items():
-                if tasks[identifier]['kind'] == 'review' and receipt.get('evidence'):
+                if (tasks[identifier]['kind']=='review' or (tasks[identifier]['kind']=='read' and tasks[identifier]['role']=='reviewer')) and receipt.get('evidence'):
                     retained.add(receipt['evidence'][0]['path'])
         if (delivery["status"] not in {"accepted", "cancelled"}
                 and "reviewPolicy" in delivery.get("qualityPlan", {})):
@@ -654,15 +655,26 @@ def validate_document(document):
         criteria(story["originalAcceptanceCriteria"])
     from aim_quality.orchestration_runtime import validate_native_document
     validate_native_document(document)
+    from aim_quality.continuation import validate as validate_continuation_history
+    validate_continuation_history(document)
     from aim_quality.model_budget import validate_extensions
     validate_extensions(document)
     from aim_quality.reconciliation import validate_records
     reconciled = validate_records(document)
     ownership = {}
     accepted = dict(reconciled)
-    require(sum(item["status"] not in {"accepted", "cancelled"} for item in document["deliveries"]) <= 1,
+    from aim_quality.deferral import validate as validate_deferrals
+    validate_deferrals(document)
+    require(sum(execution_active(document,item) for item in document["deliveries"]) <= 1,
             "Only one nonterminal delivery may run at a time.")
     for delivery in document["deliveries"]:
+        if 'workflow' in delivery:
+            workflow=delivery['workflow']
+            require(set(workflow)=={'version','coreReviewRequired'} and type(workflow['version']) is int
+                    and workflow['version']==1 and type(workflow['coreReviewRequired']) is bool
+                    and 'requestContext' in delivery, 'Invalid frozen current workflow contract.')
+            require(workflow['coreReviewRequired'] == (delivery.get('qualityPlan',{}).get('reviewPolicy',{}).get('mode')=='independent'),
+                    'Current material workflow cannot omit independent early review.')
         require("bindingRelocations" not in delivery or "executionPlan" in delivery,
                 "Binding relocation history requires the original execution plan.")
         require('activityReworkRevision' not in delivery or 'executionPlan' in delivery,
@@ -679,6 +691,8 @@ def validate_document(document):
                         "Stored delivery policy must be normalized.")
             except ValueError as exc:
                 raise StoryError(str(exc)) from exc
+        from aim_quality.core_review import validate as validate_core_history
+        validate_core_history(delivery)
         validate_goals(delivery.get("qualityGoals", []))
         if "qualityPlan" in delivery:
             validate_quality_plan(delivery["qualityPlan"], delivery.get("qualityGoals", []), delivery["stories"])
@@ -764,6 +778,12 @@ def _quality_refs(repo, values, *, cache):
     return refs
 
 
+def _request_source(repo, reference, *, cache=None):
+    from aim_quality.source_request import read_record
+    _ref(repo,reference,cache=cache)
+    return read_record(repo,reference)
+
+
 def verify_evidence(repo, document, *, cache=None):
     # Retain only active quality/review JSON. Historical references and product
     # files retain hashes/stamps, not their content bytes.
@@ -779,11 +799,24 @@ def verify_evidence(repo, document, *, cache=None):
     for path in sorted(cache.measurement_paths & cache.retained_paths):
         if path in cache.measurement_references:
             _ref(repo, cache.measurement_references[path], cache=cache)
+    for event in document.get("deliveryDeferrals", []):
+        _request_source(repo,event["context"]["originalRequest"],cache=cache)
+        _ref(repo,{k:event["authority"][k] for k in ("path","sha256")},cache=cache)
     for delivery in document["deliveries"]:
+        if 'requestContext' in delivery:
+            from aim_quality.source_request import read_context
+            ref=delivery['requestContext']['sourceRequest']
+            _ref(repo,ref,cache=cache)
+            read_context(repo,delivery)
         if delivery["status"] == "cancelled":
             if "disposition" in delivery:
                 _verify_disposition(repo, delivery["disposition"], cache=cache)
             continue
+        from aim_quality.core_review import verify as verify_core_history
+        verify_core_history(repo,delivery,
+            bind=lambda ref:_ref(repo,ref,cache=cache),
+            read_reference=lambda ref:read_evidence(repo,_ref(repo,ref,cache=cache)["path"]),
+            verify_git=lambda refs,commit:_orchestration_checkpoint(repo,refs,commit))
         from aim_quality.binding_relocation import verify_records as verify_relocations
         verify_relocations(delivery, lambda ref: _ref(repo, ref, product=True, cache=cache),
                            lambda refs: _refs(repo, refs, cache=cache))
@@ -793,13 +826,22 @@ def verify_evidence(repo, document, *, cache=None):
         for correction in corrections:
             if correction['authority'] is not None:
                 _ref(repo, {k: correction['authority'][k] for k in ('path','sha256')}, cache=cache)
+        if is_deferred(document,delivery):
+            # Keep historical proof immutable without treating its reviewed
+            # product paths as today's workspace. Supported proof corrections
+            # retire the old anomaly; consume only their effective references.
+            from aim_quality.review_proof import effective_evidence
+            latest = {r['activityId']:r for r in delivery.get('activityReceipts',[])}
+            for receipt in latest.values():
+                if receipt['status'] == 'completed' and receipt.get('reworkRevision',0) == delivery.get('activityReworkRevision',0):
+                    _refs(repo,effective_evidence(delivery,receipt),cache=cache)
         _refs(repo, delivery["planEvidence"], cache=cache)
         owner = delivery.get("deliveryPolicy", {}).get("owner", {})
         if owner.get("kind") == "agent":
             _ref(repo, owner["mandate"], cache=cache)
         # Accepted bindings record the inspected historical product snapshot.
         # Later deliveries may legitimately change those same product files.
-        if delivery["status"] != "accepted" and "productBindings" in delivery:
+        if execution_active(document,delivery) and "productBindings" in delivery:
             _refs(repo, delivery["productBindings"], product=True, cache=cache)
         for key in ("approval", "acceptance"):
             if key in delivery:
@@ -822,9 +864,9 @@ def verify_evidence(repo, document, *, cache=None):
         for item in delivery.get("criterionEvidence", []):
             _refs(repo, item["evidence"], cache=cache)
         effective = delivery.get("blockedFrom", delivery["status"])
-        if effective in {"validation", "acceptance"}:
+        if not is_deferred(document,delivery) and effective in {"validation", "acceptance"}:
             _require_review(repo, delivery, cache=cache, document=document)
-        if effective == "acceptance" and (delivery.get("qualityGoals") or delivery.get("qualityPlan")):
+        if not is_deferred(document,delivery) and effective == "acceptance" and (delivery.get("qualityGoals") or delivery.get("qualityPlan")):
             _require_quality(repo, delivery, cache=cache)
     from aim_quality.model_budget import validate_extensions
     validate_extensions(document, lambda ref: read_evidence(repo, _ref(repo, ref, cache=cache)['path']))
@@ -877,6 +919,19 @@ def _require_activity_completion(repo, delivery, *, cache=None, document=None):
             "For only a terminal final-review proof change on unchanged product/prerequisites, use review-handoff then repair-review; preserve receipts and resources.")
 
 
+def _require_repair_graph(repo,document,delivery,request,*,cache):
+    task=next(a for a in delivery['executionPlan']['activities'] if a['id']==request['activityId'])
+    if task['kind']=='review':
+        return _require_activity_completion(repo,delivery,cache=cache,document=document)
+    graph=project_graph(repo,document,None,delivery['id'],check_reference=lambda ref:_ref(repo,ref,product=True,cache=cache))
+    descendants={task['id']}
+    for _ in graph['activities']:
+        descendants.update(a['id'] for a in graph['activities'] if set(a['dependsOn']) & descendants)
+    for activity in graph['activities']:
+        require(activity['status']=='completed' or (activity['id'] in descendants and activity['status'] in {'pending','ready','blocked'}
+                and activity['session'] is None), 'Unrelated stale, failed or running work prevents proof-only recovery.')
+
+
 def _require_review(repo, delivery, *, cache, document=None):
     """Consume the existing review record at the native validation boundary."""
     _require_activity_completion(repo, delivery, cache=cache, document=document)
@@ -888,7 +943,8 @@ def _require_review(repo, delivery, *, cache, document=None):
         _ref(repo, ref, product=True, cache=cache)
         return cache.payloads.get(ref['path'])
     for identifier, receipt in latest.items():
-        if tasks[identifier]['kind'] != 'review' or receipt['status'] != 'completed':
+        from aim_quality.review_proof import is_review_task
+        if not is_review_task(tasks[identifier]) or receipt['status'] != 'completed':
             continue
         ref = effective_evidence(delivery, receipt)[0]
         payload = read_bound(ref)
@@ -918,7 +974,7 @@ def _require_review(repo, delivery, *, cache, document=None):
         record = json.loads(cache.payloads[reference["path"]], object_pairs_hook=pairs)
         require(isinstance(record, dict) and record.get("scopeSha256") == delivery["scopeSha256"],
                 "Review evidence must bind the approved scopeSha256.")
-        _require_outcome_assessment(delivery, record)
+        _require_outcome_assessment(delivery, record, repo=repo)
         assessment = check_review(repo, record, [r["path"] for r in delivery["productBindings"]],
                                   require_independent=policy["mode"] == "independent",
                                   allowed_exceptions=("trivial",) if policy["mode"] == "self" else (),
@@ -929,17 +985,17 @@ def _require_review(repo, delivery, *, cache, document=None):
 
 
 
-def review_requirements(delivery):
+def review_requirements(delivery, repo=None):
     """The preserved product context, not a reconstruction from passing checks."""
     from aim_quality.review_proof import requirements
-    return requirements(delivery)
+    return requirements(delivery,repo=repo)
 
 
-def _require_outcome_assessment(delivery, record):
+def _require_outcome_assessment(delivery, record, repo=None):
     if delivery.get("qualityPlan", {}).get("reviewPolicy", {}).get("outcomeAssessment"):
         require("outcomeAssessment" in record,
                 "Review must assess the original product outcome and decisive limitations in outcomeAssessment; passing checks alone are insufficient.")
-        require(record.get("originalRequirements") == review_requirements(delivery),
+        require(record.get("originalRequirements") == review_requirements(delivery,repo=repo),
                 "Review must retain the frozen originalRequirements, including shared product obligations.")
 
 
@@ -971,6 +1027,7 @@ def review_record(repo, request, expected_sha256=None, *, handoff=False):
     delivery = _by_id(document, "deliveries", request["deliveryId"])
     cache = _EvidenceCache(())
     metadata = None
+    historical_sources={}
     if handoff:
         from aim_quality.review_proof import target, latest, handoff_metadata
         task, receipt = target(delivery, request['activityId'], request['attempt'])
@@ -983,8 +1040,17 @@ def review_record(repo, request, expected_sha256=None, *, handoff=False):
             require(delivery['status'] == 'in_progress' and request['reviewer']['session'] == receipt['session'],
                     'Only the actual running reviewer may finalize this handoff.')
             require('sourcePaths' in request, 'Final review must name its complete reviewed source paths.')
-        bindings = (_source_bindings(repo,request['sourcePaths'],cache=cache) if 'sourcePaths' in request
-                    else _refs(repo,receipt['sourceBindings'],product=True,cache=cache))
+        if task['kind']=='read' and receipt['status']=='completed':
+            from aim_quality.binding_relocation import effective_bindings
+            bindings=copy.deepcopy(receipt['sourceBindings'])
+            require('sourcePaths' not in request or request['sourcePaths']==[r['path'] for r in bindings],
+                    'A historical recovery handoff retains the original reviewed source paths.')
+            preserved=effective_bindings(delivery,receipt)
+            _refs(repo,preserved,product=True,cache=cache)
+            historical_sources={r['path']:(r,effective) for r,effective in zip(bindings,preserved)}
+        else:
+            bindings = (_source_bindings(repo,request['sourcePaths'],cache=cache) if 'sourcePaths' in request
+                        else _refs(repo,receipt['sourceBindings'],product=True,cache=cache))
         from aim_quality.graph import _source_scope
         _source_scope(task,[r['path'] for r in bindings])
         if receipt['status'] == 'completed':
@@ -1002,14 +1068,16 @@ def review_record(repo, request, expected_sha256=None, *, handoff=False):
     for key in ("exception", "notes", "observations", "outcomeAssessment"):
         if key in request:
             record[key] = copy.deepcopy(request[key])
-    record["originalRequirements"] = review_requirements(delivery)
+    record["originalRequirements"] = review_requirements(delivery,repo=repo)
     if metadata is not None:
         record['handoff'] = metadata
-    _require_outcome_assessment(delivery, record)
+    _require_outcome_assessment(delivery, record, repo=repo)
     require(len((json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()) <= EVIDENCE_MAX_BYTES,
             "Review record exceeds the bounded evidence size.")
     def reviewed_reference(root, reference):
-        _ref(root, reference, product=True, cache=cache)
+        pair=historical_sources.get(reference["path"])
+        effective=pair[1] if pair is not None and pair[0]==reference else reference
+        _ref(root, effective, product=True, cache=cache)
         return None, True
     policy = delivery.get("qualityPlan", {}).get("reviewPolicy", {"mode": "independent"})
     try:
@@ -1141,7 +1209,7 @@ def quality_result(repo, document, *, cache=None):
         cache = _verification_cache(document)
     records = []
     for delivery in document["deliveries"]:
-        if delivery["status"] in {"accepted", "cancelled"}:
+        if not execution_active(document,delivery):
             continue
         early = delivery.get("blockedFrom", delivery["status"]) == "in_progress"
         results = _quality_assessment(repo, delivery, core_only=early, cache=cache)
@@ -1316,7 +1384,7 @@ def _change(repo, document, command, request, *, cache=None):
             _dispose(repo, document, command, request, cache=cache)
         return
     if command == "plan":
-        fields(request, ("id", "title", "goal", "storyIds", "planEvidence", "qualityPlan"), ("qualityGoals", "executionPlan", "deliveryPolicy"))
+        fields(request, ("id", "title", "goal", "storyIds", "planEvidence", "qualityPlan"), ("qualityGoals", "executionPlan", "deliveryPolicy", "requestContext", "protocol"))
         try:
             policy = normalize_policy(request.get("deliveryPolicy", DEFAULT_POLICY))
         except ValueError as exc:
@@ -1354,6 +1422,20 @@ def _change(repo, document, command, request, *, cache=None):
             except ValueError as exc:
                 raise StoryError(str(exc)) from exc
             delivery["executionPlan"] = copy.deepcopy(request["executionPlan"])
+        protocol=request.get('protocol','4.9')
+        require(protocol in {'4.9','legacy'}, 'Unknown delivery protocol.')
+        if protocol == '4.9':
+            require('requestContext' in request, 'New 4.9 plans require original requestContext; explicit protocol=legacy preserves only the older, unassessed workflow.')
+            from aim_quality.source_request import bind_context
+            delivery['requestContext']=bind_context(repo,request['requestContext'],delivery['stories'],
+                bind_reference=lambda ref:_ref(repo,ref,cache=cache),
+                read_reference=lambda ref:read_evidence(repo,ref['path']))
+            material=delivery['qualityPlan']['reviewPolicy']['mode']=='independent'
+            require(not material or ('executionPlan' in delivery and any(a['kind']=='write' for a in delivery['executionPlan']['activities'])),
+                    'New material 4.9 plans need an executable writer with an independent core review inside the same attempt.')
+            delivery['workflow']=dict(version=1,coreReviewRequired=material)
+        else:
+            require('requestContext' not in request, 'Use the current protocol to bind the new request workflow.')
         delivery["scopeSha256"] = digest(_scope(delivery))
         document["deliveries"].append(delivery)
         return
@@ -1371,6 +1453,16 @@ def _change(repo, document, command, request, *, cache=None):
         apply(document, delivery, request,
               bind_evidence=lambda refs: _refs(repo, refs, cache=cache),
               read_reference=lambda ref: read_evidence(repo, _ref(repo, ref, cache=cache)["path"]), at=now())
+        return
+    if command in {'core-checkpoint','core-review','expand-core'}:
+        from aim_quality.core_review import change
+        delivery=_by_id(document,'deliveries',request.get('deliveryId'))
+        change(repo,delivery,command,request,
+            bind_sources=lambda paths:_source_bindings(repo,paths,cache=cache),
+            bind_evidence=lambda refs:_refs(repo,refs,cache=cache),
+            read_reference=lambda ref:read_evidence(repo,_ref(repo,ref,cache=cache)['path']),
+            retain_sources=lambda refs,commit:_orchestration_checkpoint(repo,refs,commit),
+            check_reference=lambda ref:_ref(repo,ref,product=True,cache=cache),at=now())
         return
     if command == "orchestrate":
         from aim_quality.orchestration_runtime import change_orchestration
@@ -1589,15 +1681,43 @@ def execute(repo, command, request, expected_sha256=None):
     path = repo / FILE
     with runtime_lock(path):
         document, current_hash = load(repo, check_evidence=False)
+        continuation_record=None
+        if command=='continue':
+            from aim_quality.continuation import replay,resolve
+            old=replay(document,request)
+            if old:
+                verify_evidence(repo,document)
+                return {**status_result(document,current_hash),'continuation':copy.deepcopy(old),'idempotent':True}
         require(current_hash == expected_sha256, "Stale product backlog digest; reload before changing requirements.")
+        if command=='continue':
+            checked=_verification_cache(document)
+            command,request,continuation_record=resolve(repo,document,current_hash,request,
+                quality=lambda d:_quality_assessment(repo,d,core_only=d["status"]=="in_progress",cache=checked),
+                graph=lambda identifier:project_graph(repo,document,current_hash,identifier,
+                    check_reference=lambda ref:_ref(repo,ref,product=True,cache=checked)))
+            _finish_verification(repo,checked)
+        prepares_acceptance = command == "validate" and "acceptance" in request
+
         cache = _verification_cache(document, request, command=command)
+        if command != "execution-focus" and isinstance(request,dict) and request.get("deliveryId") and is_deferred(document,request["deliveryId"]):
+            raise StoryError("Delivery is deferred with an outstanding owner decision; use an explicit safe execution-focus resume first.")
         if command == "accept":
             verify_evidence(repo, document, cache=cache)
         # A rejected delivery must be recoverable even if its discarded review
         # artifact changed. Rework removes those bindings, then validates all
         # remaining authority and evidence before committing.
         candidate = copy.deepcopy(document)
-        if command == 'repair-review':
+        if command == 'execution-focus':
+            from aim_quality.deferral import apply
+            record,changed = apply(candidate,request,
+                bind_request=lambda ref:_request_source(repo,ref,cache=cache),
+                bind_authority=lambda auth,scope:_authority(repo,auth,scope,cache=cache),
+                bind_candidate=lambda refs,commit:_orchestration_checkpoint(repo,refs,commit),
+                change=lambda doc,cmd,body:_change(repo,doc,cmd,body,cache=cache),at=now())
+            if not changed:
+                validate_document(candidate);verify_evidence(repo,candidate,cache=cache)
+                return {**status_result(candidate,current_hash),'executionFocus':copy.deepcopy(record),'idempotent':True}
+        elif command == 'repair-review':
             from aim_quality.review_proof import repair
             def read_bound(ref):
                 _ref(repo,ref,product=True,cache=cache)
@@ -1618,7 +1738,7 @@ def execute(repo, command, request, expected_sha256=None):
                 record,changed = repair(repo,candidate,request,
                     bind=lambda ref,product=False:_ref(repo,ref,product=product,cache=cache),
                     observe=observe,read_reference=read_bound,
-                    check_graph=lambda doc,d:_require_activity_completion(repo,d,cache=cache,document=doc),
+                    check_graph=lambda doc,d:_require_repair_graph(repo,doc,d,request,cache=cache),
                     bind_authority=lambda auth,scope:_authority(repo,auth,scope,cache=cache),at=now())
             except ValueError as exc:
                 raise StoryError(str(exc)) from exc
@@ -1660,6 +1780,9 @@ def execute(repo, command, request, expected_sha256=None):
             cache.retained_paths = current.retained_paths
             cache.measurement_paths = current.measurement_paths
             cache.measurement_references = current.measurement_references
+        if continuation_record is not None:
+            continuation_record['at']=now()
+            candidate.setdefault('continuationReceipts',[]).append(continuation_record)
         candidate["revision"] += 1
         candidate["updatedAt"] = now()
         validate_document(candidate)
@@ -1687,13 +1810,17 @@ def execute(repo, command, request, expected_sha256=None):
             payload = (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
         require(MAX_PRODUCT_BACKLOG_BYTES is None or len(payload) <= MAX_PRODUCT_BACKLOG_BYTES, "Product backlog exceeds the bounded store size.")
         result = status_result(candidate, hashlib.sha256(payload).hexdigest(), quality=quality)
+        if continuation_record is not None:
+            result.update(continuation=copy.deepcopy(continuation_record),idempotent=False)
         if command == "review":
-            result["reviewContext"] = review_requirements(_by_id(candidate, "deliveries", request["deliveryId"]))
+            result["reviewContext"] = review_requirements(_by_id(candidate, "deliveries", request["deliveryId"]),repo=repo)
         if command == "reconcile":
             result["reconciliation"] = copy.deepcopy(record)
             result["idempotent"] = False
         if command == "relocate-bindings":
             result.update(bindingRelocation=record, idempotent=False)
+        if command == 'execution-focus':
+            result.update(executionFocus=record,idempotent=False)
         if command == 'repair-review':
             result.update(reviewProofCorrection=record,idempotent=False)
         if command in {"activity", "orchestrate", "relocate-bindings", "repair-review"}:
@@ -1728,9 +1855,9 @@ def status_result(document, store_hash, *, quality=None):
     assessed = {d["deliveryId"]: d for d in quality["deliveries"]} if quality else {}
     roles = {"approve": "tdo", "measure": "dev", "quality": "dev", "correct_or_decide": "dev",
              "review": "reviewer", "validate": "tdo", "acceptance": "tdo", "accept": "po", "unblock": "tdo",
-             "rework_or_decide": "tdo"}
+             "rework_or_decide": "tdo", "core-checkpoint":"dev", "core-review":"reviewer", "expand-core":"dev", "activity":"dev", "continuation-context":"tdo"}
     for delivery in document["deliveries"]:
-        if delivery["status"] in operations:
+        if execution_active(document,delivery) and delivery["status"] in operations:
             operation = operations[delivery["status"]]
             assessment = assessed.get(delivery["id"])
             if delivery["status"] == "in_progress" and "qualityPlan" in delivery:
@@ -1741,6 +1868,14 @@ def status_result(document, store_hash, *, quality=None):
                 # First observations can still be supplied on this snapshot.
                 # Replacing a recorded report requires supported rework.
                 operation = "rework_or_decide" if failed or "qualityMeasurements" in delivery else "measure"
+            if delivery['status']=='in_progress' and 'workflow' in delivery:
+                from aim_quality.core_review import stage
+                latest={r['activityId']:r for r in delivery.get('activityReceipts',[])}
+                writers={a['id'] for a in delivery.get('executionPlan',{}).get('activities',[]) if a['kind']=='write'}
+                running=next((r for identifier,r in latest.items() if identifier in writers and r['status']=='running'),None)
+                operation=({'usable_core':'core-checkpoint','correct_core':'core-checkpoint',
+                    'independent_core_review':'core-review','ready_to_expand':'expand-core','expansion':'activity'}.get(stage(delivery,running),'continuation-context')
+                    if running else 'continuation-context')
             role = roles[operation]
             if operation == "measure" and delivery["status"] != "in_progress":
                 role = "tdo"
@@ -1752,7 +1887,10 @@ def status_result(document, store_hash, *, quality=None):
     if not next_steps:
         next_steps.append({"operation": "plan" if any(item["status"] == "ready" for item in document["stories"]) else "refine"})
     from aim_quality.orchestration_runtime import summary
-    return {"storeSha256": store_hash, "document": document, "nextStep": next_steps,
+    from aim_quality.deferral import projection as deferred_projection
+    from aim_quality.progress import project as progress_projection
+    return {"progress":progress_projection(document,next_action=next_steps[0]),"storeSha256": store_hash, "document": document, "nextStep": next_steps,
+            "deferredDeliveries": deferred_projection(document),
             **({"orchestration": summary(document)} if "orchestration" in document else {}),
             **({"quality": quality} if quality is not None else {})}
 
@@ -1770,10 +1908,11 @@ def compact_result(result, *, receipt=False, delivery_id=None):
         # The caller already has its request and the prior confirmed context.
         # Return new state/identities, not another copy of requirements or plans.
         selected = [d for d in document["deliveries"] if d["id"] == delivery_id] if delivery_id else [
-            d for d in document["deliveries"] if d["status"] not in {"accepted", "cancelled"}]
+            d for d in document["deliveries"] if execution_active(document,d)]
         deliveries = []
         for delivery in selected:
             entry = {k: delivery[k] for k in ("id", "status", "scopeSha256", "acceptanceSha256", "deliveryPolicy", "disposition") if k in delivery}
+            entry["workflowCoverage"]="current_request_and_core" if "workflow" in delivery else "legacy_unassessed"
             if "productBindings" in delivery:
                 entry["productBindingsSha256"] = digest(delivery["productBindings"])
             if "coreVerification" in delivery:
@@ -1782,14 +1921,17 @@ def compact_result(result, *, receipt=False, delivery_id=None):
         confirmed = {k: document[k] for k in ("productBacklogVersion", "revision", "updatedAt")}
         confirmed["deliveries"] = deliveries
         return {"view": "receipt", "storeSha256": result["storeSha256"], "document": confirmed,
-                "nextStep": result["nextStep"], **({"quality": result["quality"]} if "quality" in result else {}),
+                "nextStep": result["nextStep"], "progress":result.get("progress"), **({"quality": result["quality"]} if "quality" in result else {}),
                 **({"reviewContext": result["reviewContext"]} if "reviewContext" in result else {}),
+                **({"continuation":result["continuation"],"idempotent":result["idempotent"]} if "continuation" in result else {}),
                 **({"executionGraph": result["executionGraph"]} if "executionGraph" in result else {}),
                 **({"orchestration": result["orchestration"]} if "orchestration" in result else {}),
                 **({"reconciliation": result["reconciliation"], "idempotent": result["idempotent"]} if "reconciliation" in result else {}),
                 **({"bindingRelocation": result["bindingRelocation"], "idempotent": result["idempotent"]} if "bindingRelocation" in result else {}),
-                **({"reviewProofCorrection": result["reviewProofCorrection"], "idempotent": result["idempotent"]} if "reviewProofCorrection" in result else {})}
-    active = [d for d in document["deliveries"] if d["status"] not in {"accepted", "cancelled"}]
+                **({"reviewProofCorrection": result["reviewProofCorrection"], "idempotent": result["idempotent"]} if "reviewProofCorrection" in result else {}),
+                "deferredDeliveries":result.get("deferredDeliveries",[]),
+                **({"executionFocus":result["executionFocus"],"idempotent":result["idempotent"]} if "executionFocus" in result else {})}
+    active = [d for d in document["deliveries"] if execution_active(document,d)]
     selected = {s["id"] for d in active for s in d["stories"]}
     visible = ([s for s in document["stories"] if s["id"] in selected] if active else
                sorted((s for s in document["stories"] if s["status"] in {"draft", "ready"}),
@@ -1806,7 +1948,7 @@ def compact_result(result, *, receipt=False, delivery_id=None):
     return {**({"quality": result["quality"]} if "quality" in result else {}),
             "view": "active", "storeSha256": result["storeSha256"], "document": compact,
             "totals": {key: len(document[key]) for key in ("intents", "epics", "stories", "deliveries")},
-            "nextStep": result["nextStep"]}
+            "nextStep": result["nextStep"], "progress":result.get("progress"), "deferredDeliveries":result.get("deferredDeliveries",[])}
 
 
 def project_story_board(repo):
@@ -1846,7 +1988,21 @@ def project_story_board(repo):
 
 
 def _project_readable_stories(repo, result, document):
-    result.update(intents=document["intents"], epics=document["epics"], deliveries=document["deliveries"])
+    from aim_quality.progress import project as progress_projection
+    result["progress"]=progress_projection(document)
+    if result.get('valid') and result.get('executionGraph') is not None:
+        from aim_quality.continuation import prepare
+        c=prepare(repo,document,result.get('storeSha256'),{},graph=lambda identifier:result['executionGraph'],
+            quality=lambda d:_quality_assessment(repo,d,core_only=d['status']=='in_progress'))
+        result['continuation']={k:c[k] for k in ('storeSha256','contextSha256','nextAction')}
+        result['progress']=progress_projection(document,next_action=c['nextAction'])
+    from aim_quality.deferral import projection as deferred_projection
+    result.update(intents=document["intents"], epics=document["epics"],
+        deferredDeliveries=deferred_projection(document),
+        deliveries=[{**copy.deepcopy(d),'executionDeferred':is_deferred(document,d),
+            'workflowCoverage':'current_request_and_core' if 'workflow' in d else 'legacy_unassessed',
+            **({'currentReadiness':'not_asserted'} if is_deferred(document,d) else {})}
+            for d in document['deliveries']])
     for story in sorted(document["stories"], key=lambda item: (item["priority"], item["id"])):
         related = [delivery for delivery in document["deliveries"] if delivery["status"] != "cancelled"
                    and any(item["id"] == story["id"] for item in delivery["stories"])]
@@ -1911,7 +2067,7 @@ def _project_observations(repo, result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, required=True)
-    parser.add_argument("command", choices=(*COMMANDS, "status", "quality", "graph", "closure-preview", "review-record", "review-handoff", "reconciliation-context", "dispatch-check", "disposition-context", "model-budget-context"))
+    parser.add_argument("command", choices=(*COMMANDS, "status", "quality", "graph", "closure-preview", "review-record", "review-handoff", "reconciliation-context", "dispatch-check", "disposition-context", "model-budget-context", "execution-focus-context", "request-record", "core-review-record", "continuation-context"))
     parser.add_argument("--input", default="-", help="JSON file, or - for stdin")
     parser.add_argument("--expected-sha256", help="Digest returned by the last successful read or write")
     parser.add_argument("--compact", action="store_true", help="Current context for status; confirmed receipt for mutations; full history stays in the ledger")
@@ -1939,7 +2095,37 @@ def main(argv=None):
                     result[key] = value
                 return result
             request = json.loads(raw, object_pairs_hook=pairs)
-            if args.command == "model-budget-context":
+            if args.command == "request-record":
+                from aim_quality.source_request import publish
+                result=publish(args.repo,request)
+            elif args.command == "continuation-context":
+                document,store_hash=load(args.repo,check_evidence=False)
+                from aim_quality.continuation import prepare
+                cache=_verification_cache(document)
+                result=prepare(args.repo,document,store_hash,request,
+                    quality=lambda d:_quality_assessment(args.repo,d,core_only=d["status"]=="in_progress",cache=cache),
+                    graph=lambda identifier:project_graph(args.repo,document,store_hash,identifier,
+                        check_reference=lambda ref:_ref(args.repo,ref,product=True,cache=cache)))
+                from aim_quality.progress import project as progress_projection
+                result["progress"]=progress_projection(document,next_action=result["nextAction"])
+                result["evidenceReadiness"]="checked_by_selected_mutation; context alone grants no readiness"
+                _finish_verification(args.repo,cache)
+            elif args.command == "core-review-record":
+                document,store_hash=load(args.repo)
+                require(store_hash==args.expected_sha256,'Stale core assessment digest.')
+                from aim_quality.core_review import format_report
+                record=format_report(args.repo,_by_id(document,'deliveries',request.get('deliveryId')),request)
+                result=save_review_record(args.repo,record)
+            elif args.command == "execution-focus-context":
+                fields(request,("deliveryId","action","originalRequest"))
+                document,store_hash=load(args.repo,check_evidence=False)
+                from aim_quality.deferral import context
+                cache=_EvidenceCache(())
+                _request_source(args.repo,request['originalRequest'],cache=cache)
+                c=context(document,_by_id(document,"deliveries",request["deliveryId"]),request["action"],request["originalRequest"])
+                _finish_verification(args.repo,cache)
+                result={"storeSha256":store_hash,"context":c,"contextSha256":digest(c)}
+            elif args.command == "model-budget-context":
                 result = model_budget_context(args.repo, request)
             elif args.command == "disposition-context":
                 result = disposition_context(args.repo, request)

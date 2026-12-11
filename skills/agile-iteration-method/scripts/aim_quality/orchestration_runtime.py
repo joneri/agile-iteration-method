@@ -11,7 +11,8 @@ import copy
 import hashlib
 import json
 from .binding_relocation import effective_bindings
-from .review_proof import effective_evidence
+from .deferral import execution_active, deferred_outcomes
+from .review_proof import effective_evidence, is_review_task
 from .orchestration import (validate_graph, assess_campaign, _fields, _need, _text,
                             _validate_observation, _id, DECISIONS)
 
@@ -349,11 +350,11 @@ def _fresh_observations(campaign, check_reference):
 
 
 def pending_priority(document, check_reference):
-    priorities = [i for i in document.get('orchestration', {}).get('ownerPriority', []) if i in waiting_goals(document)]
+    priorities = [i for i in document.get('orchestration', {}).get('ownerPriority', []) if i in waiting_goals(document) and i not in deferred_outcomes(document)]
     pending = []
     for outcome in priorities:
-        candidates = [(d, n) for d in document['deliveries'] if d['status'] not in {'accepted', 'cancelled'} and native_graph(d)
-                      for n in native_graph(d)['nodes'] if outcome in n['outcomeIds'] and n['kind'] != 'review']
+        candidates = [(d, n) for d in document['deliveries'] if execution_active(document,d) and native_graph(d)
+                      for n in native_graph(d)['nodes'] if outcome in n['outcomeIds'] and not is_review_task(n)]
         if not candidates:
             pending.append(outcome)
             continue
@@ -373,6 +374,7 @@ def pending_priority(document, check_reference):
 
 
 def check_activity(document, delivery, request, *, check_reference):
+    _need(execution_active(document,delivery), "Deferred or historical delivery cannot dispatch new work.")
     graph = native_graph(delivery)
     if graph is None:
         return
@@ -381,13 +383,13 @@ def check_activity(document, delivery, request, *, check_reference):
     node = next((n for n in graph['nodes'] if n['id'] == request.get('activityId')), None)
     _need(node is not None, 'Unknown Native activity ID.')
     priorities = pending_priority(document, check_reference)
-    _need(node['kind'] == 'review' or not priorities or priorities[0] in node['outcomeIds'],
+    _need(is_review_task(node) or not priorities or priorities[0] in node['outcomeIds'],
           'Native campaign changed next action: work_owner_priority_first; preserve the actual owner order across campaigns.')
     for outcome in node['outcomeIds']:
         c = campaign_for(document, outcome)
         _need(c is not None, 'Original campaign is not activated.')
         _fresh_observations(c, check_reference)
-        if node['kind'] == 'review':
+        if is_review_task(node):
             continue  # Read-only independent proof/recovery remains reachable at a work boundary.
         _need('nextActionKey' not in c or c['nextActionKey'] == request['actionKey'],
               'The actual next action must match the recorded diagnostic/owner decision.')
@@ -415,12 +417,12 @@ def record_start(document, delivery, request, receipt):
     node = next(n for n in graph['nodes'] if n['id'] == request['activityId'])
     for outcome in node['outcomeIds']:
         c = campaign_for(document, outcome)
-        if node['kind'] != 'review':
+        if not is_review_task(node):
             c.pop('nextActionKey', None)
         number = len(c['attempts']) + 1
         c['attempts'].append(dict(number=number, deliveryId=delivery['id'], activityId=node['id'],
                                   attempt=receipt['attempt'], session=receipt['session'], actionKey=request['actionKey']))
-        c['campaign']['observations'].append(dict(outcomeId=outcome, kind='review' if node['kind'] == 'review' else 'activity', session=receipt['session'],
+        c['campaign']['observations'].append(dict(outcomeId=outcome, kind='review' if is_review_task(node) else 'activity', session=receipt['session'],
             attempt=number, activityId=node['id'], graphRevision=delivery['scopeSha256'],
             resourceDelta={'tokens': None, 'elapsedSeconds': None}))
 
@@ -621,7 +623,7 @@ def summary(document, delivery=None):
             continue
         item = assessment(c, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
         current = delivery or next((d for d in document['deliveries']
-            if d['status'] not in {'accepted', 'cancelled'} and native_graph(d)
+            if execution_active(document,d) and native_graph(d)
             and c['outcomeId'] in {o['id'] for o in native_graph(d)['outcomes']}), None)
         baseline = latest_observation(c, checkpoint=True)
         item['latestUsableSourceCheckpoint'] = (dict(kind=baseline['sourceCheckpoint']['kind'],

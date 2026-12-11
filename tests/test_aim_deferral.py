@@ -67,6 +67,9 @@ class DeferralTests(unittest.TestCase):
         pending=[x for x in board['stories'] if x['id']=='US-BUYER'][0]
         self.assertEqual(pending['status'],'acceptance')
         self.assertTrue(pending['waitingForOwner'])
+        old_handoff=next(h for h in board['ownerHandoffs'] if h['deliveryId']=='DI-1')
+        self.assertFalse(old_handoff['ready']);self.assertTrue(old_handoff['executionDeferred'])
+        self.assertEqual(old_handoff['currentReadiness'],'not_asserted')
 
     def test_unknown_outcome_retry_is_idempotent_and_does_not_regrant_work(self):
         self.ready_for_acceptance();request=self.focus();self.mutate('execution-focus',request)
@@ -95,6 +98,20 @@ class DeferralTests(unittest.TestCase):
         self.mutate('execution-focus',self.focus('resume_rework'))
         self.assertEqual(self.document['deliveries'][0]['status'],'in_progress')
         self.assertNotIn('acceptance',self.document['deliveries'][0])
+
+    def test_normal_continuation_resumes_changed_candidate_directly_into_rework(self):
+        from aim_quality.continuation import prepare
+        self.ready_for_acceptance();self.mutate('execution-focus',self.focus())
+        original_resources=copy.deepcopy(self.document.get('orchestration'))
+        (self.repo/'app.py').write_text('Later product; restore through explicit rework.')
+        selection=dict(deliveryId='DI-1',nextRequest=self.request_ref())
+        c=prepare(self.repo,self.document,self.token,selection,graph=lambda identifier:None)
+        self.assertEqual(c['nextAction']['requestTemplate']['action'],'resume_rework')
+        result=self.mutate('continue',dict(operationId='safe-resume-changed-candidate',contextSha256=c['contextSha256'],
+            selection=selection,input=self.focus('resume_rework')))
+        self.assertEqual(self.document['deliveries'][0]['status'],'in_progress')
+        self.assertNotIn('acceptance',self.document['deliveries'][0])
+        self.assertEqual(self.document.get('orchestration'),original_resources)
 
     def test_corrupted_original_evidence_is_not_waived_by_deferral(self):
         self.ready_for_acceptance();request=self.focus()

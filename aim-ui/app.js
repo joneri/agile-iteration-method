@@ -851,6 +851,13 @@ function renderStoryCard(story, epic, index, existingCard) {
 }
 
 function renderStories(board) {
+  const feedback = $("story-progress-feedback");
+  if (feedback) {
+    const open = Boolean(feedback.querySelector("details")?.open);
+    feedback.replaceChildren();
+    renderProductProgress(board, feedback);
+    if (feedback.firstElementChild) feedback.firstElementChild.open = open;
+  }
   const model = storyViewModel(board, state.storyFilter, state.storyHistory);
   state.storyFilter = model.selected;
   const filters = $("story-filters");

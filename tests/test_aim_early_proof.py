@@ -6,6 +6,7 @@ import unittest
 
 import test_aim_stories as fixture
 import test_aim_orchestration_runtime as native
+import test_aim_binding_relocation as relocation
 import aim_stories as stories
 from aim_quality.graph import project_graph
 from aim_quality.orchestration import construct_default_graph
@@ -193,6 +194,106 @@ class EarlyReviewProofTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'repository context'):requirements(delivery)
         (self.repo/ref['path']).write_bytes(b'{}')
         with self.assertRaisesRegex(ValueError,'changed'):requirements(delivery,self.repo)
+
+
+class RelocatedEarlyReviewProofTests(unittest.TestCase):
+    setUp=fixture.StoryDeliveryTests.setUp
+    artifact=fixture.StoryDeliveryTests.artifact
+    mutate=fixture.StoryDeliveryTests.mutate
+    authority=fixture.StoryDeliveryTests.authority
+    activate=native.NativeRuntimeTests.activate
+    start=native.NativeRuntimeTests.start
+    finish=native.NativeRuntimeTests.finish
+    refresh_core=relocation.BindingRelocationTests.refresh_core
+    input=EarlyReviewProofTests.input
+    handoff=EarlyReviewProofTests.handoff
+    repair=EarlyReviewProofTests.repair
+    reject=EarlyReviewProofTests.reject
+
+    def relocated_incident(self):
+        graph=construct_default_graph('maintenance_repair',
+            [dict(id='INT-ACCESS',requirement=self.document['intents'][0]['statement'],paths=['app.py'])],
+            dict(session='native-coordinator',capability=dict(id='aim-native-orchestrator',version='4.8.0'),
+                permittedDecisions=['continue_bounded','request_owner_choice']),
+            dict(delegationAllowed=False,maxWorkers=1,checkpointAttemptBudget=1))
+        graph['nodes'][0]['role']='reviewer'
+        self.mutate('plan',dict(id='DI-1',title='Preserve actual reviewed baseline',goal='Review original inputs and deliver current recovery.',
+            storyIds=['US-BUYER'],planEvidence=[self.plan_evidence],
+            executionPlan=prepare_plan(graph,{'US-BUYER':['INT-ACCESS']})))
+        self.mutate('approve',dict(deliveryId='DI-1',authority=self.authority(self.document['deliveries'][0]['scopeSha256'])))
+        self.activate();self.start(activity='diagnose',session='actual-core-reviewer',key='assess-original-inputs')
+        original_handoff=self.handoff(activityId='diagnose')
+        result=stories.execute(self.repo,'activity',dict(deliveryId='DI-1',activityId='diagnose',attempt=1,
+            status='completed',session='actual-core-reviewer',sourcePaths=['app.py'],evidence=[original_handoff]),self.token)
+        self.document=result['document'];self.token=result['storeSha256']
+        self.original=copy.deepcopy(self.document['deliveries'][0]['activityReceipts'][0])
+        self.baseline=self.repo/'.aim/baselines/reviewed-app.py';self.baseline.parent.mkdir(parents=True)
+        self.baseline_bytes=(self.repo/'app.py').read_bytes();self.baseline.write_bytes(self.baseline_bytes)
+        preserved=dict(path='.aim/baselines/reviewed-app.py',sha256=self.binding['sha256'])
+        self.mutate('relocate-bindings',dict(deliveryId='DI-1',activityId='diagnose',attempt=1,
+            receiptSha256=digest(self.original),mappings=[{'from':self.binding,'to':preserved}],
+            reason='Retain exactly reviewed inputs before the separately planned downstream product write.',
+            evidence=[self.artifact('baseline-proof.md','Synthetic fixture: retained input is byte-identical to the actual original review.')],
+            coordinatorSession='native-coordinator'))
+        self.start(activity='repair',key='implement-approved-new-product')
+        (self.repo/'app.py').write_text('def recover(): return "new actual product"\n')
+        self.finish(activity='repair')
+        self.start(activity='integrate-review',session='final-reviewer',key='review-current-complete-product')
+        self.finish(activity='integrate-review');self.refresh_core()
+        self.mutate('review',dict(deliveryId='DI-1',sourcePaths=['app.py']))
+        self.original_receipts=copy.deepcopy(self.document['deliveries'][0]['activityReceipts'])
+        self.original_campaign=copy.deepcopy(self.document['orchestration'])
+        self.current_product=copy.deepcopy(self.document['deliveries'][0]['productBindings'])
+        # The finalized original proof is damaged after legitimate expansion;
+        # its raw bytes are never redirected through the source relocation.
+        self.raw=original_handoff
+        target=self.repo/original_handoff['path'];target.write_bytes(target.read_bytes()+b' ')
+        self.request=dict(deliveryId='DI-1',activityId='diagnose',attempt=1,receiptSha256=digest(self.original),
+            handoff=self.handoff(activityId='diagnose',notes='Clarify the actual historical review without changing original inputs or current product.'),
+            coordinatorSession='native-coordinator',reason='Replace only damaged proof; use the approved identical historical input.')
+
+    def test_repair_after_real_baseline_relocation_and_downstream_write_keeps_current_product(self):
+        self.relocated_incident();self.repair();delivery=self.document['deliveries'][0]
+        self.assertEqual(delivery['activityReceipts'],self.original_receipts)
+        self.assertEqual(delivery['productBindings'],self.current_product)
+        self.assertEqual(self.document['orchestration'],self.original_campaign)
+        self.assertNotEqual(self.current_product,self.original['sourceBindings'])
+        report=json.loads((self.repo/self.request['handoff']['path']).read_bytes())
+        self.assertEqual(report['sources'],self.original['sourceBindings'])
+        self.assertEqual(delivery['reviewProofCorrections'][0]['oldEvidence'],[self.raw])
+        reads=[]
+        def read(reference):
+            reads.append(reference);stories._ref(self.repo,reference,product=True)
+            return (self.repo/reference['path']).read_bytes()
+        read_handoff(self.repo,delivery,self.original,self.request['handoff'],self.original['sourceBindings'],read,eligible=True)
+        self.assertEqual(reads[0],self.request['handoff'])
+        self.assertIn(dict(path='.aim/baselines/reviewed-app.py',sha256=self.binding['sha256']),reads)
+        self.assertNotIn(self.binding,reads)
+        self.mutate('validate',dict(deliveryId='DI-1',evidence=[self.evidence]))
+        self.assertEqual(self.document['deliveries'][0]['status'],'validation')
+        self.assertEqual(self.document['orchestration'],self.original_campaign)
+
+    def test_changed_or_missing_preserved_input_rejects_actual_repair_atomically(self):
+        self.relocated_incident()
+        self.baseline.write_text('Different preserved source, never an approved input.')
+        self.reject(self.request,'Evidence changed|Source')
+        self.baseline.unlink()
+        self.reject(self.request,'safely read|missing|Evidence')
+        self.baseline.write_bytes(self.baseline_bytes)
+        self.repair()
+
+    def test_baseline_never_retargets_handoff_sources_or_waives_changed_final_product(self):
+        self.relocated_incident()
+        wrong=json.loads((self.repo/self.request['handoff']['path']).read_bytes())
+        wrong['sources']=[dict(path='.aim/baselines/reviewed-app.py',sha256=self.binding['sha256'])]
+        self.reject({**self.request,'handoff':stories.save_review_record(self.repo,wrong)},'scope and sources')
+        self.repair()
+        final=self.document['deliveries'][0]['activityReceipts'][-1]
+        final_handoff=self.handoff(activityId='integrate-review',reviewer=dict(id='final-reviewer',session='final-reviewer'))
+        request=dict(deliveryId='DI-1',activityId='integrate-review',attempt=1,receiptSha256=digest(final),
+            handoff=final_handoff,coordinatorSession='native-coordinator',reason='An unchanged final product would be required.')
+        (self.repo/'app.py').write_text('A later changed final product; saved old read inputs do not cover it.\n')
+        self.reject(request,'Evidence changed|Source')
 
 
 if __name__=='__main__':unittest.main()

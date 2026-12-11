@@ -1,4 +1,8 @@
-"""Exercise the shipped Story helper without importing checkout modules."""
+"""Exercise older Story identity in the shipped helper without checkout imports.
+
+This explicitly legacy journey verifies installed dependency/board identity;
+current 4.9 workflow requirements have their own source and journey evidence.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -51,6 +55,7 @@ class ShippedStoryJourneyTests(unittest.TestCase):
             plan = repo / ".aim/plan.md"
             plan.write_text("Implement buyer retry and support lookup in service.py; verify both paths.")
             planned = invoke("plan", {
+                "protocol": "legacy",
                 "id": "DI-001", "title": "Recover a purchase", "goal": "Buyer and agent recover together",
                 "storyIds": ["US-FIND", "US-RETRY"],
                 "qualityPlan": {
