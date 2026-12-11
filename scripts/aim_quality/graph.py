@@ -16,6 +16,7 @@ from .delegation import check_delegation, _overlap, _scope
 from .files import read_evidence
 from .skills import BASE_SKILLS, role_skill_issues
 from . import model_pool
+from .review_proof import effective_evidence, validate_records as validate_review_proofs, read_handoff
 
 ROLES = set(BASE_SKILLS)
 STATES = ("pending", "ready", "running", "completed", "failed", "stale", "blocked")
@@ -126,6 +127,7 @@ def validate_activity_receipts(delivery):
     model_pool.validate_receipts(delivery)
     _require("executionPlan" in delivery or not records, "Activity receipts require an execution plan.")
     validate_relocations(delivery)
+    validate_review_proofs(delivery)
     if not records:
         return
     tasks = {a["id"]: a for a in delivery["executionPlan"]["activities"]}
@@ -242,11 +244,16 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
                           for dep in task["dependsOn"])
             obsolete = obsolete or changed or any(dep["status"] != "completed" for dep in dependencies)
             if receipt["status"] == "completed" and not _fresh(
-                    repo, effective_bindings(delivery, receipt) + receipt["evidence"], cache, check_reference):
+                    repo, effective_bindings(delivery, receipt) + effective_evidence(delivery, receipt), cache, check_reference):
                 obsolete = True
             status, reason = receipt["status"], receipt.get("reason", "Recorded activity receipt.")
         if obsolete:
             status, reason = "stale", "Source, proof or prerequisite receipt changed; resolve stale prerequisite proof or start a fresh attempt for changed work."
+            if (task['kind'] == 'review' and receipt and receipt['status'] == 'completed'
+                    and receipt.get('reworkRevision',0) == delivery.get('activityReworkRevision',0)
+                    and not changed and all(dep['status'] == 'completed' for dep in dependencies)
+                    and _fresh(repo,effective_bindings(delivery,receipt),cache,check_reference)):
+                reason = 'Final review proof changed on unchanged product and prerequisites. Publish the actual finalized review-handoff and use repair-review; preserve original receipts and resources.'
             if task["kind"] == "read" and receipt and receipt["status"] == "completed":
                 reason = "Historical read input or proof changed. Use relocate-bindings for verified identical baseline inputs, or a fresh assessment for changed content/proof."
             if receipt and receipt.get('reworkRevision', 0) != delivery.get('activityReworkRevision', 0):
@@ -284,7 +291,7 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
         value = {**copy.deepcopy(task), "skills": task.get("skills", []), "status": status,
                  "reassessmentRequired": reassessment_required,
                  "retryContextSha256": retry['contextSha256'], "diagnosticFailures": retry['failures'],
-                 "reason": reason, "evidence": copy.deepcopy(receipt.get("evidence", [])) if receipt else [],
+                 "reason": reason, "evidence": effective_evidence(delivery, receipt) if receipt else [],
                  "session": receipt["session"] if receipt else None,
                  "attempt": receipt["attempt"] if receipt else None,
                  "sourceBindings": effective_bindings(delivery, receipt) if receipt else [],
@@ -399,7 +406,7 @@ def _lifecycle(result, delivery):
     return result
 
 
-def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at, check_reference=None, document=None):
+def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at, check_reference=None, document=None, read_reference=None):
     _fields(request, ("deliveryId", "activityId", "status", "session"),
             ("attempt", "sourcePaths", "evidence", "reason", "reassessment", "coordinatorSession", "actionKey", "dispatchId", "modelSelection", "modelObservation"))
     _require(delivery["status"] == "in_progress" and delivery.get("approval", {}).get("scopeSha256") == delivery["scopeSha256"],
@@ -497,8 +504,19 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         _require("reason" not in request, "Completed activity does not take a failure reason.")
         _require(state["status"] == "running", "Activity inputs changed since start; resolve stale prerequisites with relocate-bindings only for identical historical read inputs, otherwise restart for changed work.")
         _source_scope(task, request.get("sourcePaths"))
-        previous["sourceBindings"] = bind_sources(request["sourcePaths"])
-        previous["evidence"] = bind_evidence(request.get("evidence"))
+        bindings = bind_sources(request["sourcePaths"])
+        evidence = bind_evidence(request.get("evidence"))
+        if task["kind"] == "review":
+            _require(len(evidence) == 1, "Final review completion binds only its immutable review-handoff.")
+            def read(ref):
+                if read_reference:
+                    return read_reference(ref)
+                payload = read_evidence(Path(repo), ref['path'])
+                _require(hashlib.sha256(payload).hexdigest() == ref['sha256'], 'Review handoff changed.')
+                return payload
+            read_handoff(repo, delivery, previous, evidence[0], bindings, read, completing=True)
+        previous["sourceBindings"] = bindings
+        previous["evidence"] = evidence
     else:
         _require("sourcePaths" not in request and "evidence" not in request, "Failed activity takes a reason, not completion bindings.")
         _text(request.get("reason"), "Activity failure reason", 2000)

@@ -459,6 +459,15 @@ start; historical receipts, reassessment and actual owner decisions remain bindi
 
 ## Continue the same delivery after rework
 
+For a prematurely bound **review proof** with unchanged product and prerequisites,
+use the append-only `repair-review` route in [user-stories.md](user-stories.md#recover-a-prematurely-bound-final-review).
+Do not invalidate current product work or restart a campaign merely to register
+the final assessment. All new review completions require the immutable finalized
+`review-handoff` before the activity receipt is completed. This applies to every
+supported activity completion, including older frozen plans, without changing
+their approved scopes. Existing terminal receipts remain readable. The correction
+changes only effective proof; product/model starts and campaign history remain.
+
 A requested correction keeps the approved delivery and its original commitment.
 Supported `rework` retains earlier activity receipts and campaign history, but
 marks a new work round. The old completions remain historical; they cannot satisfy

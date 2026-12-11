@@ -1,9 +1,9 @@
 AIM
 Från din idé till en komplett produkt.
 
-Förslag till lanseringstext · AIM 4.8.20 · 7 december 2026.
+Förslag till lanseringstext · AIM 4.8.21 · 11 december 2026.
 
-AIM 4.8.20 för med de ursprungliga produktkraven till utveckling och granskning. Nya leveransplaner kräver en kort bedömning av produktens helhet, utöver gröna delkontroller. Fortsatt granskning sparar oföränderliga bevisversioner, och färdig validering och acceptansförberedelse kan registreras i en atomisk operation. Faktiska ägarbesked tas emot separat från administrationen. Historiska godkända omfattningar bevaras; uppdatera hela färdigheten och dess hjälpprogram tillsammans. Regressionerna visar upptäckt i provade fall, inte garanterad följsamhet eller generell kvalitets- eller kostnadsvinst.
+AIM 4.8.21 kräver ett färdigt, oföränderligt granskningsbevis innan granskningsaktiviteten får avslutas. En avgränsad rättning i en separat journal återställer för tidigt bundna granskningsbevis när produkt och förutsättningar är oförändrade. Originalkvitton, faktiska ägarbesked och förbrukade resurser bevaras. Rättningen startar inget nytt produktarbete och ger inga nya kvoter eller administrativa undantag. Kvalitetskrav, materiella fynd och orelaterade ägarspärrar gäller fortsatt. Uppdatera hela färdigheten och dess hjälpprogram tillsammans. Skyddet gäller stödda runtimevägar; det kan inte autentisera granskarens uppgifter eller fånga direkta ändringar utanför dem.
 
 Beskriv produkten du vill ha. AIM planerar, bygger och verifierar hela det överenskomna resultatet med din kodagent. Ship är standard. Välj Loop när du vill bedöma användbara Done Increments och låta återkommande feedback styra nästa steg.
 

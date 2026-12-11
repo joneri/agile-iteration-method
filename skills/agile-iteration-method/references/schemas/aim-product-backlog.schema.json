@@ -699,6 +699,13 @@
           "minItems": 1,
           "type": "array"
         },
+        "reviewProofCorrections": {
+          "description": "Append-only corrections of an exact completed final-review proof, retaining original receipt and anomaly. Validated by runtime without new product attempts or resource changes.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
         "reworkHistory": {
           "items": {
             "additionalProperties": false,

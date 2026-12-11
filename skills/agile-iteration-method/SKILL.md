@@ -170,8 +170,7 @@ them as the stack takes shape. Do not ask the user to run either command first.
 Reuse current profiles, preserve native overrides, and report unresolved gaps.
 Follow the existing write footprint and actual host capabilities; intentionally
 absent repo profiles/native files are not missing setup in protected or
-portable-only use. The runtime reference defines the applicable checks and
-fallbacks. Later `/aim calibrate-repo` and `/aim configure-agents` remain available.
+portable-only use. Use the runtime reference’s checks/fallbacks. Later `/aim calibrate-repo` and `/aim configure-agents` remain available.
 
 For Stories use `.aim/product-backlog.json` through the trusted helper.
 `status --compact` restores active requirements/digests/next step once on
@@ -188,7 +187,7 @@ neither launches nor reserves work. Already executed undelivered Native Stories
 need the explicit present-authorized reconciliation contract in
 `references/user-stories.md`; never invent past gates or duplicate observation IDs. Pass
 that confirmed scope/phase receipt to Dev; reading roles alone is not activation
-of the delivery gates. Reuse the receipt instead of another status round.
+of the delivery gates. Reuse the receipt.
 
 On first use show current position, recommended next action, reason and next step via `/aim help`. Route Installed but not calibrated
 to `/aim calibrate-repo`, Ready for new work to `/aim start "<outcome>"`, or resume
@@ -196,7 +195,7 @@ existing Stories. Empty repos use provisional skills; experiments need consequen
 
 ## Plan, prevent errors and act on measured quality
 
-For new Story planning use the frozen-quality and measurement sections in
+For new Stories use frozen-quality and measurement in
 `references/user-stories.md`. Preserve selected criteria **and** relevant original
 intent/Epic/shared quality obligations. Choose concrete likely failures,
 consequential variants, representative workload families and independent expected
@@ -213,18 +212,18 @@ Preserve explicit simplifications and ground consequential inferences using the
 proportional reference contract in `references/engineering-delivery.md`.
 Reconcile in-scope gaps before implementation; preferences do not expand scope.
 Reuse current independent evidence for unchanged covered risks; nonmaterial work
-keeps its justified self-review policy. Keep evidence in the existing plan/review.
+keeps its justified self-review policy. Keep evidence in the plan/review.
 
 Bind early read/challenge inputs to preserved baselines before planned writes.
 For existing verified identical-byte input-location corrections, use
 `relocate-bindings` in `references/native-orchestration.md`; retain original
 receipts/attempts and keep actual output/review proof fresh.
 
-Use the first working core through its real user/consumer route before costly
-expansion. For material work, the same separate Reviewer begins one continuing
-review of usefulness, workflow, experience and correctness. Make the usable
-artifact or preview available to the user now while Ship work continues, without
-another approval or mandatory feedback stop. Correct material gaps and recheck
+Use the first working core through its real consumer before costly expansion.
+For material work, the same separate Reviewer starts one continuing review of
+usefulness, workflow, experience and correctness. Give the user the usable
+artifact or preview while Ship continues, without another approval or feedback
+stop. Correct material gaps and recheck
 affected behavior. Final integrated review reuses current independent observations
 and examines the delivered whole, changes and consequential remaining uncertainty;
 a new phase alone does not require another test campaign.
@@ -300,8 +299,8 @@ show a nonstandard/relevant cost profile. Cost Control narrows context/narration
 not independent material review or quality. Deep adds justified inspection,
 not authority.
 
-Follow a confirmed receipt's `nextStep.role` and `nextStep.instructions`; load
-only that path and actual `aim.roles.yaml` bindings. Without a checkpoint use
+Follow `nextStep.role` and `nextStep.instructions` in the confirmed receipt; load
+that path and actual `aim.roles.yaml` bindings. Without a checkpoint use
 `references/role-skill-<role>.md` for the active role (lowercase po/tdo/dev/reviewer).
 Retain shared rules; do not preload future roles, reread an assessment already
 returned or invent expertise when a capability is missing.
@@ -310,7 +309,9 @@ Gate A establishes direction/requirements; Gate B approves exact selection/plan;
 Gate E requires actual user or explicitly delegated owner acceptance of proven Stories.
 Recognize contextual owner decisions promptly and reuse them for the unchanged candidate;
 separate readiness from registration. Give reviewers original assignment context,
-not only checks. Use immutable `review-record --save` versions, never append.
+not only checks. Before review activity completion use `review-handoff`; otherwise
+`review-record --save`. For old premature bindings use `repair-review` in
+`references/user-stories.md`; preserve receipts/resources. Never append bound proof.
 With complete proof, `validate` plus `acceptance` prepares one owner decision.
 At final Ship readiness, present one original-context owner decision with linked
 corrections and current proof; use a structured host question when available and
@@ -329,7 +330,7 @@ Epic closure. PO separately judges whole-Epic outcomes and scoped closure.
 Use supported rework/block paths for the same scope. Any scope expansion beyond Gate B needs explicit owner authority. Changed approved
 scope can use explicit human cancellation/replacement from `references/user-stories.md`: retain
 the old commitment as terminal history, then require a separately approved new plan.
-Preserve accepted evidence and resource history; never invent acceptance or transitions.
+Preserve accepted evidence/resources; never invent acceptance/transitions.
 
 For legacy workspaces only, load their runtime contract and persist live entry:
 before Dev work begins, `increment_in_progress`, `currentRole: Dev`;

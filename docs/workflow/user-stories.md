@@ -280,6 +280,8 @@ JSON
 | `accept` | Record actual user or explicitly delegated owner Gate E `authority`; mark Stories Done. |
 | `rework` | Correct the same scope and invalidate obsolete product/review/validation bindings. |
 | `relocate-bindings` | Append verified identical-byte baseline locations for a completed current read receipt, retaining history and attempts; see Native input bindings. |
+| `review-handoff` | Publish the actual finalized review at an immutable path before completing a review activity; no ledger transition. |
+| `repair-review` | Append a scoped correction to one terminal final-review proof on unchanged product and prerequisites; preserve receipts and resources. |
 | `block` / `unblock` | Record or resolve a blocker without changing scope. |
 | `disposition-context` | Preview approved-work `deliveryId`, `operation` (`cancel`/`replace`), `reason` and optional `replacement` plan; returns exact owner decision scope and current CAS without writing. |
 | `cancel` / `replace` | With exact present human `authority`, retire approved work; `replace` atomically creates a separate unapproved plan. Unapproved `cancel` still needs only `deliveryId` and `reason`. |
@@ -576,6 +578,69 @@ bytes, advances a phase or invents a review. `--save` writes an immutable
 content-addressed version under `.aim/` and returns its `{path,sha256}` directly;
 an identical retry reuses it. Without `--save`, the report is returned as before.
 No request-only input file or intermediate formatted-report receipt is needed.
+
+For **every new `kind: review` activity completion**, including an already frozen
+plan, publish first with `review-handoff --expected-sha256 <current ledger SHA>`.
+Use the same actual reviewer input above plus `activityId`, `attempt`,
+`finalized: true` and the complete reviewed `sourcePaths`. The running reviewer's
+actual session must match the receipt. The helper adds frozen original requirements,
+sources, scope, generation and the exact activity-start digest, saves exclusively
+to `.aim/review-<content SHA>.json` and returns its reference. The reviewer sends
+that final reference to the coordinator; only then may the coordinator complete
+the activity with that single evidence reference and the same sources. Reuse it
+as the first `validate.evidence`; do not format another report after completion.
+Bound versions are immutable. Later observations use another version, never an
+append to the completed activity's file. Finalized means the assessment is finished:
+open material findings and `gap`/`unproven` remain recordable and block readiness.
+This checks declared finality and provenance, not authenticated host identity.
+
+### Recover a prematurely bound final review
+
+If an older runtime bound a mutable final-review file before the reviewer finished,
+use `repair-review`, not delivery-wide rework, a new campaign or an exception.
+Reuse the actual completed assessment and existing product observations. Publish
+its faithful finalized snapshot with `review-handoff`, naming the existing completed
+activity and attempt; omit `sourcePaths` to retain its exact bound sources. Preserve
+actual identities, all findings, counterevidence and decisive limitations. Publishing
+does not perform a review or authorize a different verdict.
+
+Apply the following request with the current ledger CAS digest. `receiptSha256`
+is the canonical JSON digest of the **entire original terminal receipt**, using
+sorted keys, `ensure_ascii=False` and compact separators `(',', ':')`.
+
+```json
+{"deliveryId":"DI-EXAMPLE","activityId":"integrate-review","attempt":1,
+ "receiptSha256":"<original terminal receipt SHA>",
+ "handoff":{"path":".aim/review-<SHA>.json","sha256":"<SHA>"},
+ "coordinatorSession":"<currently activated coordinator>",
+ "reason":"The reviewer completed the existing assessment after its mutable draft was bound; product and prerequisites are unchanged."}
+```
+
+The current activated coordinator needs no new owner question. An actual externally
+authorized maintenance operator supplies its own `operatorSession` and actual human
+`authority` (`kind: user`, path/SHA, scope). Its scope is returned by
+`aim_quality.review_proof.repair_scope(delivery, request)`, binding this operation,
+delivery, scope, receipt, handoff and both sessions. This is technical repair authority,
+not a coordinator handoff, product acceptance or resource renewal. For historical
+graphs without activation, use `coordinatorSession: null` and that explicit human
+repair authority. Ordinary role declarations cannot supply it.
+
+Recovery requires the latest completed review attempt in the current generation,
+no running activity, all original reviewed product bytes and prerequisites current,
+and a current finalized handoff under the frozen review policy. It discloses all
+recorded implementation sessions. The append-only `reviewProofCorrections` journal
+retains the unchanged receipt, original expected hash, observed changed/missing hash,
+replacement proof and retired readiness. Only this review's old proof is retired;
+unrelated implementation, core review, quality or criterion evidence is not waived.
+The resulting phase is review (or remains in progress if not yet entered review).
+An existing block and its reason remain in force; only its underlying phase is
+updated. Repair cannot dismiss an unrelated pending owner or resource decision.
+Then use normal `validate`/`acceptance` and `accept` with the already supplied genuine
+owner decision for the unchanged candidate. No new product/model start, generation,
+allowance or owner exception is created. Actual administrative work remains spent.
+Identical retries with current CAS reuse the correction without another revision.
+Accepted/cancelled deliveries cannot receive a new repair. Historical receipts and
+frozen scopes remain unchanged; later changes to the replacement proof block again.
 
 Findings have `id`, `severity` (`material`/`advisory`), `status` (`open`/`resolved`)
 and `description`; retain resolved findings, relevant counterexamples and raw

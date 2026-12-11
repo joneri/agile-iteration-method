@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-11 - AIM release v4.8.21
+
+Recover premature final-review bindings without restarting unchanged product work.
+
+- Require a finalized content-addressed `review-handoff` before every supported
+  final-review activity completion, including previously frozen execution plans.
+  Bind the actual activity start, sources, original requirements and declared
+  reviewer/implementer sessions. Raw or unfinished drafts cannot complete it.
+- Add `repair-review` for one exact completed current review receipt. Retain the
+  original receipt and expected/observed proof anomaly in an append-only journal;
+  replace only effective proof after checking unchanged product and prerequisites.
+- Preserve campaign/model history, consumed starts and allowances, frozen scope,
+  existing quality evidence and unrelated owner blocks. No new campaign, quota,
+  administrative exception or fabricated acceptance is created. Current genuine
+  owner decisions can then be recorded through normal readiness and acceptance.
+- Keep negative finalized reviews recordable and readiness-blocking. Concurrent
+  changes reject atomically; identical current-CAS retries add no revision.
+  Accepted/cancelled deliveries cannot receive a new repair. Successive proof
+  corrections retain a checked chain without reviving retired corrupt drafts.
+- Explain the supported recovery in normal stale-proof feedback and teach the
+  reviewer/coordinator final-reference exchange in the complete portable package.
+
+Compatibility: no migration or change to approved historical scopes. Update the
+complete skill and helpers together. All new supported review completions gain
+the handoff guard; old completed receipts remain readable and explicitly repairable.
+Regression controls and independent review cover exercised boundary cases, not
+reviewer honesty, arbitrary external writers or unsupported direct ledger edits.
+No measured productivity or general cost improvement is claimed.
+
 ## 2026-12-07 - AIM release v4.8.20
 
 Preserve original product requirements and keep review administration moving.

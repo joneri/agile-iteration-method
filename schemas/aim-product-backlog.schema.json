@@ -1012,6 +1012,13 @@
             "type": "object",
             "description": "Append-only original-pool budget context and actual scoped owner decision. Validated by the runtime."
           }
+        },
+        "reviewProofCorrections": {
+          "type": "array",
+          "description": "Append-only corrections of an exact completed final-review proof, retaining original receipt and anomaly. Validated by runtime without new product attempts or resource changes.",
+          "items": {
+            "type": "object"
+          }
         }
       },
       "required": [
@@ -1333,7 +1340,9 @@
               ]
             },
             "outcomeAssessment": {
-              "enum": [true],
+              "enum": [
+                true
+              ],
               "description": "Activated by new plans; review assesses the original product outcome in its existing report. Historical scopes remain unchanged."
             },
             "reason": {

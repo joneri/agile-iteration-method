@@ -1,9 +1,9 @@
 AIM
 Turn your intent into a complete product.
 
-Suggested announcement copy · AIM 4.8.20 · 7 December 2026.
+Suggested announcement copy · AIM 4.8.21 · 11 December 2026.
 
-AIM 4.8.20 carries original product requirements into development and review. New delivery plans require a brief assessment of the whole product, beyond passing component checks. Continuing review saves immutable evidence versions, and complete validation and acceptance preparation can share one atomic operation. Actual contextual owner decisions are recognized separately from bookkeeping. Historical approved scopes remain unchanged; update the complete skill and bundled helpers together. Regression checks establish detection for exercised cases, not guaranteed adherence or a general quality or cost gain.
+AIM 4.8.21 requires a finalized immutable review handoff before a review activity can complete. A scoped append-only repair recovers prematurely bound review proof on unchanged product and prerequisites, preserving original receipts, owner decisions and spent resources. It adds no product/model starts, renewed quota or administrative exception. Existing quality checks, material findings and unrelated owner blocks remain binding. Update the complete skill and bundled helpers together. These controls cover supported runtime paths; they do not authenticate reviewer honesty or intercept unsupported direct edits.
 
 Describe the product you want. AIM plans, builds and verifies the complete agreed result with your coding agent. Ship is the default. Choose Loop when you want to assess useful Done Increments and shape the next step through recurring feedback.
 

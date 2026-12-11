@@ -1,33 +1,33 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.20",
-  "reviewedOn": "2026-12-07",
+  "productVersion": "4.8.21",
+  "reviewedOn": "2026-12-11",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "0a8fc7b1d03871222c72ef5b23232cf9f9b1e4acae888e85443293639c46a891"
+      "sha256": "0c2ad50de8f58c08f514963a258d91033711ed1184d8f68322910ed0af02bd83"
     },
     {
       "path": "school.html",
-      "sha256": "2261e5083680356a74616417a4ca00f08122caccb8c4791d77a39d2a2f9b2feb"
+      "sha256": "0f27cdd81cc1da9b35df769e5a2e036111f35011ebf1fbf7664d91abb0d0584c"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "a70975aa2168a4d7e7dfae747d337399a6e136c2cc6232563bdce3612244358f"
+      "sha256": "d273d756a810fe5aa2a0c52b928ea0fd0b974923398b4ca61fec478bc03990c3"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "7fc6ea7e69b3db829f81e0729798e1267cd1302ec7ec07dc0bf1e331a756e11b"
+      "sha256": "d07af17e49f8c126f7edb958704598d4309ad99b7a3e9749fdb49b2e6de694e3"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "71f51071d8c157f4b0add07d9113124ed9746025418ae767774c4477578d9dff"
+      "sha256": "55885e69345d560514ffddb7f502c6e2a2c8f087dd08707a4085c17f4dc13954"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "72bfacc91f3763573c689d82da21a1256cfc2fde3c2d0bfd1c070cde56a85e59"
+      "sha256": "a173d88d4bd1091568afc1f7d7386a4dee4e9ec189d026fafb98f5053007d4cd"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
@@ -53,7 +53,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "current",
-      "summary": "Reviewed homepage and both School preparation routes retain complete official skill installation, Python/Node readiness, supported adapters and reuse of existing setup. AIM4.8.20 requires updating the complete skill and helpers together; historical approved scopes are retained without migration or new resource authority."
+      "summary": "Reviewed homepage and both School preparation routes retain complete official skill installation, Python/Node readiness, supported adapters and reuse of existing setup. AIM4.8.21 requires updating the complete skill and helpers together; historical approved scopes are retained without migration or new resource authority."
     },
     "deliveryModes": {
       "conclusion": "current",
@@ -69,15 +69,15 @@
     },
     "resourceUse": {
       "conclusion": "current",
-      "summary": "Lesson 5 accounts for planning, implementation, review and correction, distinguishes attempts/time/tokens/money, asks whether the host can track its example limit and preserves unknown figures. Same-scope correction retains its commitment; a genuinely new outcome needs its own finite approved frame. Cost Control narrows context/narration without reducing quality. No new measured saving is claimed."
+      "summary": "Lesson 5 accounts for planning, implementation, review and correction, distinguishes attempts/time/tokens/money, asks whether the host can track its example limit and preserves unknown figures. Same-scope correction retains its commitment; a genuinely new outcome needs its own finite approved frame. Cost Control narrows context/narration without reducing quality. No new measured saving is claimed. Proof-only recovery creates no product/model starts, renewed quota or campaign generation; actual administrative consumption remains spent/unknown. It cannot dismiss an unrelated owner/resource block."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "Lesson6 and the homepage now connect review to original outcomes and shared workflows. New plans require a brief whole-product assessment; gap/unproven blocks readiness. Continuing review saves immutable versions and retains prior evidence. Existing validation/acceptance preparation can be atomic without weakening review, coverage, quality or correction checks. Actual contextual owner decisions are recognized and reused for the unchanged candidate with disclosed limitations. No approval formula, extra owner gate or universal GUI campaign is introduced. Existing final-state checks and early independent review remain applicable."
+      "summary": "Lesson6 now teaches finalized immutable review publication before activity completion and scoped append-only recovery of premature proof bindings on unchanged product and prerequisites. Original receipts, actual findings/limitations, spent resources and unrelated owner blocks remain. The supported runtime rejects raw/unfinished completion; negative final reviews still block readiness. Existing genuine applicable owner acceptance can be registered through ordinary review, quality and criterion checks without an administrative exception or new product campaign. Scope and historical evidence are retained; reviewer honesty and unsupported direct edits remain outside this enforcement."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Current model-pool teaching is labelled4.8.20 and remains conditional on actual host controls and approved resources. Historical Enigma builds, dates, scores and different conditions remain unchanged. The earlier4.8.19 paired exercise remains historical and supports no new quality/time/cost claim. The4.8.20 regression and independent review establish detection in exercised cases, not guaranteed adherence or measured future benefit."
+      "summary": "Current model-pool teaching is labelled4.8.21 and remains conditional on actual host controls and approved resources. Historical Enigma builds, dates, scores and differing conditions remain unchanged. The earlier4.8.19 paired exercise remains historical and supports no new quality/time/cost claim. The4.8.21 runtime regression and independent review establish detection in exercised cases, not authenticated reviewer finality, universal agent adherence or measured future benefit."
     }
   }
 }

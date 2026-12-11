@@ -91,6 +91,23 @@ class StoryDeliveryTests(unittest.TestCase):
                     workloadFamilies=dict(notApplicableReason='Lifecycle fixture metrics are unrelated to runtime workloads.')),
                 rationale='Lifecycle fixture; numeric requirements come only from the test case.',
                 sharedRequirements=[dict(source='INT-ACCESS', requirement='Both personas retain usable recovery behavior', checkIds=['QC-JOURNEY'])])}
+        if command == 'activity' and request.get('status') == 'completed':
+            delivery = next(d for d in self.document['deliveries'] if d['id']==request['deliveryId'])
+            task = next(a for a in delivery['executionPlan']['activities'] if a['id']==request['activityId'])
+            if task['kind'] == 'review':
+                from aim_stories import review_record,save_review_record
+                authors = sorted({r['session'] for r in delivery['activityReceipts']
+                    if next(a for a in delivery['executionPlan']['activities'] if a['id']==r['activityId'])['kind']=='write'})
+                # Read-only graphs assess the product created by setUp, rather
+                # than an implementation activity in that graph.
+                authors = authors or ['fixture-setup-author']
+                handoff = review_record(self.repo,dict(deliveryId=delivery['id'],activityId=task['id'],
+                    attempt=request['attempt'],finalized=True,sourcePaths=request['sourcePaths'],
+                    implementers=[dict(id='fixture-author-'+str(i),session=session) for i,session in enumerate(authors)],
+                    reviewer=dict(id='fixture-reviewer',session=request['session']),reviewMode='independent',findings=[],
+                    outcomeAssessment=dict(status='met',summary='Synthetic independent assessment of the complete original outcome.')),
+                    self.token,handoff=True)
+                request={**request,'evidence':[save_review_record(self.repo,handoff)]}
         if command == 'validate' and self.document['deliveries'][0]['status'] == 'review':
             # Ordinary lifecycle tests synthesize a review. Native review
             # rejection tests use the unwrapped delivery-quality fixture.

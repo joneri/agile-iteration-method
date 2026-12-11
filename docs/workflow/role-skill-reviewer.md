@@ -101,8 +101,13 @@ verified identical-byte relocations remain distinct from current output proof.
 
 Use the coordinator's `reviewContext` before judging readiness: original Intent,
 Epic, Stories and shared obligations, not just the implementation's checks.
-Prepare the version-1 report with `aim_stories.py review-record --save` and the
-coordinator's confirmed review receipt digest when saving the actual assessment.
+Before a review activity is completed, publish the actual finished assessment
+with `aim_stories.py review-handoff --expected-sha256 <current ledger SHA>`:
+name `activityId`, `attempt`, `finalized: true` and complete `sourcePaths`.
+Send the returned immutable reference to the coordinator; wait for its receipt
+before considering the activity registered. Never signal completion with a draft
+that you will still edit. Reuse the handoff for formal validation. Without an
+activity, use `review-record --save` and the confirmed review receipt digest.
 Supply `deliveryId`, actual `implementer`/`implementers` and `reviewer` id/session
 pairs, `reviewMode` and explicit `findings` (id, material/advisory severity,
 open/resolved status, description). New plans require a brief `outcomeAssessment`
@@ -116,3 +121,8 @@ It never invents your product judgment. The first `validate.evidence` reference
 consumes that report without another eligibility round. Inspect the complete
 changed set and relevant dependencies; declared identities do not authenticate
 separation. Justified self-review never becomes independent review.
+
+For an older premature binding, follow `repair-review` in `user-stories.md`.
+Faithfully publish the actual completed assessment for the unchanged source;
+do not invent a fresh verdict or repeat product work to repair administration.
+Retain the original receipt and anomaly. Negative findings still block readiness.
