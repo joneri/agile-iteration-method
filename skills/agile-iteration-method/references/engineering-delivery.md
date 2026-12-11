@@ -384,6 +384,14 @@ reference implementation, including settings and provenance. Round trips through
 the same implementation can preserve the same bug in both directions.
 Choose counterexamples from the requirements before reading the implementation.
 Use targeted fault injection when it tests a consequential assertion gap.
+For stateful search, scheduling or recovery logic where a later decision depends
+on prior history, inspect whether state merging, pruning, retention or fallback
+can discard a distinction that changes the required outcome. When this is a
+consequential unproved risk, compare a small valid counterexample with an
+independent expected result or bounded exhaustive oracle. Include histories that
+look alike to the implementation but require different later decisions. A
+passing example or a fix for one counterexample does not prove all states correct;
+retain the checked inputs, outcome and remaining limits in existing evidence.
 For a finite set of advertised algorithm variants, choose a small set of
 independent expected outputs that covers every variant and the risky
 interactions. List which oracle covers which variant in the existing evidence
