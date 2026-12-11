@@ -167,6 +167,12 @@ class StoryLinkTests(unittest.TestCase):
             execute(self.repo, 'validate', dict(deliveryId='DI-1', evidence=[review],
                 acceptance=dict(evidence=[f.evidence], criteria=f.criterion_evidence())), f.token)
         self.assertEqual(path.read_bytes(), before)
+        from aim_quality.continuation import prepare
+        c=prepare(self.repo,f.document,f.token,{},graph=lambda identifier:None)
+        with self.assertRaisesRegex(ValueError,'Original correction requirements changed'):
+            execute(self.repo,'continue',dict(operationId='combined-readiness-context',contextSha256=c['contextSha256'],
+                input=dict(evidence=[review],acceptance=dict(evidence=[f.evidence],criteria=f.criterion_evidence()))),f.token)
+        self.assertEqual(path.read_bytes(),before)
 
     def test_native_original_target_and_readonly_cli_context(self):
         self.case.fixture.approve()
@@ -270,7 +276,7 @@ class StoryLinkTests(unittest.TestCase):
             f.mutate('refine', dict(stories=[later]))
             quality = copy.deepcopy(original['qualityPlan'])
             quality['checks'][0]['criteria'] = ['US-LATER/AC-1']
-            request['replacement'] = dict(id='DI-2', title='New unrelated direction', goal='Preserve original scope',
+            request['replacement'] = dict(protocol='legacy', id='DI-2', title='New unrelated direction', goal='Preserve original scope',
                 storyIds=['US-LATER'], planEvidence=[f.plan_evidence], qualityPlan=quality)
         context = disposition_context(self.repo, request)
         evidence = f.artifact('owner-cancel-correction.json', json.dumps(context['decisionEvidence']))

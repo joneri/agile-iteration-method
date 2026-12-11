@@ -1677,11 +1677,11 @@ def execute(repo, command, request, expected_sha256=None):
         require(current_hash == expected_sha256, "Stale product backlog digest; reload before changing requirements.")
         if command=='continue':
             checked=_verification_cache(document)
-            verify_evidence(repo,document,cache=checked)
             command,request,continuation_record=resolve(repo,document,current_hash,request,
                 graph=lambda identifier:project_graph(repo,document,current_hash,identifier,
                     check_reference=lambda ref:_ref(repo,ref,product=True,cache=checked)))
             _finish_verification(repo,checked)
+        prepares_acceptance = command == "validate" and "acceptance" in request
 
         cache = _verification_cache(document, request, command=command)
         if command != "execution-focus" and isinstance(request,dict) and request.get("deliveryId") and is_deferred(document,request["deliveryId"]):
@@ -2065,12 +2065,13 @@ def main(argv=None):
                 from aim_quality.source_request import publish
                 result=publish(args.repo,request)
             elif args.command == "continuation-context":
-                document,store_hash=load(args.repo)
+                document,store_hash=load(args.repo,check_evidence=False)
                 from aim_quality.continuation import prepare
                 cache=_verification_cache(document)
                 result=prepare(args.repo,document,store_hash,request,
                     graph=lambda identifier:project_graph(args.repo,document,store_hash,identifier,
                         check_reference=lambda ref:_ref(args.repo,ref,product=True,cache=cache)))
+                result["evidenceReadiness"]="checked_by_selected_mutation; context alone grants no readiness"
                 _finish_verification(args.repo,cache)
             elif args.command == "core-review-record":
                 document,store_hash=load(args.repo)

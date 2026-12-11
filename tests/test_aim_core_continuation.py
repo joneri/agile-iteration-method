@@ -105,6 +105,21 @@ class CoreContinuationTests(unittest.TestCase):
         self.active();self.checkpoint()
         with self.assertRaisesRegex(ValueError,'independent|Independent'):self.review(reviewer='actual-author')
 
+    def test_actual_cli_recovery_reaches_second_effective_proof_correction(self):
+        import test_aim_early_proof as early
+        c=early.EarlyReviewProofTests();c.setUp();self.addCleanup(c.doCleanups);c.incident();c.repair()
+        original=copy.deepcopy(c.document['deliveries'][0]['activityReceipts']);resources=copy.deepcopy(c.document['orchestration'])
+        (c.repo/c.request['handoff']['path']).write_text('Effective immutable proof was externally corrupted.')
+        replacement=c.handoff(notes='Truthful second finalized publication; unchanged actual reviewed product.')
+        p=subprocess.run([sys.executable,str(fixture.ROOT/'scripts/aim_stories.py'),'--repo',str(c.repo),'continuation-context'],input='{}',text=True,capture_output=True)
+        self.assertEqual(p.returncode,0,p.stderr)
+        context=json.loads(p.stdout);self.assertEqual(context['nextAction']['operation'],'repair-review')
+        result=s.execute(c.repo,'continue',dict(operationId='second-proof-recovery',contextSha256=context['contextSha256'],
+            input=dict(handoff=replacement,reason='Preserve the externally damaged effective proof anomaly without new work.')),c.token)
+        self.assertEqual(result['document']['deliveries'][0]['activityReceipts'],original)
+        self.assertEqual(result['document']['orchestration'],resources)
+        self.assertEqual(len(result['document']['deliveries'][0]['reviewProofCorrections']),2)
+
     def test_actual_cli_context_is_read_only_and_contains_original_request(self):
         self.active();before=(self.repo/s.FILE).read_bytes()
         p=subprocess.run([sys.executable,str(fixture.ROOT/'scripts/aim_stories.py'),'--repo',str(self.repo),'continuation-context'],input='{}',text=True,capture_output=True)
