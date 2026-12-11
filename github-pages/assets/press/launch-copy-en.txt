@@ -1,17 +1,17 @@
 AIM
-Turn your intent into a complete product.
+Delegate the work. Keep the outcome in view.
 
-Suggested announcement copy · AIM 4.8.22 · 11 December 2026.
+Suggested announcement copy · AIM 4.8.23 · 11 December 2026.
 
-AIM 4.8.22 clarifies verification of consequential state-history loss. Where later decisions depend on earlier choices, review checks whether merging, pruning, retention or fallback discards information needed for the required outcome. An unresolved consequential risk calls for a small valid example with an independently justified expectation or bounded exhaustive oracle. This adds no routine test campaign, approval gate or report. Update the complete skill and bundled helpers together. Packaging and regression checks do not establish improved agent behavior, global correctness or general cost savings.
+AIM 4.8.23 describes the method as it is today: a method and toolkit for delegated AI-assisted product development. Its ambition is a complete usable result within an explicit mandate. Supported runtime checks cover recorded scope, evidence, activity dependencies, declared authority and applicable attempt/model-start limits. People and agents must still judge completeness, usefulness and adequate verification. A green workflow does not certify the product or guarantee agent obedience. Strict and manual approval remain supported; Auto grants no extra authority. The update changes the description, not existing runtime policy or historical results.
 
-Describe the product you want. AIM plans, builds and verifies the complete agreed result with your coding agent. Ship is the default. Choose Loop when you want to assess useful Done Increments and shape the next step through recurring feedback.
+Describe the product you want. Use AIM to structure your coding agent’s work toward that result within an explicit mandate. Ship is the default. Choose Loop when you want to assess useful Done Increments and shape the next step through recurring feedback.
 
 Follow the product in AIM UI. Inspect Stories, the current delivery, review evidence and blockers in one local control room. Graph engineering connects ownership, dependencies and proof; the Graph view shows the recorded relationships. An owner agent needs your explicit mandate for the product decisions it may make.
 
-AIM agrees quality goals before implementation. A separate reviewer challenges the first working core before costly expansion. Real user journeys and retained raw results support the final assessment. Reuse a repeatable verification route when its risk or repeated use justifies it.
+The method calls for agreed quality goals before implementation and independent review of a material working core before costly expansion. Real user journeys and retained raw results support the final assessment. Reuse a repeatable verification route when its risk or repeated use justifies it.
 
-Repository knowledge, compact checkpoints and relevant shared lessons help agents reuse work that still applies. Learning is part of ordinary delivery, without a manual reflection step. The Product Owner owns Epic outcomes and priority; the Technical Delivery Owner owns Stories, criteria and the increment. Acceptance stays with you.
+Repository knowledge, compact checkpoints and relevant shared lessons support reuse. Agents are instructed to recall and assess relevant advice and share verified reusable lessons; coverage and effective reuse are not guaranteed. The Product Owner owns Epic outcomes and priority; the Technical Delivery Owner owns Stories, criteria and the increment. Acceptance follows the actual owner’s mandate.
 
 The retained Enigma M3 results compare GPT-6 Luna with AIM, scoring 96.5/100 in the latest assessment, with GPT-6 Luna without AIM at 49.8/100. The earlier AIM result was 93.5/100. The same model, high reasoning effort, brief and scoring weights were used, but the runs took place on different dates under different delivery conditions. This is a historical comparison, not a fresh paired experiment or a general quality or cost guarantee. The latest version of AIM includes later changes outside this score; the assessed native delivery remained unfinished. Exact versions and evidence are in the evaluation report.
 
@@ -21,4 +21,4 @@ Explore: https://github.com/joneri/agile-iteration-method
 Evaluation: https://github.com/joneri/agile-iteration-method/blob/main/docs/features/aim-enigma-evaluation.md
 Install: npx skills add joneri/agile-iteration-method --skill agile-iteration-method
 
-Turn your intent into a complete product with AIM. Ship by default; choose Loop for recurring feedback. Follow Stories, dependencies and evidence in AIM UI. For Codex, Claude Code and GitHub Copilot. https://joneri.github.io/agile-iteration-method/
+Delegate product work within a clear mandate with AIM. Ship by default; choose Loop for recurring feedback. Follow Stories, dependencies and evidence in AIM UI. For Codex, Claude Code and GitHub Copilot. https://joneri.github.io/agile-iteration-method/

@@ -2,13 +2,13 @@
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-4-preview.png)
 
-AIM turns your intent into a complete, verified product. **Ship is the default**;
-choose **Loop** for useful Done Increments with recurring owner feedback. Use it with Codex, Claude Code or GitHub Copilot.
+AIM is a method and toolkit for delegated AI-assisted product development. It structures how your coding agent plans, builds, reviews and corrects work within an agreed mandate. Use it with Codex, Claude Code or GitHub Copilot.
 
-Follow the product in **AIM UI**: inspect Stories, dependencies, blockers and evidence.
-**AIM 4.8 Native Graph engineering** builds a small work graph or validates your
-own. Durable orchestration connects original goals, proof and continuation
-decisions across sessions. Decisions stay with the designated owner.
+The ambition is a complete, usable product that satisfies the original intent. Supported runtime checks protect recorded scope, evidence and workflow boundaries. Completeness, usability and meaningful verification still require people and agents to exercise engineering judgment. [What AIM can check, and where judgment remains essential](docs/product/what-is-aim.md#ambition-executable-checks-and-judgment).
+
+**Ship is the default** delivery style; choose **Loop** for useful Done Increments with recurring owner feedback. **Strict** and **Auto** separately control decision handling within the actual mandate. Agent-owner decisions require explicit human delegation.
+
+Follow recorded Stories, dependencies, blockers and evidence in **AIM UI**. **AIM 4.8 Native Graph engineering** connects original goals, work and proof across sessions. Continuing the commitment depends on agents using the current record; a graph or green checks cannot certify the product.
 
 ## Install
 
@@ -153,9 +153,9 @@ The standard installation adds the selected supplier skills and native project s
 
 All adapters use the same AIM roles, gates, state ownership, and `/aim` command semantics. Supplier-specific files define how each project specialist works.
 
-## Smarter output from the start
+## Write for the intended audience
 
-AIM applies **audience-context integrity** to everything it generates: write the intended current meaning for the reader, and keep private conversations, rejected drafts, prompts, AI mistakes, and review feedback out of product copy, UI, code comments, and documentation. Changelogs and other intentionally historical artifacts keep the history their audience actually needs.
+AIM instructs agents to apply **audience-context integrity**: write the intended current meaning for the reader, and keep private conversations, rejected drafts, prompts, AI mistakes, and review feedback out of product copy, UI, code comments, and documentation. Changelogs and other intentionally historical artifacts keep the history their audience actually needs.
 
 ## What is new
 

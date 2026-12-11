@@ -241,7 +241,7 @@ class PublicationContractTests(unittest.TestCase):
             "https://skills.sh/joneri/agile-iteration-method/agile-iteration-method",
             index,
         )
-        self.assertIn("## Smarter output from the start", readme)
+        self.assertIn("## Write for the intended audience", readme)
         self.assertIn("audience-context integrity", readme)
         for identifier in ("ui", "method", "evidence", "start"):
             self.assertIn(f'id="{identifier}"', index)

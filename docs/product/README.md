@@ -15,7 +15,13 @@ For advice reused during planning, review and diagnosis, read
 
 ## The Short Version
 
-AIM is a structured AI delivery system. **Ship** is the default: finish the
+AIM is a method and toolkit for delegated AI-assisted product development.
+Its ambition is a complete usable result within an explicit mandate. Supported
+runtime tools check recorded scope, evidence and workflow conditions; product
+completeness and quality still require engineering judgment. Read the
+[capability boundaries](what-is-aim.md#ambition-executable-checks-and-judgment).
+
+**Ship** is the default: work toward the
 complete agreed product before final acceptance. Choose **Loop** for useful
 Done Increments with recurring owner feedback. Both use the same engineering,
 review and verification discipline.

@@ -114,7 +114,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "4.8.22",
+  "productVersion": "4.8.23",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -217,7 +217,7 @@
     {
       "output": "references/agile-iteration-method.md",
       "source": "docs/workflow/agile-iteration-method.md",
-      "sourceSha256": "87a5d233ca3860d496068d9f49802dea92c7637fd6a06a2017edd28ec5c062a1"
+      "sourceSha256": "b84f0abdd0df16725b3ed18d5a952a7d08c4235749028acc92c834d45d80cd95"
     },
     {
       "output": "references/adapter-command-contract.md",
@@ -322,7 +322,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "f6c5553d22f62b642776dde06cf83db5ef72d577d1093cb42796bb8eff8cbd38"
+      "sourceSha256": "691b5026e1807438ac00edf6cb4b38246d3b273fa22e3653d408766210ce604c"
     },
     {
       "output": "references/version-and-installation.md",

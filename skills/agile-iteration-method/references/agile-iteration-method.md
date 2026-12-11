@@ -19,10 +19,30 @@ versions.
 
 ## Overview
 
-AIM turns a product intent into explicit user needs, then delivers selected
-needs through planning, implementation, independent review, validation and
-human-owned acceptance. Requirements remain visible before, during and after
-implementation.
+AIM is a method and toolkit for delegated AI-assisted product development.
+It structures planning, implementation, independent review, validation and
+correction within an explicit mandate. Its ambition is a complete, usable result
+that satisfies the original intent, with requirements visible throughout delivery.
+
+## Intent, controls and judgment
+
+The method assigns responsibility for preserving product intent, quality,
+resources and reserved owner decisions. These are obligations for agents and
+people to apply; instructions alone cannot ensure compliance or good judgment.
+
+On supported runtime paths, executable helpers check recorded scope,
+source/evidence fingerprints, activity/prerequisite receipts, declared authority
+and applicable recorded attempt/model-start limits. The ledger retains requirements,
+decisions and history. These checks cover their actual inputs and operations;
+they do not authenticate a human decision or independent reviewer, measure
+unavailable usage, or intercept arbitrary external tool calls and direct edits.
+
+Completeness, usefulness, usability and the adequacy of verification remain
+engineering and product judgments. A successful workflow records the checks and
+owner decision required by its approved policy; it cannot certify that the
+product is correct or complete. Reuse evidence within its proven limits. No
+general improvement in agent adherence, quality, time or cost follows from a
+green validator. These boundaries change no existing gate, mandate or frozen policy.
 
 ## Requirements and delivery
 
@@ -74,7 +94,7 @@ scope or turn automatic execution into automatic product acceptance.
 
 ## Coherent delivery and bounded autonomy
 
-For new delivery plans, default to [Native orchestration](native-orchestration.md) connects
+New delivery plans default to [Native orchestration](native-orchestration.md), which connects
 original outcomes to executable activities, their ownership and proof contracts.
 Choose a small default or validate a supplied graph before approval. Activate
 the actual coordinating sessions against that scope. The delivery coordinator

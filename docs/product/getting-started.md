@@ -1,7 +1,14 @@
 # Your First AIM Journey
 
-Start with the product you want. **Ship** is the default: complete the agreed
-result before final acceptance. Choose **Loop** for useful Done Increments with
+AIM is a method and toolkit for delegated AI-assisted product development.
+Agree the outcome, quality, resources and decisions you retain. Your coding
+agent then plans, implements, reviews and corrects work within that mandate.
+The goal is a complete usable result. Runtime checks cover recorded scope,
+evidence and workflow conditions; assessing product quality and adequate
+verification still needs judgment. See [what AIM can check](what-is-aim.md#ambition-executable-checks-and-judgment).
+
+Start with the product you want. **Ship** is the default: commit to the complete
+agreed result before final acceptance. Choose **Loop** for useful Done Increments with
 recurring owner feedback. You do not need to supply a backlog or read the full
 method first.
 
@@ -13,6 +20,7 @@ next assignments. Graph engineering makes ownership and prerequisites explicit;
 it does not grant agents permission to decide. Chat and terminal remain complete
 paths. Continue resumes authorized work and never approves a waiting decision.
 See [User Stories](../workflow/user-stories.md) and [AIM UI](aim-ui.md).
+
 
 ## 1. Install AIM
 
@@ -134,7 +142,7 @@ reusable repository knowledge.
 
 ## Choose delivery and ownership
 
-**Ship is the default:** AIM completes the agreed product outcome before final
+**Ship is the default:** work toward the complete agreed product outcome before final
 acceptance, with internal tests, independent review and correction throughout.
 Choose **Loop** to receive useful Done Increments and give feedback before the
 next selection. Delivery style is separate from Strict/Auto approvals and cost

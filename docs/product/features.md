@@ -3,13 +3,17 @@
 This is the short map of what AIM does. Follow the links only when you need
 the operating detail.
 
-AIM combines clearer workflows with preserved work,
-action tracking and verified recovery status. Across Codex, Claude Code and
-GitHub Copilot, AIM keeps the same command semantics and resumes saved work when
-the next tool has AIM and access to the same current repository and state.
-Discuss lets you explore ideas without changing code or starting delivery.
-Verified repository knowledge helps each session build on what is already known;
-it does not replace checking relevant code or guarantee whole-repository coverage.
+AIM is a method and toolkit for delegated AI-assisted product development.
+It connects product intent, explicit authority, implementation, review and
+correction. Its ambition is a complete usable result; executable checks protect
+specified recorded boundaries, while product quality depends on judgment.
+See [ambition, checks and judgment](what-is-aim.md#ambition-executable-checks-and-judgment).
+
+Across Codex, Claude Code and GitHub Copilot, the next session can resume recorded
+work when it has AIM, current instructions and access to the same repository and
+state. The host runs agents. The record helps continuity; agents must use it.
+Discuss explores ideas without changing code or starting delivery. Repository
+knowledge supports discovery and still needs checking where facts may be stale.
 
 ## Delivery loop
 
@@ -57,7 +61,7 @@ See [engineering delivery](../workflow/engineering-delivery.md).
 - Changelogs, decision records, and other intentionally historical artifacts
   retain the history their audience needs.
 
-This makes AIM audience-aware from the first generated artifact. See the
+This sets the audience-context obligation for generated artifacts; review must assess whether they meet it. See the
 [canonical principle](../workflow/agile-iteration-method.md#audience-context-integrity).
 
 ## Control and cost

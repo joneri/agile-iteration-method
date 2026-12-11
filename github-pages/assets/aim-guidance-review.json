@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.22",
+  "productVersion": "4.8.23",
   "reviewedOn": "2026-12-11",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "013035f73c3b8fc453155bbc6307367ae8987177a2dbb722df883cea3e47195b"
+      "sha256": "83b9274e9c2062d050ee212e59c952efeb0d536a1dca62d9402fbe76536c55e2"
     },
     {
       "path": "school.html",
-      "sha256": "6c9ada2bec96869496ef206b069c03ec82764814bbeb9d6d4d8c97db42ad9091"
+      "sha256": "8e4fb4015612e8c55a3b2fcd6a8d6e03d4ab7e6ceca0bfbfb5d88d888cc49cfa"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "09b72ed6f9953ac74fe7616200b4ee38e3bcb22fe1264f87eb0b60a34de81f05"
+      "sha256": "ce67235e90b211a80f21eace8bee1cc9c250b7fc76d10cba33f0fc0041a21012"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -52,32 +52,32 @@
   ],
   "assessments": {
     "installationAndStart": {
-      "conclusion": "current",
-      "summary": "Reviewed homepage and both School preparation routes retain complete official skill installation, Python/Node readiness, supported adapters and reuse of existing setup. AIM4.8.22 requires updating the complete skill and helpers together; historical approved scopes are retained without migration or new resource authority."
+      "conclusion": "updated",
+      "summary": "Homepage, README, product guides and School now identify AIM as a method and toolkit for delegated AI-assisted product development. Existing complete official skill installation, prerequisites, setup prompts and reuse of authorized context remain. Upgrade the whole4.8.23 package; no runtime migration or new resource authority."
     },
     "deliveryModes": {
-      "conclusion": "current",
-      "summary": "Homepage defaults new work to Ship and reserves Loop for actual increment feedback. School separates Ship/Loop from Strict/Auto and cost depth, states Strict is the unselected default and makes its Ship/Auto example an explicit bounded mandate. Existing frozen deliveries and final owner acceptance remain binding."
+      "conclusion": "updated",
+      "summary": "Ship remains the default delivery commitment toward the complete agreed result; Loop uses useful increments and actual owner feedback. Strict/Auto remains separate, with Strict the unspecified default and manual approval supported. Auto continues only within the actual mandate; no mode is being deprecated or granted extra authority."
     },
     "orchestration": {
-      "conclusion": "current",
-      "summary": "School and homepage preserve receiving-chat coordination, bounded implementation work, independent review and explicit handoff. The exact model/reasoning pool requires approval and real supported host controls; role labels, prompts and profiles do not create capabilities. Existing graph, follow-up and session/resource-history explanations remain consistent with Native orchestration."
+      "conclusion": "updated",
+      "summary": "The new identity explains original intent, explicit responsibilities, continuing review and recorded continuity across sessions. The coding platform runs agents. Graph and role names do not grant authority, authenticate independence or intercept arbitrary tool calls. Supported runtime checks are distinguished from instructions and the agent behavior needed to use current state."
     },
     "delegatedDecisions": {
-      "conclusion": "current",
-      "summary": "The actual setup mandate and Lesson 4 delegate plan approval and routine choices only within agreed scope/resources. Human scope changes, resource increases, publication and final acceptance remain reserved. Auto alone grants neither acceptance nor resource renewal, and delivery acceptance does not close an Epic."
+      "conclusion": "updated",
+      "summary": "Actual human mandates determine delegated owner decisions and retained boundaries. Role names, Auto and Graph grant none. Scope changes, resources, publication and acceptance follow that mandate; whole-Epic closure remains separately human-owned. Declared identity/authority records are not authenticated human provenance."
     },
     "resourceUse": {
-      "conclusion": "current",
-      "summary": "Lesson 5 accounts for planning, implementation, review and correction, distinguishes attempts/time/tokens/money, asks whether the host can track its example limit and preserves unknown figures. Same-scope correction retains its commitment; a genuinely new outcome needs its own finite approved frame. Cost Control narrows context/narration without reducing quality. No new measured saving is claimed. Proof-only recovery creates no product/model starts, renewed quota or campaign generation; actual administrative consumption remains spent/unknown. It cannot dismiss an unrelated owner/resource block."
+      "conclusion": "updated",
+      "summary": "Copy distinguishes recorded attempt/model-start limits and history from unavailable actual spending. The method retains resource obligations across sessions; host-hidden usage remains unknown. Focused context/shared advice are designed for reuse without guaranteed memory, self-improvement or measured time/token/cost savings."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "Lesson6 retains original-outcome review, finalized immutable handoffs, scoped proof recovery and genuine owner acceptance through existing quality/coverage checks. The4.8.22 addition teaches a small independently justified example when consequential state-history risk remains unresolved. It matches the merged engineering contract for stateful search, scheduling and recovery: distinguish histories whose later required decisions differ. No routine campaign, report or approval gate is added; a local example cannot prove all states correct. Previous final-review/runtime guards and historical scopes remain unchanged."
+      "summary": "The visible homepage ambition/checks/judgment distinction matches the core intro and product guide. Supported helpers compare scope, source/evidence fingerprints, receipts, declared authority and applicable recorded allowances. Acceptance through the supported native operation checks its configured workflow conditions; green checks or a Done display do not certify product completeness, correctness, usability or agent compliance. Rejected calls do not necessarily create journal entries. Independent review, meaningful observations and the actual owner decision remain necessary under their approved policy."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Current model-pool teaching is labelled4.8.22 and remains conditional on actual host controls and approved resources. Historical Enigma builds, dates, scores and differing conditions remain unchanged. The earlier4.8.19 paired exercise remains historical. Current state-history guidance adds no demonstrated improvement in agent adherence, correctness or resource use; package checks and existing regressions do not establish effectiveness of the new instruction. Existing runtime final-proof controls retain their declared-provenance boundary."
+      "summary": "Historical Enigma versions, dates, scores, different conditions and unfinished native delivery remain unchanged, including the verbatim what-is evidence paragraph. No general quality, adherence, productivity or cost improvement is inferred. Model controls remain dependent on actual host capabilities/approved resources. Public claims are bounded descriptions of existing behavior, not new runtime enforcement or empirical effectiveness evidence."
     }
   }
 }

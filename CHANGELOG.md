@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-11 - AIM release v4.8.23
+
+Describe AIM as a method and toolkit for delegated AI-assisted product development.
+
+- Lead the homepage, README and product guides with explicit mandate, original
+  intent, continuing review and continuity of the product commitment.
+- Separate the complete-product ambition from supported executable checks and
+  the product/engineering judgments people and agents must still make.
+- Describe actual scope, fingerprint, receipt, declared-authority and recorded
+  allowance checks without implying authenticated human decisions, semantic
+  completeness, universal tool interception or guaranteed agent compliance.
+- Keep Strict/manual approval supported and Strict as the unspecified default;
+  distinguish decision handling from Ship/Loop delivery style and actual delegation.
+- Align School, current press copy and bundled core introduction; preserve
+  historical evaluation results and their limits. Update maintainer document
+  presence checks to the revised information headings.
+
+This is a documentation and positioning update. It adds no runtime policy,
+mandate, resource allowance, approval gate or new empirical effectiveness claim.
+Update the complete skill and bundled references together.
+
 ## 2026-12-11 - AIM release v4.8.22
 
 Clarify verification of consequential state-history loss (PR #27).

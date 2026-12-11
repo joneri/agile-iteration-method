@@ -1,17 +1,17 @@
 AIM
-Från din idé till en komplett produkt.
+Delegera arbetet. Behåll målet i sikte.
 
-Förslag till lanseringstext · AIM 4.8.22 · 11 december 2026.
+Förslag till lanseringstext · AIM 4.8.23 · 11 december 2026.
 
-AIM 4.8.22 förtydligar granskningen av viktig tillståndshistorik. När senare beslut beror på tidigare val granskas om sammanslagning, gallring, lagring eller reservvägar tappar information som krävs för rätt resultat. En kvarstående betydande risk prövas med ett litet giltigt exempel och ett oberoende motiverat förväntat resultat eller en avgränsad uttömmande jämförelse. Ingen rutinmässig testkampanj, ny godkännandegrind eller rapport införs. Uppdatera hela färdigheten och dess hjälpprogram tillsammans. Paketkontroller och regressionstester bevisar inte bättre agentbeteende, fullständig korrekthet eller generella kostnadsbesparingar.
+AIM 4.8.23 beskriver dagens metod: en metod och verktyg för delegerad AI-assisterad produktutveckling. Ambitionen är ett komplett användbart resultat inom ett tydligt mandat. Stödda runtimevägar kontrollerar registrerad omfattning, bevis, aktivitetsberoenden, deklarerad behörighet och tillämpliga gränser för försök och modellstarter. Människor och agenter måste fortfarande bedöma fullständighet, användbarhet och meningsfull verifiering. Ett grönt arbetsflöde intygar inte produktens kvalitet eller agentens följsamhet. Strict och manuellt godkännande finns kvar; Auto ger inga extra befogenheter. Beskrivningen uppdateras utan ändrad runtimepolicy eller omtolkade historiska resultat.
 
-Beskriv produkten du vill ha. AIM planerar, bygger och verifierar hela det överenskomna resultatet med din kodagent. Ship är standard. Välj Loop när du vill bedöma användbara Done Increments och låta återkommande feedback styra nästa steg.
+Beskriv produkten du vill ha. Använd AIM för att strukturera kodagentens arbete mot resultatet inom ett tydligt mandat. Ship är standard. Välj Loop när du vill bedöma användbara Done Increments och låta återkommande feedback styra nästa steg.
 
 Följ produkten i AIM UI. Granska Stories, den aktuella leveransen, granskningsbevis och hinder i en lokal kontrollvy. Graph engineering knyter ihop ansvar, beroenden och bevis; Graph-vyn visar de registrerade sambanden. En ägaragent behöver ditt uttryckliga mandat för de produktbeslut den får fatta.
 
-AIM fastställer kvalitetsmål före implementation. En separat granskare utmanar den första fungerande kärnan innan arbetet byggs ut. Verkliga användarflöden och sparade råresultat ger underlag för slutbedömningen. Återanvänd en körbar verifieringsväg när risken eller återkommande användning motiverar det.
+Metoden föreskriver överenskomna kvalitetsmål före implementation och oberoende granskning av en fungerande kärna i väsentligt arbete innan den byggs ut. Verkliga användarflöden och sparade råresultat ger underlag för slutbedömningen. Återanvänd en körbar verifieringsväg när risken eller återkommande användning motiverar det.
 
-Projektkunskap, kompakta kontrollpunkter och relevanta gemensamma lärdomar hjälper agenterna att återanvända arbete som fortfarande gäller. Lärande ingår i den vanliga leveransen utan ett separat reflektionssteg. Product Owner äger Epic-mål och prioritet; Technical Delivery Owner äger Stories, kriterier och increment. Du accepterar resultatet.
+Projektkunskap, kompakta kontrollpunkter och relevanta gemensamma lärdomar stödjer återanvändning. Agenterna instrueras att hämta och bedöma relevanta råd och dela verifierade återanvändbara lärdomar; täckning och effektiv återanvändning garanteras inte. Product Owner äger Epic-mål och prioritet; Technical Delivery Owner äger Stories, kriterier och increment. Acceptans följer den faktiska ägarens mandat.
 
 De sparade Enigma M3-resultaten jämför GPT-6 Luna med AIM, som fick 96,5 av 100 i den senaste bedömningen, med GPT-6 Luna utan AIM, som fick 49,8. Det tidigare AIM-resultatet var 93,5. Modell, hög resonemangsnivå, uppgiftsbeskrivning och poängvikter var samma, men körningarna gjordes vid olika datum och under olika leveransvillkor. Det är en historisk jämförelse, inte ett nytt parat experiment eller en generell garanti för kvalitet eller kostnad. Den senaste versionen av AIM innehåller senare ändringar som poängen inte bedömer; den bedömda AIM-leveransen var inte slutförd. Exakta testversioner och belägg finns i utvärderingsrapporten.
 
@@ -21,4 +21,4 @@ Utforska: https://github.com/joneri/agile-iteration-method
 Utvärdering: https://github.com/joneri/agile-iteration-method/blob/main/docs/features/aim-enigma-evaluation.md
 Installera: npx skills add joneri/agile-iteration-method --skill agile-iteration-method
 
-Från din idé till en komplett produkt med AIM. Ship som standard; välj Loop för återkommande feedback. Följ Stories, beroenden och bevis i AIM UI. För Codex, Claude Code och GitHub Copilot. https://joneri.github.io/agile-iteration-method/
+Delegera produktarbete inom ett tydligt mandat med AIM. Ship som standard; välj Loop för återkommande feedback. Följ Stories, beroenden och bevis i AIM UI. För Codex, Claude Code och GitHub Copilot. https://joneri.github.io/agile-iteration-method/
