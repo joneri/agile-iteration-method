@@ -82,6 +82,7 @@ function productHasDelegatedAcceptance(delivery) {
 }
 
 function productCheckpoint(delivery) {
+  if (delivery.executionDeferred) return "Owner decision pending · execution deferred";
   const phase = delivery.status === "blocked" ? delivery.blockedFrom : delivery.status;
   return { planned: "Gate A / B · scope and plan approval pending", in_progress: "Dev · implementation",
     review: "Gate C · independent review", validation: "Gate D · TDO validation",
@@ -107,10 +108,10 @@ function productDeliveryDetail(delivery) {
     evidencedCriteria: criteria.filter((criterion) => criterion.evidence.length > 0).length,
     phase: delivery.status === "blocked" ? delivery.blockedFrom : delivery.status,
     plan: delivery.approval ? "Approved scope" : "Not approved",
-    acceptance: accepted ? acceptedBy : delivery.status === "cancelled" ? "Not accepted · cancelled"
+    acceptance: delivery.executionDeferred ? "Awaiting owner · current readiness not asserted" : accepted ? acceptedBy : delivery.status === "cancelled" ? "Not accepted · cancelled"
       : delivery.status === "acceptance" ? awaiting
         : delivery.status === "blocked" ? "Not accepted · blocked" : "Not yet submitted",
-    next: delivery.status === "blocked" ? "Resolve the recorded blocker while preserving the approved scope."
+    next: delivery.executionDeferred ? "The original owner decision remains pending. Use the supported continuation flow for authorized new work; resuming this candidate requires fresh readiness." : delivery.status === "blocked" ? "Resolve the recorded blocker while preserving the approved scope."
       : { planned: "Review the proposed scope and plan in AIM chat before implementation.",
         in_progress: "Complete the committed Stories and integrate them into one working increment.",
         review: "Independently review the integrated result and every selected Story criterion.",

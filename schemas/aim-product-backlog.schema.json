@@ -55,6 +55,20 @@
         "type": "object"
       },
       "description": "Explicit present-authorized acceptance journal for existing undelivered Native Stories. Exact scope, authority, independent review and historical associations are enforced by the Story helper; never retroactive delivery gates."
+    },
+    "deliveryDeferrals": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Scoped append-only execution-focus changes; original pending owner decisions and frozen candidates remain unaccepted."
+    },
+    "continuationReceipts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Idempotent supported continuation journal; validated by runtime."
     }
   },
   "required": [
@@ -1019,6 +1033,35 @@
           "items": {
             "type": "object"
           }
+        },
+        "requestContext": {
+          "type": "object",
+          "description": "Frozen current workflow contract; validated by runtime."
+        },
+        "workflow": {
+          "type": "object",
+          "description": "Frozen current workflow contract; validated by runtime."
+        },
+        "coreCheckpoints": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Append-only same-attempt independent core review history; validated by runtime."
+        },
+        "coreReviews": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Append-only same-attempt independent core review history; validated by runtime."
+        },
+        "coreExpansions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Append-only same-attempt independent core review history; validated by runtime."
         }
       },
       "required": [
@@ -1774,6 +1817,10 @@
             "$ref": "#/$defs/modelObservation"
           },
           "minItems": 0
+        },
+        "reviewAssessment": {
+          "type": "object",
+          "description": "Original known verdict; proof-only correction cannot clear a known material gap."
         }
       },
       "required": [

@@ -1,4 +1,4 @@
-"""Final review handoffs and append-only correction of their evidence bindings.
+"""Typed review handoffs and append-only correction of their evidence bindings.
 
 No product work is started, no allowance is changed, and no owner is accepted.
 Host identity/finality remain declarations; current bytes and receipt fences
@@ -35,13 +35,19 @@ def start_digest(receipt):
     return digest({k: receipt[k] for k in keys if k in receipt})
 
 
+def is_review_task(task):
+    """Final review or an explicit Reviewer assessment; never generic diagnosis."""
+    return isinstance(task, dict) and (task.get("kind") == "review" or
+        task.get("kind") == "read" and task.get("role") == "reviewer")
+
+
 def target(delivery, activity_id, attempt):
     require(type(attempt) is int and attempt >= 1, "Invalid review attempt.")
     task = next((a for a in delivery.get("executionPlan", {}).get("activities", [])
                  if a["id"] == activity_id), None)
     receipt = next((r for r in delivery.get("activityReceipts", [])
                     if r["activityId"] == activity_id and r["attempt"] == attempt), None)
-    require(task is not None and task["kind"] == "review", "Only final-review proof may be corrected.")
+    require(is_review_task(task), "Only final-review or typed reviewer read proof may be corrected.")
     require(receipt is not None, "Review receipt does not exist.")
     return task, receipt
 
@@ -60,15 +66,23 @@ def handoff_metadata(delivery, receipt):
                 reworkRevision=receipt.get("reworkRevision", 0))
 
 
-def requirements(delivery):
-    return copy.deepcopy({"goal":delivery['goal'], "intents":delivery['intents'],
+def requirements(delivery, repo=None):
+    result = copy.deepcopy({"goal":delivery['goal'], "intents":delivery['intents'],
         "epics":delivery['epics'], "stories":delivery['stories'],
         "planEvidence":delivery['planEvidence'],
         "sharedRequirements":delivery.get('qualityPlan',{}).get('sharedRequirements',[])})
+    if 'requestContext' in delivery:
+        require(repo is not None, 'Original source requirements need the repository context.')
+        from .source_request import read_context
+        result['requestContext'] = copy.deepcopy(delivery['requestContext'])
+        result['sourceRequest'] = read_context(repo, delivery)
+    return result
 
 
 def read_handoff(repo, delivery, receipt, reference, bindings, read_reference, *,
                  completing=False, eligible=False):
+    task, _ = target(delivery, receipt['activityId'], receipt['attempt'])
+    early = task['kind'] == 'read'
     def pairs(items):
         result = {}
         for key, value in items:
@@ -85,15 +99,16 @@ def read_handoff(repo, delivery, receipt, reference, bindings, read_reference, *
             'Review handoff finalization must be explicit.')
     require(report.get("scopeSha256") == delivery["scopeSha256"] and report.get("sources") == bindings,
             "Review handoff does not bind the unchanged product scope and sources.")
-    require(report.get('originalRequirements') == requirements(delivery),
+    require(report.get('originalRequirements') == requirements(delivery, repo),
             'Review handoff must retain original product requirements.')
-    if completing:
-        require(report.get("reviewer", {}).get("session") == receipt["session"],
-                "Only the running reviewer may finalize this handoff.")
+    if completing or early:
+        require(isinstance(report.get('reviewer'), dict)
+                and report['reviewer'].get('session') == receipt["session"],
+                "Only the actual reviewer may finalize this handoff.")
     policy = delivery.get("qualityPlan", {}).get("reviewPolicy", {"mode": "independent"})
     assessment = check_review(repo, report, [r["path"] for r in bindings],
-        require_independent=policy["mode"] == "independent",
-        allowed_exceptions=("trivial",) if policy["mode"] == "self" else (),
+        require_independent=early or policy["mode"] == "independent",
+        allowed_exceptions=("trivial",) if not early and policy["mode"] == "self" else (),
         read_reference=lambda root, ref: (read_reference(ref), True))
     allowed = set() if eligible else {"Unresolved material finding: " + i
                                       for i in assessment["unresolvedMaterialFindings"]}
@@ -101,6 +116,19 @@ def read_handoff(repo, delivery, receipt, reference, bindings, read_reference, *
         allowed.add("Original product outcome remains " + report["outcomeAssessment"]["status"])
     require(not [d for d in assessment["diagnostics"] if d not in allowed],
             "Review handoff requirements not met: " + "; ".join(assessment["diagnostics"]))
+    known = receipt.get('reviewAssessment')
+    if known is not None:
+        fields(known, ('findings', 'outcomeAssessment'))
+        require(isinstance(known['findings'], list), 'Stored review findings must be retained.')
+        retained = {f['id'] for f in report['findings']
+                    if f['severity'] == 'material' and f['status'] == 'open'}
+        require(all(f['id'] in retained for f in known['findings']
+                    if f.get('severity') == 'material' and f.get('status') == 'open'),
+                'Administrative proof correction cannot clear a known open material finding.')
+        previous = known['outcomeAssessment']
+        if isinstance(previous, dict) and previous.get('status') in {'gap', 'unproven'}:
+            require(report.get('outcomeAssessment', {}).get('status') in {'gap', 'unproven'},
+                    'Administrative proof correction cannot clear a known product outcome gap.')
     tasks = {a['id']: a for a in delivery['executionPlan']['activities']}
     authors = {r['session'] for r in delivery.get('activityReceipts', [])
                if tasks[r['activityId']]['kind'] == 'write'
@@ -187,7 +215,7 @@ def repair(repo, document, request, *, bind, observe, read_reference, check_grap
             "Historical accepted or cancelled deliveries cannot be repaired.")
     require(delivery.get("blockedFrom", delivery["status"]) in {"in_progress", "review", "validation", "acceptance"},
             "Review-proof recovery requires an approved active delivery.")
-    _, receipt = target(delivery, request["activityId"], request["attempt"])
+    task, receipt = target(delivery, request["activityId"], request["attempt"])
     require(receipt["status"] == "completed" and digest(receipt) == request["receiptSha256"],
             "Review-proof recovery must name the exact original terminal receipt.")
     latest(delivery, receipt)
@@ -214,7 +242,8 @@ def repair(repo, document, request, *, bind, observe, read_reference, check_grap
             check_graph(document, delivery)
             return old, False
     bindings = receipt["sourceBindings"]
-    require(delivery.get("productBindings", bindings) == bindings,
+    product = delivery.get("productBindings", bindings)
+    require((all(ref in product for ref in bindings) if task['kind'] == 'read' else product == bindings),
             "Review-proof recovery cannot replace reviewed product bindings.")
     for ref in bindings:
         bind(ref, product=True)

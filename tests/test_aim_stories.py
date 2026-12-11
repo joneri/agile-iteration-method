@@ -71,6 +71,8 @@ class StoryDeliveryTests(unittest.TestCase):
     def mutate(self, command, request):
         # Ordinary lifecycle fixtures supply the new quality contract. Negative
         # contract tests call execute directly to avoid this synthetic setup.
+        if command == "plan":
+            request={"protocol":"legacy",**request}
         if command == "plan" and "qualityPlan" not in request:
             selected = [s for s in self.document['stories'] if s['id'] in request['storyIds']]
             refs = [s['id']+'/'+ac['id'] for s in selected for ac in s['acceptanceCriteria']]
@@ -94,7 +96,7 @@ class StoryDeliveryTests(unittest.TestCase):
         if command == 'activity' and request.get('status') == 'completed':
             delivery = next(d for d in self.document['deliveries'] if d['id']==request['deliveryId'])
             task = next(a for a in delivery['executionPlan']['activities'] if a['id']==request['activityId'])
-            if task['kind'] == 'review':
+            if task['kind'] == 'review' or (task['kind']=='read' and task['role']=='reviewer'):
                 from aim_stories import review_record,save_review_record
                 authors = sorted({r['session'] for r in delivery['activityReceipts']
                     if next(a for a in delivery['executionPlan']['activities'] if a['id']==r['activityId'])['kind']=='write'})

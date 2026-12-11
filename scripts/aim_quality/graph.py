@@ -16,7 +16,8 @@ from .delegation import check_delegation, _overlap, _scope
 from .files import read_evidence
 from .skills import BASE_SKILLS, role_skill_issues
 from . import model_pool
-from .review_proof import effective_evidence, validate_records as validate_review_proofs, read_handoff
+from .review_proof import effective_evidence, validate_records as validate_review_proofs, read_handoff, is_review_task
+from .deferral import execution_active, is_deferred
 
 ROLES = set(BASE_SKILLS)
 STATES = ("pending", "ready", "running", "completed", "failed", "stale", "blocked")
@@ -203,9 +204,10 @@ def _fresh(repo, refs, cache, check_reference=None):
 
 def project_graph(repo, document, store_hash, delivery_id=None, *, check_reference=None):
     """Project all nodes without writes, command execution, launches or acceptance."""
-    active = [d for d in document["deliveries"] if d["status"] not in {"accepted", "cancelled"}]
+    active = [d for d in document["deliveries"] if execution_active(document,d)]
     delivery = (next((d for d in document["deliveries"] if d["id"] == delivery_id), None)
                 if delivery_id else active[0] if active else
+                next((d for d in reversed(document["deliveries"]) if is_deferred(document,d)), None) or
                 next((d for d in reversed(document["deliveries"]) if d["status"] == "accepted"), None))
     result = dict(version=1, available=delivery is not None, configured=False,
                   deliveryId=None, title="Delivery graph", goal="", scopeSha256=None,
@@ -216,8 +218,14 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
         return result
     result.update(deliveryId=delivery["id"], title=delivery["title"], goal=delivery["goal"],
                   scopeSha256=delivery["scopeSha256"], phase=delivery["status"],
-                  historical=delivery["status"] in {"accepted", "cancelled"},
+                  historical=delivery["status"] in {"accepted", "cancelled"} or is_deferred(document,delivery),
+                  executionDeferred=is_deferred(document,delivery),
                   stories=copy.deepcopy(delivery["stories"]))
+    if is_deferred(document,delivery):
+        result.update(configured="executionPlan" in delivery,executionDeferred=True,
+            currentReadiness="not_asserted",blockers=[dict(status="awaiting_owner",
+            reason="Execution is deferred; the original owner decision remains pending. Current readiness is not asserted.")])
+        return result
     if "executionPlan" not in delivery:
         return _lifecycle(result, delivery)
     plan = delivery["executionPlan"]
@@ -282,6 +290,14 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
                           planEvidence=copy.deepcopy(delivery["planEvidence"]),
                           sharedRequirements=copy.deepcopy(delivery.get("qualityPlan", {}).get("sharedRequirements", [])),
                           boundary="Work only in these approved paths; record actual session, attempt and proof. Activity completion does not advance native gates.")
+        if 'requestContext' in delivery:
+            from .source_request import read_context
+            assignment['requestContext']=copy.deepcopy(delivery['requestContext'])
+            assignment['originalRequest']=read_context(repo,delivery)
+            from .core_review import stage
+            assignment['stage']=stage(delivery,receipt) if task['kind']=='write' and receipt else 'usable_core' if task['kind']=='write' else 'assigned_work'
+            if assignment['stage']=='usable_core':
+                assignment['boundary']+=' Deliver only the smallest usable core, publish core-checkpoint and obtain independent core-review before expand-core. This is the same attempt, not a new owner gate.'
         retry = _retry_context(delivery, identifier)
         reassessment_required = status in {'failed', 'stale'} and retry['required'] and 'orchestration' not in plan
         if reassessment_required:
@@ -503,18 +519,22 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
     if request["status"] == "completed":
         _require("reason" not in request, "Completed activity does not take a failure reason.")
         _require(state["status"] == "running", "Activity inputs changed since start; resolve stale prerequisites with relocate-bindings only for identical historical read inputs, otherwise restart for changed work.")
+        if task["kind"]=="write" and delivery.get("workflow",{}).get("coreReviewRequired"):
+            from .core_review import stage
+            _require(stage(delivery,previous)=="expansion", "Writer completion requires independent usable-core review and checked expansion in this same attempt.")
         _source_scope(task, request.get("sourcePaths"))
         bindings = bind_sources(request["sourcePaths"])
         evidence = bind_evidence(request.get("evidence"))
-        if task["kind"] == "review":
-            _require(len(evidence) == 1, "Final review completion binds only its immutable review-handoff.")
+        if is_review_task(task):
+            _require(len(evidence) == 1, "Review completion binds only its immutable review-handoff.")
             def read(ref):
                 if read_reference:
                     return read_reference(ref)
                 payload = read_evidence(Path(repo), ref['path'])
                 _require(hashlib.sha256(payload).hexdigest() == ref['sha256'], 'Review handoff changed.')
                 return payload
-            read_handoff(repo, delivery, previous, evidence[0], bindings, read, completing=True)
+            report=read_handoff(repo, delivery, previous, evidence[0], bindings, read, completing=True)
+            previous["reviewAssessment"]={k:copy.deepcopy(report[k]) for k in ("findings","outcomeAssessment") if k in report}
         previous["sourceBindings"] = bindings
         previous["evidence"] = evidence
     else:

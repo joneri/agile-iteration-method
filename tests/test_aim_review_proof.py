@@ -29,7 +29,7 @@ class ReviewProofTests(unittest.TestCase):
             [dict(id='INT-ACCESS', requirement=self.document['intents'][0]['statement'], paths=['app.py'])],
             dict(session='native-coordinator', capability=dict(id='aim-native-orchestrator',version='4.8.0'),
                  permittedDecisions=['continue_bounded','request_owner_choice']),
-            dict(delegationAllowed=False,maxWorkers=1,checkpointAttemptBudget=2))
+            dict(delegationAllowed=False,maxWorkers=1,checkpointAttemptBudget=1))
         core = copy.deepcopy(graph['nodes'][1]);core.update(id='core-review',kind='read',dependsOn=[])
         graph['nodes'].insert(1,core);graph['nodes'][-1]['dependsOn']=['implement','core-review']
         plan=prepare_plan(graph,{'US-BUYER':['INT-ACCESS']})
@@ -115,7 +115,7 @@ class ReviewProofTests(unittest.TestCase):
         graph=stories.project_story_board(self.repo)['executionGraph']
         self.assertIn('repair-review',graph['activities'][-1]['reason'])
         before=assessment(campaign_for(self.document,'INT-ACCESS'))
-        self.assertTrue(before['budgetExhausted']);self.assertEqual(before['totalAttempts'],2)
+        self.assertTrue(before['budgetExhausted']);self.assertEqual(before['totalAttempts'],1)
         with self.assertRaisesRegex(ValueError,'stale execution'):
             stories.execute(self.repo,'validate',dict(deliveryId='DI-1',evidence=[self.request['handoff']]),self.token)
         result=self.repair();d=self.document['deliveries'][0]
@@ -190,7 +190,8 @@ class ReviewProofTests(unittest.TestCase):
         path=self.repo/self.request['handoff']['path'];old=path.read_bytes();path.write_bytes(old+b' ')
         self.reject(self.request,'Evidence changed')
         path.write_bytes(old)
-        (self.repo/self.evidence['path']).write_text('Unrelated core evidence changed.')
+        core=next(r for r in self.document['deliveries'][0]['activityReceipts'] if r['activityId']=='core-review')
+        (self.repo/core['evidence'][0]['path']).write_text('Unrelated core evidence changed.')
         self.reject(self.request,'stale execution')
 
     def test_product_change_during_verification_is_atomic(self):
