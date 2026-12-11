@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.8.21",
+  "productVersion": "4.8.22",
   "reviewedOn": "2026-12-11",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "0c2ad50de8f58c08f514963a258d91033711ed1184d8f68322910ed0af02bd83"
+      "sha256": "013035f73c3b8fc453155bbc6307367ae8987177a2dbb722df883cea3e47195b"
     },
     {
       "path": "school.html",
-      "sha256": "0f27cdd81cc1da9b35df769e5a2e036111f35011ebf1fbf7664d91abb0d0584c"
+      "sha256": "6c9ada2bec96869496ef206b069c03ec82764814bbeb9d6d4d8c97db42ad9091"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "d273d756a810fe5aa2a0c52b928ea0fd0b974923398b4ca61fec478bc03990c3"
+      "sha256": "09b72ed6f9953ac74fe7616200b4ee38e3bcb22fe1264f87eb0b60a34de81f05"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -53,7 +53,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "current",
-      "summary": "Reviewed homepage and both School preparation routes retain complete official skill installation, Python/Node readiness, supported adapters and reuse of existing setup. AIM4.8.21 requires updating the complete skill and helpers together; historical approved scopes are retained without migration or new resource authority."
+      "summary": "Reviewed homepage and both School preparation routes retain complete official skill installation, Python/Node readiness, supported adapters and reuse of existing setup. AIM4.8.22 requires updating the complete skill and helpers together; historical approved scopes are retained without migration or new resource authority."
     },
     "deliveryModes": {
       "conclusion": "current",
@@ -73,11 +73,11 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "Lesson6 now teaches finalized immutable review publication before activity completion and scoped append-only recovery of premature proof bindings on unchanged product and prerequisites. Original receipts, actual findings/limitations, spent resources and unrelated owner blocks remain. The supported runtime rejects raw/unfinished completion; negative final reviews still block readiness. Existing genuine applicable owner acceptance can be registered through ordinary review, quality and criterion checks without an administrative exception or new product campaign. Scope and historical evidence are retained; reviewer honesty and unsupported direct edits remain outside this enforcement."
+      "summary": "Lesson6 retains original-outcome review, finalized immutable handoffs, scoped proof recovery and genuine owner acceptance through existing quality/coverage checks. The4.8.22 addition teaches a small independently justified example when consequential state-history risk remains unresolved. It matches the merged engineering contract for stateful search, scheduling and recovery: distinguish histories whose later required decisions differ. No routine campaign, report or approval gate is added; a local example cannot prove all states correct. Previous final-review/runtime guards and historical scopes remain unchanged."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Current model-pool teaching is labelled4.8.21 and remains conditional on actual host controls and approved resources. Historical Enigma builds, dates, scores and differing conditions remain unchanged. The earlier4.8.19 paired exercise remains historical and supports no new quality/time/cost claim. The4.8.21 runtime regression and independent review establish detection in exercised cases, not authenticated reviewer finality, universal agent adherence or measured future benefit."
+      "summary": "Current model-pool teaching is labelled4.8.22 and remains conditional on actual host controls and approved resources. Historical Enigma builds, dates, scores and differing conditions remain unchanged. The earlier4.8.19 paired exercise remains historical. Current state-history guidance adds no demonstrated improvement in agent adherence, correctness or resource use; package checks and existing regressions do not establish effectiveness of the new instruction. Existing runtime final-proof controls retain their declared-provenance boundary."
     }
   }
 }

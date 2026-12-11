@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-11 - AIM release v4.8.22
+
+Clarify verification of consequential state-history loss (PR #27).
+
+- Inspect stateful search, scheduling and recovery logic for merging, pruning,
+  retention or fallback that discards history needed for later decisions.
+- For a consequential unresolved risk, compare a small valid counterexample
+  with an independently justified outcome or bounded exhaustive oracle. Include
+  histories that look alike to the implementation but require different decisions.
+- Keep checked inputs, outcomes and remaining limits in existing evidence.
+  One passing example or local repair does not establish correctness for all states.
+- Regenerate the complete installable skill and refresh current release guidance.
+
+This is a risk-based method clarification, not a new mandatory campaign, report
+or approval gate. Runtime behavior, historical scopes, owner decisions and
+resource allowances are unchanged. Existing release and packaging checks verify
+coherence and regressions, not improved agent adherence or general effectiveness.
+Update the complete skill and bundled helpers together.
+
 ## 2026-12-11 - AIM release v4.8.21
 
 Recover premature final-review bindings without restarting unchanged product work.
