@@ -54,7 +54,7 @@ separately authorized product comparison.
 
 ## Contracts
 
-- [Finalized requirements](../plans/aim-4-revision-requirements.md)
+- [Finalized requirements](https://github.com/joneri/agile-iteration-method/blob/45d4ca3d0d122d926b04558f7cd34de15afce774/docs/plans/aim-4-revision-requirements.md)
 - [Story ownership and delivery](../workflow/user-stories.md)
 - [Authority and cumulative consequences](../workflow/autonomous-interaction.md)
 - [Product quality and copy](../workflow/engineering-delivery.md)

@@ -1,10 +1,10 @@
 # Paired evaluation of the engineering changes
 
 Status: both Enigma pairs, fresh-session preset maintenance and the held-out
-API pair are complete. See the [first-pair results](paired-pilot-results.md),
-[second-pair results](paired-pilot2-results.md),
-[maintenance results](paired-maintenance-results.md) and
-[API results](paired-api-results.md). This protocol evaluates
+API pair are complete. See the [first-pair results](https://github.com/joneri/agile-iteration-method/blob/45d4ca3d0d122d926b04558f7cd34de15afce774/docs/features/paired-pilot-results.md),
+[second-pair results](https://github.com/joneri/agile-iteration-method/blob/45d4ca3d0d122d926b04558f7cd34de15afce774/docs/features/paired-pilot2-results.md),
+[maintenance results](https://github.com/joneri/agile-iteration-method/blob/45d4ca3d0d122d926b04558f7cd34de15afce774/docs/features/paired-maintenance-results.md) and
+[API results](https://github.com/joneri/agile-iteration-method/blob/45d4ca3d0d122d926b04558f7cd34de15afce774/docs/features/paired-api-results.md). This protocol evaluates
 AIM as the product under test. It does not use AIM to manage the improvement
 work in this repository.
 
@@ -179,7 +179,7 @@ a new snapshot and preserve the old one rather than updating a trial in place.
 Store outputs, logs and submission manifests alongside that pilot. Preserve the
 original four Enigma projects and their locked comparison reports.
 
-See [the engineering analysis](engineering-reset-analysis.md) for the prior
+See [the engineering analysis](https://github.com/joneri/agile-iteration-method/blob/45d4ca3d0d122d926b04558f7cd34de15afce774/docs/features/engineering-reset-analysis.md) for the prior
 evidence, implemented changes and distinction between tool microbenchmarks and
 agent/product outcomes.
 
