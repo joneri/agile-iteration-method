@@ -74,22 +74,64 @@ const film = document.getElementById("launch-film");
 const cover = document.querySelector(".play");
 const chapters = document.querySelector(".chapters");
 const jumps = [...chapters.querySelectorAll("button")];
+const filmStatus = document.getElementById("film-status") || document.createElement("div");
+const filmAction = document.getElementById("film-action") || document.createElement("span");
+const playLabel = cover.getAttribute("aria-label");
+let attempt = 0;
+let requestedTime = 0;
+let retry = null;
+
+function offerRetry(error) {
+  if (retry) return;
+  attempt++;
+  retry = error.name === "NotAllowedError" ? "blocked" : "reload";
+  requestedTime = film.currentTime || requestedTime;
+  filmStatus.textContent = retry === "blocked"
+    ? "Playback was blocked. Press Try again to start the film."
+    : "The film couldn’t load. Check your connection and try again.";
+  filmAction.textContent = "Try again";
+  cover.setAttribute("aria-label", "Try playing the AIM 5 film again");
+  cover.hidden = false;
+  if (document.activeElement === film) cover.focus({preventScroll: true});
+}
+
+// Safari can report exhausted sources without rejecting the play promise.
+film.querySelector("source:last-of-type")?.addEventListener("error", offerRetry);
+film.addEventListener("error", offerRetry);
+
 function playChapter(seconds) {
+  const current = ++attempt;
+  requestedTime = seconds;
+  const previousFailure = retry;
+  if (previousFailure) {
+    retry = null;
+    if (previousFailure === "reload") film.load();
+    filmAction.textContent = "Watch the film";
+    cover.setAttribute("aria-label", playLabel);
+  }
+  filmStatus.textContent = "";
   cover.hidden = true;
   if (seconds !== 0 || film.currentTime !== 0) film.currentTime = seconds;
-  film.play().catch(() => {
-    // Native controls stay available if the browser blocks scripted playback.
-    film.focus();
+  film.play().catch(error => {
+    if (current !== attempt || error.name === "AbortError") return;
+    if (previousFailure === "blocked" && error.name === "NotAllowedError") {
+      filmStatus.textContent = "Press Play in the video controls to start the film.";
+      return;
+    }
+    offerRetry(error);
   });
 }
 cover.hidden = false;
 chapters.hidden = false;
 cover.addEventListener("click", () => {
-  playChapter(0);
+  playChapter(retry ? requestedTime : 0);
   film.focus({preventScroll: true});
 });
 jumps.forEach(button => button.addEventListener("click", () => playChapter(Number(button.dataset.time))));
-film.addEventListener("play", () => { cover.hidden = true; });
+film.addEventListener("playing", () => {
+  filmStatus.textContent = "";
+  cover.hidden = true;
+});
 film.addEventListener("ended", () => {
   cover.hidden = false;
   jumps.forEach(button => button.removeAttribute("aria-current"));

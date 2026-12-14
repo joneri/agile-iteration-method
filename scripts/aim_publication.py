@@ -66,6 +66,7 @@ PUBLIC_FILM_FILES = {
     "github-pages/assets/film/aim-5-poster.webp": "c9f3befd27b7f8f1b3b85adda247d0f87817602f23896d2dafb3bff0c5dd434c",
     "github-pages/assets/film/aim-5.en.vtt": "5f56b7e1a3889f8d99f56099ad6826c2fece39fa067692b51120d1e07f8bfb90",
     "github-pages/assets/film/aim-5.mp4": "56de92622ad882478e151b2d25607d05df87b10e9152db55eef22993566b82e8",
+    "github-pages/assets/film/aim-5-720p.mp4": "81c16ce06052601206ccd132e5a796d25848ccee7ccb079f78486aed1882bac6",
     "github-pages/assets/film/first-ride.jpg": "c514bc74d354b7e898a3d753b98c52d7f591533ccf7b619b96bfdd842c4f39ae"
 }
 PUBLIC_SITE_ASSETS = ("github-pages/assets/aim5-site.css", "github-pages/assets/aim5-site.js")
@@ -112,6 +113,7 @@ class _Homepage(HTMLParser):
         self.current_capture: dict[str, Any] | None = None
         self.in_caption = False
         self.film: dict[str, str | None] = {}
+        self.film_sources: list[dict[str, str | None]] = []
         self.film_tracks: list[dict[str, str | None]] = []
         self.in_film = False
         self.evidence_version: str | None = None
@@ -127,6 +129,8 @@ class _Homepage(HTMLParser):
         if tag == "video" and attributes.get("id") == "launch-film":
             self.film = attributes
             self.in_film = True
+        if tag == "source" and self.in_film:
+            self.film_sources.append(attributes)
         if tag == "track" and self.in_film:
             self.film_tracks.append(attributes)
         if tag == "meta":
@@ -270,7 +274,11 @@ def validate_school(root: Path) -> None:
 
 def _film_contract(root: Path, page: _Homepage) -> None:
     film = page.film
-    if (film.get("src") != "github-pages/assets/film/aim-5.mp4"
+    sources = [(src.get("src"), src.get("type")) for src in page.film_sources]
+    if sources != [("github-pages/assets/film/aim-5.mp4", "video/mp4"),
+                   ("github-pages/assets/film/aim-5-720p.mp4", "video/mp4")]:
+        raise PublicationError("index.html: launch film needs Cut 05 followed by its compatible fallback")
+    if ("src" in film
             or film.get("poster") != "github-pages/assets/film/aim-5-poster.webp"
             or "controls" not in film or "playsinline" not in film
             or "autoplay" in film or film.get("preload") != "none"):

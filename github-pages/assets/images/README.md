@@ -97,6 +97,10 @@ and can also be recovered from Git commit `c847794`:
 
 The AIMEdit web export of Jonas Eriksson’s AIM 5 launch film (Cut 05) supplies
 the 178-second film, WebVTT English captions and title poster in `../film/`.
-The site serves the original exported H.264/AAC MP4 at 1920×1080. The chapter player uses a frame at 75.15 seconds for its cover.
+The first source is the original exported H.264/AAC MP4 at 1920×1080.
+If the browser cannot load it, the same player can select `aim-5-720p.mp4`,
+a 1280×720 H.264 Main Level 3.1 encode of the same cut with AAC-LC stereo.
+Both use the same timeline, chapter positions and English captions.
+The chapter player uses a frame at 75.15 seconds for its cover.
 Barlow Semi Condensed and DM Sans are served locally with their OFL licenses
 in `../fonts/`.
