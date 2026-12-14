@@ -144,7 +144,7 @@ JOURNEY = r"""
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 await page.goto(expected.url);
-await page.getByRole('heading', {name: /Build a puzzle editor/}).waitFor();
+await page.getByRole('heading', {name: /birthday invitation/i}).waitFor();
 await page.getByRole('link', {name: 'Prepare your project →', exact: true}).click();
 await page.getByRole('tab', {name: 'New project', exact: true}).waitFor();
 const newTab = page.getByRole('tab', {name: 'New project', exact: true});
@@ -157,7 +157,7 @@ if (await newTab.getAttribute('aria-selected') !== 'true') throw Error('Setup Ho
 await page.getByRole('link', {name: 'start lesson 1', exact: true}).click();
 const choices = {
   1: ['button', 'journey'],
-  2: ['reload', 'live'],
+  2: ['preview', 'file'],
   4: ['expand', 'correct'],
   5: ['repeat', 'challenge'],
   6: ['accept', 'correct'],
@@ -172,8 +172,15 @@ for (let index = 1; index <= 6; index++) {
   const lesson = page.locator('#lesson-' + index);
   await lesson.getByRole('heading', {level: 2}).scrollIntoViewIfNeeded();
   if (!await lesson.locator('.lesson-goal').isVisible()) throw Error('Missing visible goal in lesson ' + index);
-  if (await lesson.locator('.agent-application').getAttribute('open') === null)
-    throw Error('In-project step is hidden in lesson ' + index);
+  const optional = lesson.locator('.agent-application');
+  if (!await optional.evaluate(el => el.open)) await optional.locator('summary').click();
+  if (!await optional.locator('#lesson-' + index + '-prompt').isVisible())
+    throw Error('Missing project prompt in lesson ' + index);
+  await optional.locator('summary').click();
+  if (index === 5) {
+    await lesson.locator('#try-name').click();
+    if (!await lesson.locator('#review-example').isVisible()) throw Error('Long name example unavailable');
+  }
   await assertNoOverflow();
   const answers = choices[index];
   if (answers) {
@@ -189,50 +196,39 @@ for (let index = 1; index <= 6; index++) {
     }
     if (feedback[index][0] === feedback[index][1]) throw Error('Different choices received identical feedback');
   } else {
-    // The title and stored board stay Harbor while the active old board differs.
-    const saved = lesson.locator('.board-panel').first();
-    const active = lesson.locator('#live-board');
-    if (!await saved.innerText().then(text => text.includes('Harbor') && text.includes('3 pushes')))
-      throw Error('Saved Harbor expectation missing');
-    if (!await lesson.locator('.board-panel').last().innerText().then(text => text.includes('Open tab title: Harbor')))
-      throw Error('Title no longer identifies Harbor');
-    const positions = () => active.evaluate(el => [...el.querySelectorAll('i,b,em')]
-      .map(piece => Number(getComputedStyle(piece).gridColumnStart)));
-    if (JSON.stringify(await positions()) !== '[3,4,5]') throw Error('Initial old board is not one push from the goal');
-    for (const order of [['now', 'reload'], ['reload', 'now']]) {
-      await lesson.getByRole('button', {name: 'Reset both trials', exact: true}).click();
-      if (await lesson.locator('#trial-takeaway').isVisible()) throw Error('Reset kept previous conclusion');
-      if (!await lesson.locator('#result-now').innerText().then(text => text.includes('not tried')))
-        throw Error('Reset kept an old trial result');
-      for (const trial of order) {
-        const button = lesson.locator('[data-trial="' + trial + '"]');
-        await button.focus();
-        await page.keyboard.press('Enter');
-        const text = await lesson.locator('#observation').innerText();
-        const result = await lesson.locator('#result-' + trial).innerText();
-        const actual = await positions();
-        if (trial === 'now') {
-          if (JSON.stringify(actual) !== '[4,5,5]' || !result.includes('WRONG') || !text.includes('previous board'))
-            throw Error('Immediate Play no longer exposes the wrong one-push Harbor win');
-        } else if (JSON.stringify(actual) !== '[2,3,5]' || !result.includes('2 more') || !text.includes('replaced the old board')) {
-          throw Error('Reload route does not show two remaining pushes or explain the hidden bug');
-        }
-        observations.push({trial, result, positions: actual, feedback: text});
-      }
-      if (!await lesson.locator('#trial-takeaway').isVisible()) throw Error('Both trials lost their shared explanation');
-      if ((await lesson.locator('#observation').innerText()).includes('Now try'))
-        throw Error('Feedback asks for an already completed trial');
-      if (!await lesson.locator('#result-now').innerText().then(text => text.includes('WRONG')))
-        throw Error('Reload erased the immediate-Play observation');
-    }
-    await lesson.locator('#final-state-check').screenshot({path: expected.output + '/harbor.png'});
+    const action = lesson.locator('#trial-action');
+    const observe = async (editor, guest, explanation) => {
+      const shown = await lesson.locator('#editor-time').innerText();
+      const received = await lesson.locator('#guest-time').innerText();
+      const feedback = await lesson.locator('#observation').innerText();
+      if (shown !== editor || received !== guest || !feedback.includes(explanation))
+        throw Error('Unexpected invitation trial: ' + JSON.stringify({shown, received, feedback}));
+      observations.push({shown, received, feedback});
+    };
+    const advance = async () => {
+      await action.focus();
+      await page.keyboard.press('Enter');
+    };
+    await observe('18:00', '—', '19:00');
+    await advance();
+    await observe('19:00', '—', 'picture');
+    await advance();
+    await observe('19:00', '18:00', 'hour early');
+    await lesson.locator('#final-state-check').screenshot({path: expected.output + '/wrong-time.png'});
+    await advance();
+    await observe('19:00', '19:00', 'match');
+    await advance();
+    await observe('18:00', '—', '19:00');
+    await advance();
+    await lesson.locator('#reset-trial').click();
+    await observe('18:00', '—', '19:00');
   }
   await lesson.screenshot({path: expected.output + '/lesson-' + index + '.png'});
   await lesson.locator('.lesson-next a').click();
 }
 await page.locator('#course-finish').getByRole('heading', {level: 2}).waitFor();
-await page.getByRole('link', {name: 'Try Harbor again', exact: true}).click();
-await page.getByRole('button', {name: 'Reset both trials', exact: true}).click();
+await page.getByRole('link', {name: 'Try the time change again', exact: true}).click();
+await page.getByRole('button', {name: 'Change time to 19:00', exact: true}).click();
 await page.goto(expected.url + '#school-install');
 await page.locator('#school-install').waitFor({state: 'visible'});
 // This deep link must reveal both the enclosing setup and terminal details.
@@ -284,10 +280,10 @@ const context = await page.context().browser().newContext({javaScriptEnabled: fa
 try {
   const plain = await context.newPage();
   await plain.goto(expected.url);
-  if (await plain.locator('[data-answer]:visible, [data-trial]:visible, [data-school-copy]:visible').count())
+  if (await plain.locator('[data-answer]:visible, #trial-action:visible, [data-download]:visible, #try-name:visible, [data-school-copy]:visible').count())
     throw Error('Nonfunctional JavaScript buttons are visible without JavaScript');
   const lesson = plain.locator('#lesson-3');
-  if (!await lesson.innerText().then(text => text.includes('one push reaches the goal') && text.includes('two more to win')))
+  if (!await lesson.innerText().then(text => text.includes('19:00') && text.includes('18:00') && text.includes('hour early')))
     throw Error('No-JavaScript learner cannot understand both outcomes');
   await plain.locator('#lesson-6 .lesson-next a').click();
   await plain.locator('#course-finish').getByRole('heading', {level:2}).waitFor();

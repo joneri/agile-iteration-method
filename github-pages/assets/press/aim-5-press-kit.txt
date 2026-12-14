@@ -15,8 +15,9 @@ coordinates ownership, dependencies and independent review. An interrupted
 review can resume with previous findings and resource limits intact.
 
 Both routes can draw on the project's code, tests, skills and local lessons.
-The new AIM School follows a puzzle editor through six lessons. Readers can
-try a bug that a reload hides, then use the same test idea in their projects.
+In AIM School, readers make a birthday invitation and learn how a preview
+can show the right time while the guest gets the wrong one. All six lessons
+can be tried in a browser before installing AIM.
 
 AIM works with Codex, Claude Code and GitHub Copilot. The portable Agent Skill
 uses Node.js and npx for setup and Python 3 for local tools.

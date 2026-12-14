@@ -124,6 +124,15 @@ class PublicationContractTests(unittest.TestCase):
                 self.assertTrue((output / "github-pages/assets" / relative).is_file())
             validate_artifact(output)
 
+    def test_school_build_request_can_start_in_an_empty_folder(self) -> None:
+        page = (REPO_ROOT / "school.html").read_text()
+        request = page.split('<code id="school-build-intent">', 1)[1].split('</code>', 1)[0]
+        self.assertTrue(request.startswith('/aim start "'))
+        for requirement in ("birthday invitation", "name", "date", "time", "location",
+                            "PNG", "resource limits", "open"):
+            self.assertIn(requirement, request)
+        self.assertNotRegex(request.lower(), r"we discussed|as above|previous lesson|puzzle")
+
     def test_school_release_drift_blocks_source_and_packaged_publication(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = self._copy_repo(temporary)

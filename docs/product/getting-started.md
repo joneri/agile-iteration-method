@@ -18,7 +18,7 @@ knowledge and four questions about value, boundaries, implementation and risk.
 Ask to see a runnable check through the real product. **Native** handles work
 with shared responsibility or recorded decisions, including existing deliveries.
 
-Prefer a guided example? [AIM School](https://joneri.github.io/agile-iteration-method/school.html) starts with a short prompt and follows a puzzle editor through six lessons with Professor AIM. It covers model allocation, delegated decisions, resource limits and verification.
+Prefer a guided example? [AIM School](https://joneri.github.io/agile-iteration-method/school.html) lets you make a birthday invitation and check the downloaded picture. Six lessons with Professor AIM cover planning, delegated decisions, resource limits, independent review and acceptance. You can try every exercise before installing AIM.
 
 Open **AIM UI** with `/aim ui` to follow Stories, the current delivery and its
 evidence. The **Graph** view shows recorded dependencies, blockers and bounded

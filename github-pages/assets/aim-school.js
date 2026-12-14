@@ -93,24 +93,24 @@ for (const button of document.querySelectorAll("[data-school-copy]")) {
 
 const checkFeedback = {
   outcome: {
-    button: "A Save button is only one part. It could show ‘Saved’ while Play opens another puzzle. Try the other request: it gives you a whole journey to verify.",
-    journey: "Yes. You can create, save, reopen and solve the same puzzle. That gives you an observable result, rather than only a working control.",
+    button: "A button can work even if the picture is blank. What should the guest be able to read?",
+    journey: "Yes. You can open the picture on a phone and check all four details. That gives the agent a clear test.",
   },
   plan: {
-    reload: "That repeats the reload route. Reloading may fetch correct data and hide an old board left in the original tab. Try a check before the reload.",
-    live: "Yes. Immediate Play tests the still-open view. A correct save and a passing reload test cannot tell you which board that view uses.",
+    preview: "The preview looks right, but the file could still contain the original time. Which check would catch that?",
+    file: "Yes. Opening the second picture tells you whether the change actually reaches your guests.",
   },
   authority: {
-    expand: "That adds scope and resources you kept for yourself. The agent should bring you the proposed change and its cost before proceeding. Try the action inside the existing agreement.",
-    correct: "Yes. Correcting immediate Play is inside the agreed save-and-play result. The agent can continue within the approved limits; a new account feature or extra resources needs your decision.",
+    expand: "Collecting addresses and paying for email both need your decision. Which action fits the current agreement?",
+    correct: "Yes. You already asked for an accurate picture. The agent can fix it within the agreed limits.",
   },
   review: {
-    repeat: "That repeats the author’s route. A different person running the same reload check could miss the same bug. Try a review that starts from the player’s original task.",
-    challenge: "Yes. The reviewer keeps the original tab open and chooses two different boards. This can disagree with the author’s passing reload test using evidence from the player’s actual next action.",
+    repeat: "Maya’s short name fits easily. A reviewer following the same clicks might never discover a missing surname.",
+    challenge: "Yes. A fresh visitor might try a long name or accented letters. Ask what they actually saw in the file.",
   },
   acceptance: {
-    accept: "A passing reload check leaves the known immediate-Play failure unresolved. Ask for the agreed behavior to be corrected and checked before accepting. Try the other response.",
-    correct: "Yes. You named the version, action, actual result and expected result. The agent can reproduce the problem, correct it and return with evidence so you can retest before deciding.",
+    accept: "The picture still sends guests to the party an hour early. The passing tests missed a problem.",
+    correct: "Yes. The agent can repeat your steps, fix the problem and show you a new picture to check before you decide.",
   },
 };
 for (const check of document.querySelectorAll("[data-check]")) {
@@ -128,67 +128,37 @@ for (const check of document.querySelectorAll("[data-check]")) {
   });
 }
 
+// The exercise has no access to the visitor’s form or its download.
 const trials = document.querySelector("#trials");
-if (trials) {
-  const board = document.querySelector("#live-board");
-  const state = document.querySelector("#board-state");
-  const caption = document.querySelector("#board-caption");
-  const observation = document.querySelector("#observation");
-  const reset = document.querySelector("#reset-trials");
-  const takeaway = document.querySelector("#trial-takeaway");
-  const results = {
-    now: document.querySelector("#result-now"),
-    reload: document.querySelector("#result-reload"),
-  };
-  const tried = new Set();
-  trials.hidden = false;
-  reset.hidden = false;
-  trials.addEventListener("click", event => {
-    const button = event.target.closest("[data-trial]");
-    if (!button) return;
-    const immediate = button.dataset.trial === "now";
-    tried.add(button.dataset.trial);
-    board.classList.toggle("stale", immediate);
-    board.classList.add("moved");
-    state.textContent = immediate
-      ? "Previous board used · A wrong Harbor win"
-      : "Saved Harbor loaded · 2 pushes still needed";
-    board.setAttribute("aria-label", immediate
-      ? "After immediate Play: the previous board reaches the goal in one rightward push. Wrongly credited as a Harbor win."
-      : "After reload then Play: correct Harbor, box in square 3 and goal in square 5. Two rightward pushes remain.");
-    caption.textContent = immediate
-      ? "One push won the old board. Harbor should need three."
-      : "Reload replaced the old board with saved Harbor.";
-    const feedback = immediate
-      ? "You played without reloading. One push won on the previous board, but the game credited Harbor. That is the bug: saved Harbor needs three pushes."
-      : "You reloaded, then played. Correct Harbor loaded; one push left two more to win. This route works because reload replaced the old board. It does not prove immediate Play worked.";
-    const nextStep = tried.size === 2
-      ? "Compare your two results below."
-      : immediate ? "Now try reloading first and compare." : "Now try Play without reloading and compare.";
-    observation.textContent = `${feedback} ${nextStep}`;
-    results[button.dataset.trial].textContent = immediate
-      ? "Without reload: WRONG — 1 push won on the old board, credited to Harbor."
-      : "After reload: expected result — 1 push on Harbor left 2 more. This route hides the bug.";
-    takeaway.hidden = tried.size !== 2;
-    for (const trial of trials.querySelectorAll("[data-trial]")) {
-      trial.setAttribute("aria-pressed", String(trial === button));
-    }
-  });
-  reset.addEventListener("click", () => {
-    tried.clear();
-    board.className = "grid-row stale";
-    board.setAttribute("aria-label", "Open tab before a move: previous board, player in square 3, box in square 4, goal in square 5; one rightward push to win");
-    state.textContent = "Previous board still active · 1 push to win";
-    caption.textContent = "The title changed. The active board did not.";
-    observation.textContent = "Both trials reset to the same moment after Save. Correct Harbor is saved; the original tab still has the previous board. Try either route again.";
-    results.now.textContent = "Without reload: not tried yet.";
-    results.reload.textContent = "After reload: not tried yet.";
-    takeaway.hidden = true;
-    for (const button of trials.querySelectorAll("[data-trial]")) {
-      button.setAttribute("aria-pressed", "false");
-    }
-  });
+const action = trials.querySelector("#trial-action");
+const reset = trials.querySelector("#reset-trial");
+const guest = trials.querySelector("#guest-card");
+const steps = [
+  ["18:00", "—", "Change time to 19:00", "First, change the party time to 19:00 in the editor."],
+  ["19:00", "—", "Make the guest’s picture", "The editor says 19:00. Make a picture to see what the guests will read."],
+  ["19:00", "18:00", "Try the fix", "Guests see 18:00. They’ll arrive an hour early! The app used a copy from before the edit."],
+  ["19:00", "19:00", "Try again", "Now the times match. The fixed app makes a new picture using the latest details. Guests see 19:00."],
+];
+let step = 0;
+function showTrial(index) {
+  step = index;
+  const [editorTime, guestTime, label, explanation] = steps[index];
+  trials.querySelector("#editor-time").textContent = editorTime;
+  guest.classList.toggle("pending", guestTime === "—");
+  guest.querySelector("span").textContent = guestTime === "—" ? "Waiting for picture" : "Maya’s birthday";
+  guest.querySelector("strong").textContent = guestTime;
+  trials.querySelector("#observation").textContent = explanation;
+  action.textContent = label;
+  reset.hidden = index === 0 || index === steps.length - 1;
 }
+action.addEventListener("click", () => showTrial((step + 1) % steps.length));
+reset.addEventListener("click", () => {
+  showTrial(0);
+  action.focus();
+});
+document.querySelector("#replay-trial").addEventListener("click", () => showTrial(0));
+showTrial(0);
+trials.hidden = false;
 
 const lessonLinks = [...document.querySelectorAll(".lesson-nav a")];
 const lessonTargets = lessonLinks.map(link => document.querySelector(link.hash));
@@ -201,3 +171,215 @@ function updateLesson() {
 }
 window.addEventListener("scroll", updateLesson, { passive: true });
 updateLesson();
+
+// Draw into the canvas that will become the PNG. Preview and file share one layout.
+const bodyFace = '800 SIZEpx "DM Sans", sans-serif';
+const nameFace = '700 SIZEpx Barlow, sans-serif';
+
+// Preserve whole words and stop at a readable size. Never clip a pasted address.
+function fitLines(context, text, face, width, maxLines, maxSize, minSize) {
+  if (text.length > 200) return null;
+  const words = text.split(/\s+/);
+  nextSize: for (let size = maxSize; size >= minSize; size -= 2) {
+    context.font = face.replace("SIZE", size);
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const next = line ? line + " " + word : word;
+      if (context.measureText(next).width <= width) {
+        line = next;
+      } else {
+        lines.push(line);
+        line = word;
+        if (lines.length >= maxLines || context.measureText(word).width > width) continue nextSize;
+      }
+    }
+    return { lines: [...lines, line], size };
+  }
+  return null;
+}
+
+const palettes = {
+  blue: { paper: "#134dd6", shade: "#092995", accent: "#ffcb48", pop: "#ff8195", light: "#83e5ed" },
+  berry: { paper: "#a21960", shade: "#680d46", accent: "#ffda65", pop: "#ff8e77", light: "#c5c6ff" },
+  mint: { paper: "#006658", shade: "#004337", accent: "#a5fad4", pop: "#ff936d", light: "#ffdf74" },
+};
+
+function drawInvitation(canvas, { person, date, place, time, colour }) {
+  const c = canvas.getContext("2d");
+  const { paper, shade, accent, pop, light } = palettes[colour];
+  const cream = "#fff8e7";
+  const name = person ? person + "’s" : "";
+  const layout = {
+    person: fitLines(c, name, nameFace, 1020, 1, 230, 160)
+      || fitLines(c, name, nameFace, 1020, 2, 112, 52),
+    place: fitLines(c, place, bodyFace, 890, 3, 54, 42),
+    date: fitLines(c, date, bodyFace, 876, 1, 62, 42),
+  };
+  function box(x, y, w, h, radius, fill) {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.roundRect(x, y, w, h, radius);
+    c.fill();
+  }
+  function oval(x, y, w, h, fill) {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  function sparkle(x, y, r, colour) {
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = colour;
+    c.beginPath();
+    c.moveTo(0, -r);
+    for (let i = 0; i < 4; i++) {
+      c.quadraticCurveTo(r * .13, -r * .13, r, 0);
+      c.rotate(Math.PI / 2);
+    }
+    c.fill();
+    c.restore();
+  }
+  function balloon(x, y, angle, fill) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.strokeStyle = cream;
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(0, 167);
+    c.bezierCurveTo(55, 274, -90, 271, -26, 400);
+    c.stroke();
+    c.fillStyle = fill;
+    c.beginPath();
+    c.moveTo(0, 157);
+    c.bezierCurveTo(-150, 103, -195, -165, 0, -165);
+    c.bezierCurveTo(195, -165, 150, 103, 0, 157);
+    c.lineTo(17, 179);
+    c.lineTo(-17, 179);
+    c.fill();
+    c.rotate(.52);
+    oval(-87, -37, 13, 45, "#ffffffaa");
+    oval(-86, 24, 10, 10, "#ffffffaa");
+    c.restore();
+  }
+  function label(text, y, size, width, fill, face = bodyFace) {
+    c.font = face.replace("SIZE", size);
+    const measured = c.measureText(text).width;
+    if (measured > width) c.font = face.replace("SIZE", Math.floor(size * width / measured));
+    c.fillStyle = fill;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(text, 600, y, width);
+  }
+  c.fillStyle = paper;
+  c.fillRect(0, 0, canvas.width, canvas.height);
+  const confetti = [pop, light, cream, accent];
+  for (let i = 0; i < 74; i++) {
+    const x = (97 + i * 367) % 1200;
+    const y = (32 + i * 173) % 1440;
+    if (x > 64 && x < 1136 && y > 320 && y < 1380) continue;
+    if (x > 335 && x < 865 && y > 65 && y < 355) continue;
+    c.save();
+    c.translate(x, y);
+    c.rotate(i * 2.4);
+    box(-6, -15, 13, 31, 4, confetti[i % 4]);
+    c.restore();
+  }
+  balloon(90, 139, .34, pop);
+  balloon(1104, 176, -.32, accent);
+  sparkle(290, 213, 51, accent);
+  sparkle(881, 111, 32, cream);
+  sparkle(944, 267, 42, light);
+  // A three-candle cake, centred above the lettering.
+  for (const x of [540, 600, 660]) {
+    box(x - 9, 146, 18, 83, 4, light);
+    oval(x, 118, 12, 23, accent);
+  }
+  box(477, 221, 246, 94, 18, pop);
+  box(477, 210, 246, 39, 20, cream);
+  for (let x = 499; x <= 710; x += 50) oval(x, 245, 20, 17, cream);
+  box(449, 306, 302, 15, 8, accent);
+  label("Y O U ’ R E   I N V I T E D", 401, 40, 750, cream);
+  if (layout.person) {
+    const { lines, size } = layout.person;
+    lines.forEach((line, i) => label(line, lines.length === 1 ? 570 : 515 + 122 * i,
+      size, 1020, cream, nameFace));
+  }
+  label("Birthday!", 803, 196, 908, accent, "italic bold SIZEpx Georgia, serif");
+  sparkle(112, 791, 54, light);
+  sparkle(1090, 771, 44, pop);
+  const extra = (layout.place?.lines.length || 1) - 1;
+  box(103, 991 - 18 * extra, 994, 352 + 44 * extra, 36, shade);
+  box(103, 975 - 18 * extra, 994, 352 + 44 * extra, 36, cream);
+  for (const x of [102, 1098]) oval(x, 1151, 26, 26, paper);
+  if (layout.date) label(date, 1047 - 24 * extra, layout.date.size, 876, shade);
+  label(time, 1151 - 27 * extra, 112 - extra * 5, 820, paper);
+  if (layout.place) {
+    const { lines, size } = layout.place;
+    lines.forEach((line, i) => label(line, 1253 - 33 * extra + i * (size + 5), size, 890, shade));
+  }
+  return layout;
+}
+
+const form = document.querySelector("#card-form");
+const invitation = document.querySelector("#invitation");
+const summary = document.querySelector("#your-details");
+const tryName = document.querySelector("#try-name");
+const example = document.querySelector("#review-example");
+const error = document.querySelector("#card-error");
+const fields = { person: "name", date: "date", place: "location" };
+const downloadStatuses = document.querySelectorAll(".download-status");
+function renderCard() {
+  const card = Object.fromEntries(new FormData(form));
+  for (const key of Object.keys(fields)) card[key] = card[key].trim().replace(/\s+/g, " ");
+  const layout = drawInvitation(invitation, card);
+  const warnings = [];
+  for (const [key, field] of Object.entries(fields)) {
+    const warning = layout[key] ? "" : "Shorten the " + field + " so it fits on the card.";
+    form.elements[key].setCustomValidity(warning);
+    if (warning) warnings.push(warning);
+  }
+  error.textContent = warnings.join(" ");
+  const description = [card.person, card.date, card.time, card.place].join(" · ");
+  const details = error.textContent || description;
+  invitation.setAttribute("aria-label", "Birthday invitation · " + details);
+  summary.textContent = details;
+}
+function renderExample() {
+  if (!example.hidden) drawInvitation(example.querySelector("canvas"), {
+    person: "Alexandra Fernández Lindström", date: "Saturday, 18 July",
+    time: "19:00", place: "Rose Garden, London", colour: "berry",
+  });
+}
+form.addEventListener("input", () => {
+  for (const status of downloadStatuses) status.textContent = "";
+  renderCard();
+});
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  renderCard();
+  if (!form.reportValidity()) return;
+  const link = document.createElement("a");
+  link.download = "birthday-invitation.png";
+  link.href = invitation.toDataURL("image/png");
+  link.click();
+  const section = event.submitter?.closest(".final-card") || form;
+  section.querySelector(".download-status").textContent =
+    "PNG ready. Open the newest birthday invitation in your browser’s downloads.";
+});
+tryName.addEventListener("click", () => {
+  example.hidden = !example.hidden;
+  tryName.setAttribute("aria-expanded", String(!example.hidden));
+  tryName.textContent = example.hidden ? "Try the longer name" : "Hide the example";
+  renderExample();
+});
+renderCard();
+for (const element of [form, invitation.parentElement, tryName.parentElement, summary.parentElement]) {
+  element.hidden = false;
+}
+document.fonts.ready.then(() => {
+  renderCard();
+  renderExample();
+});
