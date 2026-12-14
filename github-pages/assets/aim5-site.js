@@ -80,11 +80,73 @@ const playLabel = cover.getAttribute("aria-label");
 let attempt = 0;
 let requestedTime = 0;
 let retry = null;
+const fallback = film.querySelector("source:last-of-type");
+let startTimer;
+let frameRequest;
 
-function offerRetry(error) {
+// Opt-in, local readout for troubleshooting on devices without Web Inspector.
+let showFilmCheck;
+if (new URLSearchParams(location.search).has("filmcheck")) {
+  const details = document.createElement("small");
+  filmStatus.after(details);
+  let state = "Ready";
+  showFilmCheck = (next) => {
+    if (next) state = next;
+    const source = film.currentSrc === fallback?.src ? "720p" : "1080p";
+    const code = film.error ? ` · error ${film.error.code}` : "";
+    details.textContent = `Film check · ${source} · ${state} · ${film.currentTime.toFixed(1)} s · R${film.readyState} N${film.networkState}${code}`;
+  };
+  showFilmCheck();
+  film.addEventListener("loadedmetadata", () => showFilmCheck("Metadata loaded"));
+  film.addEventListener("waiting", () => showFilmCheck("Waiting"));
+  film.addEventListener("pause", () => { if (!retry && film.paused) showFilmCheck("Paused"); });
+  film.addEventListener("ended", () => showFilmCheck("Ended"));
+}
+
+function stopWatchingStart() {
+  clearTimeout(startTimer);
+  if (frameRequest != null) film.cancelVideoFrameCallback(frameRequest);
+  frameRequest = undefined;
+}
+
+// A resolved play() can still leave Safari at 0:00. Check for actual progress
+// and allow the smaller source its own startup window on slow connections.
+function watchStart(current, seconds) {
+  // Safari's clock may advance briefly before decoding stops. A changing
+  // presentation timestamp confirms that two frames actually reached the screen.
+  let firstFrame;
+  function observeFrame(_, {mediaTime}) {
+    if (current !== attempt) return;
+    if (firstFrame != null && mediaTime > firstFrame) {
+      stopWatchingStart();
+      return;
+    }
+    firstFrame = mediaTime;
+    frameRequest = film.requestVideoFrameCallback(observeFrame);
+  }
+  frameRequest = film.requestVideoFrameCallback?.(observeFrame);
+  const onBackup = film.hasAttribute("src") || film.currentSrc === fallback?.src;
+  startTimer = setTimeout(() => {
+    if (current !== attempt) return;
+    stopWatchingStart();
+    if (film.paused || film.ended || document.hidden) return;
+    if (film.currentTime > seconds + 0.25) return;
+    if (!onBackup && fallback) {
+      if (film.currentSrc === fallback.src) watchStart(current, seconds);
+      else playChapter(seconds, true);
+    } else {
+      offerRetry("Start timed out");
+    }
+  }, onBackup ? 15000 : 6000);
+}
+
+function offerRetry(reason) {
   if (retry) return;
   attempt++;
-  retry = error.name === "NotAllowedError" ? "blocked" : "reload";
+  stopWatchingStart();
+  showFilmCheck?.(reason);
+  film.pause();
+  retry = reason === "NotAllowedError" ? "blocked" : "reload";
   requestedTime = film.currentTime || requestedTime;
   filmStatus.textContent = retry === "blocked"
     ? "Playback was blocked. Press Try again to start the film."
@@ -96,29 +158,38 @@ function offerRetry(error) {
 }
 
 // Safari can report exhausted sources without rejecting the play promise.
-film.querySelector("source:last-of-type")?.addEventListener("error", offerRetry);
-film.addEventListener("error", offerRetry);
+fallback?.addEventListener("error", () => offerRetry("Both files failed"));
+film.addEventListener("error", () => offerRetry("MediaError"));
 
-function playChapter(seconds) {
+function playChapter(seconds, useFallback = false) {
+  stopWatchingStart();
   const current = ++attempt;
   requestedTime = seconds;
   const previousFailure = retry;
   if (previousFailure) {
     retry = null;
-    if (previousFailure === "reload") film.load();
+    if (previousFailure === "reload") {
+      film.removeAttribute("src");
+      film.load();
+    }
     filmAction.textContent = "Watch the film";
     cover.setAttribute("aria-label", playLabel);
   }
   filmStatus.textContent = "";
   cover.hidden = true;
+  if (useFallback) film.src = fallback.src;
+  showFilmCheck?.(useFallback ? "Switching to 720p" : "Play requested");
   if (seconds !== 0 || film.currentTime !== 0) film.currentTime = seconds;
+  watchStart(current, seconds);
   film.play().catch(error => {
-    if (current !== attempt || error.name === "AbortError") return;
+    if (current !== attempt) return;
+    if (error.name === "AbortError" && film.paused && !film.error) return;
+    stopWatchingStart();
     if (previousFailure === "blocked" && error.name === "NotAllowedError") {
       filmStatus.textContent = "Press Play in the video controls to start the film.";
       return;
     }
-    offerRetry(error);
+    offerRetry(error.name);
   });
 }
 cover.hidden = false;
@@ -128,7 +199,12 @@ cover.addEventListener("click", () => {
   film.focus({preventScroll: true});
 });
 jumps.forEach(button => button.addEventListener("click", () => playChapter(Number(button.dataset.time))));
+film.addEventListener("pause", () => {
+  if (film.paused) stopWatchingStart();
+});
 film.addEventListener("playing", () => {
+  if (retry) return;
+  showFilmCheck?.("Playing");
   filmStatus.textContent = "";
   cover.hidden = true;
 });
@@ -138,6 +214,7 @@ film.addEventListener("ended", () => {
 });
 film.addEventListener("timeupdate", () => {
   if (film.ended) return;
+  showFilmCheck?.();
   const active = jumps.filter(button => Number(button.dataset.time) <= film.currentTime).pop();
   jumps.forEach(button => {
     if (button === active) button.setAttribute("aria-current", "true");

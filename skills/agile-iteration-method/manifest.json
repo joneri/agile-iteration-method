@@ -347,7 +347,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "scripts/aim_publication.py",
-      "sourceSha256": "bd031959b19add72447d18ea659284bdd50919ead2ec8605dd9afb0af5622386"
+      "sourceSha256": "b88f431654367cce3ef83c4bd22a3f418a4f8f371c1cdaa3db2de80b14832932"
     },
     {
       "output": "manifest.json",

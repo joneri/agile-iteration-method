@@ -345,8 +345,15 @@ def _homepage_contract(root: Path) -> None:
         if href.startswith("#") and href[1:] not in page.ids:
             raise PublicationError(f"index.html: broken section link: {href}")
     for path in PUBLIC_SITE_ASSETS:
-        if path not in page.assets or not (root / path).is_file():
+        asset = root / path
+        if not asset.is_file():
             raise PublicationError(f"index.html: required interactive site asset is missing: {path}")
+        href = path
+        if path.endswith(".js"):
+            # A cached pre-recovery player cannot handle errors on the new source list.
+            href += "?v=" + hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+        if href not in page.assets:
+            raise PublicationError(f"index.html: interactive site asset URL is missing or stale: {href}")
     for path in (PUBLIC_CAMPAIGN_IMAGE_PATH, PUBLIC_PRESS_KIT_PATH, PUBLIC_PRESS_TEXT_PATH,
                  PUBLIC_AGENT_INSTRUCTIONS_PATH):
         if path not in page.links or not (root / path).is_file():
