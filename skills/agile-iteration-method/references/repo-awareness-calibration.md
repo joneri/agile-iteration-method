@@ -110,8 +110,10 @@ when both profiles are in scope. Missing unrelated profiles must not force a
 second configuration workflow. Passing checks establish syntax, schema and
 available role-skill bindings; they do not establish the truth of claims.
 
-Use block YAML lists (one `- value` per line); the dependency-free reader does
-not support nonempty inline flow lists. Localities can carry literal repository-relative `paths`, `tests`, and
+Use block YAML lists (one `- value` per line) or flat JSON string arrays such as
+`["src", "tests"]`. The reader also accepts single-document markers, indentless
+sequences and wrapped plain prose. Use block form for nested structures.
+Localities can carry literal repository-relative `paths`, `tests`, and
 `dependsOn` (other locality IDs). Record actual responsibility and relevant
 caller/consumer boundaries in their short summaries. A directory label alone
 is not a sufficient change plan. For the selected areas, run
@@ -122,6 +124,11 @@ as overlaps rather than declaring them ownership conflicts. Cycles are allowed.
 No file contents or commands are executed by this metadata check. Legacy
 prose references and globs need manual inspection or conversion to literal
 pointers; the helper does not silently treat them as verified.
+
+When only unrelated runtime references fail the profile contract, `localities`
+can inspect the literal locality entries independently. It returns a warning
+and `profileValid: false`. In this case `focus` omits profile rules, risk zones
+and project skills. Repair the profile before relying on those fields.
 
 Inspect relevant imports/callers and behavior after the path check. Existing
 paths, matching hashes and valid dependency IDs do not establish semantic

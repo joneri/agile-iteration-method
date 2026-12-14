@@ -56,23 +56,23 @@ if (preparation) {
   window.addEventListener("hashchange", followHash);
 }
 
+let copyRevision = 0;
 document.querySelectorAll("[data-school-copy]").forEach((button) => {
   const source = document.getElementById(button.dataset.schoolCopy);
   const status = button.parentElement.querySelector(".school-copy-status");
   if (!source || !status) return;
-  let revision = 0;
   button.hidden = false;
   button.addEventListener("click", async () => {
-    const current = ++revision;
-    status.textContent = "";
+    const current = ++copyRevision;
+    document.querySelectorAll(".school-copy-status").forEach(element => { element.textContent = ""; });
     try {
       await navigator.clipboard.writeText(source.textContent);
-      if (current !== revision) return;
+      if (current !== copyRevision) return;
       const destination = button.dataset.copyTarget === "terminal"
         ? "your project’s terminal" : "your coding agent’s chat";
       status.textContent = `Copied. Paste into ${destination}.`;
     } catch (_error) {
-      if (current !== revision) return;
+      if (current !== copyRevision) return;
       const range = document.createRange();
       range.selectNodeContents(source);
       const selection = window.getSelection();
@@ -82,3 +82,32 @@ document.querySelectorAll("[data-school-copy]").forEach((button) => {
     }
   });
 });
+
+const trials = document.querySelector("#trials");
+const board = document.querySelector("#live-board");
+const observation = document.querySelector("#observation");
+trials.hidden = false;
+trials.addEventListener("click", event => {
+  const button = event.target.closest("[data-trial]");
+  if (!button) return;
+  const stale = button.dataset.trial === "now";
+  board.classList.toggle("stale", stale);
+  board.classList.add("moved");
+  board.setAttribute("aria-label", stale ? "The box reached the goal in one move" : "The box is two squares from the goal");
+  document.querySelector("#board-name").textContent = stale ? "Play after one move" : "Reload + one move";
+  observation.textContent = stale
+    ? "Bug found. One move wins on the old board. The game credited Harbor, which needs three moves."
+    : "The check passes. Two moves remain. Reloading fetched the right board and hid the bug in the open tab.";
+});
+
+const lessonLinks = [...document.querySelectorAll(".lesson-nav a")];
+const lessons = lessonLinks.map(link => document.querySelector(link.hash));
+function updateLesson() {
+  const current = lessons.filter(lesson => lesson.getBoundingClientRect().top <= innerHeight / 3).pop();
+  lessonLinks.forEach((link, index) => {
+    if (lessons[index] === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("scroll", updateLesson, { passive: true });
+updateLesson();

@@ -27,8 +27,6 @@ class LocalityTests(unittest.TestCase):
         paths: ["src/shared"]
         dependsOn: ["api"]''')
     def profile(self, entries):
-        import re
-        entries=re.sub(r'(        \w+:) \[(.+?)\]', lambda m: m[1]+'\n'+''.join('          - '+v.strip()+'\n' for v in m[2].split(',')).rstrip(), entries)
         (self.repo/'aim.profile.yaml').write_text(shared_profile_seed().replace('    localities: []','    localities:\n'+entries))
     def test_standalone_calibration_checks_only_requested_profile(self):
         self.assertTrue(check_profiles(self.repo,'repo')['valid'])
@@ -49,7 +47,7 @@ class LocalityTests(unittest.TestCase):
         report=check_localities(self.repo,['shared'])
         self.assertFalse(report['valid'])
         self.assertEqual(len(report['diagnostics']),2)
-        p=self.repo/'aim.profile.yaml';p.write_text(p.read_text().replace('src/shared','src/moved').replace('tests:\n          - "tests/a.py"','tests: []'))
+        p=self.repo/'aim.profile.yaml';p.write_text(p.read_text().replace('src/shared','src/moved').replace('tests: ["tests/a.py"]','tests: []'))
         self.assertTrue(check_localities(self.repo)['valid'])
     def test_unknown_dependencies_duplicates_and_labels_are_not_ready(self):
         self.profile('''      - id: api

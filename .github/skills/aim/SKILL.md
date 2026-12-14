@@ -3,7 +3,7 @@ name: aim
 description: Run the complete AIM command family and orchestrate project-specific PO, TDO, Dev, and Reviewer agents. Use for /aim intents, repository-aware product discussion, AIM UI lifecycle, intents, Epics, User Stories, deliveries, gates, repo calibration, shared learning, agent configuration, upgrades, and AIM validation.
 ---
 
-# AIM 4 for GitHub Copilot
+# AIM 5 for GitHub Copilot
 
 This project skill is Copilot's AIM workflow source. The `aim` custom agent may
 provide native orchestration and handoff UX where supported, but it does not own
@@ -16,28 +16,32 @@ Follow:
 - `docs/workflow/adapter-skill-bootstrap.md` for discovery and fallback
 - `docs/workflow/project-agent-configuration.md` for role specialization
 
-## Ship, Loop and Graph engineering
+## Start a delivery
 
-Default new delivery plans to **AIM 4.8 Native**. Small work uses a small graph;
-no extra agent is implied. Before planning or dispatch, load
-`docs/workflow/native-orchestration.md`: select a built-in outcome graph or
-preserve the user's graph, activate actual coordinators and dispatchers, and
-apply ledger-backed continuation checks before host tools. Keep original campaign
-history across sessions and deliveries. Existing frozen plans retain their contract.
+For `/aim start "<desired outcome>"` or the same request in ordinary language,
+run the trusted `scripts/aim_route.py --repo <target>` before setup or product
+edits. Include known paths with `--file` and an optional sanitized risk with
+`--text`. Apply relevant checks from `advice` and verify hints in the project.
+Pass `--managed` for coordinated ownership,
+recorded decisions, recurring feedback on increments or explicit Native,
+Stories, board tracking, Strict/Auto gates, Loop or graph work.
 
-Default new intent-led work to **Ship**: complete the agreed product outcome
-before final owner acceptance. Explicit **Loop** uses useful Done Increments
-and actual owner feedback to select the next work. Keep delivery style separate
-from Strict/Auto and cost depth; preserve active and historical policies.
+On `direct` follow `docs/workflow/direct-delivery.md`. Start consequential
+behavior in the project test file. Reuse coverage or save the real flow.
+Verify saved and protected values separately before any further write.
+Use the original view before reloading. Run affected tests on final code.
 
-Promote **Graph engineering** in startup guidance: the current agent can
-coordinate outcome ownership, delivery dependencies, proof and feedback. A
-**Strict Loop** owner can be human or an agent with explicit human delegation.
-Use actual host identities, a frozen `deliveryPolicy` and scoped owner decision
-evidence from `docs/workflow/user-stories.md`; a role or Auto setting cannot grant
-acceptance. The AIM delivery coordinator owns its ledger, and material review
-remains independent. Load only the relevant `docs/workflow/adaptive-execution.md`
-section when the actual handoff needs detail.
+For either route, use `aim_engineering.py focus` on new risks or unfamiliar
+code as described in `docs/workflow/engineering-delivery.md`. Read relevant
+available skill instructions and apply a useful check. Reuse current evidence.
+Report the result, tests, limitations and any real decision in plain language.
+Keep routine role, mode, graph and lookup details internal.
+
+Resolve a `native` or `legacy` result against the request before editing.
+Use `docs/workflow/native-orchestration.md` for Native and the addressed
+checkpoint for legacy work. On `observation` inspect the named exception
+delivery with `scripts/aim_observations.py status --repo <target>`. Resolve
+a routing error before choosing work.
 
 ## Proportionate tools
 
@@ -53,9 +57,9 @@ Before another material diagnostic round during an ongoing assignment, reassess 
 
 Reuse current user authority and applicable answers. Read only the relevant section of `docs/workflow/autonomous-interaction.md` when an authority, dependency or changed-decision boundary remains unresolved. Reuse applicable answers and authority, investigate discoverable facts and continue independent authorized work. Use permitted native question controls with the recommendation first; preserve batch/revision meaning and unresolved answers. Discuss stays read-only. This grants no new gate or acceptance authority.
 
-## Intent and User Stories (AIM 4)
+## Intent and User Stories (AIM 5)
 
-For new `/aim start "<intent>"` and equivalent natural-language work, load
+For a new Native delivery, load
 `docs/workflow/user-stories.md` before the legacy workspace rules below.
 After receiving that intent, perform the conditional calibration and
 agent/skill preparation in `docs/workflow/skill-command-runtime.md` as part

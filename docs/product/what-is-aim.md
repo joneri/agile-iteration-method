@@ -1,5 +1,13 @@
 # What AIM Is
 
+Tell AIM who needs the change, what should work and which decisions you keep.
+AIM checks existing commitments first. One author can deliver a bounded outcome
+with [Direct delivery](../workflow/direct-delivery.md). For shared ownership,
+recorded decisions, a board or recurring decisions about the next delivery,
+AIM uses Native. Either can use the same [targeted checks](../workflow/engineering-delivery.md#choose-checks-for-the-current-risk)
+from role skills, affected areas and local lessons. Only an actual separate
+reviewer provides independent review.
+
 ## Delegated product development with a clear mandate
 
 Agile Iteration Method (AIM) is a method and toolkit for delegated AI-assisted
@@ -45,7 +53,7 @@ outside the supported runtime paths. Existing approved work keeps its frozen pol
 
 ## Continue without losing the request
 
-AIM 4.9 provides one supported continuation route for the next current action.
+For managed work, AIM 5 provides one supported continuation route for the next current action.
 New plans bind an immutable source record containing the actual user request and
 any adopted context, separately from interpreted outcomes and criterion mappings.
 A complete mapping cannot prove that the interpretation captured every intention.
@@ -72,7 +80,7 @@ for the new original-request and early-review controls.
 
 ## Choose feedback and decision ownership
 
-**Ship** is the default delivery style: work toward the complete agreed outcome
+For managed work, **Ship** is the default delivery style. AIM will work toward the complete agreed outcome
 before final owner acceptance. **Loop** delivers useful Done Increments whose
 owner feedback shapes the next selection. Both retain quality and review obligations.
 A Sprint is an optional timebox; an increment is the working result.

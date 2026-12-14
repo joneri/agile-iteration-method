@@ -14,7 +14,7 @@ description: >
 
 # Agile Iteration Method
 
-Use this skill to operate AIM as a continuous role-and-gate delivery loop.
+Use this skill for Direct delivery and managed AIM workflows.
 AIM is `core + runtime + repo-awareness + platform adapters`. Canonical source
 behavior lives under `docs/workflow/`; an installed portable package carries the
 required contract under `references/`. This skill is the launcher/runtime guide.
@@ -24,30 +24,32 @@ the portable fallback.
 
 Attribution: based on Agile Iteration Method 2.0 by Jonas Eriksson, licensed as documentation under CC BY 4.0. This skill adapts the method into Codex skill form.
 
-## Ship, Loop and Graph engineering
+## Start a delivery
 
-Default new delivery plans to **AIM 4.8 Native**. Small work uses a small graph;
-no extra agent is implied. Before planning or dispatch,
-load `references/native-orchestration.md`: choose the smallest useful built-in graph or
-preserve the user's graph, bind it to original outcomes and activate the actual
-coordinator and upstream dispatchers. Keep campaign history in the same product
-ledger across sessions and deliveries. Apply its consequential next action at
-each supported dispatch boundary; component passes and heartbeats cannot reset
-stagnation. Existing frozen plans keep their original contract.
+For `/aim start "<desired outcome>"` or the same request in ordinary language,
+run the trusted `scripts/aim_route.py --repo <target>` before setup or product
+edits. Include known paths with `--file` and an optional sanitized risk with
+`--text`. Apply relevant checks from `advice` and verify hints in the project.
+Pass `--managed` for coordinated ownership,
+recorded decisions, recurring feedback on increments or explicit Native,
+Stories, board tracking, Strict/Auto gates, Loop or graph work.
 
-Default new intent-led work to **Ship**: complete the agreed product outcome
-before final owner acceptance. Explicit **Loop** uses useful Done Increments
-and actual owner feedback to select the next work. Keep delivery style separate
-from Strict/Auto and cost depth; preserve active and historical policies.
+On `direct` follow `references/direct-delivery.md`. Start consequential
+behavior in the project test file. Reuse coverage or save the real flow.
+Verify saved and protected values separately before any further write.
+Use the original view before reloading. Run affected tests on final code.
 
-Promote **Graph engineering** in startup guidance: the current agent can
-coordinate outcome ownership, delivery dependencies, proof and feedback. A
-**Strict Loop** owner can be human or an agent with explicit human delegation.
-Use actual host identities, a frozen `deliveryPolicy` and scoped owner decision
-evidence from `references/user-stories.md`; a role or Auto setting cannot grant
-acceptance. The AIM delivery coordinator owns its ledger, and material review
-remains independent. Load only the relevant `references/adaptive-execution.md`
-section when the actual handoff needs detail.
+For either route, use `aim_engineering.py focus` on new risks or unfamiliar
+code as described in `references/engineering-delivery.md`. Read relevant
+available skill instructions and apply a useful check. Reuse current evidence.
+Report the result, tests, limitations and any real decision in plain language.
+Keep routine role, mode, graph and lookup details internal.
+
+Resolve a `native` or `legacy` result against the request before editing.
+Use `references/native-orchestration.md` for Native and the addressed
+checkpoint for legacy work. On `observation` inspect the named exception
+delivery with `scripts/aim_observations.py status --repo <target>`. Resolve
+a routing error before choosing work.
 
 ## Proportionate tools
 
@@ -74,7 +76,7 @@ Reuse current user authority and applicable answers. Read only the relevant sect
 
 ## Intent, Stories and delivery
 
-For new work, load `references/user-stories.md` before startup. `/aim start
+For a new Native delivery, load `references/user-stories.md` before planning. `/aim start
 "<desired outcome>"` and equivalent natural language preserve the user's intent.
 After receiving that intent, perform the conditional calibration and
 agent/skill preparation in `references/skill-command-runtime.md` as part of
@@ -86,8 +88,8 @@ their criteria and a coherent increment, selecting ready Stories that can span
 Epics when they contribute to the same delivery goal. Stories are the moving board cards. The working result is
 an increment; a Sprint is an optional timebox. Neither replaces a Story.
 
-Use the trusted `scripts/aim_stories.py` product-backlog path for new intent-led
-work and Story continuation. The main thread owns runtime mutations and actual
+Use the trusted `scripts/aim_stories.py` product-backlog path for Native work
+and Story continuation. The main thread owns runtime mutations and actual
 user authority. Review and validation cover every selected Story criterion;
 Gate E acceptance and whole-Epic closure remain separate decisions. Auto grants
 no invented acceptance. Read status and bind current digests before mutations.
@@ -198,7 +200,7 @@ note, decision record, audit trail, retrospective, or requested comparison.
 Then perform only the context loading needed for that state:
 
 1. Detect the repository root.
-2. Detect or create `.aim` only when starting or resuming an AIM run.
+2. Use the selected managed checkpoint when starting or resuming ledger work.
 3. For Story work read `.aim/product-backlog.json`; for targeted legacy work read its exact `.aim/state.json`. Discuss follows its question-specific rule.
 4. Resume the requested existing checkpoint without replacing it; new intent can add requirements without authorizing a second active delivery.
 5. Use `aim.profile.yaml` as the primary shared repo-awareness source when relevant.
@@ -209,23 +211,11 @@ Then perform only the context loading needed for that state:
 10. Read ordinary repository maintainer docs only when the requested change actually needs them.
 11. Default to `Mode: Strict` unless the user explicitly chooses `Mode: Auto`.
 12. Default to `Cost profile: Standard` unless the user explicitly chooses `Cost Control` or `Deep`.
-13. Start visible AIM phases with exactly `Role: PO`, `Role: TDO`, `Role: Dev`, or `Role: Reviewer`, and show `Mode: Strict` or `Mode: Auto`.
-14. Show `Cost profile` when it is not `Standard` or when resource use is part of the user's request.
-15. Keep the public front door thin: route first to the state-specific next action before explaining the full method.
+13. State who decides, or explain a policy or cost limit, when it affects the next decision or the user requests it.
 
-Treat unnecessary broad context loading, long low-risk markdown artifacts, repeated major-doc rereads, and context-hog files as budget bugs.
-When a Personal or Team profile is present, report whether it was reused before broader docs. Profiles can guide locality and validation, but they cannot override AIM core, `.aim/state.json`, Team policy, gate ownership, escalation, or current repository evidence.
-When profile reuse affects startup or Gate B, include this compact profile-source summary:
-
-```text
-Profile source: <personal hints path and/or aim.profile.yaml> (<readiness>)
-Layering: <personal narrows team baseline | team profile baseline | personal profile only | no profile source>
-Reused facts: commands, locality, risk zones, short docs, freshness, avoid-by-default context
-Selected locality: <area>
-Avoided context: <docs/scans avoided>
-Expansion reason: <none or reason>
-Cheap validation first: <command>
-```
+Profiles guide locality and validation. Preserve AIM core, `.aim/state.json`,
+Team policy, gate ownership, escalation and current repository evidence.
+Mention profile reuse when a stale fact or missing check changes the outcome.
 
 Do not execute a validator or installer merely because a target repository
 contains a familiar filename. The portable skill validates AIM state and

@@ -5,9 +5,11 @@ import json
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 import test_aim_stories as fixture
 import test_aim_current_workflow as current
 import aim_stories as s
+from aim_quality import source_request
 from aim_quality.core_review import format_report
 from aim_quality.continuation import prepare
 
@@ -45,7 +47,7 @@ class CoreContinuationTests(unittest.TestCase):
 
     def review(self,*,negative=False,reviewer='independent-reviewer'):
         d=self.document['deliveries'][0];c=d['coreCheckpoints'][-1]
-        report=format_report(self.repo,d,dict(deliveryId='DI-1',activityId='implement',attempt=1,checkpointSha256=s.digest(c),
+        report=format_report(self.repo,d,dict(deliveryId='DI-1',activityId='implement',attempt=c['attempt'],checkpointSha256=s.digest(c),
             implementers=[dict(id='author',session='actual-author')],reviewer=dict(id='reviewer',session=reviewer),
             findings=[dict(id='F-OMITTED',severity='material',status='open',description='Core cannot recover the order.')] if negative else [],
             outcomeAssessment=dict(status='gap' if negative else 'met',summary='Independent actual core behavior assessment.')))
@@ -56,6 +58,141 @@ class CoreContinuationTests(unittest.TestCase):
         before=(self.repo/s.FILE).read_bytes()
         with self.assertRaisesRegex(ValueError,pattern):s.execute(self.repo,command,body,self.token)
         self.assertEqual((self.repo/s.FILE).read_bytes(),before)
+
+    def test_handoff_matches_actor_checkpoint_and_actual_attempt(self):
+        self.active()
+        self.assertEqual(self.next()["context"]["assignment"]["actionKey"], "core")
+        checkpoint = self.checkpoint()
+        handoff = self.next()["context"]["assignment"]
+        self.assertEqual(handoff["role"], "reviewer")
+        self.assertEqual(handoff["activityId"], "implement")
+        self.assertEqual(handoff["attempt"], 1)
+        self.assertIn("read-only", handoff["boundary"])
+        self.assertEqual(handoff["sourceBindings"], checkpoint["sourceBindings"])
+        self.assertEqual(handoff["evidence"], checkpoint["evidence"])
+        self.assertNotIn("snapshot", handoff)
+        self.review()
+        self.go("expand", {})
+        self.assertEqual(self.next()["context"]["assignment"]["stage"], "expansion")
+        self.mutate("activity", dict(deliveryId="DI-1", activityId="implement", status="failed",
+                                     session="actual-author", attempt=1, reason="Interrupted."))
+        retry = self.next()["context"]["assignment"]
+        self.assertEqual(retry["stage"], "usable_core")
+        self.assertIn("core-checkpoint", retry["boundary"])
+        self.assertEqual(retry["role"], "dev")
+
+    def test_continuation_optional_selection_and_out_of_digest_advice(self):
+        self.active()
+        self.checkpoint()
+        command = [sys.executable, "-B", s.__file__, "--repo", str(self.repo), "continuation-context", "--compact"]
+        for payload in ("", "{}", "  "):
+            proc = subprocess.run(command, input=payload, text=True, capture_output=True, timeout=10)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            reply = json.loads(proc.stdout)
+            self.assertEqual(reply["contextSha256"], self.next()["contextSha256"])
+            self.assertEqual(list(reply["advice"]["checks"]), ["reviewer"])
+            self.assertNotIn("advice", reply["context"])
+        for invalid in ("{", "null", "[]"):
+            proc = subprocess.run(command, input=invalid, text=True, capture_output=True, timeout=10)
+            self.assertNotEqual(proc.returncode, 0, invalid)
+
+    def test_one_verified_request_per_projection_with_independent_assignments(self):
+        self.active()
+        graphs = []
+
+        def project(identifier):
+            graphs.append(s.project_graph(self.repo, self.document, self.token, identifier))
+            return graphs[-1]
+
+        with patch.object(source_request, "read_evidence", wraps=source_request.read_evidence) as read:
+            preview = prepare(self.repo, self.document, self.token, {}, graph=project)
+            self.assertEqual(read.call_count, 1)
+            first, second = graphs[0]["activities"][:2]
+            first["assignment"]["originalRequest"]["request"]["text"] = "changed"
+            original = preview["context"]["originalRequest"]
+            self.assertIn("Recover the order", original["request"]["text"])
+            self.assertEqual(second["assignment"]["originalRequest"], original)
+            first["assignment"]["campaigns"][0]["recommendation"]["action"] = "changed"
+            self.assertNotEqual(second["assignment"]["campaigns"][0]["recommendation"]["action"], "changed")
+            ref = self.document["deliveries"][0]["requestContext"]["sourceRequest"]
+            (self.repo / ref["path"]).write_text("{}")
+            with self.assertRaisesRegex(ValueError, "Original source request changed"):
+                self.next()
+            self.assertEqual(read.call_count, 2)
+
+    def test_brief_graph_avoids_assignment_construction_and_checks_the_same_inputs(self):
+        self.active()
+        request = dict(deliveryId="DI-1", activityId="implement", status="failed",
+                       session="actual-author", attempt=1, reason="The editor stopped.")
+        path = self.repo / s.FILE
+        before = path.read_bytes()
+        ref = self.document["deliveries"][0]["requestContext"]["sourceRequest"]
+        source = self.repo / ref["path"]
+        original = source.read_bytes()
+        with patch("aim_quality.graph._assignment", side_effect=AssertionError("unused assignment")):
+            source.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "source request changed|Evidence changed"):
+                s.execute(self.repo, "activity", request, self.token, brief_graph=True)
+            self.assertEqual(path.read_bytes(), before)
+            source.write_bytes(original)
+            result = s.execute(self.repo, "activity", request, self.token, brief_graph=True)
+            self.assertEqual(result["executionGraph"]["retryIds"], ["implement"])
+
+    def test_activity_receipt_keeps_failure_and_retry_without_repeating_assignments(self):
+        self.active()
+        payload = dict(deliveryId="DI-1", activityId="implement", status="failed",
+                       session="actual-author", attempt=1, reason="Storage refused the change.")
+        command = [sys.executable, s.__file__, "--repo", str(self.repo), "activity",
+                   "--receipt", "--expected-sha256", self.token]
+        response = subprocess.run(command, input=json.dumps(payload), text=True, capture_output=True)
+        self.assertEqual(response.returncode, 0, response.stderr)
+        receipt = json.loads(response.stdout)
+        document, token = s.load(self.repo)
+        full = s.project_graph(self.repo, document, token, "DI-1")
+        graph = receipt["executionGraph"]
+        self.assertEqual(receipt["storeSha256"], token)
+        for key in ("deliveryId", "scopeSha256", "blockers", "recommendedIds", "retryIds", "runningIds",
+                    "identityVerified", "reviewIdentityVerified", "speedupVerified"):
+            self.assertEqual(graph[key], full[key])
+        self.assertEqual(graph["recommendedIds"], ["implement"])
+        failed = next(a for a in graph["activities"] if a["id"] == "implement")
+        self.assertEqual((failed["attempt"], failed["status"]), (1, "failed"))
+        self.assertIn(payload["reason"], failed["reason"])
+        self.assertFalse(receipt["orchestration"]["authorityGranted"])
+        self.assertEqual(receipt["orchestration"]["campaigns"], full["orchestration"]["campaigns"])
+        self.assertNotIn("assignment", failed)
+        self.assertLess(len(json.dumps(graph)), len(json.dumps(full)) / 2)
+
+    def test_packaged_continuation_uses_one_preview_and_replays_without_another_write(self):
+        self.active(measured=False)
+        self.checkpoint()
+        self.review()
+        self.go("expand-for-package", {})
+        helper = fixture.ROOT / "skills/agile-iteration-method/scripts/aim_stories.py"
+
+        def invoke(payload, *args):
+            # Ignore checkout imports and run from the project, as an installed helper would.
+            command = [sys.executable, "-E", str(helper), "--repo", str(self.repo), *args]
+            result = subprocess.run(command, cwd=self.repo, input=json.dumps(payload),
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads(result.stdout)
+
+        preview = invoke({}, "continuation-context", "--compact")
+        self.assertEqual(preview["nextAction"]["operation"], "activity")
+        self.assertEqual(preview["context"]["assignment"]["activityId"], "implement")
+        request = dict(operationId="finish-writer", contextSha256=preview["contextSha256"],
+                       input=dict(sourcePaths=["app.py"], evidence=[self.evidence]))
+        args = ("continue", "--receipt", "--expected-sha256", preview["storeSha256"])
+        receipt = invoke(request, *args)
+        self.assertEqual(receipt["executionGraph"]["recommendedIds"], ["integrate-review"])
+        self.assertNotIn("assignment", receipt["executionGraph"]["activities"][0])
+        before = (self.repo / s.FILE).read_bytes()
+        replay = invoke(request, *args)
+        self.assertTrue(replay["idempotent"])
+        self.assertEqual(replay["continuation"], receipt["continuation"])
+        self.assertEqual(replay["document"], receipt["document"])
+        self.assertEqual((self.repo / s.FILE).read_bytes(), before)
 
     def test_completion_cannot_substitute_late_review_for_early_sequence(self):
         self.active()
@@ -135,6 +272,59 @@ class CoreContinuationTests(unittest.TestCase):
         self.assertEqual(self.next()['nextAction']['operation'],'review')
         self.assertEqual(self.document['deliveries'][0]['activityReceipts'],before)
         self.assertEqual(self.document['orchestration'],resources)
+
+    def test_changed_source_during_review_recovers_same_delivery_through_continuation(self):
+        self.active(measured=False)
+        self.checkpoint()
+        self.review()
+        self.go('expand-first', {})
+        self.go('finish-first', dict(sourcePaths=['app.py'], evidence=[self.evidence]))
+        self.go('start-review', dict(session='independent-reviewer', actionKey='review-first'))
+        delivery = self.document['deliveries'][0]
+        original_scope = delivery['scopeSha256']
+        original_approval = copy.deepcopy(delivery['approval'])
+        original_write = copy.deepcopy(delivery['activityReceipts'][0])
+        (self.repo / 'app.py').write_text('def recover(): return "recovered"\n')
+        self.reject('activity', dict(deliveryId='DI-1', activityId='integrate-review',
+            session='independent-reviewer', attempt=1, status='completed',
+            sourcePaths=['app.py'], evidence=[self.evidence]), 'inputs changed since start.*continuation-context')
+
+        process = subprocess.run([sys.executable, str(fixture.ROOT / 'scripts/aim_stories.py'),
+            '--repo', str(self.repo), 'continuation-context'], input='{}', text=True, capture_output=True)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        selected = json.loads(process.stdout)['nextAction']
+        self.assertEqual(selected['requestTemplate'], dict(deliveryId='DI-1', activityId='integrate-review',
+            status='failed', session='independent-reviewer', attempt=1))
+        self.go('record-ended-review', dict(reason='Reviewer returned after its prerequisite changed.'))
+        self.assertEqual(self.next()['nextAction']['requestTemplate']['activityId'], 'implement')
+        self.go('start-correction', dict(session='actual-author', actionKey='check-corrected-source'))
+        self.checkpoint()
+        self.review()
+        self.go('expand-current', {})
+        self.go('finish-current', dict(sourcePaths=['app.py'], evidence=[self.evidence]))
+        self.go('start-current-review', dict(session='independent-reviewer', actionKey='review-current'))
+        self.mutate('activity', dict(deliveryId='DI-1', activityId='integrate-review', session='independent-reviewer',
+            attempt=2, status='completed', sourcePaths=['app.py'], evidence=[self.evidence]))
+        self.assertEqual(self.next()['nextAction']['operation'], 'measure')
+        delivery = self.document['deliveries'][0]
+        receipts = delivery['activityReceipts']
+        self.assertEqual([r['status'] for r in receipts], ['completed','failed','completed','completed'])
+        self.assertEqual(receipts[0], original_write)
+        self.assertEqual(receipts[-1]['dependencies'][0]['receiptSha256'], s.digest(receipts[2]))
+        self.assertEqual((delivery['scopeSha256'], delivery['approval']), (original_scope, original_approval))
+        self.assertNotIn('acceptance', delivery)
+
+        (self.repo / 'app.py').write_text('def recover(): return "more work"\n')
+        exhausted = self.next()['nextAction']
+        self.assertIsNone(exhausted['operation'])
+        self.assertIn('request_owner_choice', exhausted['reason'])
+
+    def test_failed_activity_with_current_prerequisites_can_continue(self):
+        self.active(measured=False)
+        self.mutate('activity', dict(deliveryId='DI-1', activityId='implement', status='failed',
+            session='actual-author', attempt=1, reason='The host ended the first attempt.'))
+        self.assertEqual(self.next()['nextAction']['requestTemplate'], dict(deliveryId='DI-1',
+            activityId='implement', status='running', coordinatorSession='coordinator'))
 
     def test_legacy_phase_graph_is_not_an_executable_activity(self):
         fixture.StoryDeliveryTests.plan(self)

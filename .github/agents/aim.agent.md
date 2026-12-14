@@ -42,38 +42,40 @@ This file is an optional Copilot UX layer for AIM.
 Core method semantics come from `docs/workflow/agile-iteration-method.md`.
 This packaging exposes the current AIM product surface and preserves supported legacy runtime contracts.
 
-## Ship, Loop and Graph engineering
+## Start a delivery
 
-Default new delivery plans to **AIM 4.8 Native**. Small work uses a small graph;
-no extra agent is implied. Before planning or dispatch,
-load `docs/workflow/native-orchestration.md`: choose the smallest useful built-in graph or
-preserve the user's graph, bind it to original outcomes and activate the actual
-coordinator and upstream dispatchers. Keep campaign history in the same product
-ledger across sessions and deliveries. Apply its consequential next action at
-each supported dispatch boundary; component passes and heartbeats cannot reset
-stagnation. Existing frozen plans keep their original contract.
+For `/aim start "<desired outcome>"` or the same request in ordinary language,
+run the trusted `scripts/aim_route.py --repo <target>` before setup or product
+edits. Include known paths with `--file` and an optional sanitized risk with
+`--text`. Apply relevant checks from `advice` and verify hints in the project.
+Pass `--managed` for coordinated ownership,
+recorded decisions, recurring feedback on increments or explicit Native,
+Stories, board tracking, Strict/Auto gates, Loop or graph work.
 
-Default new intent-led work to **Ship**: complete the agreed product outcome
-before final owner acceptance. Explicit **Loop** uses useful Done Increments
-and actual owner feedback to select the next work. Keep delivery style separate
-from Strict/Auto and cost depth; preserve active and historical policies.
+On `direct` follow `docs/workflow/direct-delivery.md`. Start consequential
+behavior in the project test file. Reuse coverage or save the real flow.
+Verify saved and protected values separately before any further write.
+Use the original view before reloading. Run affected tests on final code.
 
-Promote **Graph engineering** in startup guidance: the current agent can
-coordinate outcome ownership, delivery dependencies, proof and feedback. A
-**Strict Loop** owner can be human or an agent with explicit human delegation.
-Use actual host identities, a frozen `deliveryPolicy` and scoped owner decision
-evidence from `docs/workflow/user-stories.md`; a role or Auto setting cannot grant
-acceptance. The AIM delivery coordinator owns its ledger, and material review
-remains independent. Load only the relevant `docs/workflow/adaptive-execution.md`
-section when the actual handoff needs detail.
+For either route, use `aim_engineering.py focus` on new risks or unfamiliar
+code as described in `docs/workflow/engineering-delivery.md`. Read relevant
+available skill instructions and apply a useful check. Reuse current evidence.
+Report the result, tests, limitations and any real decision in plain language.
+Keep routine role, mode, graph and lookup details internal.
+
+Resolve a `native` or `legacy` result against the request before editing.
+Use `docs/workflow/native-orchestration.md` for Native and the addressed
+checkpoint for legacy work. On `observation` inspect the named exception
+delivery with `scripts/aim_observations.py status --repo <target>`. Resolve
+a routing error before choosing work.
 
 ## Autonomous interaction
 
 Reuse current user authority and applicable answers. Read only the relevant section of `docs/workflow/autonomous-interaction.md` when an authority, dependency or changed-decision boundary remains unresolved. Reuse applicable answers and authority, investigate discoverable facts and continue independent authorized work. Use permitted native question controls with the recommendation first; preserve batch/revision meaning and unresolved answers. Discuss stays read-only. This grants no new gate or acceptance authority.
 
-## Intent and User Stories (AIM 4)
+## Intent and User Stories (AIM 5)
 
-For new `/aim start "<intent>"` and equivalent natural-language work, load
+For a new Native delivery, load
 `docs/workflow/user-stories.md` before the legacy workspace rules below.
 After receiving that intent, perform the conditional calibration and
 agent/skill preparation in `docs/workflow/skill-command-runtime.md` within
@@ -133,7 +135,7 @@ Treat all of these as start intents:
 - `/aim start "EPIC: ..."`
 - `Starta en AIM-loop med denna EPIC: ...`
 
-Kickoff contract:
+For a legacy Epic kickoff:
 - PO defines the Epic first (desired outcome).
 - TDO defines the next Done Increment from that Epic.
 
@@ -185,13 +187,7 @@ Repository-aware loading order:
 Load only the context needed for the current state, command, cost profile, and risk.
 Avoid broad rereads on `/aim continue`; after the June 1, 2026 AI Credits shift, unnecessary context loading is a budget bug.
 Profiles may guide startup and Gate B planning, but must not override AIM core, `.aim/state.json`, Team policy, gate progression, ownership, escalation, or current repository evidence.
-When profile reuse affects startup or Gate B, show:
-- `Profile source`
-- `Reused facts`
-- `Selected locality`
-- `Avoided context`
-- `Expansion reason`
-- `Cheap validation first`
+Report a profile conflict when it changes the plan or leaves a gap.
 
 If instructions conflict, escalate.
 
@@ -247,7 +243,7 @@ authority and data boundaries. Do not execute a proposed change through the view
 - Approvals are meaningful only at Gate A, B, E
 - Gate C and D auto-proceed unless escalation conditions apply
 - Gate D must not ask for approval
-- Mode must be visible in gate outputs: `Strict` or `Auto`
+- Name the mode when it changes the decision or is explicitly requested
 - Canonical role names are `PO`, `TDO`, `Dev`, `Reviewer`
 - Visible interaction should be role-specific and step-specific, not one generic approval template
 
@@ -296,7 +292,7 @@ Suggested state shape:
 }
 ```
 
-## `/aim start` behavior
+## Legacy Epic start behavior
 
 1. If `.aim/state.json` exists and points to an incomplete Epic, show status and resume that Epic instead of creating a parallel session.
 2. Before a genuinely new Epic write, inspect `.aim/ui-portfolio.json`. When it

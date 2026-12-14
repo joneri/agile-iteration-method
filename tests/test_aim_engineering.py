@@ -213,6 +213,48 @@ class EngineeringTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_claims(root, evidence)
 
+    def test_long_lines_locates_source_without_printing_or_modifying_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "changed module.py"
+            raw = b"one\f\r\n" + ("private å" * 100).encode() + b"\r\nthree\nfifth"
+            path.write_bytes(raw)
+            (root / "empty").touch()
+            for package in (ROOT, ROOT / "skills/agile-iteration-method"):
+                command = [sys.executable, "-B", str(package / "scripts/aim_engineering.py"),
+                           "--repo", str(root), "long-lines", path.name, "empty"]
+                result = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("private", result.stdout)
+                report = json.loads(result.stdout)
+                self.assertTrue(report["advisoryOnly"])
+                changed, empty = report["files"]
+                self.assertEqual(changed["path"], path.name)
+                self.assertEqual(changed["longest"], [
+                    {"line": 2, "characters": 900}, {"line": 3, "characters": 5},
+                    {"line": 4, "characters": 5},
+                ])
+                self.assertEqual(empty["longest"], [])
+                self.assertEqual(path.read_bytes(), raw)
+                self.assertEqual({p.name for p in root.iterdir()}, {path.name, "empty"})
+
+    def test_long_lines_rejects_external_or_binary_inputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "project"
+            root.mkdir()
+            outside = root.parent / "outside"
+            outside.write_text("valid text")
+            (root / "binary").write_bytes(b"abc\x00def")
+            (root / "invalid").write_bytes(b"\xff")
+            (root / "link").symlink_to(outside)
+            cli = ROOT / "skills/agile-iteration-method/scripts/aim_engineering.py"
+            for name in ("../outside", str(outside), "binary", "invalid", "link"):
+                with self.subTest(name=name):
+                    command = [sys.executable, "-B", str(cli), "--repo", str(root), "long-lines", name]
+                    result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("error", json.loads(result.stdout))
+
     def test_shipped_cli_works_outside_source_repository_without_mutation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

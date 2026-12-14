@@ -3,14 +3,14 @@
   "patterns": [
     {
       "id": "PIT-RESULT-IDENTITY",
-      "concerns": ["async-results", "result-handoff"],
-      "failure": "An earlier result is reopened using newly edited inputs or configuration, so the displayed candidate no longer belongs to the work that produced it.",
-      "counterexample": "Start with input A, obtain a result, edit the current input to B, then open the result from A.",
-      "control": "Keep an immutable input and configuration identity with each result, or explicitly invalidate it after edits. Check reopening an earlier result after changing the current input.",
-      "notApplicable": "No results survive input changes and the product has no delayed result, retained candidate or result-to-editor handoff.",
-      "evidence": "RC6 and RC7 product assessments exposed result-handoff identity failures. These concrete failures support this pattern; they do not establish a general benefit from the registry.",
+      "concerns": ["async-results", "result-handoff", "live-preview", "stale-result", "persistent-state", "result-replacement"],
+      "failure": "A result is applied to the wrong item or revision, lost on reopen or still actionable after replacement. A refresh may hide stale state.",
+      "counterexample": "Give two versions different values. Save. Use a separate reader to check saved and protected values before any further write. Close the editor normally. Act in the original view before reload. Check which input was consumed and where its effect went. Also try replacing a result on unchanged input while paused. Resume before refreshing and check recovery.",
+      "control": "Choose the recipient and revision before the first write. Reconcile selection, active content and storage together. Invalidate or isolate stale work, including late arrivals. Keep position with its result, inputs and configuration. Verify the end condition. A historical result keeps its original identity.",
+      "notApplicable": "No result can be misattributed, persist, outlive a change or arrive late.",
+      "evidence": "Two RC2 builds misattributed progress. In the 2026-12-13 RC3 exercise, saving and closing left the old layout active. Its result was credited to the ID shared with the changed layout. Reloading before the action can hide the mismatch.",
       "status": "reviewed",
-      "checkedDate": "2026-10-17"
+      "checkedDate": "2026-12-13"
     },
     {
       "id": "PIT-SEARCH-WORKLOAD",
@@ -26,13 +26,13 @@
     {
       "id": "PIT-METHOD-ACTIVATION",
       "concerns": ["method-evaluation"],
-      "failure": "Reading method instructions is treated as activating the method, and product results are attributed to a method run without its native runtime phases or gate evidence.",
-      "counterexample": "An evaluation reports method-guided implementation after an instruction read, but cannot identify an approved scope, a native Dev phase or the corresponding gate evidence.",
-      "control": "The coordinator checks approved scope and the native phase before Dev work, then checks actual gate evidence before method assessment. Canonical scripts/aim_evaluation_guard.py is a repository-only evaluation harness, not an installed-skill command.",
+      "failure": "An evaluation credits a method after an instruction read without checking which delivery route was used or how the product was built.",
+      "counterexample": "A build reads the skill but edits before route selection. Another follows Direct and is judged against Native gates.",
+      "control": "Record the actual route before edits and inspect the resulting work. For Direct check the product and retained tests. For Native check approved scope, the actual development phase and gates. The repository-only scripts/aim_evaluation_guard.py validates Native admission.",
       "notApplicable": "The activity is not assessing whether a product result was produced by an activated AIM workflow.",
-      "evidence": "RC6 evaluation exposed the gap between instruction reading and workflow activation. The canonical repository guard supplies a bounded evaluation check; this provenance does not establish a general benefit from the registry.",
+      "evidence": "RC6 exposed a Native activation gap. The 2026-12-13 candidate used Direct in all three trials. Route selection alone cannot establish behavioral compliance or product quality.",
       "status": "reviewed",
-      "checkedDate": "2026-10-17"
+      "checkedDate": "2026-12-13"
     }
   ]
 }

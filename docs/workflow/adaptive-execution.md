@@ -109,7 +109,7 @@ work and remaining commitments; it cannot turn partial delivery into completion.
 
 ## AIM 4.8 Native orchestration
 
-For a new delivery plan, default to [Native orchestration](native-orchestration.md)
+For a new managed delivery plan, default to [Native orchestration](native-orchestration.md)
 to construct the graph and execution plan, activate coordinating sessions and
 retain outcome campaigns in the product ledger. That contract adds durable
 continuation checks to the activity model below. Existing plans without the

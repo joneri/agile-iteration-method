@@ -5,12 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from aim_test_source import copy_source_tree
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -43,12 +44,13 @@ class PublicSkillTests(unittest.TestCase):
     def test_entrypoint_routes_optional_guide_without_preloading_it(self) -> None:
         package = render_package(REPO_ROOT)
         entry = package[Path("SKILL.md")].decode("utf-8")
-        self.assertLess(len(entry.encode("utf-8")), 24_000)
+        self.assertLess(len(entry.encode("utf-8")), 6_000)
         self.assertNotIn("## Complete Command Guide", entry)
         self.assertIn("references/skill-user-guide.md", entry)
         self.assertNotIn("## Command Runtime Rules", entry)
         self.assertNotIn("## Post-Gate-E PO Disposition", entry)
-        for name in ("skill-command-runtime.md", "skill-completion.md"):
+        for name in ("direct-delivery.md", "managed-delivery.md",
+                     "skill-command-runtime.md", "skill-completion.md"):
             self.assertIn(f"references/{name}", entry)
             self.assertIn(Path("references") / name, package)
         commands = package[Path("references/skill-command-runtime.md")].decode("utf-8")
@@ -71,13 +73,19 @@ class PublicSkillTests(unittest.TestCase):
         self.assertIn("for the active role", entry)
 
     def _copy_repo(self, temporary: str) -> Path:
-        copied = Path(temporary) / "repo"
-        shutil.copytree(
-            REPO_ROOT,
-            copied,
-            ignore=shutil.ignore_patterns(".git", ".aim", "__pycache__", "*.pyc"),
-        )
-        return copied
+        return copy_source_tree(Path(temporary) / "repo")
+
+    def test_skills_use_sends_the_complete_installed_entry(self) -> None:
+        from validate_public_skill_cli import CliValidationError, _validate_use_prompt
+
+        entry = render_package(REPO_ROOT)[Path("SKILL.md")].decode()
+        prompt = f"Instructions\n<SKILL.md>\n{entry}\n</SKILL.md>\nSupporting files follow"
+        _validate_use_prompt(prompt, entry)
+        for changed in (entry, prompt.replace("</SKILL.md>", ""),
+                        prompt.replace("scripts/aim_route.py", "scripts/old.py"),
+                        prompt.replace("references/direct-delivery.md", "wrong-path")):
+            with self.assertRaises(CliValidationError):
+                _validate_use_prompt(changed + "\n" + entry, entry)
 
     def test_committed_package_matches_canonical_sources(self) -> None:
         validate_committed_package(REPO_ROOT)
@@ -250,7 +258,7 @@ class PublicSkillTests(unittest.TestCase):
             "## Why AIM",
             "## How AIM Delivers Software",
             "## Start Here",
-            "## Your First AIM Journey",
+            "## Managed Story delivery",
             "## Complete Command Guide",
         )
         positions = [skill.index(heading) for heading in ordered_headings]
@@ -258,8 +266,8 @@ class PublicSkillTests(unittest.TestCase):
         self.assertIn("PO -> TDO -> Dev -> Reviewer -> TDO -> PO", skill.replace("→", "->"))
         self.assertIn("1. Install AIM", skill)
         self.assertIn("2. Start with an outcome", skill)
-        self.assertIn("Within that start, AIM calibrates", skill)
-        self.assertIn("default `Strict` experience", skill)
+        self.assertIn("For a bounded Direct change", skill)
+        self.assertIn("managed `Strict` delivery", skill)
         self.assertIn("Epic closure requires a separate assessment and decision", skill)
         self.assertIn("invent final acceptance", skill)
         for marker in ("å", "ä", "ö", "Använd när", "Vad gör"):
@@ -536,9 +544,9 @@ class PublicSkillTests(unittest.TestCase):
                     self.assertIn(marker, content)
 
     def test_public_skill_persists_observable_role_before_work_begins(self) -> None:
-        skill = " ".join(
-            render_package(REPO_ROOT)[Path("SKILL.md")].decode("utf-8").split()
-        )
+        package = render_package(REPO_ROOT)
+        self.assertIn("references/managed-delivery.md", package[Path("SKILL.md")].decode())
+        skill = " ".join(package[Path("references/managed-delivery.md")].decode().split())
         reviewer_rule = skill.index("before Reviewer work begins")
         reviewer_state = skill.index("`review_in_progress`", reviewer_rule)
         reviewer_role = skill.index("`currentRole: Reviewer`", reviewer_rule)
@@ -610,7 +618,7 @@ class PublicSkillTests(unittest.TestCase):
             "corroborate",
         ):
             with self.subTest(trust_boundary=trust_boundary):
-                self.assertIn(trust_boundary, combined)
+                self.assertIn(trust_boundary.casefold(), " ".join(combined.casefold().split()))
 
     def test_public_package_preserves_audience_context_integrity(self) -> None:
         rendered = render_package(REPO_ROOT)

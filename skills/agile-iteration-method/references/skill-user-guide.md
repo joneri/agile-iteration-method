@@ -11,36 +11,24 @@ Read for installation, onboarding or the full command overview.
 
 ## Why AIM
 
-AI coding agents are fast, but speed alone does not keep a product coherent.
-Without a delivery method, scope can expand silently, implementation can outrun
-the goal, and apparent progress can become a collection of partial changes that
-no user can evaluate.
+Describe the outcome and the decisions you want to keep. AIM checks existing
+commitments and chooses how to deliver the change. “Let me try each piece and
+decide what comes next” requests feedback between deliveries. Asking to see
+a preview or correct a defect leaves the current agreement in place.
 
-AIM gives AI-assisted development a clear delivery shape:
-
-- **Start from an outcome.** Define the user or product result before choosing
-  implementation tasks.
-- **Make user needs explicit.** PO owns Epic outcomes and product priority.
-  TDO owns Stories and criteria and plans a coherent increment.
-- **Deliver useful behavior.** Build and verify the selected Stories; their
-  integrated working result is an increment. A Sprint is an optional timebox.
-- **Review before acceptance.** Separate implementation from correctness and
-  risk review.
-- **Keep human control.** You approve the relevant direction, selected Stories and
-  delivered result. AIM stops when intent, scope, trust, or evidence is unclear.
-- **Reuse repository knowledge.** AIM remembers verified commands, constraints,
-  documentation, and risk areas without loading the whole repository every time.
-
-The result is less wandering, less repeated context, and a visible path from an
-idea to software that can be demonstrated and judged.
+One author can use [Direct delivery](direct-delivery.md). Recorded decisions,
+a board or shared ownership use Native. Either can find [relevant checks](engineering-delivery.md#choose-checks-for-the-current-risk)
+from project tests, available skills and local lessons. For example, after a
+save, check the stored value and then act in the still-open view. A reload
+could hide a stale selection.
 
 ## Shared learning during delivery
 
-During delivery AIM recalls relevant shared advice and contributes a new verified
-reusable correction or independently confirmed reusable failure with existing
-proof. An unverified remedy stays explicitly proposed. This needs no manual reflection command
-or new routine report. Agent-performed hooks do not guarantee complete automatic
-capture from every repo; missing entries are unknown coverage.
+AIM can recall one specific check for a new risk on either delivery path.
+An unresolved issue may warrant a wider search. Verify advice against the
+current project. Old observations can still be useful. New ones can be wrong.
+Only share a generalized, evidence-backed lesson within the project's mandate.
+Coverage depends on what the agent actually checked and recorded.
 
 The old `reflect` and `reflect-all` names are retired compatibility aliases for
 bounded read-only registry views. They are not a normal learning step and do not
@@ -52,7 +40,7 @@ Its source scope and stopping point stay bounded by the actual mandate.
 
 ## Choose Ship or Loop
 
-**Ship is the default.** Ask AIM for the complete agreed product result; it
+**Ship is the default managed delivery style.** Ask AIM for the complete agreed product result; it
 implements, reviews and verifies before final owner acceptance. Choose **Loop**
 when you want useful Done Increments and recurring feedback to shape the next
 step. Strict/Auto controls gate decisions independently of delivery style.
@@ -71,7 +59,7 @@ implementation. See [User Stories](user-stories.md) for the supported contract.
 
 ## How AIM Delivers Software
 
-Every delivery follows `PO → TDO → Dev → Reviewer → TDO → PO`.
+Managed Story delivery follows `PO → TDO → Dev → Reviewer → TDO → PO`.
 PO owns Epic outcomes and product priority. TDO creates and owns Stories and
 criteria for the relevant needs, then proposes a coherent increment of ready
 Stories. A selection can include several Epics.
@@ -109,20 +97,15 @@ Describe the result you want, or supply an existing detailed requirement:
 /aim start "Make checkout recovery clear and reliable when payment confirmation is delayed"
 ```
 
-Within that start, AIM calibrates missing or stale repository knowledge and
-configures missing or stale project agents and their actual skill bindings.
-An empty repository starts from provisional facts and bundled role skills,
-which AIM refines as the project takes shape. Use `/aim calibrate-repo` or
-`/aim configure-agents` separately when you want a later refresh.
+For a bounded Direct change, AIM identifies the expected behavior and exercises
+it in the product. For a managed start, AIM prepares relevant repo knowledge
+and role bindings and presents the selected scope for approval. You can refresh
+managed project setup with `/aim calibrate-repo` or `/aim configure-agents`.
 
-PO owns Epics; TDO creates and owns Stories. AIM presents the relevant direction and
-first Story selection together for approval.
-Implementation begins only within approved scope.
+## Managed Story delivery
 
-## Your First AIM Journey
-
-The steps below describe the default `Strict` experience. In `Auto`, AIM reports
-the same checkpoints but may continue without pausing when no escalation applies.
+The steps below describe a managed `Strict` delivery. In `Auto`, AIM reports
+the same checkpoints and continues within the approved mandate.
 
 1. **Discover needs.** PO preserves intent and owns Epics. TDO creates and owns Stories
    and criteria for the relevant user perspectives.
@@ -148,9 +131,9 @@ state transitions through the platform's native skill route.
 
 | Command | Use when | What it does | What happens next |
 | --- | --- | --- | --- |
-| `/aim start "<desired outcome>"` | You have a new desired outcome. | AIM prepares missing repository knowledge, agents and skills from the intent; PO owns Epics and priority; TDO owns Stories and plans a coherent increment. | Review relevant direction and the selected Story plan. |
+| `/aim start "<desired outcome>"` | You have a new desired outcome. | AIM checks existing work and selects Direct or the applicable managed workflow. | Try the bounded change and rerun its checks, or review the selected managed Story plan. |
 | `/aim start "PORTFOLIO" mode:auto` | You want AIM to finish the visible Backlog sequentially. | Previews one immutable snapshot and asks for one bounded Portfolio mandate. | After approval, AIM runs included Epics through the full loop and pauses only on escalation. |
-| `/aim continue` | An AIM run already exists. | Reads the durable checkpoint and continues from the current role and gate. | AIM performs the next automatic step or presents the next decision. |
+| `/aim continue` | An AIM run already exists. | Continues an identified Direct outcome from the product and checks, or resumes the selected managed checkpoint. | AIM performs the next automatic step or presents the next decision. |
 | `Start working according to AIM` | You want to begin but prefer plain language. | Maps the request to AIM startup without changing method semantics. | AIM asks for the outcome if missing, or prepares the repo and starts from the supplied intent. |
 
 ### Find the right next action

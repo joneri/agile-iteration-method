@@ -1,16 +1,9 @@
-AIM 4 campaign logo generation provenance
-Tool: built-in image_gen (not CLI)
-Date: 2026-10-12
-Use case: logo-brand
-Reference1: ../images/aim-2-hero-dark.png (canonical original A)
-Reference2: ../images/aim-3-autonomy-logo.png (established campaign composition)
-Reference1 remains unchanged in the repository. Reference2 is a historical source,
-retired from the current publication assets and recoverable from Git:
-Commit: 7c7300e47ade0550b78b6551d476999af8e41f1a
-Path: github-pages/assets/images/aim-3-autonomy-logo.png
-SHA-256: c736fa884cd92a75f528f435143a65289849cae0789395181c6d69079ee35505
-Neither reference image is a ZIP member. The original final prompt below is unchanged.
-Selected direction: original A identity, expressive numeral4.
+AIM 5 campaign logo
+Generated on 14 December 2026 with the built-in image generation tool.
+The source is the AIM 4 campaign mark from commit 458aacb, path
+github-pages/assets/images/aim-4-logo.png. The versionless AIM artwork
+remains unchanged. The selected transparent PNG is included in this kit.
 
-Final prompt:
-Use case: logo-brand. Edit the provided AIM brand references into one horizontal AIM 4 campaign lockup on a genuinely transparent background. CRITICAL IDENTITY INVARIANT: preserve the ORIGINAL folded A emblem exactly as in the references: rounded triangular loop, golden yellow/orange upper apex and both upper diagonal strokes, blue horizontal base across the bottom, cyan-blue lower right foot, blue lower left foot, open dark/transparent triangular centre. Preserve that exact silhouette, ribbon overlap order, original colour placement and proportions; do not redesign, rotate, reinterpret or reverse the A. Reference1 is the canonical original, reference2 shows the original A next to AIM and a version numeral. Keep the AIM letterforms from reference2 but render letters flat dark navy #06142d for a light website. CHANGE THE VERSION NUMERAL: replace the3 with a large, beautifully crafted numeral4, clearly legible as4, formed of flowing blue and cyan ribbons with a slender lime and amber accent tracking its edges, subtly suggesting several story paths converging. Be bold only in the numeral4; the emblem and AIM wordmark stay established. No .0 needed. Exact lettering: AIM 4. Emblem left, AIM centre, expressive4 right, balanced on one baseline. Remove all background scenery, grid, orbiting dots, tagline and extra words. True transparent background, ample clear space, tightly composed landscape logo. No extra A emblem, no mockups. Output one polished production-ready logo.
+Generation prompt
+
+Create the official transparent PNG AIM 5 software project logo. Edit the existing AIM 4 campaign lockup attached. Exact text: AIM 5. This must be a horizontal, wide 3:1 brand lockup, transparent background. Preserve original rounded folded triangular A icon EXACTLY: warm yellow apex and orange folded upper diagonals, cyan right foot and royal blue broad horizontal base and lower left, transparent open triangular center. Keep the same bold wide uppercase AIM wordmark in flat dark ink navy #06142d for a light background, identical letter proportions and weight to reference. Replace ONLY the right-hand 4 with a beautiful and CLEARLY LEGIBLE large numeral 5 of folded cobalt blue and bright cyan ribbons with a thin golden yellow edge, matching original A. The 5 has a straight horizontal top bar, a left-hand vertical section and a generous rounded lower bowl, beautifully crafted, similar height to the A icon. No green. Align mark, AIM and 5 horizontally centered as three tightly spaced elements making one design. All elements fully inside the image. No extraneous text, no glow or shadow on background, no mockup, no other numbers. No black or white background. Keep transparent.

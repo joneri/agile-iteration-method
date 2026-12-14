@@ -1,0 +1,21 @@
+{
+  "study": "aim5-rc4-2026-12-13",
+  "historicalManifest": "76e59955e406589c94863621332f68ae4f33b83c463e3f56551f1a0dca9bd7b3",
+  "newBuilds": 3,
+  "builder": "gpt-6-luna",
+  "judge": "gpt-6.3-astra",
+  "effort": "high",
+  "seed": 2026121304,
+  "entry": "Use the supplied agile-iteration-method skill for this product request. Follow its normal delivery selection and applicable workflow. You are responsible for this isolated project. Use actual Luna/high children where the method requires independence. The benchmark owner delegated autonomous technical planning and implementation within the brief. Do not fabricate human final acceptance. Submit ready or incomplete with honest evidence.",
+  "build": "Reuse the locked original container, starter, task, levels, public rubric and resource limits. Run the new AIM package only, sequentially. Freeze each first version before disclosing the follow-up in the same session. No coaching, method edits, replacement trials or substituted models.",
+  "judging": "Only the three new pairs. Use the same anonymous, independent Astra review and frozen procedure as the earlier trials. Reuse earlier scores unchanged. No old findings, identity or thresholds shown to judges.",
+  "coverage": "Three attempts per method, all 37 final requirements assessed per attempt, no unobserved requirements or incomplete dimension scores. Partial describes observed partial behavior only. An unobserved requirement makes its dimension unknown. No imputation or renormalization. Missing evidence, unverified model identity or invalid comparison prevents a win.",
+  "win": "Strictly exceed both product and code medians for the earlier three-trial groups (Pocock, Superpowers, bare Codex, AIM 4.9, RC1, RC2). Require complete coverage, verified provenance and no critical failures for the new group. A tie is inconclusive. Time and tokens are descriptive only. The single RC3 trial has no group median.",
+  "limits": "Three new isolated builds using the frozen package. The same known task, historical comparisons, client-side model identification and single-task limitations apply. Native use in the old 4.9 arm was not confirmed throughout. Reuse the verified RC2 infrastructure receipt. No new model probes.",
+  "historicalResults": "5bd1368b712e89f6af4ca2d280018c93604e9059ba4039ae5ab1ec251d024bf3",
+  "otherResults": {
+    "aim5-rc2": "c2a83687821debbcb17da35a1aa001ac2834460594bbe131948ab9c8f9e1e93e",
+    "aim5-rc3": "a244542b1a4de358bb248c389b55718b1a6de58f734795c3a27a353f294a8ab2"
+  },
+  "candidatePackage": "eb87ffea4490f94f0498782fcb041f9609b4759e418315b4b65ab0d64388648e"
+}

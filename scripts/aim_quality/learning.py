@@ -425,7 +425,17 @@ def triage(record, limit=3):
     return _bounded(result, 'lessons')
 
 
-def recall(path, text="", phase="planning", technologies=()):
+def _focus_match(record, tokens, phase):
+    """Offer one check only on a specific topic. Broad discovery remains available in recall."""
+    if phase not in record.get("phases", ()) or len(tokens) < 2:
+        return False
+    labels = " ".join([record["title"], *record.get("terms", ()), *record.get("topics", ())])
+    words = set(re.findall(r"[^\W_]+", labels.casefold()))
+    hits = len(words.intersection(tokens))
+    return hits >= 2 and hits * 2 >= len(tokens)
+
+
+def recall(path, text="", phase="planning", technologies=(), *, focused=False):
     _require(isinstance(text, str) and len(text) <= MAX_QUERY, "Recall text exceeds its input limit.")
     _require(phase in PHASES, "Unknown recall phase.")
     _require(isinstance(technologies, (list, tuple)) and len(technologies) <= 8, "Supply at most eight technologies.")
@@ -440,12 +450,23 @@ def recall(path, text="", phase="planning", technologies=()):
     query = " OR ".join('"' + token + '"*' for token in tokens)
     with _database(path) as connection:
         result["available"] = True
+        lexical_rows = connection.execute(
+            "SELECT substr(lessons.record,1,32001),bm25(search,0,5,1,3,2,1,4,2,2) AS score FROM search JOIN lessons ON lessons.id=search.id WHERE search MATCH ? AND lessons.state='active' ORDER BY score LIMIT 64", (query,)).fetchall() if query else []
+        if focused:
+            matches = []
+            for row in lexical_rows:
+                record = _stored(row[0])
+                if _focus_match(record, tokens, phase):
+                    updated = datetime.fromisoformat(record["updatedAt"].replace("Z", "+00:00"))
+                    age_key = updated.timestamp() if updated.tzinfo else float("-inf")
+                    matches.append(((row[1], -age_key, record["id"]), record))
+            if matches:
+                result["lessons"].append(min(matches, key=lambda match: match[0])[1])
+            return result
         result["topics"] = [{"topic": row[0], "count": row[1]} for row in connection.execute(
             "SELECT substr(topic,1,81),count(*) FROM topics JOIN lessons ON lessons.id=topics.lesson_id WHERE state='active' GROUP BY topic ORDER BY count(*) DESC,topic LIMIT 5")]
         for topic in result["topics"]:
             _generalized(_text(topic["topic"], 80, "Stored topic"))
-        lexical_rows = connection.execute(
-            "SELECT substr(lessons.record,1,32001),bm25(search,0,5,1,3,2,1,4,2,2) AS score FROM search JOIN lessons ON lessons.id=search.id WHERE search MATCH ? AND lessons.state='active' ORDER BY score LIMIT 64", (query,)).fetchall() if query else []
         # Context has its own indexed candidate pool even when FTS has hits.
         # Otherwise one incidental word can hide every useful technology match.
         placeholders = ",".join("?" for _ in tech) or "NULL"

@@ -7,7 +7,8 @@ the constrained YAML shapes used by AIM manifests and repo-awareness profiles:
 - lists of scalars (``- value``)
 - lists of mappings (``- key: value`` followed by deeper-indented keys)
 - scalars: quoted/bare strings, integers, booleans, and null
-- empty inline lists and mappings (``[]`` and ``{}``)
+- flat JSON lists of quoted strings and empty mappings
+- a single document with optional markers and indentless block sequences
 - folded and literal block strings (``>-``, ``>``, ``|-``, and ``|``)
 
 It intentionally does not implement the full YAML spec. It exists so the
@@ -16,6 +17,7 @@ installer can be manifest-driven without a third-party dependency.
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 
@@ -26,12 +28,19 @@ class YamlLiteError(ValueError):
 def _strip_comment(line: str) -> str:
     in_single = False
     in_double = False
+    escaped = False
     for i, ch in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if in_double and ch == "\\":
+            escaped = True
+            continue
         if ch == "'" and not in_double:
             in_single = not in_single
         elif ch == '"' and not in_single:
             in_double = not in_double
-        elif ch == "#" and not in_single and not in_double:
+        elif ch == "#" and not in_single and not in_double and (i == 0 or line[i - 1].isspace()):
             return line[:i]
     return line
 
@@ -42,6 +51,14 @@ def _scalar(raw: str) -> Any:
         return None
     if (text[0] == '"' and text[-1] == '"') or (text[0] == "'" and text[-1] == "'"):
         return text[1:-1]
+    if text.startswith("[") and text.endswith("]"):
+        try:
+            items = json.loads(text)
+        except (ValueError, RecursionError):
+            pass  # Leave unsupported forms as scalars for the consumer's schema.
+        else:
+            if all(isinstance(item, str) for item in items):
+                return items
     if ": " in text or text.endswith(":"):
         raise YamlLiteError(
             "plain scalar contains ': ' or ends with ':'; quote the complete value"
@@ -53,8 +70,6 @@ def _scalar(raw: str) -> Any:
         return True
     if lowered == "false":
         return False
-    if text == "[]":
-        return []
     if text == "{}":
         return {}
     if text.lstrip("-").isdigit():
@@ -86,6 +101,10 @@ def loads(source: str) -> Any:
     """Parse a YAML-subset string into Python data structures."""
 
     lines = _tokenize(source)
+    if lines and lines[0].indent == 0 and lines[0].content == "---":
+        lines.pop(0)
+    if lines and lines[-1].indent == 0 and lines[-1].content == "...":
+        lines.pop()
     if not lines:
         return None
     value, index = _parse_block(lines, 0, lines[0].indent)
@@ -105,6 +124,30 @@ def _parse_block(lines: list[_Line], index: int, indent: int) -> tuple[Any, int]
     return _parse_mapping(lines, index, indent)
 
 
+def _inline_scalar(lines, index, indent, value):
+    """Fold adjacent wrapped prose emitted by project YAML serializers."""
+    first = lines[index]
+    index += 1
+    if value[0] in '"[{':
+        return _scalar(value), index
+    quoted = value.startswith("'")
+    pieces = [value]
+    open_quote = quoted and value.count("'") % 2
+    while index < len(lines) and lines[index].indent > indent:
+        line = lines[index]
+        if line.number != lines[index - 1].number + 1 or (quoted and not open_quote):
+            break
+        if not quoted and (line.content.startswith("- ") or line.content == "-"):
+            break
+        pieces.append(line.content)
+        if quoted:
+            open_quote ^= line.content.count("'") % 2
+        index += 1
+    if quoted and (open_quote or not pieces[-1].endswith("'")):
+        raise YamlLiteError(f"unclosed quoted value at line {first.number}")
+    return _scalar(" ".join(pieces)), index
+
+
 def _parse_mapping(lines: list[_Line], index: int, indent: int) -> tuple[dict, int]:
     result: dict[str, Any] = {}
     while index < len(lines) and lines[index].indent == indent:
@@ -121,13 +164,13 @@ def _parse_mapping(lines: list[_Line], index: int, indent: int) -> tuple[dict, i
             result[key] = value
             continue
         if rest != "":
-            result[key] = _scalar(rest)
-            index += 1
+            result[key], index = _inline_scalar(lines, index, indent, rest)
             continue
         # Block opener: value lives on deeper-indented following lines.
-        if index + 1 < len(lines) and lines[index + 1].indent > indent:
-            child_indent = lines[index + 1].indent
-            value, index = _parse_block(lines, index + 1, child_indent)
+        child = lines[index + 1] if index + 1 < len(lines) else None
+        if child and (child.indent > indent or
+                      (child.indent == indent and (child.content == "-" or child.content.startswith("- ")))):
+            value, index = _parse_block(lines, index + 1, child.indent)
             result[key] = value
         else:
             result[key] = None
@@ -158,6 +201,8 @@ def _parse_list(lines: list[_Line], index: int, indent: int) -> tuple[list, int]
         inline = line.content[1:].strip()
         if inline == "":
             # Block element on following deeper-indented lines.
+            if index + 1 >= len(lines) or lines[index + 1].indent <= indent:
+                raise YamlLiteError(f"expected a nested list item after line {line.number}")
             value, index = _parse_block(lines, index + 1, lines[index + 1].indent)
             result.append(value)
             continue
@@ -177,6 +222,6 @@ def _parse_list(lines: list[_Line], index: int, indent: int) -> tuple[list, int]
             result.append(mapping)
             index = cursor
         else:
-            result.append(_scalar(inline))
-            index += 1
+            value, index = _inline_scalar(lines, index, indent, inline)
+            result.append(value)
     return result, index

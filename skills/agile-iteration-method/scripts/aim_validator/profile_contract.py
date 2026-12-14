@@ -43,6 +43,11 @@ AIM_RUNTIME_PATH_RE = re.compile(
 REPO_PROFILE_ALLOWED_RUNTIME_PATHS = {
     "$.aimRepoProfile.storage.workingStateLocation",
 }
+RUNTIME_REFERENCE_ERROR = (
+    "durable repo-awareness must not reference .aim/ runtime artifacts; "
+    "normalize reusable knowledge into aim.profile.yaml, Personal hints, "
+    "or a static docs path"
+)
 
 
 @dataclass(frozen=True)
@@ -214,9 +219,7 @@ def _durable_runtime_reference_issues(value: Any, path: str) -> list[ContractIss
             ContractIssue(
                 "product",
                 scalar_path,
-                "durable repo-awareness must not reference .aim/ runtime artifacts; "
-                "normalize reusable knowledge into aim.profile.yaml, Personal hints, "
-                "or a static docs path",
+                RUNTIME_REFERENCE_ERROR,
             )
         )
     return issues

@@ -10,9 +10,9 @@ Source: docs/workflow/native-orchestration.md
 
 # Native Graph engineering and orchestration
 
-AIM 4.9 Native connects the actual original request, product outcomes, dependencies,
-ownership and proof to durable continuation decisions. Default new plans to the
-4.9 Story protocol; small graphs need no extra agents. The existing Native graph
+AIM 5 Native connects the actual original request, product outcomes, dependencies,
+ownership and proof to durable continuation decisions. When a delivery uses
+Native, create new plans under the 4.9 Story protocol. Small graphs need no extra agents. The existing Native graph
 kernel and historical capability versions remain compatible, separately from the
 new request/core-review protocol.
 A user can supply a goal without designing a graph. TDO selects the smallest
@@ -489,6 +489,20 @@ The current scoped checkpoint and resource allowance still controls each new
 start; historical receipts, reassessment and actual owner decisions remain binding.
 
 ## Continue the same delivery after rework
+
+Once the reviewer starts, hold the submitted product bytes steady. If the
+reviewer finds a defect, finish that assessment on its original candidate,
+record the finding and return the change to its writer before editing.
+
+When product bytes change during review, read `continuation-context` for the
+active delivery. If the review attempt is still recorded as running, confirm
+that the host attempt ended, then supply its actual failure reason to the
+selected `activity` operation. The next context selects the eligible stale
+prerequisite. Use `dispatch-check` for its new start, bind the corrected
+source, and obtain a fresh independent review of those bytes. The original
+attempts and plan remain visible. If the campaign is exhausted the context
+reports the blocker. An external time limit also applies even if the ledger
+still has attempts available. At that boundary report the unfinished delivery.
 
 For a prematurely bound **review proof** with unchanged product and prerequisites,
 use the append-only `repair-review` route in [user-stories.md](user-stories.md#recover-a-prematurely-bound-final-review).

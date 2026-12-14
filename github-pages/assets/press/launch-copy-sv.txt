@@ -1,24 +1,22 @@
-AIM
-Delegera arbetet. Behåll målet i sikte.
+AIM 5.0.0 · 14 december 2026
 
-Förslag till lanseringstext · AIM 4.9.0 · 12 december 2026.
+AIM är död. Länge leve AIM!
 
-AIM 4.9 ger en stödd fortsättningsväg som bevarar originalbeställning, väntande ägarbeslut och resurshistorik. Nya väsentliga leveranser kräver en separat deklarerad granskning av kärnan före kontrollerad utbyggnad inom samma implementationsförsök. Spårbar bevisrättning bevarar kvitton och kända negativa fynd. Uppföljningen skiljer registrerade produktbevis från bokföring och okända kostnader. Ambitionen är fortfarande ett komplett användbart resultat inom ett tydligt mandat. Runtimekontroller kan inte intyga semantisk fullständighet, autentisera människor eller garantera agenters följsamhet; Strict och manuellt godkännande finns kvar.
+När jag byggde den första versionen blev jag väldigt bra på att klicka på
+Godkänn. Det jag ville var att få prova det vi byggt och behålla de beslut
+som var viktiga för mig.
 
-Beskriv produkten du vill ha. Använd AIM för att strukturera kodagentens arbete mot resultatet inom ett tydligt mandat. Ship är standard. Välj Loop när du vill bedöma användbara Done Increments och låta återkommande feedback styra nästa steg.
+AIM 5 avgör hur mycket process uppgiften behöver. En agent kan se en liten
+ändring ur fyra perspektiv. När mer står på spel kan en annan agent granska
+resultatet.
 
-Följ produkten i AIM UI. Granska Stories, den aktuella leveransen, granskningsbevis och hinder i en lokal kontrollvy. Graph engineering knyter ihop ansvar, beroenden och bevis; Graph-vyn visar de registrerade sambanden. En ägaragent behöver ditt uttryckliga mandat för de produktbeslut den får fatta.
+Jag gjorde en kort film om resan, en skateboard och ett pussel som lärde
+oss hur lätt ett godkänt test kan missa det väsentliga.
 
-Metoden föreskriver överenskomna kvalitetsmål före implementation och oberoende granskning av en fungerande kärna i väsentligt arbete innan den byggs ut. Verkliga användarflöden och sparade råresultat ger underlag för slutbedömningen. Återanvänd en körbar verifieringsväg när risken eller återkommande användning motiverar det.
+Se filmen och prova AIM 5
+https://joneri.github.io/agile-iteration-method/
 
-Projektkunskap, kompakta kontrollpunkter och relevanta gemensamma lärdomar stödjer återanvändning. Agenterna instrueras att hämta och bedöma relevanta råd och dela verifierade återanvändbara lärdomar; täckning och effektiv återanvändning garanteras inte. Product Owner äger Epic-mål och prioritet; Technical Delivery Owner äger Stories, kriterier och increment. Acceptans följer den faktiska ägarens mandat.
+Gå de sex lektionerna i AIM School
+https://joneri.github.io/agile-iteration-method/school.html
 
-De sparade Enigma M3-resultaten jämför GPT-6 Luna med AIM, som fick 96,5 av 100 i den senaste bedömningen, med GPT-6 Luna utan AIM, som fick 49,8. Det tidigare AIM-resultatet var 93,5. Modell, hög resonemangsnivå, uppgiftsbeskrivning och poängvikter var samma, men körningarna gjordes vid olika datum och under olika leveransvillkor. Det är en historisk jämförelse, inte ett nytt parat experiment eller en generell garanti för kvalitet eller kostnad. Den senaste versionen av AIM innehåller senare ändringar som poängen inte bedömer; den bedömda AIM-leveransen var inte slutförd. Exakta testversioner och belägg finns i utvärderingsrapporten.
-
-För Codex, GitHub Copilot och Claude Code. AIM UI är fortsatt Beta. Det publika skill-kommandot installerar den publika källan; se GitHub Releases för tillgängliga releaser.
-
-Utforska: https://github.com/joneri/agile-iteration-method
-Utvärdering: https://github.com/joneri/agile-iteration-method/blob/main/docs/features/aim-enigma-evaluation.md
-Installera: npx skills add joneri/agile-iteration-method --skill agile-iteration-method
-
-Delegera produktarbete inom ett tydligt mandat med AIM. Ship som standard; välj Loop för återkommande feedback. Följ Stories, beroenden och bevis i AIM UI. För Codex, Claude Code och GitHub Copilot. https://joneri.github.io/agile-iteration-method/
+Jonas Eriksson

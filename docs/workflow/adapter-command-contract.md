@@ -11,6 +11,12 @@ and UI; no UI session is required.
 
 ## Purpose
 
+Choose from the requested outcome. Keep workflow names, role transitions and
+diagnostic summaries internal unless they affect a real decision or the user
+asks. Preserve actual authority, review attribution and recorded state. Use
+[shared engineering checks](engineering-delivery.md#choose-checks-for-the-current-risk)
+on either route when current evidence leaves a consequential uncertainty.
+
 Define one command-intent contract for Codex, Claude, and GitHub Copilot.
 
 Adapters route through supplier-native AIM skills, but a command must mean the
@@ -22,18 +28,23 @@ ownership, or acceptance.
 
 ## Intent-led requirements and delivery
 
-New intent-led work defaults to **Ship**: finish the complete agreed product
+A new bounded request defaults to [Direct delivery](direct-delivery.md), including
+a fresh application that one author can build and verify. Check the runtime route
+before product edits. Pass `--managed` for explicit Native, Strict/Auto gates, Loop, Stories, board
+or graph requests and work needing coordinated ownership.
+
+Managed intent-led work defaults to **Ship**: finish the complete agreed product
 outcome before final owner acceptance. **Loop** is an explicit choice for useful
 Done Increments and recurring owner feedback. Keep delivery style independent
 of Strict/Auto and cost depth, and preserve existing frozen deliveries.
 
-For new delivery plans, all adapters default to [Native orchestration](native-orchestration.md):
+For new managed Story plans, all adapters use [Native orchestration](native-orchestration.md):
 built-in or preserved custom outcome graphs, explicit session activation and
 ledger-backed continuation checks. Use the trusted packaged helper and its
 confirmed receipts before actual host dispatch. Host tools still launch agents;
 portable instructions cannot intercept arbitrary out-of-band calls.
 
-Recommend **Graph engineering** when explaining agent-led work: the receiving
+For managed **Graph engineering**, the receiving
 agent retains coordination of outcome ownership, dependencies, verification and
 owner feedback by default. Real subagents, Native graphs and model/reasoning
 requests do not authorize a separate coordinator. Disclose unavailable settings;
@@ -51,7 +62,7 @@ A role name or Auto setting grants no acceptance authority. Natural-language
 requests such as "Use AIM in Strict Loop; act as my product owner within this
 mandate" select this behavior without inventing a new slash command.
 
-New `/aim start "<desired outcome>"` and equivalent natural-language requests
+Managed `/aim start "<desired outcome>"` and equivalent natural-language requests
 follow [User Stories and product backlog](user-stories.md). Once the intent is
 known, the same start conditionally runs repository calibration and project
 agent/skill configuration as specified in
@@ -66,7 +77,12 @@ and selects ready Stories for a coherent increment, potentially across Epics. Us
 `scripts/aim_stories.py` helper for the product ledger and evidence transitions.
 Read its status before continuation and bind current digests before mutation.
 
-`/aim continue` resumes the explicitly requested Story ledger or legacy checkpoint.
+For an identified Direct assignment, `/aim continue` uses the request, current
+product and retained checks. Rerun the affected journey with the new behavior,
+using earlier data where relevant. After saving, check storage separately before
+any further write. Then act in the original view before reloading. Resolve the outcome
+from the user when context is insufficient. For managed work, `/aim continue`
+resumes the explicitly requested Story ledger or legacy checkpoint.
 `/aim status` and `/aim validate` inspect the requested model without mutation;
 when both exist, report their identities distinctly. An ambiguous continuation
 must resolve its target, never silently choose or migrate. `/aim discuss` remains
@@ -84,7 +100,12 @@ Classify the requested intent before reading runtime state:
 
 - An `AIM_ACTION_ENVELOPE` names the exact `authorityStatePath`. Resolve that
   contained path first; never fall back to another workspace.
-- New intent and native Story continuation use `.aim/product-backlog.json`
+- For a new bounded intent, run the trusted `scripts/aim_route.py --repo <target>`.
+  A `direct` result permits Direct delivery when the request fits. A managed
+  result identifies the existing runtime. For `observation`, inspect the
+  returned delivery and Story using `aim_observations.py status` and its exception
+  decision workflow. Resolve errors before writing.
+- New Native work and native Story continuation use `.aim/product-backlog.json`
   through the trusted `scripts/aim_stories.py` helper. Recover a compact status
   receipt once when needed; retain its confirmed scope and revision for mutations.
 - Explicit legacy Epic/Portfolio work uses its named authoritative workspace and
@@ -104,10 +125,10 @@ its existing mandate. A session preference cannot amend that approved scope.
 
 | Command | Intent | State effect |
 | --- | --- | --- |
-| `/aim start "<desired outcome>"` | discover intent, Epics and User Stories, then plan a prioritized delivery selection | uses `.aim/product-backlog.json`; implementation and acceptance retain explicit scope |
+| `/aim start "<desired outcome>"` | deliver a bounded outcome through Direct or select the applicable managed workflow | Direct produces the change and its checks; Native records the approved scope in `.aim/product-backlog.json` |
 | `/aim start "EPIC: ..."` | explicit legacy Epic start or resume | uses a trusted transaction to publish a dedicated registered workspace, bootstrapping the catalog when no runtime exists |
 | `/aim start "PORTFOLIO" mode:auto` | preview the ordered AIM UI Backlog and request one bounded Portfolio mandate | after explicit mandate approval, may create `.aim/portfolio-run.json` and sequentially coordinate included canonical Epic workspaces |
-| `/aim continue` | resume from the persisted role, gate, increment, mode, and cost profile | advances state only when the current AIM transition allows it |
+| `/aim continue` | continue the identified Direct change or resume the selected managed checkpoint | uses the product and checks for Direct, or advances the selected managed runtime under its policy |
 | `/aim status` | report the trusted package product release from `VERSION` or manifest `productVersion`, separately from the selected runtime contract (`aimVersion` in legacy state); show native Story/delivery status, policy and next action, or the explicitly selected legacy checkpoint | read-only |
 | `/aim graph` | use the trusted Story helper's `graph` command; name the selected delivery/source, draw only recorded edges, expose stale/observed evidence and conflicting labels, and separate recommendations from facts; follow AIM Graph reporting in `adaptive-execution.md`; preserve the existing mandate and gates | read-only |
 | `/aim validate` | run or explain Structural, Behavioral, Product coherence, and Release readiness checks | read-only |

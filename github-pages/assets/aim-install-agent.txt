@@ -15,21 +15,16 @@ for subsequent AIM helpers; do not replace system Python or add pip packages.
 2. Load the installed agile-iteration-method skill. Confirm its product version
    from manifest.json and tell me if a session restart is needed.
 3. Use my stated outcome, or ask for it if missing. Start /aim start "<desired outcome>".
-   Reuse existing authorized AIM work and repository knowledge. Within the same start,
-   calibrate missing or stale repository knowledge from the intent, then configure
-   missing or stale project agents and their available skills. Preserve existing files,
-   user-edited agent settings and AIM history.
+   Follow the delivery route supported by this installation. Preserve existing
+   commitments, project files and user-edited settings. For a bounded change,
+   exercise the real product and leave a runnable check of its behavior.
 
-4. Use Ship delivery by default for the complete agreed product. Offer Loop
-   when recurring owner feedback should shape the next useful Done Increment.
-   Explain Graph engineering: coordinate product ownership, dependencies,
-   delivery and independent verification. For Strict Loop with an agent owner,
-   establish my explicit outcome, allowed decisions and resource mandate first;
-   record actual scoped owner decisions. Keep Strict/Auto separate from Ship/Loop.
+4. When I request managed delivery, use Ship for the complete agreed outcome.
+   Use Loop when recurring owner feedback should guide the next increment.
+   Preserve my decisions about authority, resources and acceptance.
 
-5. Show me how to open AIM UI with /aim ui to follow User Stories, the current
-   delivery, dependencies and evidence. Explain what Graph records and when the
-   designated owner gives feedback or decides.
+5. For managed Stories, show how to open AIM UI with /aim ui to follow the
+   current delivery, dependencies and evidence.
 
 Use /aim calibrate-repo or /aim configure-agents for separate later refreshes.
 Use /aim upgrade for an existing installation. Never run a target-repository

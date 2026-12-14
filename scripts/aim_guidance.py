@@ -19,6 +19,8 @@ GUIDANCE_PAGES = ("index.html", "school.html")
 GUIDANCE_SOURCES = (
     "CHANGELOG.md",
     "adapters/portable/agile-iteration-method/SKILL.md",
+    "docs/workflow/direct-delivery.md",
+    "docs/workflow/managed-delivery.md",
     "docs/workflow/user-stories.md",
     "docs/workflow/native-orchestration.md",
     "docs/workflow/skill-command-runtime.md",
@@ -26,6 +28,9 @@ GUIDANCE_SOURCES = (
     "docs/workflow/version-and-installation.md",
     "docs/workflow/cost-control-mode.md",
     "docs/features/aim-enigma-evaluation.md",
+    "docs/features/aim-5-sokoban.md",
+    "docs/workflow/engineering-delivery.md",
+    "experiments/aim5-rc4/results-2026-12-13.json",
 )
 GUIDANCE_TOPICS = (
     "installationAndStart",

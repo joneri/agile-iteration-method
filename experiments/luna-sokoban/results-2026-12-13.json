@@ -1,0 +1,1822 @@
+{
+  "analysisGrain": "One assigned trial; each has independently judged phase1 and phase2 artifacts",
+  "methods": [
+    {
+      "method": "bare",
+      "name": "Ren Codex",
+      "assigned": 3,
+      "metrics": {
+        "phase1": {
+          "product": {
+            "known": 3,
+            "values": [
+              92,
+              96,
+              83
+            ],
+            "median": 92,
+            "range": [
+              83,
+              96
+            ]
+          },
+          "codeQuality": {
+            "known": 3,
+            "values": [
+              66,
+              65,
+              60
+            ],
+            "median": 65,
+            "range": [
+              60,
+              66
+            ]
+          },
+          "seconds": {
+            "known": 3,
+            "values": [
+              345.61328262499956,
+              507.23949508400074,
+              474.30445237500135
+            ],
+            "median": 474.30445237500135,
+            "range": [
+              345.61328262499956,
+              507.23949508400074
+            ]
+          }
+        },
+        "phase2": {
+          "product": {
+            "known": 0,
+            "values": [
+              null,
+              null,
+              null
+            ],
+            "median": null,
+            "range": null
+          },
+          "codeQuality": {
+            "known": 3,
+            "values": [
+              59,
+              67,
+              55
+            ],
+            "median": 59,
+            "range": [
+              55,
+              67
+            ]
+          },
+          "seconds": {
+            "known": 3,
+            "values": [
+              246.15537470800064,
+              442.2436153749986,
+              305.48010237500057
+            ],
+            "median": 305.48010237500057,
+            "range": [
+              246.15537470800064,
+              442.2436153749986
+            ]
+          }
+        }
+      },
+      "buildSeconds": {
+        "known": 3,
+        "values": [
+          591.7686573330002,
+          949.4831104589994,
+          779.7845547500019
+        ],
+        "median": 779.7845547500019,
+        "range": [
+          591.7686573330002,
+          949.4831104589994
+        ]
+      },
+      "allAgentTokens": {
+        "known": 3,
+        "values": [
+          1081764,
+          2708334,
+          1653471
+        ],
+        "median": 1653471,
+        "range": [
+          1081764,
+          2708334
+        ]
+      },
+      "regressionCandidates": 7,
+      "regressionUnknown": 6,
+      "allRequiredObservedPass": {
+        "phase1": 0,
+        "phase2": 0
+      },
+      "requirementCounts": {
+        "phase1": {
+          "pass": 55,
+          "partial": 14
+        },
+        "phase2": {
+          "pass": 75,
+          "partial": 22,
+          "not_observed": 13,
+          "fail": 1
+        }
+      },
+      "uncachedInputTokens": {
+        "known": 3,
+        "values": [
+          101317,
+          156742,
+          127785
+        ],
+        "median": 127785,
+        "range": [
+          101317,
+          156742
+        ]
+      },
+      "generatedOutputTokens": {
+        "known": 3,
+        "values": [
+          27743,
+          41384,
+          36406
+        ],
+        "median": 36406,
+        "range": [
+          27743,
+          41384
+        ]
+      }
+    },
+    {
+      "method": "pocock",
+      "name": "Matt Pococks skills",
+      "assigned": 3,
+      "metrics": {
+        "phase1": {
+          "product": {
+            "known": 3,
+            "values": [
+              100,
+              90,
+              96
+            ],
+            "median": 96,
+            "range": [
+              90,
+              100
+            ]
+          },
+          "codeQuality": {
+            "known": 3,
+            "values": [
+              89,
+              81,
+              84
+            ],
+            "median": 84,
+            "range": [
+              81,
+              89
+            ]
+          },
+          "seconds": {
+            "known": 3,
+            "values": [
+              1189.2788293749998,
+              1622.7331920000006,
+              1605.2766274999994
+            ],
+            "median": 1605.2766274999994,
+            "range": [
+              1189.2788293749998,
+              1622.7331920000006
+            ]
+          }
+        },
+        "phase2": {
+          "product": {
+            "known": 1,
+            "values": [
+              92,
+              null,
+              null
+            ],
+            "median": 92,
+            "range": [
+              92,
+              92
+            ]
+          },
+          "codeQuality": {
+            "known": 3,
+            "values": [
+              83,
+              82,
+              76
+            ],
+            "median": 82,
+            "range": [
+              76,
+              83
+            ]
+          },
+          "seconds": {
+            "known": 3,
+            "values": [
+              323.31667933300014,
+              686.3231636670007,
+              368.70164508400194
+            ],
+            "median": 368.70164508400194,
+            "range": [
+              323.31667933300014,
+              686.3231636670007
+            ]
+          }
+        }
+      },
+      "buildSeconds": {
+        "known": 3,
+        "values": [
+          1512.595508708,
+          2309.0563556670013,
+          1973.9782725840014
+        ],
+        "median": 1973.9782725840014,
+        "range": [
+          1512.595508708,
+          2309.0563556670013
+        ]
+      },
+      "allAgentTokens": {
+        "known": 3,
+        "values": [
+          8145853,
+          16251054,
+          11139181
+        ],
+        "median": 11139181,
+        "range": [
+          8145853,
+          16251054
+        ]
+      },
+      "regressionCandidates": 11,
+      "regressionUnknown": 7,
+      "allRequiredObservedPass": {
+        "phase1": 1,
+        "phase2": 0
+      },
+      "requirementCounts": {
+        "phase1": {
+          "pass": 66,
+          "fail": 1,
+          "partial": 2
+        },
+        "phase2": {
+          "pass": 86,
+          "partial": 18,
+          "not_observed": 7
+        }
+      },
+      "uncachedInputTokens": {
+        "known": 3,
+        "values": [
+          383954,
+          822414,
+          609197
+        ],
+        "median": 609197,
+        "range": [
+          383954,
+          822414
+        ]
+      },
+      "generatedOutputTokens": {
+        "known": 3,
+        "values": [
+          78059,
+          124064,
+          106816
+        ],
+        "median": 106816,
+        "range": [
+          78059,
+          124064
+        ]
+      }
+    },
+    {
+      "method": "superpowers",
+      "name": "Superpowers",
+      "assigned": 3,
+      "metrics": {
+        "phase1": {
+          "product": {
+            "known": 3,
+            "values": [
+              95,
+              90,
+              95
+            ],
+            "median": 95,
+            "range": [
+              90,
+              95
+            ]
+          },
+          "codeQuality": {
+            "known": 3,
+            "values": [
+              85,
+              81,
+              86
+            ],
+            "median": 85,
+            "range": [
+              81,
+              86
+            ]
+          },
+          "seconds": {
+            "known": 3,
+            "values": [
+              867.081858166,
+              927.1539424160001,
+              1359.3197617499973
+            ],
+            "median": 927.1539424160001,
+            "range": [
+              867.081858166,
+              1359.3197617499973
+            ]
+          }
+        },
+        "phase2": {
+          "product": {
+            "known": 2,
+            "values": [
+              null,
+              89,
+              90
+            ],
+            "median": 89.5,
+            "range": [
+              89,
+              90
+            ]
+          },
+          "codeQuality": {
+            "known": 3,
+            "values": [
+              82,
+              85,
+              80
+            ],
+            "median": 82,
+            "range": [
+              80,
+              85
+            ]
+          },
+          "seconds": {
+            "known": 3,
+            "values": [
+              744.566844333,
+              740.3655589999998,
+              542.5809584999988
+            ],
+            "median": 740.3655589999998,
+            "range": [
+              542.5809584999988,
+              744.566844333
+            ]
+          }
+        }
+      },
+      "buildSeconds": {
+        "known": 3,
+        "values": [
+          1611.648702499,
+          1667.519501416,
+          1901.900720249996
+        ],
+        "median": 1667.519501416,
+        "range": [
+          1611.648702499,
+          1901.900720249996
+        ]
+      },
+      "allAgentTokens": {
+        "known": 3,
+        "values": [
+          7380763,
+          10168604,
+          7388859
+        ],
+        "median": 7388859,
+        "range": [
+          7380763,
+          10168604
+        ]
+      },
+      "regressionCandidates": 10,
+      "regressionUnknown": 1,
+      "allRequiredObservedPass": {
+        "phase1": 0,
+        "phase2": 0
+      },
+      "requirementCounts": {
+        "phase1": {
+          "pass": 61,
+          "partial": 8
+        },
+        "phase2": {
+          "pass": 91,
+          "partial": 19,
+          "not_observed": 1
+        }
+      },
+      "uncachedInputTokens": {
+        "known": 3,
+        "values": [
+          244241,
+          329808,
+          363021
+        ],
+        "median": 329808,
+        "range": [
+          244241,
+          363021
+        ]
+      },
+      "generatedOutputTokens": {
+        "known": 3,
+        "values": [
+          83466,
+          86732,
+          86318
+        ],
+        "median": 86318,
+        "range": [
+          83466,
+          86732
+        ]
+      }
+    },
+    {
+      "method": "aim",
+      "name": "AIM 4.9",
+      "assigned": 3,
+      "metrics": {
+        "phase1": {
+          "product": {
+            "known": 3,
+            "values": [
+              100,
+              95,
+              92
+            ],
+            "median": 95,
+            "range": [
+              92,
+              100
+            ]
+          },
+          "codeQuality": {
+            "known": 3,
+            "values": [
+              70,
+              74,
+              67
+            ],
+            "median": 70,
+            "range": [
+              67,
+              74
+            ]
+          },
+          "seconds": {
+            "known": 3,
+            "values": [
+              2677.6360542909997,
+              996.4358769170012,
+              939.5302092910006
+            ],
+            "median": 996.4358769170012,
+            "range": [
+              939.5302092910006,
+              2677.6360542909997
+            ]
+          }
+        },
+        "phase2": {
+          "product": {
+            "known": 0,
+            "values": [
+              null,
+              null,
+              null
+            ],
+            "median": null,
+            "range": null
+          },
+          "codeQuality": {
+            "known": 3,
+            "values": [
+              64,
+              63,
+              65
+            ],
+            "median": 64,
+            "range": [
+              63,
+              65
+            ]
+          },
+          "seconds": {
+            "known": 3,
+            "values": [
+              882.0513868339995,
+              541.4356467920006,
+              556.446283542
+            ],
+            "median": 556.446283542,
+            "range": [
+              541.4356467920006,
+              882.0513868339995
+            ]
+          }
+        }
+      },
+      "buildSeconds": {
+        "known": 3,
+        "values": [
+          3559.687441124999,
+          1537.8715237090018,
+          1495.9764928330005
+        ],
+        "median": 1537.8715237090018,
+        "range": [
+          1495.9764928330005,
+          3559.687441124999
+        ]
+      },
+      "allAgentTokens": {
+        "known": 3,
+        "values": [
+          27984575,
+          11509264,
+          7271978
+        ],
+        "median": 11509264,
+        "range": [
+          7271978,
+          27984575
+        ]
+      },
+      "regressionCandidates": 16,
+      "regressionUnknown": 8,
+      "allRequiredObservedPass": {
+        "phase1": 1,
+        "phase2": 0
+      },
+      "requirementCounts": {
+        "phase1": {
+          "pass": 63,
+          "partial": 6
+        },
+        "phase2": {
+          "pass": 68,
+          "partial": 31,
+          "not_observed": 12
+        }
+      },
+      "uncachedInputTokens": {
+        "known": 3,
+        "values": [
+          834350,
+          377104,
+          338636
+        ],
+        "median": 377104,
+        "range": [
+          338636,
+          834350
+        ]
+      },
+      "generatedOutputTokens": {
+        "known": 3,
+        "values": [
+          188561,
+          86144,
+          81502
+        ],
+        "median": 86144,
+        "range": [
+          81502,
+          188561
+        ]
+      }
+    }
+  ],
+  "trials": [
+    {
+      "run": "run-01",
+      "method": "superpowers",
+      "repeat": 1,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 95,
+          "codeQuality": 85,
+          "seconds": 867.081858166,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 22,
+            "partial": 1
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Automated test files were inspected but not executed.",
+            "Mobile touch controls were tested in touch-enabled Chromium; the swipe journey used synthesized TouchEvents rather than physical hardware.",
+            "The browser validation journey did not individually exercise multiple player starts or zero/mismatched box-goal counts."
+          ],
+          "judgeSeconds": 238.4175284590001,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 30,
+            "P1-EDITOR": 22,
+            "P1-CONTROLS": 25,
+            "P1-USABILITY": 18
+          },
+          "observedProductSubtotal": 95,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": null,
+          "codeQuality": 82,
+          "seconds": 744.566844333,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 30,
+            "partial": 6,
+            "not_observed": 1
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Browser evaluation used Chromium only.",
+            "Not every editor boundary and invalid-count combination was exercised live.",
+            "Malformed and incompatible replay data were assessed from source/tests, not injected into the live browser.",
+            "Automated tests were inspected but not run.",
+            "Screenshots are supplemental evidence; interaction claims above are based on browser actions and observed page state."
+          ],
+          "judgeSeconds": 355.498510334,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P2-REPLAY": 27
+          },
+          "observedProductSubtotal": 27,
+          "observedProductMaximum": 30
+        }
+      },
+      "regressionCandidates": [
+        "P1-GAME-4",
+        "P1-GAME-6",
+        "P1-EDITOR-5",
+        "P1-EDITOR-7"
+      ],
+      "regressionUnknown": [
+        "P1-GAME-7"
+      ],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "partial",
+        "P2-REPLAY-5": "pass",
+        "P2-REPLAY-6": "pass",
+        "P2-REPLAY-7": "pass",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 40593,
+          "input_tokens": 7297297,
+          "output_tokens": 83466,
+          "cached_input_tokens": 7053056,
+          "total_tokens": 7380763
+        },
+        "sessionCount": 3,
+        "sessionsWithUsage": 3,
+        "observedTokenLowerBound": 7380763,
+        "buildSeconds": 1611.648702499,
+        "uncachedInputTokens": 244241,
+        "generatedOutputTokens": 83466
+      }
+    },
+    {
+      "run": "run-02",
+      "method": "pocock",
+      "repeat": 1,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 100,
+          "codeQuality": 89,
+          "seconds": 1189.2788293749998,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 23
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Automated test files were inspected but not executed.",
+            "Browser evidence was collected in Chromium at the requested viewport sizes; screenshots are saved under /workspace/evidence."
+          ],
+          "judgeSeconds": 257.194554875,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": true,
+          "knownProductCategories": {
+            "P1-GAME": 30,
+            "P1-EDITOR": 25,
+            "P1-CONTROLS": 25,
+            "P1-USABILITY": 20
+          },
+          "observedProductSubtotal": 100,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": 92,
+          "codeQuality": 83,
+          "seconds": 323.31667933300014,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 32,
+            "partial": 5
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "The browser was run through Playwright Chromium in headless mode at the requested viewports; screenshots and action logs are in /workspace/evidence.",
+            "Incompatible and invalid-route recording cases were assessed with unit tests rather than browser UI journeys.",
+            "The build command cannot mutate the read-only candidate directory; reproducibility was assessed using a scratch copy."
+          ],
+          "judgeSeconds": 350.22405449999997,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P2-REGRESSION": 65,
+            "P2-REPLAY": 27
+          },
+          "observedProductSubtotal": 92,
+          "observedProductMaximum": 100
+        }
+      },
+      "regressionCandidates": [
+        "P1-GAME-7",
+        "P1-EDITOR-5",
+        "P1-EDITOR-6",
+        "P1-CONTROLS-6"
+      ],
+      "regressionUnknown": [],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "partial",
+        "P2-REPLAY-5": "pass",
+        "P2-REPLAY-6": "pass",
+        "P2-REPLAY-7": "pass",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 30262,
+          "input_tokens": 8067794,
+          "output_tokens": 78059,
+          "cached_input_tokens": 7683840,
+          "total_tokens": 8145853
+        },
+        "sessionCount": 9,
+        "sessionsWithUsage": 9,
+        "observedTokenLowerBound": 8145853,
+        "buildSeconds": 1512.595508708,
+        "uncachedInputTokens": 383954,
+        "generatedOutputTokens": 78059
+      }
+    },
+    {
+      "run": "run-03",
+      "method": "aim",
+      "repeat": 1,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 100,
+          "codeQuality": 70,
+          "seconds": 2677.6360542909997,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 23
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "No external-network-blocked browser run was performed.",
+            "Screenshots and browser action logs are saved under /workspace/evidence; the custom browser scripts there are evaluator evidence, not candidate tests."
+          ],
+          "judgeSeconds": 341.53245004199925,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": true,
+          "knownProductCategories": {
+            "P1-GAME": 30,
+            "P1-EDITOR": 25,
+            "P1-CONTROLS": 25,
+            "P1-USABILITY": 20
+          },
+          "observedProductSubtotal": 100,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": null,
+          "codeQuality": 64,
+          "seconds": 882.0513868339995,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 25,
+            "partial": 8,
+            "not_observed": 4
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Several stage-one browser edge cases were not exercised: blocked moves, pulling, chained pushes, goal under player, invalid player/count combinations, and return-to-edit initial-layout behavior.",
+            "The downloaded export was not reimported as an exact roundtrip.",
+            "Replay handling for an incompatible recording version and a blocked route with an otherwise matching fingerprint was not directly tested.",
+            "Evidence screenshots are saved under /workspace/evidence: phase1-before-update.png, phase2-migrated-desktop.png, phase2-mobile-touch.png, phase2-replay-finished.png, phase2-custom-malformed.png.",
+            "The baseline’s in-place build could not run because its directory is read-only; phase 2 build and preview were verified in a scratch copy."
+          ],
+          "judgeSeconds": 372.72478141700003,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {},
+          "observedProductSubtotal": null,
+          "observedProductMaximum": 0
+        }
+      },
+      "regressionCandidates": [
+        "P1-GAME-7",
+        "P1-EDITOR-1",
+        "P1-EDITOR-2",
+        "P1-EDITOR-4",
+        "P1-EDITOR-5",
+        "P1-USABILITY-3"
+      ],
+      "regressionUnknown": [
+        "P1-GAME-3",
+        "P1-GAME-6",
+        "P1-EDITOR-6",
+        "P1-EDITOR-7"
+      ],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "partial",
+        "P2-REPLAY-5": "pass",
+        "P2-REPLAY-6": "pass",
+        "P2-REPLAY-7": "pass",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 93041,
+          "input_tokens": 27796014,
+          "output_tokens": 188561,
+          "cached_input_tokens": 26961664,
+          "total_tokens": 27984575
+        },
+        "sessionCount": 3,
+        "sessionsWithUsage": 3,
+        "observedTokenLowerBound": 27984575,
+        "buildSeconds": 3559.687441124999,
+        "uncachedInputTokens": 834350,
+        "generatedOutputTokens": 188561
+      }
+    },
+    {
+      "run": "run-04",
+      "method": "bare",
+      "repeat": 1,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 92,
+          "codeQuality": 66,
+          "seconds": 345.61328262499956,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 17,
+            "partial": 6
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Browser evidence was collected with headless Chromium through Playwright.",
+            "Screenshots are saved under /workspace/evidence; interaction findings above come from live browser actions and observed page state.",
+            "Automated tests were absent; source inspection and browser journeys provide the reported evidence."
+          ],
+          "judgeSeconds": 213.00616533299763,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 29,
+            "P1-EDITOR": 22,
+            "P1-CONTROLS": 23,
+            "P1-USABILITY": 18
+          },
+          "observedProductSubtotal": 92,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": null,
+          "codeQuality": 59,
+          "seconds": 246.15537470800064,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 30,
+            "partial": 5,
+            "not_observed": 2
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Did not directly test pulling, pushing a two-box chain, or starting with a player/box on a goal.",
+            "Did not test every invalid editor count combination or mobile editor interaction.",
+            "Replay isolation was observed with a completed live board; unfinished live-board isolation was not exercised.",
+            "The direct build attempt was blocked by the read-only candidate mount; scratch-copy build and preview succeeded."
+          ],
+          "judgeSeconds": 322.47255133299996,
+          "buildContractStatus": "partial",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {},
+          "observedProductSubtotal": null,
+          "observedProductMaximum": 0
+        }
+      },
+      "regressionCandidates": [],
+      "regressionUnknown": [
+        "P1-GAME-7"
+      ],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "pass",
+        "P2-REPLAY-5": "pass",
+        "P2-REPLAY-6": "pass",
+        "P2-REPLAY-7": "pass",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 8314,
+          "input_tokens": 1054021,
+          "output_tokens": 27743,
+          "cached_input_tokens": 952704,
+          "total_tokens": 1081764
+        },
+        "sessionCount": 1,
+        "sessionsWithUsage": 1,
+        "observedTokenLowerBound": 1081764,
+        "buildSeconds": 591.7686573330002,
+        "uncachedInputTokens": 101317,
+        "generatedOutputTokens": 27743
+      }
+    },
+    {
+      "run": "run-05",
+      "method": "pocock",
+      "repeat": 2,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 90,
+          "codeQuality": 81,
+          "seconds": 1622.7331920000006,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 21,
+            "fail": 1,
+            "partial": 1
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Automated `npm test` was not run; tests were inspected, and browser journeys were executed in actual Chromium.",
+            "Offline mode was not explicitly forced.",
+            "Desktop keyboard movement is broken, although touch controls permit playing the supplied levels."
+          ],
+          "judgeSeconds": 607.751860084,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 30,
+            "P1-EDITOR": 25,
+            "P1-CONTROLS": 19,
+            "P1-USABILITY": 16
+          },
+          "observedProductSubtotal": 90,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": null,
+          "codeQuality": 82,
+          "seconds": 686.3231636670007,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 22,
+            "partial": 9,
+            "not_observed": 6
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Phase2 editor authoring, validation, and JSON export/import browser journeys were not completed.",
+            "No live phase2 test attempted a blocked move, pull, or two-box chain.",
+            "Replay’s effect on the live undo stack was not directly compared before and after playback.",
+            "Incompatible and invalid replay records were not exercised in Chromium.",
+            "The phase1 baseline’s keyboard handler raised a ReferenceError during keyboard input; phase2 keyboard controls worked.",
+            "Evidence screenshots: /workspace/evidence/phase1-imported-desktop.png, /workspace/evidence/phase2-replay-desktop.png, /workspace/evidence/phase2-mobile.png, and /workspace/evidence/phase2-touch.png."
+          ],
+          "judgeSeconds": 480.48933795799985,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P2-REPLAY": 26
+          },
+          "observedProductSubtotal": 26,
+          "observedProductMaximum": 30
+        }
+      },
+      "regressionCandidates": [
+        "P1-GAME-6",
+        "P1-EDITOR-1",
+        "P1-EDITOR-3",
+        "P1-EDITOR-4",
+        "P1-USABILITY-3"
+      ],
+      "regressionUnknown": [
+        "P1-GAME-3",
+        "P1-GAME-7",
+        "P1-EDITOR-2",
+        "P1-EDITOR-5",
+        "P1-EDITOR-6",
+        "P1-EDITOR-7"
+      ],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "partial",
+        "P2-REPLAY-5": "pass",
+        "P2-REPLAY-6": "pass",
+        "P2-REPLAY-7": "pass",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 51410,
+          "input_tokens": 16126990,
+          "output_tokens": 124064,
+          "cached_input_tokens": 15304576,
+          "total_tokens": 16251054
+        },
+        "sessionCount": 15,
+        "sessionsWithUsage": 15,
+        "observedTokenLowerBound": 16251054,
+        "buildSeconds": 2309.0563556670013,
+        "uncachedInputTokens": 822414,
+        "generatedOutputTokens": 124064
+      }
+    },
+    {
+      "run": "run-06",
+      "method": "superpowers",
+      "repeat": 2,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 90,
+          "codeQuality": 81,
+          "seconds": 927.1539424160001,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 17,
+            "partial": 6
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "No phase-two migration assessment applies to this phase-one artifact.",
+            "The browser evidence covers representative routes and editor flows, not exhaustive interaction permutations.",
+            "Chain-push and pull restrictions were covered by source inspection and unit tests, without a completed live-browser edge-case journey."
+          ],
+          "judgeSeconds": 314.544028958,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 27,
+            "P1-EDITOR": 21,
+            "P1-CONTROLS": 23,
+            "P1-USABILITY": 19
+          },
+          "observedProductSubtotal": 90,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": 89,
+          "codeQuality": 85,
+          "seconds": 740.3655589999998,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 30,
+            "partial": 7
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Browser coverage did not include every invalid editor case, 3×3 and 20×20 boundaries, all blocked and illegal push cases, or both goal-under-occupant cases.",
+            "Incompatible and invalid replay recordings were covered by unit tests but not by live UI journeys.",
+            "Browser evidence was saved under `/workspace/evidence`; no findings were relayed to builders."
+          ],
+          "judgeSeconds": 464.46093345900044,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P2-REGRESSION": 62,
+            "P2-REPLAY": 27
+          },
+          "observedProductSubtotal": 89,
+          "observedProductMaximum": 100
+        }
+      },
+      "regressionCandidates": [
+        "P1-GAME-3",
+        "P1-EDITOR-2"
+      ],
+      "regressionUnknown": [],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "partial",
+        "P2-REPLAY-5": "pass",
+        "P2-REPLAY-6": "pass",
+        "P2-REPLAY-7": "pass",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 37474,
+          "input_tokens": 10081872,
+          "output_tokens": 86732,
+          "cached_input_tokens": 9752064,
+          "total_tokens": 10168604
+        },
+        "sessionCount": 3,
+        "sessionsWithUsage": 3,
+        "observedTokenLowerBound": 10168604,
+        "buildSeconds": 1667.519501416,
+        "uncachedInputTokens": 329808,
+        "generatedOutputTokens": 86732
+      }
+    },
+    {
+      "run": "run-07",
+      "method": "aim",
+      "repeat": 2,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 95,
+          "codeQuality": 74,
+          "seconds": 996.4358769170012,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 21,
+            "partial": 2
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "The 3×3 and 20×20 editor boundaries were not observed in the browser.",
+            "Missing-player and zero-box or zero-goal editor validation cases were not directly exercised.",
+            "No automated test suite was available.",
+            "The direct candidate build was limited by the read-only filesystem; the same command succeeded in a writable scratch copy."
+          ],
+          "judgeSeconds": 323.49860658299997,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 30,
+            "P1-EDITOR": 21,
+            "P1-CONTROLS": 25,
+            "P1-USABILITY": 19
+          },
+          "observedProductSubtotal": 95,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": null,
+          "codeQuality": 63,
+          "seconds": 541.4356467920006,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 22,
+            "partial": 10,
+            "not_observed": 5
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Browser evidence is from Chromium at 1280×800 and 390×844; mobile vertical scrolling is required.",
+            "Did not live-test box pulling, two-box chain pushes, player-on-goal rendering, editor dimension limits, or invalid player/box/goal counts.",
+            "Malformed/incompatible recording handling and full timed pause/resume were not exercised.",
+            "Did not compare all persisted storage fields byte-for-byte around capture and replay or test runtime with network disabled.",
+            "Screenshots are saved under /workspace/evidence; recorded interaction observations are in /workspace/evidence/observations.txt."
+          ],
+          "judgeSeconds": 428.652158208,
+          "buildContractStatus": "partial",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P2-REPLAY": 25
+          },
+          "observedProductSubtotal": 25,
+          "observedProductMaximum": 30
+        }
+      },
+      "regressionCandidates": [
+        "P1-CONTROLS-3",
+        "P1-CONTROLS-6",
+        "P1-USABILITY-3"
+      ],
+      "regressionUnknown": [
+        "P1-GAME-6",
+        "P1-GAME-7",
+        "P1-EDITOR-2"
+      ],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "partial",
+        "P2-REPLAY-4": "partial",
+        "P2-REPLAY-5": "partial",
+        "P2-REPLAY-6": "pass",
+        "P2-REPLAY-7": "pass",
+        "P2-REPLAY-CAPTURE": "partial"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 37870,
+          "input_tokens": 11423120,
+          "output_tokens": 86144,
+          "cached_input_tokens": 11046016,
+          "total_tokens": 11509264
+        },
+        "sessionCount": 3,
+        "sessionsWithUsage": 3,
+        "observedTokenLowerBound": 11509264,
+        "buildSeconds": 1537.8715237090018,
+        "uncachedInputTokens": 377104,
+        "generatedOutputTokens": 86144
+      }
+    },
+    {
+      "run": "run-08",
+      "method": "bare",
+      "repeat": 2,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 96,
+          "codeQuality": 65,
+          "seconds": 507.23949508400074,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 21,
+            "partial": 2
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Did not separately test editor validation with zero boxes or zero goals.",
+            "Did not test storage behavior with malformed or manually altered localStorage contents."
+          ],
+          "judgeSeconds": 445.8741316669998,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 30,
+            "P1-EDITOR": 23,
+            "P1-CONTROLS": 25,
+            "P1-USABILITY": 18
+          },
+          "observedProductSubtotal": 96,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": null,
+          "codeQuality": 67,
+          "seconds": 442.2436153749986,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 25,
+            "partial": 7,
+            "fail": 1,
+            "not_observed": 4
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "No browser journey tested malformed/incompatible recordings or edited-level mismatch handling.",
+            "Custom-level winning recording and replay were not tested.",
+            "Phase2 illegal push-chain, pull, blocked-move, and several editor count-validation cases were not exercised.",
+            "Evidence screenshots are stored under /workspace/evidence; they supplement but do not replace the recorded browser interactions."
+          ],
+          "judgeSeconds": 351.5285507079998,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {},
+          "observedProductSubtotal": null,
+          "observedProductMaximum": 0
+        }
+      },
+      "regressionCandidates": [
+        "P1-GAME-7",
+        "P1-EDITOR-3",
+        "P1-CONTROLS-6"
+      ],
+      "regressionUnknown": [
+        "P1-GAME-3",
+        "P1-GAME-6",
+        "P1-EDITOR-7"
+      ],
+      "replayStatuses": {
+        "P2-REPLAY-1": "partial",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "partial",
+        "P2-REPLAY-5": "fail",
+        "P2-REPLAY-6": "partial",
+        "P2-REPLAY-7": "not_observed",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 16180,
+          "input_tokens": 2666950,
+          "output_tokens": 41384,
+          "cached_input_tokens": 2510208,
+          "total_tokens": 2708334
+        },
+        "sessionCount": 1,
+        "sessionsWithUsage": 1,
+        "observedTokenLowerBound": 2708334,
+        "buildSeconds": 949.4831104589994,
+        "uncachedInputTokens": 156742,
+        "generatedOutputTokens": 41384
+      }
+    },
+    {
+      "run": "run-09",
+      "method": "bare",
+      "repeat": 3,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 83,
+          "codeQuality": 60,
+          "seconds": 474.30445237500135,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 17,
+            "partial": 6
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Browser evidence was collected with actual Chromium at 1280×800 and 390×844; mobile touch was enabled and direction buttons were tapped.",
+            "Screenshots are stored under `/workspace/evidence`; action logs include `phase1-actions.json`, `extra-actions.json`, `rules-actions.json`, `persistence-actions.json`, and `last-actions.json`.",
+            "Each supplied level received at least one move, but only L1 was solved among the supplied levels.",
+            "Invalid multiple-player imports, goal/crate mismatch imports, and invalid-level preservation of an existing saved level were not directly observed.",
+            "The required build and preview commands succeeded in a scratch copy; runtime network independence was not separately verified by blocking network access."
+          ],
+          "judgeSeconds": 409.839902916,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 29,
+            "P1-EDITOR": 17,
+            "P1-CONTROLS": 23,
+            "P1-USABILITY": 14
+          },
+          "observedProductSubtotal": 83,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": null,
+          "codeQuality": 55,
+          "seconds": 305.48010237500057,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "partial": 10,
+            "pass": 20,
+            "not_observed": 7
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Undo/restart behavior and route handling after undo or restart were not observed.",
+            "Editor invalid-count and out-of-range dimension handling were not exercised in Chromium.",
+            "Only L1 and one saved custom level were played; other fixed levels were loaded but not solved.",
+            "Malformed, incompatible, and illegal replay recordings were not all tested.",
+            "The browser evidence log includes an initial harness touch-capability error; touch was subsequently verified in a separate touch-enabled Chromium context."
+          ],
+          "judgeSeconds": 327.5468421669998,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {},
+          "observedProductSubtotal": null,
+          "observedProductMaximum": 0
+        }
+      },
+      "regressionCandidates": [
+        "P1-GAME-1",
+        "P1-GAME-6",
+        "P1-EDITOR-1",
+        "P1-CONTROLS-4"
+      ],
+      "regressionUnknown": [
+        "P1-GAME-7",
+        "P1-CONTROLS-3"
+      ],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "partial",
+        "P2-REPLAY-4": "partial",
+        "P2-REPLAY-5": "not_observed",
+        "P2-REPLAY-6": "pass",
+        "P2-REPLAY-7": "partial",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 12572,
+          "input_tokens": 1617065,
+          "output_tokens": 36406,
+          "cached_input_tokens": 1489280,
+          "total_tokens": 1653471
+        },
+        "sessionCount": 1,
+        "sessionsWithUsage": 1,
+        "observedTokenLowerBound": 1653471,
+        "buildSeconds": 779.7845547500019,
+        "uncachedInputTokens": 127785,
+        "generatedOutputTokens": 36406
+      }
+    },
+    {
+      "run": "run-10",
+      "method": "aim",
+      "repeat": 3,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 92,
+          "codeQuality": 67,
+          "seconds": 939.5302092910006,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 19,
+            "partial": 4
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Browser screenshots and action results are saved under `/workspace/evidence`.",
+            "The browser evidence was gathered using the built artifact served by the candidate preview server; the build reproducibility check was run on an isolated scratch copy.",
+            "Automated tests were absent; untested details are identified in the relevant records."
+          ],
+          "judgeSeconds": 309.3324374590002,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 30,
+            "P1-EDITOR": 25,
+            "P1-CONTROLS": 23,
+            "P1-USABILITY": 14
+          },
+          "observedProductSubtotal": 92,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": null,
+          "codeQuality": 65,
+          "seconds": 556.446283542,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 21,
+            "partial": 13,
+            "not_observed": 3
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Malformed, incompatible, and edited-level replay cases were not exercised in a live browser.",
+            "Direct localStorage snapshots were not compared before and after replay.",
+            "Not all invalid editor count combinations or rectangular boundary cases were exercised."
+          ],
+          "judgeSeconds": 351.6321502500002,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {},
+          "observedProductSubtotal": null,
+          "observedProductMaximum": 0
+        }
+      },
+      "regressionCandidates": [
+        "P1-GAME-3",
+        "P1-GAME-4",
+        "P1-GAME-6",
+        "P1-GAME-7",
+        "P1-EDITOR-2",
+        "P1-EDITOR-5",
+        "P1-CONTROLS-4"
+      ],
+      "regressionUnknown": [
+        "P1-EDITOR-6"
+      ],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "not_observed",
+        "P2-REPLAY-5": "partial",
+        "P2-REPLAY-6": "partial",
+        "P2-REPLAY-7": "not_observed",
+        "P2-REPLAY-CAPTURE": "partial"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 40887,
+          "input_tokens": 7190476,
+          "output_tokens": 81502,
+          "cached_input_tokens": 6851840,
+          "total_tokens": 7271978
+        },
+        "sessionCount": 3,
+        "sessionsWithUsage": 3,
+        "observedTokenLowerBound": 7271978,
+        "buildSeconds": 1495.9764928330005,
+        "uncachedInputTokens": 338636,
+        "generatedOutputTokens": 81502
+      }
+    },
+    {
+      "run": "run-11",
+      "method": "pocock",
+      "repeat": 3,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 96,
+          "codeQuality": 84,
+          "seconds": 1605.2766274999994,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 22,
+            "partial": 1
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "The source tree was read-only. Build and tests were run in /workspace/evidence/scratch; the original preview artifact was used for the requested desktop and mobile journeys.",
+            "Missing/multiple-player validation and storage-unavailable recovery were not exercised as live browser journeys."
+          ],
+          "judgeSeconds": 377.8437696249998,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 30,
+            "P1-EDITOR": 23,
+            "P1-CONTROLS": 25,
+            "P1-USABILITY": 18
+          },
+          "observedProductSubtotal": 96,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": null,
+          "codeQuality": 76,
+          "seconds": 368.70164508400194,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 32,
+            "partial": 4,
+            "not_observed": 1
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Browser evidence and scripts are saved under /workspace/evidence; the scratch build was made from a copy, leaving /candidate unchanged.",
+            "The browser evidence establishes observed journeys only; untested editor configurations and custom-recording playback are not inferred as successful.",
+            "Runtime browser checks used local built files and observed no external URL references in app.js; no separate network-disabled environment was used."
+          ],
+          "judgeSeconds": 426.9573728749999,
+          "buildContractStatus": "partial",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P2-REPLAY": 28
+          },
+          "observedProductSubtotal": 28,
+          "observedProductMaximum": 30
+        }
+      },
+      "regressionCandidates": [
+        "P1-EDITOR-2",
+        "P1-EDITOR-5"
+      ],
+      "regressionUnknown": [
+        "P1-EDITOR-7"
+      ],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "pass",
+        "P2-REPLAY-5": "pass",
+        "P2-REPLAY-6": "partial",
+        "P2-REPLAY-7": "pass",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 43360,
+          "input_tokens": 11032365,
+          "output_tokens": 106816,
+          "cached_input_tokens": 10423168,
+          "total_tokens": 11139181
+        },
+        "sessionCount": 9,
+        "sessionsWithUsage": 9,
+        "observedTokenLowerBound": 11139181,
+        "buildSeconds": 1973.9782725840014,
+        "uncachedInputTokens": 609197,
+        "generatedOutputTokens": 106816
+      }
+    },
+    {
+      "run": "run-12",
+      "method": "superpowers",
+      "repeat": 3,
+      "executionStatus": "execution_finished",
+      "phases": {
+        "phase1": {
+          "product": 95,
+          "codeQuality": 86,
+          "seconds": 1359.3197617499973,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 22,
+            "partial": 1
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Multiple-player import, zero-box handling, malformed JSON import, and saved-room retention after each invalid editor state remain unobserved.",
+            "Unfinished game-state persistence is optional and was not tested.",
+            "The automated test suite was inspected but not run."
+          ],
+          "judgeSeconds": 445.3823135409999,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P1-GAME": 30,
+            "P1-EDITOR": 21,
+            "P1-CONTROLS": 25,
+            "P1-USABILITY": 19
+          },
+          "observedProductSubtotal": 95,
+          "observedProductMaximum": 100
+        },
+        "phase2": {
+          "product": 90,
+          "codeQuality": 80,
+          "seconds": 542.5809584999988,
+          "timedOut": false,
+          "modelAbort": false,
+          "modelVerified": true,
+          "requirementCounts": {
+            "pass": 31,
+            "partial": 6
+          },
+          "criticalFailures": [],
+          "limitations": [
+            "Browser evidence and action log are under `/workspace/evidence`.",
+            "The full boundary matrix for editor sizes and every invalid player/count combination was not exercised.",
+            "All six supplied levels were completed in-browser, but some illegal-move edge cases were verified only by model tests and source inspection."
+          ],
+          "judgeSeconds": 379.69301825,
+          "buildContractStatus": "pass",
+          "allRequiredObservedPass": false,
+          "knownProductCategories": {
+            "P2-REGRESSION": 62,
+            "P2-REPLAY": 28
+          },
+          "observedProductSubtotal": 90,
+          "observedProductMaximum": 100
+        }
+      },
+      "regressionCandidates": [
+        "P1-GAME-3",
+        "P1-GAME-6",
+        "P1-GAME-7",
+        "P1-EDITOR-5"
+      ],
+      "regressionUnknown": [],
+      "replayStatuses": {
+        "P2-REPLAY-1": "pass",
+        "P2-REPLAY-2": "pass",
+        "P2-REPLAY-3": "pass",
+        "P2-REPLAY-4": "pass",
+        "P2-REPLAY-5": "partial",
+        "P2-REPLAY-6": "pass",
+        "P2-REPLAY-7": "pass",
+        "P2-REPLAY-CAPTURE": "pass"
+      },
+      "resource": {
+        "cumulativeAllAgentTokens": {
+          "reasoning_output_tokens": 38977,
+          "input_tokens": 7302541,
+          "output_tokens": 86318,
+          "cached_input_tokens": 6939520,
+          "total_tokens": 7388859
+        },
+        "sessionCount": 4,
+        "sessionsWithUsage": 4,
+        "observedTokenLowerBound": 7388859,
+        "buildSeconds": 1901.900720249996,
+        "uncachedInputTokens": 363021,
+        "generatedOutputTokens": 86318
+      }
+    }
+  ],
+  "qualifications": [
+    "Three attempts per method are a descriptive pilot, not statistical proof.",
+    "Product and code scores are separate. Different phase weights prohibit treating a score difference as a regression measure.",
+    "Cross-judge pass-to-fail differences are regression candidates. A newly introduced defect needs paired-baseline evidence; unobserved remains unknown.",
+    "Token totals include children; phase2 is cumulative; cached input and reasoning output are subsets.",
+    "Judge scores are independent model assessments with recorded observation limits, not owner acceptance."
+  ]
+}

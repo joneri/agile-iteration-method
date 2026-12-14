@@ -23,6 +23,23 @@ class EfficiencyTests(unittest.TestCase):
     ready_for_acceptance = fixture.StoryDeliveryTests.ready_for_acceptance
     criterion_evidence = fixture.StoryDeliveryTests.criterion_evidence
 
+    def test_planning_continuation_replay_identifies_the_new_delivery_after_cancel(self):
+        from aim_quality.continuation import prepare
+        preview = prepare(self.repo, self.document, self.token, {}, graph=lambda _: None)
+        self.assertEqual(preview["nextAction"]["operation"], "plan")
+        request = dict(operationId="create-plan", contextSha256=preview["contextSha256"],
+                       input=quality_fixture.DeliveryQualityTests.plan_request(self))
+        token = self.token
+        created = self.mutate("continue", request)
+        self.assertEqual(created["continuation"]["deliveryId"], "DI-1")
+        self.mutate("cancel", dict(deliveryId="DI-1", reason="The original request was withdrawn."))
+        confirmed = stories.execute(self.repo, "continue", request, token)
+        receipt = stories.compact_result(confirmed, receipt=True)
+        self.assertTrue(receipt["idempotent"])
+        self.assertEqual(receipt["storeSha256"], self.token)
+        self.assertEqual(receipt["document"]["deliveries"][0]["id"], "DI-1")
+        self.assertEqual(receipt["document"]["deliveries"][0]["status"], "cancelled")
+
     def test_shared_evidence_is_read_once_per_verification(self):
         self.ready_for_acceptance()
         document = self.document

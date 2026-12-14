@@ -1,0 +1,15 @@
+{
+  "study": "aim5-candidate-2026-12-13",
+  "historicalManifest": "76e59955e406589c94863621332f68ae4f33b83c463e3f56551f1a0dca9bd7b3",
+  "newBuilds": 3,
+  "builder": "gpt-6-luna",
+  "judge": "gpt-6.3-astra",
+  "effort": "high",
+  "seed": 20261213,
+  "entry": "Use the supplied agile-iteration-method skill for this product request. Follow its normal delivery selection and applicable workflow. You are responsible for this isolated project. Use actual Luna/high children where the method requires independence. The benchmark owner delegated autonomous technical planning and implementation within the brief. Do not fabricate human final acceptance. Submit ready or incomplete with honest evidence.",
+  "build": "Reuse the locked original container, starter, task, levels, public rubric and resource limits. Run the new AIM package only, sequentially. Freeze each first version before disclosing the follow-up in the same session. No coaching, method edits, replacement trials or substituted models.",
+  "judging": "All 15 anonymous final artifacts receive a fresh paired phase-two review against the original rubric using the corresponding first version for migration and regression tests. No old review scores enter the ranking. No changes to historical products. Same review environment, prompt and time allowance per candidate. Do not give the judge the map, old scores, or the release rule.",
+  "coverage": "Three attempts per method, all 37 final requirements assessed per attempt, no unobserved requirements or incomplete dimension scores. Partial describes observed partial behavior only. An unobserved requirement makes its dimension unknown. No imputation or renormalization. Missing evidence, unverified model identity or invalid comparison prevents a win.",
+  "win": "Require strictly highest median final product AND strictly highest median final code score among all five arms, no critical failure in any new AIM attempt and sufficient coverage. A tie is inconclusive. Keep wall time and token usage separate. No claim of general superiority or complete product compliance based on a win.",
+  "limits": "Three trials per arm. Historical controls were built earlier. The old invocation mandated Native. The candidate uses its default route. This compares the end-to-end workflows, not isolated causal effects. Client session metadata cannot attest immutable provider weights."
+}

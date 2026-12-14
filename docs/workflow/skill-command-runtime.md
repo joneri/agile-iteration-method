@@ -101,17 +101,32 @@ rewrite history, and AIM UI remains read-only.
 
 ### Help
 
-Describe what AIM found and recommend one next action. For new work the route
-is `/aim start "<desired outcome>"`: PO owns Epics and priority; TDO
-creates and owns Stories and plans a coherent increment. Existing work uses `/aim continue` for its
-identified checkpoint. Expose the legacy Roadmap and Portfolio path only when
-the user is operating that model; it is not the default first-time journey.
+Recommend one next action. For a supplied outcome, route `/aim start "<desired outcome>"`
+as below. Existing managed work uses `/aim continue` for its identified checkpoint.
 
 ### Intent-led start and Story continuation
 
-Default new work to Ship delivery; preserve explicit Loop and all active frozen
-policies. Resolve delivery style independently of Strict/Auto and resource depth.
-Explain Graph engineering when guiding agent-led starts: an owner coordinates
+For a new start, run trusted `scripts/aim_route.py --repo <target>` before
+product changes or setup. Include known paths with `--file` and a sanitized
+risk with `--text` if useful. Apply relevant checks from `advice`.
+On `direct` use [Direct delivery](direct-delivery.md)
+for bounded work. On Direct follow-up, run the retained user journey. When
+applicable, replace the input or the result during use, resume before any
+extra reset and check the version the next action uses. After saving, verify
+storage with a separate reader before any further write. Keep the original
+view open and act before reloading.
+Pass `--managed` for explicit Native, Strict/Auto gates, Loop,
+Stories, board or graph work, or an outcome requiring coordinated ownership.
+On `observation` inspect the named exception using `aim_observations.py status`.
+Preserve existing commitments and resolve routing errors before editing.
+
+The following steps apply to managed Stories. Ship is their default delivery
+style. Preserve explicit Loop and active frozen policies. Resolve delivery style
+independently of Strict/Auto and resource depth.
+Choosing the next increment from recurring owner feedback requests Loop.
+A preview, ordinary correction or follow-up alone does not. Keep routine
+role and mode announcements internal. Use `aim_engineering.py focus` for a new
+risk on either route. For coordinated work, an owner coordinates
 outcome and feedback, the AIM delivery coordinator writes its ledger, and review
 judges independently. An agent owner needs actual human delegation and scoped
 owner decisions using `deliveryPolicy` in `user-stories.md`; a role label cannot
@@ -131,10 +146,9 @@ because of silence, slow turns or missing files. Preserve legitimate recovery
 and authorized reassignment under `native-orchestration.md`. Ordinary bounded
 Dev/Reviewer delegation adds no confirmation gate.
 
-New plain-intent `/aim start "<desired outcome>"` and natural-language starts
-follow `user-stories.md`. Once the intent is known, the main AIM thread performs
-this preparation as part of the same start, before PO frames Epics or TDO plans
-Stories:
+New Native Stories follow `user-stories.md`. Once the intent is known,
+the main AIM thread performs this preparation as part of the same start,
+before PO frames Epics or TDO plans Stories.
 
 Resolve the existing storage/write footprint and selected adapter first. A new
 intent authorizes necessary preparation within that policy, never a broader

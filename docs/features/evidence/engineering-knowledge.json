@@ -15,19 +15,19 @@
         },
         {
           "path": "docs/workflow/role-skill-po.md",
-          "sha256": "58d47e302dba8e39d09409f283d473e96db78822e399c7cd26528baa49eaf2e7"
+          "sha256": "0ce798c65133ff89f53ea52fb46880d9f2a779ba76e70a43bdf31059aed30793"
         },
         {
           "path": "docs/workflow/role-skill-tdo.md",
-          "sha256": "f228e325dbe00391b39b2b95cdf118b946cb88da2532ed053265a18f78e7cb83"
+          "sha256": "57166392789d1360c7406d95ea9217d7318e7f824f619abd81fb079a90edfe8b"
         },
         {
           "path": "docs/workflow/role-skill-dev.md",
-          "sha256": "d4c4a892631ab4fcaad67e1fc2af61706794820c6443ef9f3afeed8f74a295ef"
+          "sha256": "41f3d0dc6c61b1a7b00415b2464e2e1ff79e8419324c1872c7278b4cf24a2767"
         },
         {
           "path": "docs/workflow/role-skill-reviewer.md",
-          "sha256": "2dff6c6336ba227b61010c7f9521fe2defc3e60ead522380cb8f5ee52757bd1d"
+          "sha256": "10c0474dbcd00897b4997b199c69956e8d57ae25d44536053ac55997ac5d535a"
         }
       ]
     },
@@ -36,7 +36,7 @@
       "claim": "The repository profile names an executable HTTP boundary regression check.",
       "document": {
         "path": "aim.profile.yaml",
-        "sha256": "9f70ffdde8ebaaca1f1d9870286c699654d118105fa15b180eb4c2cf97a29185"
+        "sha256": "57ed29813caf90ec7fcad0a11726a81b1750b96d41432fd8ae8c867ed8d3cb14"
       },
       "sources": [
         {

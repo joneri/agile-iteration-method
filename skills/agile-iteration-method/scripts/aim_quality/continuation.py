@@ -9,7 +9,7 @@ from __future__ import annotations
 import copy
 import re
 from .deferral import execution_active, is_deferred, context as focus_context, projection
-from .review_proof import digest, is_review_task
+from .review_proof import digest
 from .source_request import read_context
 
 
@@ -44,6 +44,109 @@ def validate(document):
         seen.add(r['operationId'])
 
 
+def _original_request(repo, delivery, graph):
+    """Reuse only the current projection's verified source, never a previous preview."""
+    if delivery is None:
+        return None
+    if graph and graph.get("deliveryId") == delivery["id"] and graph["activities"]:
+        assignment = graph["activities"][0].get("assignment") or {}
+        if "originalRequest" in assignment and assignment.get("requestContext") == delivery.get("requestContext"):
+            return copy.deepcopy(assignment["originalRequest"])
+    return read_context(repo, delivery)
+
+
+def _latest_receipt(delivery, activity):
+    return next(r for r in reversed(delivery["activityReceipts"]) if r["activityId"] == activity["id"])
+
+
+def _repair_target(delivery, activity):
+    receipt = _latest_receipt(delivery, activity)
+    return dict(deliveryId=delivery["id"], activityId=activity["id"], attempt=receipt["attempt"],
+                receiptSha256=digest(receipt),
+                coordinatorSession=delivery["orchestrationActivation"]["coordinatorSession"])
+
+
+def _running_action(delivery, activity):
+    from .core_review import stage, checkpoints
+
+    receipt = _latest_receipt(delivery, activity)
+    target = dict(deliveryId=delivery["id"], activityId=activity["id"], attempt=receipt["attempt"])
+    if activity["status"] == "stale":
+        target.update(status="failed", session=receipt["session"])
+        return ("activity", target,
+                "Confirm this host attempt has ended, then supply its actual failure reason. "
+                "Its inputs changed while it ran. Continue the same delivery to refresh its prerequisites and independent review.")
+
+    current = stage(delivery, receipt) if activity["kind"] == "write" else "assigned_work"
+    if current in {"usable_core", "correct_core"}:
+        return ("core-checkpoint", target,
+                "Publish the usable core and actual observations, with a response to any prior gap.")
+    if current in {"independent_core_review", "ready_to_expand"}:
+        target["checkpointSha256"] = digest(checkpoints(delivery, receipt)[-1])
+        if current == "independent_core_review":
+            return ("core-review", target,
+                    "The separate continuing Reviewer assesses this immutable core against the original request.")
+        return ("expand-core", target,
+                "Passed independent core review permits expansion in this same writer attempt.")
+    target.update(status="completed", session=receipt["session"])
+    return "activity", target, "Complete the actual running assignment with current product and proof."
+
+
+def _work_action(delivery, graph):
+    """Offer one action. A preview never releases a running attempt's slot."""
+    target = {"deliveryId": delivery["id"]}
+    if not graph["configured"]:
+        return ("review", target,
+                "Legacy workflow: preserve its original contract; early workflow control is unassessed.")
+
+    nodes = {a["id"]: a for a in graph["activities"]}
+    if graph["runningIds"]:
+        # A stale sibling still owns its paths, even when another worker is healthy.
+        running = [nodes[i] for i in graph["runningIds"]]
+        selected = next((a for a in running if a["status"] == "stale"), running[0])
+        return _running_action(delivery, selected)
+    repair = next((a for a in nodes.values() if a.get("canRepairProof")), None)
+    if repair:
+        return ("repair-review", _repair_target(delivery, repair),
+                "If only proof changed, publish its actual finalized handoff and repair it; "
+                "ordinary recovery gates still check product, prerequisites and all unrelated work.")
+    if graph["recommendedIds"]:
+        target.update(activityId=graph["recommendedIds"][0], status="running")
+        if "orchestrationActivation" in delivery:
+            target["coordinatorSession"] = delivery["orchestrationActivation"]["coordinatorSession"]
+        return ("activity", target, "Use dispatch-check and record this exact assignment before host work. "
+                "A retry binds fresh proof to the same delivery and consumes its remaining authorized allowance.")
+    if nodes and all(a["status"] == "completed" for a in nodes.values()):
+        return "review", target, "Enter integrated review with current product bindings and independent core evidence."
+    reasons = dict.fromkeys(b["reason"] for b in graph["blockers"])
+    return None, target, "Resolve the current blocker within the original mandate. " + " ".join(reasons)
+
+
+def _handoff(delivery, graph, action, template):
+    activity = next((a for a in graph["activities"] if a["id"] == template.get("activityId")), None)
+    if not activity or action != "core-review":
+        return activity["assignment"] if activity else None
+    from .core_review import checkpoints
+    from .skills import BASE_SKILLS
+    receipt = _latest_receipt(delivery, activity)
+    checkpoint = checkpoints(delivery, receipt)[-1]
+    writer = activity["assignment"]
+    # Keep the writer's target identity. Never pass on its edit, skill or spawn instructions.
+    result = {k: copy.deepcopy(writer[k]) for k in (
+        "deliveryId", "scopeSha256", "activityId", "goal", "storyIds", "stories", "checks",
+        "sharedRequirements", "originalRequest", "requestContext", "stage", "actionKey"
+    ) if k in writer}
+    result.update(role="reviewer", attempt=receipt["attempt"], writerSession=receipt["session"],
+                  checkpointSha256=template["checkpointSha256"],
+                  paths=[ref["path"] for ref in checkpoint["sourceBindings"]],
+                  sourceBindings=copy.deepcopy(checkpoint["sourceBindings"]),
+                  evidence=copy.deepcopy(checkpoint["evidence"]),
+                  skillsToResolve=[BASE_SKILLS["reviewer"]], skillAvailabilityVerified=False,
+                  boundary="Independent read-only review of the bound checkpoint against the original request. "
+                           "Verify the evidence and report actual findings through core-review-record.")
+    return result
+
+
 def prepare(repo,document,store_hash,selection,*,graph,quality=None):
     fields(selection,(),('deliveryId','nextRequest'))
     ds=document['deliveries'];identifier=selection.get('deliveryId')
@@ -55,23 +158,12 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
         recovery=None;readiness_stale=False
         if (phase in {'review','validation','acceptance'} and not is_deferred(document,d)
                 and not (phase=='acceptance' and 'nextRequest' in selection)):
-            from pathlib import Path
-            from .files import fingerprint
-            g=graph(identifier);nodes={a['id']:a for a in g['activities']}
-            receipts={r['activityId']:r for r in d.get('activityReceipts',[])}
-            readiness_stale=any(a['status'] in {'stale','failed'} for a in g['activities'])
-            for a in g['activities']:
-                r=receipts.get(a['id'])
-                if a['status']!='stale' or not is_review_task(a) or not r or r['status']!='completed':continue
-                if r.get('reworkRevision',0)!=d.get('activityReworkRevision',0):continue
-                if not all(nodes[dep]['status']=='completed' for dep in a['dependsOn']):continue
-                try:current=all(fingerprint(Path(repo),ref['path'])==ref for ref in a['sourceBindings'])
-                except (OSError,ValueError):current=False
-                if current:recovery=(a,r);break
+            g=graph(identifier)
+            readiness_stale = any(a["status"] in {"stale", "failed"} for a in g["activities"])
+            recovery = next((a for a in g["activities"] if a.get("canRepairProof")), None)
         if recovery is not None:
-            a,r=recovery;action='repair-review'
-            template.update(activityId=a['id'],attempt=r['attempt'],receiptSha256=digest(r),
-                coordinatorSession=d.get('orchestrationActivation',{}).get('coordinatorSession'))
+            action = "repair-review"
+            template = _repair_target(d, recovery)
             reason='Readiness has stale completed Reviewer proof on unchanged reviewed inputs. Publish its actual finalized handoff and apply exact repair; all unrelated proof, authority and resource fences remain.'
         elif readiness_stale:
             action='rework'
@@ -100,42 +192,7 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
             reason='Bind the actual approved coordinator and dispatchers with their capability evidence before dispatch; activation grants no new owner authority or allowance.'
         elif phase=='in_progress':
             g=graph(d['id'])
-            running=[a for a in g['activities'] if a['status']=='running']
-            stale=[a for a in g['activities'] if a['status']=='stale']
-            ready=[a for a in g['activities'] if a['status']=='ready']
-            a=(running or stale or ready or [None])[0] if g.get('configured') else None
-            if a:
-                template.update(activityId=a['id'])
-                receipt=next((r for r in reversed(d.get('activityReceipts',[])) if r['activityId']==a['id']),None)
-                if a['status']=='running':
-                    from .core_review import stage, checkpoints
-                    s=stage(d,receipt) if a['kind']=='write' else 'assigned_work'
-                    template['attempt']=receipt['attempt']
-                    if s in {'usable_core','correct_core'}:
-                        action='core-checkpoint';reason='Publish the usable core and actual observations, with a response to any prior gap.'
-                    elif s=='independent_core_review':
-                        action='core-review';template['checkpointSha256']=digest(checkpoints(d,receipt)[-1])
-                        reason='The separate continuing Reviewer assesses this immutable core against the original request.'
-                    elif s=='ready_to_expand':
-                        action='expand-core';template['checkpointSha256']=digest(checkpoints(d,receipt)[-1])
-                        reason='Passed independent core review permits expansion in this same writer attempt.'
-                    else:
-                        action='activity';template.update(status='completed',session=receipt['session'])
-                        reason='Complete the actual running assignment with current product and proof.'
-                elif a['status']=='stale' and is_review_task(a) and receipt and receipt['status']=='completed':
-                    action='repair-review';template.update(attempt=receipt['attempt'],receiptSha256=digest(receipt),
-                        coordinatorSession=d.get('orchestrationActivation',{}).get('coordinatorSession'))
-                    reason='If only proof changed, publish its actual finalized handoff and repair it; ordinary recovery gates still check product, prerequisites and all unrelated work.'
-                else:
-                    action='activity';template.update(status='running')
-                    if 'orchestrationActivation' in d:template['coordinatorSession']=d['orchestrationActivation']['coordinatorSession']
-                    reason='Dispatch-check and record this exact assignment before actual host work; retain all campaign limits.'
-            elif g['activities'] and all(a['status']=='completed' for a in g['activities']):
-                action='review';reason='Enter integrated review with current product bindings and independent core evidence.'
-            elif not g.get('configured'):
-                action='review';reason='Legacy workflow: preserve its original contract; early workflow control is unassessed.'
-            else:
-                reason='Resolve the actual dependency or campaign blocker; no owner answer or resource renewal is inferred.'
+            action, template, reason = _work_action(d, g)
         elif phase=='review':action='validate';reason='Consume the actual integrated independent review and current proof.'
         elif phase=='validation':action='acceptance';reason='Bind validation and all criterion evidence before asking the actual owner.'
         elif phase=='acceptance':action='accept';pending=True;reason='Record only the actual owner decision bound to this acceptance scope.'
@@ -155,14 +212,15 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
                     'Record the missing current quality observations through the existing measurement operation before readiness; no new work attempt or owner exception is implied.')
     c=dict(version=1,storeSha256=store_hash,revision=document['revision'],selection=copy.deepcopy(selection),
         deliveryId=identifier,scopeSha256=d['scopeSha256'] if d else None,action=action,template=template,
-        reason=reason,ownerDecisionPending=pending,originalRequest=read_context(repo,d) if d else None,
+        reason=reason,ownerDecisionPending=pending,originalRequest=_original_request(repo,d,g),
         pendingOwnerDeliveries=[dict(deliveryId=x['id'],acceptanceSha256=x.get('acceptanceSha256'),executionDeferred=is_deferred(document,x))
             for x in ds if x['status']=='acceptance'],deferredDeliveries=projection(document))
     if quality_assessment is not None:
         c['qualityAssessment']=quality_assessment
         c['qualityPlan']=copy.deepcopy(d.get('qualityPlan'))
         c['productBindings']=copy.deepcopy(d.get('productBindings',[]))
-    if g is not None:c['assignment']=next((a['assignment'] for a in g['activities'] if a['id']==template.get('activityId')),None)
+    if g is not None:
+        c["assignment"] = _handoff(d, g, action, template)
     return dict(storeSha256=store_hash,context=c,contextSha256=digest(c),nextAction=dict(operation=action,requestTemplate=copy.deepcopy(template),reason=reason))
 
 
@@ -175,6 +233,7 @@ def resolve(repo,document,store_hash,request,*,graph,quality=None):
     need(all(k not in supplied or supplied[k]==v for k,v in template.items()),'Continuation input cannot replace its selected target, action or identity.')
     body={**copy.deepcopy(template),**copy.deepcopy(supplied)}
     record=dict(version=1,operationId=request['operationId'],requestSha256=digest(request),
-        contextSha256=prepared['contextSha256'],action=c['action'],deliveryId=c['deliveryId'],
+        contextSha256=prepared['contextSha256'],action=c['action'],
+        deliveryId=body.get('id') if c['action']=='plan' else c['deliveryId'],
         beforeRevision=document['revision'],afterRevision=document['revision']+1)
     return c['action'],body,record

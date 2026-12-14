@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from aim_test_source import copy_source_tree
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +17,7 @@ from aim_docs import audit  # noqa: E402
 
 class DocumentationAuditTests(unittest.TestCase):
     def _copy(self, temporary: str) -> Path:
-        return Path(shutil.copytree(ROOT, Path(temporary) / "repo", ignore=shutil.ignore_patterns(".git", ".aim", "__pycache__", "*.pyc")))
+        return copy_source_tree(Path(temporary) / "repo")
 
     def test_current_repository_passes(self) -> None:
         self.assertEqual([], audit(ROOT))
@@ -101,7 +102,7 @@ class DocumentationAuditTests(unittest.TestCase):
         version = (ROOT / "VERSION").read_text().strip()
         with tempfile.TemporaryDirectory() as temporary:
             copied = self._copy(temporary)
-            press = copied / "github-pages/assets/press/aim-4-press-kit.txt"
+            press = copied / "github-pages/assets/press/aim-5-press-kit.txt"
             press.write_text(press.read_text().replace(f"Release version: {version}", "Release version: 2.1.0"))
             errors = audit(copied)
         self.assertTrue(any("stale current release claim" in error for error in errors))

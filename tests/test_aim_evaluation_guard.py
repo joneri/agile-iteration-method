@@ -83,6 +83,49 @@ class EvaluationGuardTests(unittest.TestCase):
         with self.assertRaisesRegex(guard.AdmissionError, 'do not backfill'):
             self.admission()
 
+    def test_native_activation_must_precede_recorded_work_even_after_interruption(self):
+        from test_aim_graph import activity
+        request = self.plan_request()
+        activities = [activity("build", ["app.py"]), activity("verify", ["app.py"], ["build"], "review")]
+        for item in activities:
+            item["storyIds"] = request["storyIds"]
+        request["executionPlan"] = dict(version=1, maxWorkers=1, delegationAllowed=False, activities=activities)
+        self.mutate("plan", request)
+        scope = self.document["deliveries"][0]["scopeSha256"]
+        self.mutate("approve", dict(deliveryId="DI-1", authority=self.authority(scope)))
+        args = (self.repo, "DI-1", scope, "a" * 64)
+        early = guard.check(*args, "activation")
+        task = dict(deliveryId="DI-1", activityId="build", session="actual-author")
+        self.mutate("activity", dict(task, status="running"))
+        with self.assertRaisesRegex(guard.AdmissionError, "do not backfill"):
+            guard.check(*args, "activation")
+        self.mutate("activity", dict(task, status="failed", attempt=1, reason="Interrupted"))
+        with self.assertRaisesRegex(guard.AdmissionError, "do not backfill"):
+            guard.check(*args, "activation")
+        result = guard.check(*args, "submission", activation=early, outcome="interrupted")
+        self.assertEqual(result["aimMethodValidity"], "valid")
+        late = dict(early, checkedAt=stories.now())
+        with self.assertRaisesRegex(guard.AdmissionError, "predates"):
+            guard.check(*args, "submission", activation=late, outcome="interrupted")
+
+    def test_assessment_is_review_even_when_a_read_only_task(self):
+        from test_aim_graph import activity
+        request = self.plan_request()
+        tasks = [activity("inspect", ["app.py"], kind="read"),
+                 dict(activity("assess", ["app.py"], kind="read"), role="reviewer", skills=[]),
+                 activity("build", ["app.py"]), activity("verify", ["app.py"], ["build"], "review")]
+        request["executionPlan"] = dict(version=1, maxWorkers=1, delegationAllowed=False, activities=tasks)
+        self.mutate("plan", request)
+        scope = self.document["deliveries"][0]["scopeSha256"]
+        self.mutate("approve", dict(deliveryId="DI-1", authority=self.authority(scope)))
+        task = dict(deliveryId="DI-1", activityId="inspect", session="planner")
+        self.mutate("activity", dict(task, status="running"))
+        self.mutate("activity", dict(task, status="failed", attempt=1, reason="Interrupted inspection"))
+        self.assertEqual(self.admission()["aimMethodValidity"], "valid")
+        self.mutate("activity", dict(task, status="running", activityId="assess", session="reviewer"))
+        with self.assertRaisesRegex(guard.AdmissionError, "do not backfill"):
+            self.admission()
+
     def test_legacy_or_self_review_plan_does_not_establish_current_method(self):
         self.start()
         for change in ('legacy', 'self'):

@@ -77,6 +77,15 @@ aimRepoProfile:
         source: repository-maintainer-confirmation
         verified: true
     uiTesting:
+      - id: board-and-graph
+        command: python3 scripts/verify_aim_story_board.py --output output/playwright/story-board-proof
+        source: scripts/verify_aim_story_board.py
+        purpose: Exercise the primary Board and Graph journey through the persisted Story workflow.
+        appliesTo:
+          - ui
+        expectedUse: Verify user-visible Story transitions and Graph behavior.
+        recheckWhen:
+          - The Board, Graph or browser fixture changes.
       - id: ui-planning-journey
         command: python3 scripts/verify_aim_ui.py
         source: scripts/verify_aim_ui.py
@@ -93,7 +102,12 @@ aimRepoProfile:
       - id: ui-verification
         path: docs/product/aim-ui-verification.md
         loading: load_when_relevant
-        when: changing or verifying the AIM UI planning journey, instance identity or stale-selection handling
+        when: changing or verifying Board, Graph, planning, instance identity or stale-selection handling
+        appliesTo:
+          - ui
+        expectedUse: Check the primary Board and Graph journey or the affected legacy planning behavior.
+        recheckWhen:
+          - The AIM UI interaction or verification script changes.
       - id: aim-core
         path: docs/workflow/agile-iteration-method.md
         loading: authoritative
@@ -121,14 +135,36 @@ aimRepoProfile:
     localities:
       - id: canonical-behavior
         path: docs/workflow/
+        tests:
+          - tests/test_documentation_audit.py
       - id: adapter-packages
         path: adapters/
+        tests:
+          - tests/test_adapter_skill_bootstrap.py
+          - tests/test_public_skill.py
       - id: runtime-validator
         path: scripts/
+        tests:
+          - tests/test_aim_validator_readiness.py
       - id: engineering-checks
         path: scripts/aim_quality/
+        tests:
+          - tests/test_aim_engineering.py
+          - tests/test_aim_focus.py
+          - tests/test_aim_service_activation.py
+          - tests/test_aim_core_continuation.py
       - id: ui
-        path: aim-ui/
+        paths:
+          - aim-ui/
+          - scripts/verify_aim_story_board.py
+          - scripts/verify_aim_graph.py
+          - scripts/verify_aim_ui.py
+          - scripts/aim_ui_product.py
+        tests:
+          - tests/test_aim_ui_product.py
+          - tests/test_aim_graph_ui.py
+          - tests/test_aim_ui.py
+          - tests/test_aim_ui_verification.py
     riskZones:
       - id: core-contract
         path: docs/workflow/agile-iteration-method.md

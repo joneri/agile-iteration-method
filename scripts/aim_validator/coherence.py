@@ -417,6 +417,8 @@ def _adapter_claim_findings(repo_root: Path) -> list[dict[str, Any]]:
         "GitHub Copilot": surfaces["GitHub Copilot"],
         "Claude": _read(repo_root, ".claude/skills/aim/SKILL.md"),
     }
+    if "references/managed-delivery.md" in runtime_contract_surfaces["portable"]:
+        runtime_contract_surfaces["portable"] += "\n" + _read(repo_root, "docs/workflow/managed-delivery.md")
     for surface, content in runtime_contract_surfaces.items():
         normalized = " ".join(content.lower().split())
         missing = [

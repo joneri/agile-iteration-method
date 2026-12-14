@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 
 import aim_stories as stories
+from aim_quality.review_proof import is_review_task
 
 
 class AdmissionError(ValueError):
@@ -55,11 +56,15 @@ def check(repo, delivery_id, scope_sha256, protocol_sha256, checkpoint,
     result = dict(**identity, checkpoint=checkpoint, aimMethodValidity="valid",
                   revision=document["revision"], storeSha256=store_sha256,
                   nativePhase=delivery["status"], checkedAt=datetime.now(timezone.utc).isoformat())
+    activities = delivery.get("executionPlan", {}).get("activities", [])
+    work = {a["id"] for a in activities if a["kind"] == "write" or is_review_task(a)}
+    starts = [r["at"] for r in delivery.get("activityReceipts", []) if r["activityId"] in work]
     if checkpoint == "activation":
         require(delivery["status"] == "in_progress",
                 "Activation admission must occur after approval and before implementation/review.")
-        require("productBindings" not in delivery and "coreVerification" not in delivery,
-                "Activation was not checked before measured/reviewed implementation; do not backfill it.")
+        require(not starts and not delivery.get("coreCheckpoints") and not delivery.get("reworkHistory")
+                and "productBindings" not in delivery and "coreVerification" not in delivery,
+                "Activation must precede recorded implementation and review. Please do not backfill it.")
         return result
     require(isinstance(activation, dict),
             "No coordinator activation receipt; method validity is unknown. Do not backfill it.", "unknown")
@@ -79,6 +84,10 @@ def check(repo, delivery_id, scope_sha256, protocol_sha256, checkpoint,
         created = datetime.fromisoformat(delivery["createdAt"].replace("Z", "+00:00"))
         require(checked.utcoffset() is not None and created <= checked <= datetime.now(timezone.utc),
                 "Activation receipt has an invalid timestamp.")
+        require(all(checked <= datetime.fromisoformat(at.replace("Z", "+00:00")) for at in starts),
+                "Recorded work predates the activation receipt.")
+    except AdmissionError:
+        raise
     except (KeyError, AttributeError, TypeError, ValueError) as exc:
         raise AdmissionError("Activation receipt has an invalid timestamp.") from exc
     require(revision != document["revision"] or activation.get("storeSha256") == store_sha256,

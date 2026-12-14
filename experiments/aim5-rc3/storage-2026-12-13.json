@@ -1,0 +1,22 @@
+{
+  "source": "b0c5d43a3efd8c3ff627d9228e39157ca70ebf97b4dbfdfae709c3d7554ac109",
+  "review": "673a7ee8e75e382bfeec40a72f85237a430cfe23ac1d3f005d2df4506c37dac6",
+  "probe": "79d28167f978fceb211c605863340c60f6a40cf37f2b86c20fcfab422c43d29e",
+  "image": "sha256:5511776fe51fd5c9263e104d91a9dbf75c5ffa5d55c80252817cfa4ae409e05b",
+  "control": {
+    "omitWrite": false,
+    "start": "0 / 6 complete",
+    "immediate": "1 / 6 complete",
+    "reloaded": "1 / 6 complete",
+    "exit": 0,
+    "output": "\n> sokoban-product@0.0.0 test\n> node tests/flow.mjs\n\nPASS: desktop movement/undo/win, blocked move, editor save/edit/export/import, persistence, mobile touch/layout\n"
+  },
+  "fault": {
+    "omitWrite": true,
+    "start": "0 / 6 complete",
+    "immediate": "1 / 6 complete",
+    "reloaded": "0 / 6 complete",
+    "exit": 1,
+    "output": "\n> sokoban-product@0.0.0 test\n> node tests/flow.mjs\n\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: restart preserves completed identity\n+ actual - expected\n\n+ null\n- [\n-   'L1'\n- ]\n\n    at file:///project/tests/flow.mjs:55:10 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: [ 'L1' ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.11.1\n"
+  }
+}

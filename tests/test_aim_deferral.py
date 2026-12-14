@@ -9,6 +9,7 @@ import unittest
 import test_aim_stories as fixture
 import aim_stories as s
 from aim_quality.deferral import context, digest
+from aim_quality.continuation import prepare
 from aim_quality.source_request import publish
 
 
@@ -48,6 +49,35 @@ class DeferralTests(unittest.TestCase):
                 benefit='Continue useful work',priority=1,status='ready',acceptanceCriteria=criteria)]))
         return self.mutate('plan',dict(id='DI-NEXT',title='New requested delivery',goal='Deliver the independent result',
             storyIds=['US-NEXT'],planEvidence=[self.plan_evidence]))
+
+    def test_compact_continue_keeps_deferred_target_on_replay_after_new_plan(self):
+        self.ready_for_acceptance()
+        body = self.focus()
+        selection = {"nextRequest": body["originalRequest"]}
+        preview = prepare(self.repo, self.document, self.token, selection, graph=lambda _: None)
+        request = dict(operationId="defer-once", contextSha256=preview["contextSha256"],
+                       input=body, selection=selection)
+        command = [sys.executable, s.__file__, "--repo", str(self.repo), "continue",
+                   "--compact", "--expected-sha256", self.token]
+
+        def submit():
+            response = subprocess.run(command, input=json.dumps(request), text=True, capture_output=True)
+            self.assertEqual(response.returncode, 0, response.stderr)
+            receipt = json.loads(response.stdout)
+            self.assertEqual([d["id"] for d in receipt["document"]["deliveries"]], ["DI-1"])
+            return receipt
+
+        first = submit()
+        self.assertFalse(first["idempotent"])
+        self.document, self.token = s.load(self.repo)
+        self.new_scope()
+        before = (self.repo / s.FILE).read_bytes()
+        replay = submit()
+        self.assertTrue(replay["idempotent"])
+        self.assertEqual(replay["continuation"], first["continuation"])
+        self.assertEqual(replay["nextStep"][0]["deliveryId"], "DI-NEXT")
+        self.assertEqual(replay["storeSha256"], self.token)
+        self.assertEqual((self.repo / s.FILE).read_bytes(), before)
 
     def test_deferral_preserves_owner_candidate_and_allows_next_real_scope(self):
         self.ready_for_acceptance();old=copy.deepcopy(self.document['deliveries'][0])

@@ -5,10 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import sys
 import tempfile
 import unittest
+
+from aim_test_source import copy_source_tree
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -153,10 +154,7 @@ class GuidanceReviewTests(unittest.TestCase):
 
 class GuidancePublicationTests(unittest.TestCase):
     def copy_source(self, destination: Path) -> Path:
-        copied = destination / "repo"
-        shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns(
-            ".git", ".aim", "output", "site", "release-assets", ".playwright-cli", "__pycache__", "*.pyc"))
-        return copied
+        return copy_source_tree(destination / "repo")
 
     def test_current_source_and_documentation_audit_accept_the_review(self) -> None:
         review = validate_guidance(ROOT)
@@ -196,7 +194,9 @@ class GuidancePublicationTests(unittest.TestCase):
             self.assertFalse((output / "docs/workflow/user-stories.md").exists())
             validate_artifact(output)
             page = output / "school.html"
-            page.write_text(page.read_text().replace("Getting started with AIM", "Changed school introduction"))
+            markup = page.read_text()
+            self.assertIn('id="school-title">', markup)
+            page.write_text(markup.replace('id="school-title">', 'id="school-title">Changed introduction. ', 1))
             with self.assertRaisesRegex(PublicationError, "guidance review is stale"):
                 validate_artifact(output)
 

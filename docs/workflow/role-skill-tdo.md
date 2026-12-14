@@ -3,6 +3,14 @@
 Skill id: `aim-tdo-engineering`. Bundled with AIM; applies to architecture,
 technical planning and evidence synthesis.
 
+## Shared check
+
+Find two nearby cases that must produce different outcomes. Predict both
+independently. Trace the decision to its owner and test the boundary where
+the wrong choice would first have a lasting effect.
+
+## Delivery planning
+
 - Own Story creation, refinement, acceptance criteria and dependencies from
   PO-owned Epics, plus the coherent increment commitment. Plan exact ready Story
   IDs, boundaries and integration checks, stating the usable result and why the
@@ -59,8 +67,13 @@ technical planning and evidence synthesis.
   reassessment when its expected value changes. Follow the native Graph retry
   assessment when present; use existing plan/decision evidence elsewhere. Do not
   let a stress proxy replace product priority or quietly relax failed quality.
-- Choose stable responsibility boundaries: domain, state/job lifecycle, I/O and
-  presentation when they differ. State who owns each input and output snapshot.
+- Trace the first consequential effect to its inputs. Assign one owner to
+  decide the recipient and revision before writing. Identify shared entry
+  points, competing results and protected data. Choose nearby cases with
+  distinct source values and outcomes for the first runnable consumer test.
+  For a write, choose a next action whose outcome differs by revision.
+  Plan a separate read of saved and protected values before any further
+  write, including autosave. Then act in the same session before reloading.
 - Specify the independent oracle, boundary scenarios and representative runtime
   workload. Select relevant latency/memory/resource targets and disclose when
   they are engineering proposals rather than binding PRD requirements.
@@ -72,10 +85,9 @@ technical planning and evidence synthesis.
   normal entry and existing checks. New qualitative `checks[].method` may name
   proportionate alternatives, including direct use and controlled boundary cases.
   Prefer `both` when unchanged observations can serve early and final assessment.
-  Build automation only when risk/repetition justifies it; no required new recipe
-  or user-route map. Do not plan test quantities or automatic new test files;
-  zero new tests is valid when existing checks and actual use suffice. Preserve
-  historical contracts, product obligations and numeric comparability.
+  For a consequential changed rule, transition, format or defect, identify the
+  repeatable product check that will protect it after the next change. Reuse an
+  adequate existing test. Preserve frozen contracts and numeric comparability.
 - Bind the complete primary operation's latency decision to `qualityPlan.primaryResult`.
   Cancellation responsiveness is separate. For normalization-sensitive input,
   include a boundary case before case conversion/transliteration and reuse it

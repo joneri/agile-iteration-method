@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import copy
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from aim_test_source import copy_source_tree
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -226,11 +227,7 @@ class RepoProfileSchemaTests(unittest.TestCase):
     def test_validator_rejects_invalid_profile_schema_value(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = Path(temporary) / "repo"
-            shutil.copytree(
-                REPO_ROOT,
-                copied,
-                ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
-            )
+            copy_source_tree(copied)
             profile_path = copied / "aim.profile.yaml"
             profile_path.write_text(
                 profile_path.read_text(encoding="utf-8").replace(
@@ -257,11 +254,7 @@ class RepoProfileSchemaTests(unittest.TestCase):
     def test_validator_rejects_durable_profile_reference_to_aim_runtime(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = Path(temporary) / "repo"
-            shutil.copytree(
-                REPO_ROOT,
-                copied,
-                ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
-            )
+            copy_source_tree(copied)
             profile_path = copied / "aim.profile.yaml"
             profile_path.write_text(
                 profile_path.read_text(encoding="utf-8").replace(
@@ -304,11 +297,7 @@ class RepoProfileSchemaTests(unittest.TestCase):
     def test_validator_allows_static_architecture_memory_document(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = Path(temporary) / "repo"
-            shutil.copytree(
-                REPO_ROOT,
-                copied,
-                ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
-            )
+            copy_source_tree(copied)
             architecture_dir = copied / "docs/architecture"
             architecture_dir.mkdir(parents=True)
             (architecture_dir / "repo-memory.md").write_text(

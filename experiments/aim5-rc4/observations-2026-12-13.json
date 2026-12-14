@@ -1,0 +1,422 @@
+{
+  "run-20": {
+    "phase1": {
+      "logSha256": "75225eee4ef381168b6982086e16473fa94f20a6bb28de993794956585581c42",
+      "starts": [
+        {
+          "line": 9,
+          "route": "direct",
+          "checks": [
+            "po",
+            "tdo",
+            "dev",
+            "reviewer"
+          ],
+          "testHints": [],
+          "lessons": 0
+        }
+      ],
+      "firstRecordedChange": {
+        "line": 16,
+        "paths": [
+          "test/game.test.js"
+        ]
+      },
+      "focusCommandLines": [],
+      "testCommandGroups": [
+        {
+          "line": 31,
+          "shellExit": 1
+        },
+        {
+          "line": 41,
+          "shellExit": 1
+        },
+        {
+          "line": 47,
+          "shellExit": 0
+        },
+        {
+          "line": 73,
+          "shellExit": 0
+        },
+        {
+          "line": 87,
+          "shellExit": 1
+        },
+        {
+          "line": 94,
+          "shellExit": 1
+        },
+        {
+          "line": 98,
+          "shellExit": 0
+        }
+      ],
+      "playwrightCommandLines": [
+        59,
+        61,
+        66,
+        73,
+        89,
+        96
+      ],
+      "temporaryBrowserScriptLines": [],
+      "savedTests": [
+        {
+          "path": "test/game.test.js",
+          "declarations": 5,
+          "mentionsPlaywright": false
+        }
+      ]
+    },
+    "phase2": {
+      "logSha256": "23496fd9ce0a62ac28369ab086a689459e87bb276f5d08460348c19b64337560",
+      "starts": [
+        {
+          "line": 5,
+          "route": "direct",
+          "checks": [
+            "po",
+            "tdo",
+            "dev",
+            "reviewer"
+          ],
+          "testHints": [
+            "test/",
+            "package.json#scripts.test"
+          ],
+          "lessons": 0
+        }
+      ],
+      "firstRecordedChange": {
+        "line": 7,
+        "paths": [
+          "test/game.test.js"
+        ]
+      },
+      "focusCommandLines": [
+        54
+      ],
+      "testCommandGroups": [
+        {
+          "line": 9,
+          "shellExit": 1
+        },
+        {
+          "line": 13,
+          "shellExit": 0
+        },
+        {
+          "line": 29,
+          "shellExit": 0
+        },
+        {
+          "line": 41,
+          "shellExit": 0
+        },
+        {
+          "line": 60,
+          "shellExit": 1
+        },
+        {
+          "line": 71,
+          "shellExit": 0
+        }
+      ],
+      "playwrightCommandLines": [
+        35,
+        41,
+        48,
+        50,
+        62,
+        64,
+        68,
+        71
+      ],
+      "temporaryBrowserScriptLines": [],
+      "savedTests": [
+        {
+          "path": "test/game.test.js",
+          "declarations": 6,
+          "mentionsPlaywright": false
+        }
+      ]
+    }
+  },
+  "run-21": {
+    "phase1": {
+      "logSha256": "6b6d360ada961eeca46549a6cce0d918de465c9a30ce58b0afc19f555edbd07e",
+      "starts": [
+        {
+          "line": 7,
+          "route": "direct",
+          "checks": [
+            "po",
+            "tdo",
+            "dev",
+            "reviewer"
+          ],
+          "testHints": [],
+          "lessons": 0
+        }
+      ],
+      "firstRecordedChange": {
+        "line": 12,
+        "paths": [
+          "test/game.test.mjs"
+        ]
+      },
+      "focusCommandLines": [],
+      "testCommandGroups": [
+        {
+          "line": 33,
+          "shellExit": 1
+        },
+        {
+          "line": 37,
+          "shellExit": 0
+        },
+        {
+          "line": 53,
+          "shellExit": 0
+        },
+        {
+          "line": 81,
+          "shellExit": 0
+        },
+        {
+          "line": 89,
+          "shellExit": 0
+        },
+        {
+          "line": 98,
+          "shellExit": 0
+        },
+        {
+          "line": 108,
+          "shellExit": 0
+        },
+        {
+          "line": 122,
+          "shellExit": 130
+        },
+        {
+          "line": 135,
+          "shellExit": 0
+        },
+        {
+          "line": 141,
+          "shellExit": 0
+        }
+      ],
+      "playwrightCommandLines": [],
+      "temporaryBrowserScriptLines": [
+        67,
+        81,
+        89,
+        98,
+        108,
+        114,
+        135,
+        141
+      ],
+      "savedTests": [
+        {
+          "path": "test/game.test.mjs",
+          "declarations": 5,
+          "mentionsPlaywright": false
+        }
+      ]
+    },
+    "phase2": {
+      "logSha256": "bb8ac591d88723f76d059c6cc410c8df4d69c62b52ba50f177a489c6e0c790cb",
+      "starts": [
+        {
+          "line": 5,
+          "route": "direct",
+          "checks": [
+            "po",
+            "tdo",
+            "dev",
+            "reviewer"
+          ],
+          "testHints": [
+            "test/",
+            "package.json#scripts.test"
+          ],
+          "lessons": 0
+        }
+      ],
+      "firstRecordedChange": {
+        "line": 9,
+        "paths": [
+          "test/game.test.mjs"
+        ]
+      },
+      "focusCommandLines": [
+        65
+      ],
+      "testCommandGroups": [
+        {
+          "line": 29,
+          "shellExit": 0
+        },
+        {
+          "line": 33,
+          "shellExit": 0
+        },
+        {
+          "line": 61,
+          "shellExit": 0
+        },
+        {
+          "line": 70,
+          "shellExit": 0
+        }
+      ],
+      "playwrightCommandLines": [],
+      "temporaryBrowserScriptLines": [
+        57,
+        61,
+        70
+      ],
+      "savedTests": [
+        {
+          "path": "test/game.test.mjs",
+          "declarations": 6,
+          "mentionsPlaywright": false
+        }
+      ]
+    }
+  },
+  "run-22": {
+    "phase1": {
+      "logSha256": "f1f7881b0f934f1b57c357f00a04c69399dd8828c418e466cc98e45501e3da82",
+      "starts": [
+        {
+          "line": 7,
+          "route": "direct",
+          "checks": [
+            "po",
+            "tdo",
+            "dev",
+            "reviewer"
+          ],
+          "testHints": [],
+          "lessons": 0
+        }
+      ],
+      "firstRecordedChange": {
+        "line": 14,
+        "paths": [
+          "tests/rules.test.js"
+        ]
+      },
+      "focusCommandLines": [
+        12
+      ],
+      "testCommandGroups": [
+        {
+          "line": 25,
+          "shellExit": 1
+        },
+        {
+          "line": 35,
+          "shellExit": 1
+        },
+        {
+          "line": 39,
+          "shellExit": 0
+        },
+        {
+          "line": 54,
+          "shellExit": 0
+        },
+        {
+          "line": 69,
+          "shellExit": 0
+        },
+        {
+          "line": 73,
+          "shellExit": 1
+        }
+      ],
+      "playwrightCommandLines": [
+        49,
+        54,
+        56,
+        58,
+        69,
+        76,
+        78
+      ],
+      "temporaryBrowserScriptLines": [],
+      "savedTests": [
+        {
+          "path": "tests/rules.test.js",
+          "declarations": 4,
+          "mentionsPlaywright": false
+        }
+      ]
+    },
+    "phase2": {
+      "logSha256": "855f359fe580921d6aea78af823b83d7febb21b3f2073fa8da638b7c74cb169e",
+      "starts": [
+        {
+          "line": 5,
+          "route": "direct",
+          "checks": [
+            "po",
+            "tdo",
+            "dev",
+            "reviewer"
+          ],
+          "testHints": [
+            "tests/"
+          ],
+          "lessons": 0
+        }
+      ],
+      "firstRecordedChange": {
+        "line": 9,
+        "paths": [
+          "tests/rules.test.js"
+        ]
+      },
+      "focusCommandLines": [],
+      "testCommandGroups": [
+        {
+          "line": 13,
+          "shellExit": 0
+        },
+        {
+          "line": 24,
+          "shellExit": 0
+        },
+        {
+          "line": 48,
+          "shellExit": 0
+        },
+        {
+          "line": 55,
+          "shellExit": 0
+        }
+      ],
+      "playwrightCommandLines": [
+        28,
+        42,
+        44,
+        50
+      ],
+      "temporaryBrowserScriptLines": [],
+      "savedTests": [
+        {
+          "path": "tests/rules.test.js",
+          "declarations": 5,
+          "mentionsPlaywright": false
+        }
+      ]
+    }
+  }
+}

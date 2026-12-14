@@ -25,13 +25,13 @@ live agent, model endorsement or verification claim.
 
 - `aim-2-hero-dark.png`: canonical dark, versionless AIM logo and website hero
   artwork
-- `aim-4-logo.png`: AIM 4.0 campaign lockup, the original golden/blue A identity with
-  navy AIM lettering and an expressive blue/cyan ribbon numeral 4 on a
+- `aim-5-logo.png`: AIM 5 campaign lockup, the original golden/blue A identity with
+  navy AIM lettering and an expressive blue/cyan ribbon numeral 5 on a
   transparent background; 2172 × 724 RGBA PNG. Use on
   white or pale backgrounds. This versioned campaign asset is separate from
   the canonical versionless brand artwork.
 - `AIM_OG.png` at the repository root: retained byte-identical versionless
-  brand artwork; current preview metadata uses the separate AIM 4 card below
+  brand artwork; current preview metadata uses the separate AIM 5 card below
 
 Brand artwork version policy: versionless. The two brand-image files above must
 remain byte-identical and contain no product version. The exact current release
@@ -47,12 +47,12 @@ Keep current publication assets and explicitly identified historical captures he
 the earlier conceptual UI illustration and the Portfolio Auto demonstration
 remain recoverable from Git history; they are not current website resources.
 
-The AIM 4.0 campaign logo was generated using the built-in image generation
-tool on 2026-10-12. Its exact prompt and provenance are recorded in
+The AIM 5 campaign logo was generated using the built-in image generation
+tool on 2026-12-14. Its exact prompt and provenance are recorded in
 `../press/logo-generation.txt`. The selected PNG is copied unchanged into
 this repository, with source SHA-256
-`5e1cd88bed8e78b5dfe08238b24c9006d1dac9a85fcd56779c30eef6c97ff3d7`.
-The downloadable `../press/aim-4-press-kit.zip` includes that same image,
+`fcc9fd413a79a7a3056222ad65d8c360de622f446912a33a4b0d0ac19fb32156`.
+The downloadable `../press/aim-5-press-kit.zip` includes that same image,
 English and Swedish launch drafts, product facts, usage notes and the
 documentation licence. It is a reviewable press package, not a record of
 publication. No vector master is included.
@@ -88,16 +88,15 @@ and can also be recovered from Git commit `c847794`:
 
 ## Current link preview and icon
 
-- `aim-4-preview.png`: current 1200×630 Open Graph/Twitter/structured-data
-  preview, composed from the unchanged approved AIM 4 logo and current product
-  copy on white. The new URL separates it from the older cached artwork.
-- `aim-icon.png`: square 192×192 browser/apple icon using the existing A mark.
-  Its stable URL supports future recrawling. Google chooses one favicon per
-  hostname; repository subpaths are not independent favicon sites.
+- `aim-5-preview.png` is the 1200×630 social preview. Render the #card element
+  in `scripts/assets/aim-preview.html` at CSS pixel scale using Playwright
+  after fonts have loaded. It uses the AIM 5 logo and the first ride film frame.
+- `aim-icon.png` is the existing 192×192 browser and Apple icon.
 
-Source composition: `scripts/assets/aim-preview.html`. Serve the repository
-locally, open that file with Playwright at CSS pixel scale and screenshot
-`#card` and `#icon` into the paths above. No new AI image, logo redesign or
-retouching of the protected source artwork is involved. Rendered2026-10-29
-with Edge/Playwright; the PNGs are reviewed publication assets, not dynamically
-generated per request. External page/image caches may require a recrawl.
+## Launch film and type
+
+The AIMEdit web export of Jonas Eriksson’s AIM 5 launch film (Cut 05) supplies
+the 178-second film, WebVTT English captions and title poster in `../film/`.
+The site serves the original exported H.264/AAC MP4 at 1920×1080. The chapter player uses a frame at 75.15 seconds for its cover.
+Barlow Semi Condensed and DM Sans are served locally with their OFL licenses
+in `../fonts/`.

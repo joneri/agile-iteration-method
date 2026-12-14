@@ -47,6 +47,7 @@ def expansion(delivery,checkpoint):
 
 def stage(delivery,receipt):
     if not delivery.get('workflow',{}).get('coreReviewRequired'):return 'assigned_work'
+    if receipt is None:return 'usable_core'
     cs=checkpoints(delivery,receipt)
     if not cs:return 'usable_core'
     c=cs[-1]

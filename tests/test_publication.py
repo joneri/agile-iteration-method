@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 import os
 import textwrap
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+
+from aim_test_source import copy_source_tree
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +38,36 @@ from aim_publication import (  # noqa: E402
 
 
 class PublicationContractTests(unittest.TestCase):
+    def test_launch_film_is_captioned_and_integral_in_both_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "site"
+            build_artifact(REPO_ROOT, output)
+            page = (output / "index.html").read_text()
+            self.assertLess(page.index("<video"), page.index('id="terminal-install"'))
+            for name in ("aim-5.mp4", "aim-5.en.vtt", "aim-5-poster.webp"):
+                with self.subTest(asset=name):
+                    asset = output / "github-pages/assets/film" / name
+                    original = asset.read_bytes()
+                    asset.write_bytes(original[:18])
+                    with self.assertRaisesRegex(PublicationError, "film"):
+                        validate_artifact(output)
+                    asset.write_bytes(original)
+            validate_artifact(output)
+
+    def test_launch_film_requires_accessible_non_autoplay_playback(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = self._copy_repo(temporary)
+            page = copied / "index.html"
+            original = page.read_text()
+            for before, after in (('<video ', '<video autoplay '),
+                                  ('kind="captions"', 'kind="metadata"'),
+                                  ('src="github-pages/assets/film/aim-5.mp4"', 'src="old.mp4"')):
+                with self.subTest(change=after):
+                    self.assertIn(before, original)
+                    page.write_text(original.replace(before, after))
+                    with self.assertRaisesRegex(PublicationError, "film"):
+                        validate_source(copied)
+
     def test_school_is_shipped_with_working_local_destinations(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "site"
@@ -85,7 +116,7 @@ class PublicationContractTests(unittest.TestCase):
             copied = self._copy_repo(temporary)
             path = copied / "index.html"
             original = path.read_text()
-            current = PUBLIC_ORIGIN + "github-pages/assets/images/aim-4-preview.png"
+            current = PUBLIC_ORIGIN + "github-pages/assets/images/aim-5-preview.png"
             for marker in ('property="og:image"', 'name="twitter:image"'):
                 with self.subTest(marker=marker):
                     path.write_text(original.replace(marker + ' content="' + current,
@@ -100,7 +131,7 @@ class PublicationContractTests(unittest.TestCase):
     def test_missing_preview_and_nonsquare_icon_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = self._copy_repo(temporary)
-            preview = copied / "github-pages/assets/images/aim-4-preview.png"
+            preview = copied / "github-pages/assets/images/aim-5-preview.png"
             data = preview.read_bytes()
             preview.unlink()
             with self.assertRaisesRegex(PublicationError, "publication image is missing"):
@@ -128,19 +159,13 @@ class PublicationContractTests(unittest.TestCase):
             build_artifact(REPO_ROOT, output)
             page = output / "index.html"
             page.write_text(page.read_text().replace(
-                'property="og:image" content="' + PUBLIC_ORIGIN + 'github-pages/assets/images/aim-4-preview.png',
+                'property="og:image" content="' + PUBLIC_ORIGIN + 'github-pages/assets/images/aim-5-preview.png',
                 'property="og:image" content="' + PUBLIC_ORIGIN + 'AIM_OG.png'))
             with self.assertRaisesRegex(PublicationError, "preview metadata"):
                 validate_artifact(output)
 
     def _copy_repo(self, temporary: str) -> Path:
-        copied = Path(temporary) / "repo"
-        shutil.copytree(
-            REPO_ROOT,
-            copied,
-            ignore=shutil.ignore_patterns(".git", ".aim", "__pycache__", "*.pyc"),
-        )
-        return copied
+        return copy_source_tree(Path(temporary) / "repo")
 
     def test_publication_artifact_contains_schemas_and_licenses(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -276,11 +301,11 @@ class PublicationContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("Brand artwork version policy: versionless", inventory)
         self.assertIn("contain no product version", inventory)
-        self.assertIn("aim-4-logo.png", inventory)
+        self.assertIn("aim-5-logo.png", inventory)
         self.assertIn("aim-ui-story-board.png", inventory)
         self.assertIn("aim-ui-story-dependencies.png", inventory)
 
-    def test_changed_aim_4_campaign_artwork_blocks_publication(self) -> None:
+    def test_changed_aim_5_campaign_artwork_blocks_publication(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = self._copy_repo(temporary)
             artwork = copied / PUBLIC_CAMPAIGN_IMAGE_PATH
@@ -319,8 +344,8 @@ class PublicationContractTests(unittest.TestCase):
         validate_source(REPO_ROOT)
         with zipfile.ZipFile(REPO_ROOT / PUBLIC_PRESS_KIT_PATH) as archive:
             self.assertEqual(set(archive.namelist()), PUBLIC_PRESS_MEMBERS)
-            self.assertEqual(archive.read("aim-4-logo.png"), (REPO_ROOT / PUBLIC_CAMPAIGN_IMAGE_PATH).read_bytes())
-            self.assertIn(b"Agile Iteration Method (AIM)", archive.read("aim-4-press-kit.txt"))
+            self.assertEqual(archive.read("aim-5-logo.png"), (REPO_ROOT / PUBLIC_CAMPAIGN_IMAGE_PATH).read_bytes())
+            self.assertIn(b"Agile Iteration Method (AIM)", archive.read("aim-5-press-kit.txt"))
 
     def test_missing_install_script_blocks_assembled_publication(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

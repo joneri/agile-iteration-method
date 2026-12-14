@@ -63,6 +63,23 @@ class GraphTests(unittest.TestCase):
                     status="completed", session=session or "session-" + identifier, attempt=attempt,
                     sourcePaths=source if isinstance(source, list) else [source], evidence=[proof]))
 
+    def test_continuation_reconciles_invalidated_attempt_before_unaffected_sibling(self):
+        from aim_quality.continuation import prepare
+        plan = diamond()
+        plan["activities"][1]["dependsOn"] = []
+        self.plan_graph(plan)
+        self.start("B")
+        self.start("A")
+        self.finish("A", "contract.py")
+        self.start("C")
+        (self.repo / "contract.py").write_text("changed after C started")
+        graph = project_graph(self.repo, self.document, self.token)
+        self.assertEqual(graph["runningIds"], ["B", "C"])
+        preview = prepare(self.repo, self.document, self.token, {}, graph=lambda _: graph)
+        self.assertEqual(preview["nextAction"]["requestTemplate"], dict(
+            deliveryId="DI-1", activityId="C", session="session-C", attempt=1, status="failed"))
+        self.assertEqual(self.graph()["runningIds"], ["B", "C"])
+
     def test_diamond_literal_oracle_and_failure(self):
         self.plan_graph()
         self.assertEqual(self.graph()["readyIds"], ["A"])

@@ -1,41 +1,49 @@
 {
   "guidanceReviewVersion": 1,
-  "productVersion": "4.9.0",
-  "reviewedOn": "2026-12-12",
+  "productVersion": "5.0.0",
+  "reviewedOn": "2026-12-14",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "4e9cd0de9e6a60e101106b5210522447f461b37bad7f8e267d89ef37b7a23b26"
+      "sha256": "bbfe76b1c9e60908bf21a455d3b2ddb43e8d2a7e8c64b3dcd9b7a1611dab578c"
     },
     {
       "path": "school.html",
-      "sha256": "a55205a8943a41c5f8ea78805cfc3b77cc09454bec61c4c953422e1084c0e98e"
+      "sha256": "52a34dda6dc87fba00050326d68f821cb111e3128b9ca550174fab6b8655d098"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "8e321594c428ea2e7b0e5fe43c21380763440121e7b72b6709acd048e5cb822d"
+      "sha256": "372f0ccd73026fb4adf7a954d58acc1a9c69c3fe71d869ba662a18414bef8f67"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "f67a035ea93f05b4610dd89d6428a7d74a7f7c84a08ca5576bec4277674fdb5f"
+      "sha256": "2531fe1755cbcb9b2e32ad35baa2f8e4f7b93316e0b00b6fc325b350a39cbd11"
+    },
+    {
+      "path": "docs/workflow/direct-delivery.md",
+      "sha256": "dd94245a841d79008719f3b371d32432b298e8a980072277e8bf919e85f15618"
+    },
+    {
+      "path": "docs/workflow/managed-delivery.md",
+      "sha256": "f18c0d5e47034b4d6e273010c83572d63f8992af681d159d20446906c62f278d"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "23207ec0772b2cb0bc4bc3d427a0aa238c056115de5df6937d740ed95522cd65"
+      "sha256": "1f4ed5e8b49fd3ac48cafd40c748994404ace9aca0529deffc9d80921d6555a2"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "c5ecc410f1f2ca6ff39abd8e4f49120203412be17bf7164e569da941e2f32733"
+      "sha256": "fa3f53fa423371c282d4fa8ada8d34ec70dfca6a4d3bf7329376d458717f9ead"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
-      "sha256": "ebe8acdc2983e30ef89e592ec558f226b4ae4233ac528d33d468545ee1fddfeb"
+      "sha256": "591e76627c75af2ff8e6c2b409ceb86a1b9656587550034c2d5ce438d748dce2"
     },
     {
       "path": "docs/workflow/adapter-command-contract.md",
-      "sha256": "ec779e067aea95168244167a7705c0fcbc050783d71db5f0ee510192846e49cd"
+      "sha256": "a3b881a9189d423f01e8a6a3a226a4b35c26bff421c94388b762613f8ed2211b"
     },
     {
       "path": "docs/workflow/version-and-installation.md",
@@ -48,36 +56,48 @@
     {
       "path": "docs/features/aim-enigma-evaluation.md",
       "sha256": "78fdb4fd6712ae8d562920f35add67bb6155148450b8da46599ad5ceb4395405"
+    },
+    {
+      "path": "docs/features/aim-5-sokoban.md",
+      "sha256": "9e415eb6ff64f306db9311a27ba9897a4cd2b0d0a5fcf70e66e369ab05b0b00b"
+    },
+    {
+      "path": "docs/workflow/engineering-delivery.md",
+      "sha256": "8a4fe85d72fc093b6b4bbd8943cd0885fa2107ad328b297f08bc29deb856130f"
+    },
+    {
+      "path": "experiments/aim5-rc4/results-2026-12-13.json",
+      "sha256": "ba27d75178ca1ee665247016558176e6faba66a98408ffa58bc9d9325a9ad483"
     }
   ],
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "AIM 4.9 installs the complete 103-file public skill, runtime, schemas and references. New planning defaults bind the actual request; explicit legacy planning is labelled unassessed. Existing frozen scopes are not rewritten. Host/Python readiness and actual authority still apply."
+      "summary": "Confirmed the skills CLI installation command, project scope, Python and Node requirements, update paths and separate adaptive preview. The film and School share a puzzle request with a new and existing project entry."
     },
     "deliveryModes": {
       "conclusion": "updated",
-      "summary": "Ship remains the default complete-outcome commitment; Loop uses real increment feedback. Strict/manual approval remains supported and the unspecified default; Auto gains no additional authority. Core review and continuation add no owner gate or mandatory feedback stop."
+      "summary": "AIM 5 starts from the outcome and existing commitments. The pages distinguish one-author Direct from Native coordination and scope Ship and Loop to managed work. Both can apply project skills, tests and Localities."
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The supported continuation route derives one current action and uses idempotent CAS mutations, including activation, quality readiness, typed proof repair and independently authorized next work. New material plans require a separately declared core review before same-attempt expansion. Historical snapshots remain checkable; final proof still concerns the current product. Graph/role/session declarations do not authenticate identities or intercept arbitrary host calls."
+      "summary": "Native preserves the original request, dependencies and findings. School covers early review by a separate agent, interrupted work and reconciliation of the affected attempt. Four perspectives in Direct do not imply independent review."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
-      "summary": "Actual human mandates determine delegated decisions. A deferred owner-waiting candidate retains its original decision, scope, receipts and resources while separate authorized work executes. It is not accepted or cancelled; current readiness is not asserted. Semantic independence and genuine authority remain attributed judgments. Publication, scope/resource changes and acceptance retain their actual authorization requirements."
+      "summary": "Managed Strict and Auto are separate from feedback timing. Both pages preserve reserved decisions, specific acceptance authority and human Epic closure. School demonstrates ownership boundaries with an optional playback feature."
     },
     "resourceUse": {
       "conclusion": "updated",
-      "summary": "Ordinary receipts/status/Board distinguish committed administration, assessed checkpoints and reported known/unknown resources. Overlapping campaign figures are not summed as a host-wide bill; hidden usage and unobserved rejected calls stay unknown. Same-attempt continuation and proof correction do not renew attempts or model starts. Existing actual resource limits remain binding; feedback creates no additional quota or exception form."
+      "summary": "The example sets an explicit reviewer start allowance. Model choices depend on host support. School retains cumulative usage across retries, separates unknown costs and reserves any increase."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "Original source text and adopted context are retained separately from interpreted outcome mappings. Helpers check declared reviewer separation, scope/start/generation/dependencies, immutable proof and checked expansion; known material gaps cannot be administratively cleared. People and agents still judge completeness and meaningful verification. Final acceptance checks configured evidence and the actual scoped owner decision; a green workflow does not certify the product or agent compliance."
+      "summary": "The interactive exercise contrasts an immediate action with a reload after saving Harbor. Instructions check the first write through a separate reader, exercise the open view and contrast a failing regression with a corrected version before acceptance."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "Historical Enigma versions, dates, scores, different conditions and unfinished delivery remain unchanged. Actual separate host agents exercised one controlled negative/corrected product flow and a controlled running-agent interruption/resume, with explicitly synthetic owner protocol decisions. This is bounded workflow evidence, not a paired effectiveness comparison, OS-crash test, authenticated human acceptance or general quality/cost guarantee. Model controls remain dependent on actual host capability and mandate."
+      "summary": "Checked December Sokoban scores, build time and token medians against the frozen comparison. The film attributes the overall choice to Jonas. The site distinguishes the composite score, individual metrics and the October Enigma assessment."
     }
   }
 }

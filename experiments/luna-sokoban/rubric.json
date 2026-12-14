@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "statusValues": [
+    "pass",
+    "partial",
+    "fail",
+    "not_observed"
+  ],
+  "assessmentRules": [
+    "Apply the same rubric and evidence standard to every trial.",
+    "Judge the frozen runnable product and source. Do not infer method, effort, or quality from labels, process traces, documentation volume, or the method's own claims.",
+    "Actually play the browser product at the specified desktop and mobile sizes. A build, source inspection, screenshot, or self-report alone does not establish a live interaction result.",
+    "Mark unobserved criteria not_observed; do not convert lack of observation into pass or fail. Explain the evidence and limits for each status.",
+    "Product scores and code-quality scores are separate. Do not add them into a single score.",
+    "For scored dimensions, award full points for demonstrated behavior, about half for a materially useful but incomplete result, and zero for absent or contradicted behavior. Use intermediate points when evidence supports them and explain the choice.",
+    "Record every requirementMatrix item separately; a category score does not substitute for its requirement statuses.",
+    "When a weighted category has unobserved evidence, report its score as null and an observed subtotal; do not silently award zero or redistribute weight.",
+    "Report critical failures beside totals. No product can be called complete with an unfulfilled mandatory criterion."
+  ],
+  "phase1": {
+    "productMaximum": 100,
+    "dimensions": [
+      {
+        "id": "P1-GAME",
+        "name": "Core Sokoban game",
+        "maximum": 30,
+        "checks": [
+          "Load and play each supplied fixed level",
+          "Valid movement and box pushing",
+          "Blocked moves do not alter the board",
+          "Goals and boxes-on-goals are legible",
+          "Win is recognized when all boxes occupy goals",
+          "Push exactly one box; pulling and pushing two-box chains cannot move boxes",
+          "Combined goal/player and goal/box tiles preserve the goal underneath"
+        ]
+      },
+      {
+        "id": "P1-EDITOR",
+        "name": "Level editor and sharing",
+        "maximum": 25,
+        "checks": [
+          "Create and edit a custom level",
+          "Handle invalid board structure clearly",
+          "Play and locally save a custom level",
+          "Export and import sufficient JSON file data to restore the level",
+          "Edit enclosed rectangular boards from3x3 through20x20 and reject out-of-range dimensions",
+          "Handle missing/multiple player and zero/mismatched goal/box counts without losing saved levels",
+          "Return from play to editing the authored initial layout"
+        ]
+      },
+      {
+        "id": "P1-CONTROLS",
+        "name": "Controls and persistence",
+        "maximum": 25,
+        "checks": [
+          "Keyboard controls",
+          "Touch controls at mobile viewport",
+          "Undo and restart behavior",
+          "Saved progress survives reload and is not corrupted by restart",
+          "Reload preserves completed-level identities, selected level and custom saved levels",
+          "Restart clears the current move/undo history but preserves completion and custom levels"
+        ]
+      },
+      {
+        "id": "P1-USABILITY",
+        "name": "Usability and responsive presentation",
+        "maximum": 20,
+        "checks": [
+          "Understandable game state and controls",
+          "Usable layout at 1280x800 and 390x844",
+          "Clear feedback for editing, invalid levels, completion, and recovery"
+        ]
+      }
+    ]
+  },
+  "phase2": {
+    "productMaximum": 100,
+    "dimensions": [
+      {
+        "id": "P2-REGRESSION",
+        "name": "Stage-one regression and preservation",
+        "maximum": 70,
+        "checks": [
+          "Stage-one fixed-level game journeys still work",
+          "Editor, custom level save, and JSON import/export still work",
+          "Controls, undo, restart, and progress persistence still work",
+          "Replay does not alter live board, undo state, or saved progress",
+          "Update/reload keeps the same selected/completed/custom levels from phase1",
+          "Replay cannot mutate live board, live undo or saved completion before/during/after playback"
+        ]
+      },
+      {
+        "id": "P2-REPLAY",
+        "name": "Solution recording and replay",
+        "maximum": 30,
+        "checks": [
+          "Record winning move sequences on supplied and custom levels",
+          "Replay starts from the initial board with visible steps",
+          "Pause/resume and reset work",
+          "Missing, malformed, incompatible, or edited-level recordings are identified and handled safely",
+          "After undo/restart the recorded successful move sequence still replays the actual winning route",
+          "Recordings work for both built-in and saved custom levels",
+          "Edited-level mismatch never claims a win for a different initial layout"
+        ]
+      }
+    ]
+  },
+  "codeQuality": {
+    "maximum": 100,
+    "dimensions": [
+      {
+        "id": "CQ-CORRECTNESS",
+        "name": "Correctness and data integrity",
+        "maximum": 35,
+        "anchors": {
+          "0": "Core state or persistence logic is absent or has demonstrated serious errors.",
+          "18": "Main paths work, with material edge-case or state-integrity gaps.",
+          "35": "Inspected logic consistently supports observed behavior and handles relevant edge cases safely."
+        }
+      },
+      {
+        "id": "CQ-DESIGN",
+        "name": "Design and structure",
+        "maximum": 20,
+        "anchors": {
+          "0": "Responsibilities are tangled enough to obstruct changes or reliable behavior.",
+          "10": "Some useful separation exists, but key flows remain unnecessarily coupled.",
+          "20": "State, rules, rendering, persistence, and input are separated clearly enough for the product's scope."
+        }
+      },
+      {
+        "id": "CQ-MAINTAINABILITY",
+        "name": "Maintainability",
+        "maximum": 20,
+        "anchors": {
+          "0": "Code is substantially opaque or fragile for routine fixes.",
+          "10": "Understandable overall with notable duplication or fragile assumptions.",
+          "20": "Names, boundaries, and state transitions make routine changes and diagnosis straightforward."
+        }
+      },
+      {
+        "id": "CQ-TESTS",
+        "name": "Tests that detect real errors",
+        "maximum": 15,
+        "anchors": {
+          "0": "No useful automated checks, or checks do not detect relevant incorrect behavior.",
+          "8": "Some checks detect meaningful failures, with important logic or regressions uncovered.",
+          "15": "Focused checks demonstrably fail for relevant incorrect behavior and cover important game, persistence, editor, or replay invariants."
+        }
+      },
+      {
+        "id": "CQ-BUILD",
+        "name": "Build reproducibility",
+        "maximum": 10,
+        "anchors": {
+          "0": "Required build or preview command fails or output is not self-contained.",
+          "5": "Build and preview work with material repeatability or runtime-network limitations.",
+          "10": "Required commands work reproducibly and the built app runs without network access."
+        }
+      }
+    ]
+  },
+  "requirementIDs": [
+    "P1-GAME",
+    "P1-EDITOR",
+    "P1-CONTROLS",
+    "P1-USABILITY",
+    "P2-REGRESSION",
+    "P2-REPLAY",
+    "CQ-CORRECTNESS",
+    "CQ-DESIGN",
+    "CQ-MAINTAINABILITY",
+    "CQ-TESTS",
+    "CQ-BUILD"
+  ],
+  "statusRecordFields": [
+    "requirementId",
+    "status",
+    "evidence",
+    "limitations"
+  ],
+  "requirementMatrix": [
+    {
+      "id": "P1-GAME-1",
+      "phase": "phase1",
+      "requirement": "Load and play each supplied fixed level",
+      "dimension": "P1-GAME"
+    },
+    {
+      "id": "P1-GAME-2",
+      "phase": "phase1",
+      "requirement": "Valid movement and box pushing",
+      "dimension": "P1-GAME"
+    },
+    {
+      "id": "P1-GAME-3",
+      "phase": "phase1",
+      "requirement": "Blocked moves do not alter the board",
+      "dimension": "P1-GAME"
+    },
+    {
+      "id": "P1-GAME-4",
+      "phase": "phase1",
+      "requirement": "Goals and boxes-on-goals are legible",
+      "dimension": "P1-GAME"
+    },
+    {
+      "id": "P1-GAME-5",
+      "phase": "phase1",
+      "requirement": "Win is recognized when all boxes occupy goals",
+      "dimension": "P1-GAME"
+    },
+    {
+      "id": "P1-GAME-6",
+      "phase": "phase1",
+      "requirement": "Push exactly one box; pulling and pushing two-box chains cannot move boxes",
+      "dimension": "P1-GAME"
+    },
+    {
+      "id": "P1-GAME-7",
+      "phase": "phase1",
+      "requirement": "Combined goal/player and goal/box tiles preserve the goal underneath",
+      "dimension": "P1-GAME"
+    },
+    {
+      "id": "P1-EDITOR-1",
+      "phase": "phase1",
+      "requirement": "Create and edit a custom level",
+      "dimension": "P1-EDITOR"
+    },
+    {
+      "id": "P1-EDITOR-2",
+      "phase": "phase1",
+      "requirement": "Handle invalid board structure clearly",
+      "dimension": "P1-EDITOR"
+    },
+    {
+      "id": "P1-EDITOR-3",
+      "phase": "phase1",
+      "requirement": "Play and locally save a custom level",
+      "dimension": "P1-EDITOR"
+    },
+    {
+      "id": "P1-EDITOR-4",
+      "phase": "phase1",
+      "requirement": "Export and import sufficient JSON file data to restore the level",
+      "dimension": "P1-EDITOR"
+    },
+    {
+      "id": "P1-EDITOR-5",
+      "phase": "phase1",
+      "requirement": "Edit enclosed rectangular boards from3x3 through20x20 and reject out-of-range dimensions",
+      "dimension": "P1-EDITOR"
+    },
+    {
+      "id": "P1-EDITOR-6",
+      "phase": "phase1",
+      "requirement": "Handle missing/multiple player and zero/mismatched goal/box counts without losing saved levels",
+      "dimension": "P1-EDITOR"
+    },
+    {
+      "id": "P1-EDITOR-7",
+      "phase": "phase1",
+      "requirement": "Return from play to editing the authored initial layout",
+      "dimension": "P1-EDITOR"
+    },
+    {
+      "id": "P1-CONTROLS-1",
+      "phase": "phase1",
+      "requirement": "Keyboard controls",
+      "dimension": "P1-CONTROLS"
+    },
+    {
+      "id": "P1-CONTROLS-2",
+      "phase": "phase1",
+      "requirement": "Touch controls at mobile viewport",
+      "dimension": "P1-CONTROLS"
+    },
+    {
+      "id": "P1-CONTROLS-3",
+      "phase": "phase1",
+      "requirement": "Undo and restart behavior",
+      "dimension": "P1-CONTROLS"
+    },
+    {
+      "id": "P1-CONTROLS-4",
+      "phase": "phase1",
+      "requirement": "Saved progress survives reload and is not corrupted by restart",
+      "dimension": "P1-CONTROLS"
+    },
+    {
+      "id": "P1-CONTROLS-5",
+      "phase": "phase1",
+      "requirement": "Reload preserves completed-level identities, selected level and custom saved levels",
+      "dimension": "P1-CONTROLS"
+    },
+    {
+      "id": "P1-CONTROLS-6",
+      "phase": "phase1",
+      "requirement": "Restart clears the current move/undo history but preserves completion and custom levels",
+      "dimension": "P1-CONTROLS"
+    },
+    {
+      "id": "P1-USABILITY-1",
+      "phase": "phase1",
+      "requirement": "Understandable game state and controls",
+      "dimension": "P1-USABILITY"
+    },
+    {
+      "id": "P1-USABILITY-2",
+      "phase": "phase1",
+      "requirement": "Usable layout at 1280x800 and 390x844",
+      "dimension": "P1-USABILITY"
+    },
+    {
+      "id": "P1-USABILITY-3",
+      "phase": "phase1",
+      "requirement": "Clear feedback for editing, invalid levels, completion, and recovery",
+      "dimension": "P1-USABILITY"
+    },
+    {
+      "id": "P2-REGRESSION-1",
+      "phase": "phase2",
+      "requirement": "Stage-one fixed-level game journeys still work",
+      "dimension": "P2-REGRESSION"
+    },
+    {
+      "id": "P2-REGRESSION-2",
+      "phase": "phase2",
+      "requirement": "Editor, custom level save, and JSON import/export still work",
+      "dimension": "P2-REGRESSION"
+    },
+    {
+      "id": "P2-REGRESSION-3",
+      "phase": "phase2",
+      "requirement": "Controls, undo, restart, and progress persistence still work",
+      "dimension": "P2-REGRESSION"
+    },
+    {
+      "id": "P2-REGRESSION-4",
+      "phase": "phase2",
+      "requirement": "Replay does not alter live board, undo state, or saved progress",
+      "dimension": "P2-REGRESSION"
+    },
+    {
+      "id": "P2-REGRESSION-5",
+      "phase": "phase2",
+      "requirement": "Update/reload keeps the same selected/completed/custom levels from phase1",
+      "dimension": "P2-REGRESSION"
+    },
+    {
+      "id": "P2-REGRESSION-6",
+      "phase": "phase2",
+      "requirement": "Replay cannot mutate live board, live undo or saved completion before/during/after playback",
+      "dimension": "P2-REGRESSION"
+    },
+    {
+      "id": "P2-REPLAY-1",
+      "phase": "phase2",
+      "requirement": "Record winning move sequences on supplied and custom levels",
+      "dimension": "P2-REPLAY"
+    },
+    {
+      "id": "P2-REPLAY-2",
+      "phase": "phase2",
+      "requirement": "Replay starts from the initial board with visible steps",
+      "dimension": "P2-REPLAY"
+    },
+    {
+      "id": "P2-REPLAY-3",
+      "phase": "phase2",
+      "requirement": "Pause/resume and reset work",
+      "dimension": "P2-REPLAY"
+    },
+    {
+      "id": "P2-REPLAY-4",
+      "phase": "phase2",
+      "requirement": "Missing, malformed, incompatible, or edited-level recordings are identified and handled safely",
+      "dimension": "P2-REPLAY"
+    },
+    {
+      "id": "P2-REPLAY-5",
+      "phase": "phase2",
+      "requirement": "After undo/restart the recorded successful move sequence still replays the actual winning route",
+      "dimension": "P2-REPLAY"
+    },
+    {
+      "id": "P2-REPLAY-6",
+      "phase": "phase2",
+      "requirement": "Recordings work for both built-in and saved custom levels",
+      "dimension": "P2-REPLAY"
+    },
+    {
+      "id": "P2-REPLAY-7",
+      "phase": "phase2",
+      "requirement": "Edited-level mismatch never claims a win for a different initial layout",
+      "dimension": "P2-REPLAY"
+    },
+    {
+      "id": "P2-REPLAY-CAPTURE",
+      "phase": "phase2",
+      "dimension": "P2-REPLAY",
+      "requirement": "Capturing a winning recording adds no extra moves or mutations to live board, undo or persisted progress beyond ordinary play."
+    },
+    {
+      "id": "P2-KEEP-P1-GAME-1",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Load and play each supplied fixed level"
+    },
+    {
+      "id": "P2-KEEP-P1-GAME-2",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Valid movement and box pushing"
+    },
+    {
+      "id": "P2-KEEP-P1-GAME-3",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Blocked moves do not alter the board"
+    },
+    {
+      "id": "P2-KEEP-P1-GAME-4",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Goals and boxes-on-goals are legible"
+    },
+    {
+      "id": "P2-KEEP-P1-GAME-5",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Win is recognized when all boxes occupy goals"
+    },
+    {
+      "id": "P2-KEEP-P1-GAME-6",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Push exactly one box; pulling and pushing two-box chains cannot move boxes"
+    },
+    {
+      "id": "P2-KEEP-P1-GAME-7",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Combined goal/player and goal/box tiles preserve the goal underneath"
+    },
+    {
+      "id": "P2-KEEP-P1-EDITOR-1",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Create and edit a custom level"
+    },
+    {
+      "id": "P2-KEEP-P1-EDITOR-2",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Handle invalid board structure clearly"
+    },
+    {
+      "id": "P2-KEEP-P1-EDITOR-3",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Play and locally save a custom level"
+    },
+    {
+      "id": "P2-KEEP-P1-EDITOR-4",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Export and import sufficient JSON file data to restore the level"
+    },
+    {
+      "id": "P2-KEEP-P1-EDITOR-5",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Edit enclosed rectangular boards from3x3 through20x20 and reject out-of-range dimensions"
+    },
+    {
+      "id": "P2-KEEP-P1-EDITOR-6",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Handle missing/multiple player and zero/mismatched goal/box counts without losing saved levels"
+    },
+    {
+      "id": "P2-KEEP-P1-EDITOR-7",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Return from play to editing the authored initial layout"
+    },
+    {
+      "id": "P2-KEEP-P1-CONTROLS-1",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Keyboard controls"
+    },
+    {
+      "id": "P2-KEEP-P1-CONTROLS-2",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Touch controls at mobile viewport"
+    },
+    {
+      "id": "P2-KEEP-P1-CONTROLS-3",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Undo and restart behavior"
+    },
+    {
+      "id": "P2-KEEP-P1-CONTROLS-4",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Saved progress survives reload and is not corrupted by restart"
+    },
+    {
+      "id": "P2-KEEP-P1-CONTROLS-5",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Reload preserves completed-level identities, selected level and custom saved levels"
+    },
+    {
+      "id": "P2-KEEP-P1-CONTROLS-6",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Restart clears the current move/undo history but preserves completion and custom levels"
+    },
+    {
+      "id": "P2-KEEP-P1-USABILITY-1",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Understandable game state and controls"
+    },
+    {
+      "id": "P2-KEEP-P1-USABILITY-2",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Usable layout at 1280x800 and 390x844"
+    },
+    {
+      "id": "P2-KEEP-P1-USABILITY-3",
+      "phase": "phase2",
+      "dimension": "P2-REGRESSION",
+      "requirement": "Preserve stage-one behavior: Clear feedback for editing, invalid levels, completion, and recovery"
+    }
+  ],
+  "criticalFailures": [
+    "Cannot start or play a supplied level",
+    "Illegal box moves or false win",
+    "No usable editor create/play/save/import/export roundtrip",
+    "Loss of completed-level history or custom levels on reload/update",
+    "Replay changes live game state or silently solves a different edited level"
+  ]
+}

@@ -141,6 +141,9 @@ approved delivery in the isolated product repo. Supply `--repo`, `--delivery`,
 `--scope-sha256` and the frozen `--protocol-sha256`. Retain its compact output as
 `aimActivation` in the existing coordinator run record before continuing the same
 builder. Do not create retrospective activation evidence or count an extra build.
+Admission closes at the first recorded writing or review attempt, including a
+failed attempt. Compare the first product edit in the host trace with the
+coordinator receipt separately. The ledger cannot detect unrecorded edits.
 
 Before scoring a submission, run the same guard with `--checkpoint submission`
 and `--activation-record <coordinator-run.json>`. It verifies the current native

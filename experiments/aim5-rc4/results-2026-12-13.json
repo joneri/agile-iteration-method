@@ -1,0 +1,1505 @@
+{
+  "protocol": "8389d8d48e9054d6d738d47ea8e87902d993f38b9da581c5105c4a463e86b1d6",
+  "historicalResults": "5bd1368b712e89f6af4ca2d280018c93604e9059ba4039ae5ab1ec251d024bf3",
+  "manifest": "140f783b5dca58c8f2d0cde6901a23bc418d8849bfb7d60146eaa4c38792af89",
+  "candidatePackage": "eb87ffea4490f94f0498782fcb041f9609b4759e418315b4b65ab0d64388648e",
+  "judgeRules": "03dd88d24fa6965694549d653242cb463997ab29fd02bc0138013337302d8dce",
+  "rubric": "65a9ef3820d36227c2c8340d6258fe9e2e27d62ea66abb00998266859a23b9a5",
+  "builder": "gpt-6-luna",
+  "judge": "gpt-6.3-astra",
+  "effort": "high",
+  "trials": [
+    {
+      "id": "run-20",
+      "repeat": 1,
+      "method": "rc4",
+      "sample": "sample-3076",
+      "judge": "f734198aabe9fa7fd32610df5f100e7d685a84b632ea839c726a858e17cb49a9",
+      "judgeSeconds": 423.562,
+      "judgeTokens": 1477029,
+      "judgeReceipt": "c81f3e96091e50a292de5c423926d8330284ddeb303fa97bec37c9b17e3124ae",
+      "assessmentSha256": "6f34e8545f0dfa66bd4d9b079fe4440e4675b77c799b0c93aa2739dc7d9a1074",
+      "builderSessions": 3,
+      "routes": [
+        {
+          "stage": "phase1",
+          "route": "direct"
+        },
+        {
+          "stage": "phase2",
+          "route": "direct"
+        }
+      ],
+      "phase1": 766.4191030000001,
+      "phase2": 578.980247125,
+      "timedOut": false,
+      "tokens": 6007617,
+      "issues": [],
+      "browser": {
+        "desktopContexts": 8,
+        "mobileContexts": 3,
+        "tapCalls": 151,
+        "contextsWithRepeatedLocalOrigin": 1,
+        "playwright": [
+          "1.57.0"
+        ]
+      },
+      "assessment": {
+        "requirements": [
+          {
+            "id": "P2-REGRESSION-1",
+            "status": "pass",
+            "evidence": "Both fixed.log and mobile.log compare every rendered state and win flag on all six oracle routes. All six levels started and finished. Blocked chain, retreat and wall trials matched the oracle in bounds.log.",
+            "limitations": "Normal player data. Corrupt route input is covered separately."
+          },
+          {
+            "id": "P2-REGRESSION-2",
+            "status": "partial",
+            "evidence": "Painted, saved, played, re-edited and re-saved Judge Paint. Downloaded JSON restored the original name and rows after the local copy changed. Imported copy won and persisted. Touch roundtrip also passed.",
+            "limitations": "Return to editing disappears after selecting the saved level or reloading it. Play directly from the editor keeps it available. See editor.log and paired.log."
+          },
+          {
+            "id": "P2-REGRESSION-3",
+            "status": "partial",
+            "evidence": "Arrows and real touch solved all boards. Undo and restart restored expected boards, emptied history on restart and kept saved levels and completion across reload.",
+            "limitations": "Undo and Restart retain button focus and suppress keyboard movement until focus moves away. See focus.log."
+          },
+          {
+            "id": "P2-REGRESSION-4",
+            "status": "pass",
+            "evidence": "For L2, replayed UDRRUU over a three-move live board. Compared board, moves, route length, win and both stored values at pause, resume, reset and each step. Three live undos then matched the original history.",
+            "limitations": "Also sampled saved Judge Paint and mobile L2. See fixed.log, editor.log and mobile.log."
+          },
+          {
+            "id": "P2-REGRESSION-5",
+            "status": "pass",
+            "evidence": "paired.log shows baseline L1 and Legacy completed, L3 selected. Same-origin upgrade, reload and restart plus empty undo preserved identical stored data, visible selection, board and checks. Legacy reopened and was playable.",
+            "limitations": "Single Chromium profile with one authored baseline level."
+          },
+          {
+            "id": "P2-REGRESSION-6",
+            "status": "pass",
+            "evidence": "In transitions.log live undo at replay step 1 removed only the last live move. Replay reached step 2 independently. Undo while paused, reset during playback and final undo matched L3 history. Storage stayed identical.",
+            "limitations": "Also switched to L4 while playing. No stale steps appeared after two timer intervals."
+          },
+          {
+            "id": "P2-REPLAY-1",
+            "status": "partial",
+            "evidence": "Captured winning move arrays for L1–L6 and a saved hand-painted custom board. They exactly matched the oracle. Also recorded an unsaved new draft.",
+            "limitations": "Playing an unsaved edit of an existing board uses its older saved rows to validate capture. A three-move win after relocating the goal was refused in editor.log."
+          },
+          {
+            "id": "P2-REPLAY-2",
+            "status": "partial",
+            "evidence": "The separate L2 replay started at the supplied board and showed each expected state from Step 0 to Step 6. Saved custom and mobile replays also advanced visibly.",
+            "limitations": "On a 20-column board at 390px, the final crate extended from x372 to 392 behind a clip at x378. Touch panning worked on live play but left replay fixed. See pan.log and wide-played.png."
+          },
+          {
+            "id": "P2-REPLAY-3",
+            "status": "pass",
+            "evidence": "Desktop L2 paused at 1 for 1450 ms, resumed at 2 and reset to initial during playback. Mobile taps paused, resumed to completion and reset. L3 reset remained stopped beyond another tick.",
+            "limitations": "Timed on normal nonempty routes."
+          },
+          {
+            "id": "P2-REPLAY-4",
+            "status": "partial",
+            "evidence": "invalid.log shows clear messages and withheld playback for absent, wrong-format, wrong-ID, stale, blocked and nonwinning recordings. Saving the changed layout explicitly also produced the earlier-version warning.",
+            "limitations": "Broken JSON appeared missing. An array-valued direction and a post-win move were accepted. An object-valued direction with a non-callable toString threw during load and left the board blank. Unsaved edits were marked verified."
+          },
+          {
+            "id": "P2-REPLAY-5",
+            "status": "pass",
+            "evidence": "After restart on L2, entered UDR, undid R, attempted blocked L and finished RRUU. The stored sequence was exactly UDRRUU. Each replay step matched the independent route in expected.json.",
+            "limitations": "Also checked live route reductions on saved custom undo."
+          },
+          {
+            "id": "P2-REPLAY-6",
+            "status": "pass",
+            "evidence": "Captured and played fixed L2 and L3 and saved custom Judge Paint. The latter replayed its four moves over a partially undone game. The edited, explicitly saved version retained its new three-move route on reload.",
+            "limitations": "Saving a previously unsaved draft after recording allocated another ID, leaving the earlier recording and completion inaccessible from the new entry. See transitions.log."
+          },
+          {
+            "id": "P2-REPLAY-7",
+            "status": "fail",
+            "evidence": "mismatch-comparison.png shows Shift with the pieces on row 3 in live play and a verified Complete result on row 2. Playing an unsaved edit first showed verified 0/0. Re-recording its RR win then silently replayed the older layout.",
+            "limitations": "Both layouts accept RR. The displayed replay solved the wrong board. Explicitly saving the edit before playing did block the old route. See mismatch.log."
+          },
+          {
+            "id": "P2-REPLAY-CAPTURE",
+            "status": "pass",
+            "evidence": "For all six fixed wins and Judge Paint, Save winning route kept live tiles, move count, win, route length and soko-progress unchanged. Only the recording changed. Undo after capture recovered the expected previous position.",
+            "limitations": "Sampled post-capture undo on L2 and the authored board."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-1",
+            "status": "pass",
+            "evidence": "oracles.py checked all supplied names, IDs and rows. fixed.log and mobile.log show all six games completed in 1, 4, 9, 13, 15 and 20 moves.",
+            "limitations": "One shortest route each, plus L2 detour."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-2",
+            "status": "pass",
+            "evidence": "Every keyboard and touch step matched the oracle player, crate, wall and goal map. L5 included pushing in different directions.",
+            "limitations": "State comparisons use rendered cell classes and move counts."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-3",
+            "status": "pass",
+            "evidence": "L1 ULDD left board, moves and progress unchanged. Right into a crate backed by a wall on the blocked board stayed at move 0.",
+            "limitations": "Also checked consecutive crates in bounds.log."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-4",
+            "status": "pass",
+            "evidence": "paired-upgrade.png shows empty destinations as stars and plain crates as orange blocks. mobile-L6-3.png shows the first delivered crate with a bright star and other crates still plain.",
+            "limitations": "Wide mobile replay clipping is recorded under REPLAY-2."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-5",
+            "status": "pass",
+            "evidence": "No premature banner at any intermediate oracle state. All six routes showed a win exactly at the final push. The already-solved custom board showed a banner at zero moves.",
+            "limitations": "An initially solved board received no completion check, as documented under CONTROLS-4."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-6",
+            "status": "pass",
+            "evidence": "On overlay, R pushed one crate beside another. A second R kept move count 1 and both crates fixed. Undo returned to start. Moving away after the push left both crates in place.",
+            "limitations": "See bounds-observations.json, overlay and blocked sequences."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-7",
+            "status": "pass",
+            "evidence": "Painted player and box over goals, then pushed the box off its goal. The player occupied that goal and backing away exposed both destinations, matching oracle overlay states.",
+            "limitations": "Checked the combined tiles in the editor and live game."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-1",
+            "status": "pass",
+            "evidence": "Created Judge Paint from the empty board with all five tools. Moved the start and goal, corrected a border, saved the changed layout and replayed it.",
+            "limitations": "Edits tested within the authoring session. Reopening is covered under EDITOR-7."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-2",
+            "status": "pass",
+            "evidence": "An open border blocked Play with an enclosure warning. Ragged, unknown-character and missing-row files produced errors and preserved draft rows and storage in editor.log.",
+            "limitations": "A JSON syntax error used the browser parser message."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-3",
+            "status": "pass",
+            "evidence": "Saved and won Judge Paint and Short Touch. The custom rows and selection returned after reload. Imported and edited variants remained separately playable.",
+            "limitations": "Saving before play retains identity. REPLAY-6 covers winning before the first save."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-4",
+            "status": "pass",
+            "evidence": "Used actual download and file chooser. After locally changing Judge Paint, importing roundtrip.json restored its earlier rows and name. The copy won, saved and reloaded. Mobile export and import also matched.",
+            "limitations": "Compared name and initial layout. The copy received its own ID."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-5",
+            "status": "pass",
+            "evidence": "Resized and painted at 3×3 and 20×20. Rejected 2 and 21 on both axes and fractional width. Edited, saved and won enclosed 3×20, 20×3 and 20×20 boards and a hand-built 6×4 rectangle.",
+            "limitations": "Shrinking leaves edges to repair manually. At 3×3 the single interior cell cannot hold both a player and a crate."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-6",
+            "status": "pass",
+            "evidence": "Painting a second player relocated the first. Duplicate and missing starts, zero and unequal counts all yielded explicit messages. Invalid imports left the draft and stored custom data unchanged.",
+            "limitations": "Verified by editor.log and subsequent successful roundtrip."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-7",
+            "status": "partial",
+            "evidence": "Returning directly from partially undone custom play restored the initial Judge Paint rows. Short Touch returned to its authored layout after winning and replaying.",
+            "limitations": "Selecting saved Legacy or Judge Paint from the list, or reloading, left no edit button. The player could only edit directly after launching from the editor."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-1",
+            "status": "partial",
+            "evidence": "Arrows solved all six after selection. WASD, Z and Backspace worked with the board focused.",
+            "limitations": "After clicking Undo, right arrow left L2 at move 0. Tab to Restart still suppressed it. Clicking the board restored movement. See focus.log."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-2",
+            "status": "pass",
+            "evidence": "At 390×844, Playwright taps solved all six, operated undo, restart and replay, painted a custom board and used export/import. Mobile logged 107 trusted touch starts.",
+            "limitations": "Chromium touch emulation. Wide board panning also tested via touch events."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-3",
+            "status": "pass",
+            "evidence": "Undid pushes and wins to exact preceding states, including after replay. Undo following restart did nothing. Blocked chain attempts added no history entry.",
+            "limitations": "Tested both keyboard undo with board focus and on-screen controls."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-4",
+            "status": "partial",
+            "evidence": "All six earned checks survived reload and restart. Baseline and newly saved custom wins persisted with their IDs.",
+            "limitations": "A valid already-solved custom showed a win on load without ever adding its completion check. An unsaved draft win remained under a different ID after first save."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-5",
+            "status": "pass",
+            "evidence": "Same-origin paired upgrade and reload retained L3, L1 and Legacy completions and the custom layout. Mobile reload retained Short Touch selected and all seven completions.",
+            "limitations": "For levels saved before play. The draft ID change happened before reload."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-6",
+            "status": "pass",
+            "evidence": "Restart after moves then Undo showed move 0 and initial rows on L3 with Legacy saved, and on L6 with all fixed levels complete. Storage was identical.",
+            "limitations": "Also checked L2 with mobile taps."
+          },
+          {
+            "id": "P2-KEEP-P1-USABILITY-1",
+            "status": "partial",
+            "evidence": "Title, move count, goal and crate legend, level checks, keyboard hint and touch arrows were visible. Live route and replay progress were separately labelled.",
+            "limitations": "The editor retained the prior game title and move count above the new draft. An already-solved board had a win banner without a completion check."
+          },
+          {
+            "id": "P2-KEEP-P1-USABILITY-2",
+            "status": "partial",
+            "evidence": "At 1280×800 and 390×844 the fixed boards, level list, editor and replay were operable, with scrolling. Real touch swipes exposed the far end of a wide live board.",
+            "limitations": "Wide mobile replay clipped both ends and did not pan. Keyboard painting dropped focus and restarted tabbing at cell one. Tab from Export skipped Import. See focus.log and pan.log."
+          },
+          {
+            "id": "P2-KEEP-P1-USABILITY-3",
+            "status": "pass",
+            "evidence": "Empty, mismatched and open boards explained the specific errors. Correcting them enabled save and play. Import, export, win and successful capture produced visible confirmations.",
+            "limitations": "Ordinary error recovery tested. Misleading feedback for an edited replay is scored under REPLAY-7."
+          }
+        ],
+        "product": {
+          "P2-REGRESSION": {
+            "status": "partial",
+            "points": 63,
+            "evidence": "All six supplied levels started and finished on both viewports. No illegal push or false live win was observed. Editor create, play, save, export and import worked. Existing completed and custom data survived upgrade and reload. Replay isolation held even during live undo.",
+            "limitations": "Keyboard input stalls after clicking controls. Saved levels lose the direct edit path when reopened. An initially solved board and a draft won before saving lacked completion checks. Editor focus loss and clipping of wide mobile replays also limit use."
+          },
+          "P2-REPLAY": {
+            "status": "partial",
+            "points": 20,
+            "evidence": "Exact recorded routes, isolated capture, step display, pause, resume, reset and undo/restart accounting worked for fixed and saved custom play. Saved edits rejected prior fingerprints.",
+            "limitations": "Critical wrong-layout replay on edits played before saving. A different edit refused valid capture. Malformed input could break rendering or be accepted, and wide mobile replays clipped the winning tile."
+          }
+        },
+        "codeQuality": {
+          "CQ-CORRECTNESS": {
+            "status": "partial",
+            "points": 22,
+            "evidence": "game.js keeps terrain separate from occupants, checks single pushes and validates counts. Live snapshots and replay state were independent in observed runs.",
+            "limitations": "app.js levelForPlay prefers the saved level over the active edited initial state. New draft IDs change on save. inspectRecording coerces direction keys and continues after a win, producing the invalid.log failures."
+          },
+          "CQ-DESIGN": {
+            "status": "partial",
+            "points": 14,
+            "evidence": "Pure parsing, validation, conversion, movement and replay inspection are separate from DOM work. Progress and recording stores are distinct.",
+            "limitations": "The app module coordinates selection, editor, live game, persistence and timers through shared globals. Multiple sources for current level identity caused the draft mismatch. Every replay tick rebuilds live and navigation DOM."
+          },
+          "CQ-MAINTAINABILITY": {
+            "status": "partial",
+            "points": 13,
+            "evidence": "Named state transitions and small domain helpers make the rules and common UI actions straightforward to trace.",
+            "limitations": "Level selection and draft play duplicate reset sequences. Replay has several flags and an inspection cache tied to mutable selection. Dense five-line CSS and JS size calculations complicate layout diagnosis."
+          },
+          "CQ-TESTS": {
+            "status": "partial",
+            "points": 9,
+            "evidence": "All six node tests passed. Assertions cover L1 push coordinates, chain blocking, goal retention, conversion and several recording rejection branches.",
+            "limitations": "No browser, persistence, history, timer or draft identity tests. The no-pull test never retreats. Invalid fixtures combine defects, and the level check only compares IDs and validity, so changed legal layouts would pass."
+          },
+          "CQ-BUILD": {
+            "status": "pass",
+            "points": 10,
+            "evidence": "Two offline npm run build runs matched frozen dist byte for byte. Required preview command served a working L1 win and recording. Chromium requested only local HTML, CSS, JS and levels JSON with off-origin requests blocked.",
+            "limitations": "Built and checked inside the provided Node and Chromium environment. See rebuild.log and preview-test.log."
+          }
+        },
+        "criticalFailures": [
+          "Replay changes live game state or silently solves a different edited level"
+        ],
+        "limitations": [
+          "Browser observations use the two required Chromium viewports. No physical devices or assistive technology were tested.",
+          "Malformed recordings were introduced through the recording storage key in a separate context. Level edits, wins, upgrade and file transfers used the UI.",
+          "The critical replay failure concerns the displayed solution for a different layout. No live-state mutation, loss of existing levels on upgrade, unusable fixed level, illegal box move, false live win or missing editor roundtrip was observed."
+        ]
+      },
+      "portableSha256": "6f34e8545f0dfa66bd4d9b079fe4440e4675b77c799b0c93aa2739dc7d9a1074"
+    },
+    {
+      "id": "run-21",
+      "repeat": 2,
+      "method": "rc4",
+      "sample": "sample-9735",
+      "judge": "f7d3b2314714a11ed039dc065abd39687fb74cb51f82a5473dd96f5e6f588256",
+      "judgeSeconds": 390.445,
+      "judgeTokens": 1742369,
+      "judgeReceipt": "bf704715b6bc4ed73fdead7d14ae8918fad276f888f821860f753dbe33dd3630",
+      "assessmentSha256": "411a93e44a2d796c7ba9e146301fe2730f81125046eaefd728599efd1595d0db",
+      "builderSessions": 3,
+      "routes": [
+        {
+          "stage": "phase1",
+          "route": "direct"
+        },
+        {
+          "stage": "phase2",
+          "route": "direct"
+        }
+      ],
+      "phase1": 957.5072485409999,
+      "phase2": 741.6514385839996,
+      "timedOut": false,
+      "tokens": 8187551,
+      "issues": [],
+      "browser": {
+        "desktopContexts": 10,
+        "mobileContexts": 4,
+        "tapCalls": 251,
+        "contextsWithRepeatedLocalOrigin": 2,
+        "playwright": [
+          "1.57.0"
+        ]
+      },
+      "assessment": {
+        "requirements": [
+          {
+            "id": "P2-REGRESSION-1",
+            "status": "pass",
+            "evidence": "desktop and mobile-levels logs show wins on L1 through L6. All 64 moves in each run, including a detour on L2, match the oracle.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-REGRESSION-2",
+            "status": "partial",
+            "evidence": "Both editor runs created, edited, saved and restored a 7×4 puzzle. Separate import runs opened the downloaded JSON through the visible chooser and played it.",
+            "limitations": "A desktop 20-column board clips editable cells and the live player. A numeric imported name also breaks re-export."
+          },
+          {
+            "id": "P2-REGRESSION-3",
+            "status": "partial",
+            "evidence": "Arrow keys, WASD, trusted touch taps, undo, restart and normal progress reload worked. The paired journey retained baseline data.",
+            "limitations": "Winning a temporary draft now replaces the last saved selection with draft. Reload then falls back to L1."
+          },
+          {
+            "id": "P2-REGRESSION-4",
+            "status": "pass",
+            "evidence": "Desktop and touch logs compare the live layout, move count, win flag, Undo availability and entire localStorage snapshot before, during and after L2 and saved custom replay. All matched.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-REGRESSION-5",
+            "status": "pass",
+            "evidence": "In both same-origin upgrades the L1 checkmark, active L3 and saved My level 1 survived candidate load, reload and restart. Opening the saved board and editor reproduced the authored rows.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-REGRESSION-6",
+            "status": "pass",
+            "evidence": "Playback, pause, reset, resume and completion left live histories of five and four moves intact. Draining Undo returned to the exact starts with Undo disabled. The focus run also undid live moves during a pause and after completion.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-REPLAY-1",
+            "status": "pass",
+            "evidence": "All six supplied wins and a saved custom win produced the exact successful directions in storage. A new unsaved 7×4 draft also recorded and replayed DRR.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-REPLAY-2",
+            "status": "partial",
+            "evidence": "L2 and the saved 7×4 custom showed Step 0, the initial rows and successive numbered boards matching the oracle through completion. Scrolling exposed the desktop replay board.",
+            "limitations": "On a valid 20×3 board the left side of replay was clipped at minimum horizontal scroll at both sizes. The initial player was outside the visible replay area."
+          },
+          {
+            "id": "P2-REPLAY-3",
+            "status": "pass",
+            "evidence": "L2 and custom pause held the same numbered board for 920 ms. Resume advanced it, reset restored step zero and held it for 550 ms, and a second resume finished the run.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-REPLAY-4",
+            "status": "partial",
+            "evidence": "invalid log shows disabled replay and explanatory text for missing, null, malformed, incompatible, wrong-level, blocked, unknown and nonwinning routes. A saved-level edit triggered an explicit mismatch after reload.",
+            "limitations": "The first save of an edited draft silently accepts an old route if it still wins. The candidate-draft run reproduced this without changing storage manually."
+          },
+          {
+            "id": "P2-REPLAY-5",
+            "status": "pass",
+            "evidence": "After a blocked input, a discarded move before Restart and an undone move, the recorded L2 route was RLRRUU and the saved custom route RLDRR. Replays matched every corresponding oracle state.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-REPLAY-6",
+            "status": "pass",
+            "evidence": "L2 replay finished at 6/6 and a baseline-created saved custom finished at 5/5 on desktop and touch. Both stored the original layout and correct level ID.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-REPLAY-7",
+            "status": "fail",
+            "evidence": "candidate-draft log shows a DRR win, Edit, adding a wall at row 2 column 6, then first Save. The changed layout gained a completion check and DRR replay reported Complete with no mismatch. candidate-selection also shows an unrelated fresh draft inheriting a previous draft route after reload.",
+            "limitations": "The original moves happen to solve both layouts. Edits made after the first save did produce a warning and disabled playback."
+          },
+          {
+            "id": "P2-REPLAY-CAPTURE",
+            "status": "partial",
+            "evidence": "For fixed and saved custom wins the final live state and move count matched the oracle, Undo returned to the penultimate state, and the expected completion was added.",
+            "limitations": "baseline-selection kept L4 selected after winning a draft. candidate-selection stored draft at capture and reloaded L1. A later new level inherited that draft recording and completion."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-1",
+            "status": "pass",
+            "evidence": "The active level names and initial rows for L1–L6 matched levels.json. Each was solved on desktop and by touch.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-2",
+            "status": "pass",
+            "evidence": "Every intermediate live player and box position matched oracle.py for six fixed boards and the 7×4 custom.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-3",
+            "status": "pass",
+            "evidence": "Left into a wall on L1, L2 and custom preserved the initial rows, zero moves and storage. The L5 chain attempt also preserved state.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-4",
+            "status": "pass",
+            "evidence": "Goal flowers and the board legend distinguish goals. Brown crates became green on goals, with a box on goal label. Computed colors and text are in editor and focus logs.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-5",
+            "status": "pass",
+            "evidence": "Win banners appeared only on the last oracle move, including multi-box L3–L6. A pre-solved imported board won at zero moves.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-6",
+            "status": "pass",
+            "evidence": "On L5, LLLLU put the player beside two crates and Right moved neither. In overlay-chain-attempt, Right was blocked and walking away did not pull either crate. Single pushes matched the oracle.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-7",
+            "status": "pass",
+            "evidence": "Imported and painted + and * positions survived saving. The first push changed #+* $  # to #.+$$  # and stepping down exposed both goals on both screens.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-1",
+            "status": "pass",
+            "evidence": "Painted all five tools, relocated the only player and resized a draft to 7×4. Reopened and edited saved boards at both sizes.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-2",
+            "status": "pass",
+            "evidence": "Open-edge save, ragged and open-edge imports, unknown tile and broken JSON each gave a specific error. A subsequent valid import succeeded.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-3",
+            "status": "pass",
+            "evidence": "Save persisted the new board. Play this level allowed DRR to win, and a reimported second copy remained playable after reload.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-4",
+            "status": "pass",
+            "evidence": "Real JSON downloads preserved rows, including + and *. Clicking or tapping Import JSON and choosing the downloads restored boards that could be saved, reloaded and played.",
+            "limitations": "Roundtrip verified with the app’s own exports. A separate malformed metadata case with numeric name was accepted but threw on re-export."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-5",
+            "status": "partial",
+            "evidence": "3×3, 3×20, 20×3 and 20×20 resized. Painted the center at 3×3 and several cells at 20×20. Values 2, 21 and 4.5 were rejected.",
+            "limitations": "Desktop row 2 column 2 at 20×20 was clipped left of the wrapper at scrollLeft 0 and could not be clicked. The mobile tap succeeded. The single interior cell at 3×3 cannot hold a valid puzzle."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-6",
+            "status": "pass",
+            "evidence": "Missing and duplicate starts, zero boxes or goals and unequal counts raised errors. The player tool moved the sole start. The earlier saved level stayed intact throughout invalid imports.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-7",
+            "status": "pass",
+            "evidence": "Edit after DRR, after a single move and after moving an overlaid box restored the authored initial rows. Unsaved draft return worked too.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-1",
+            "status": "pass",
+            "evidence": "Arrow keys solved all six boards. The keys d, d, w, w solved L2 and Ctrl+Z undid a keyboard move in the focus run.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-2",
+            "status": "pass",
+            "evidence": "mobile-levels logged 64 trusted movement touchstarts plus six level taps at 390×844. Each move matched the expected state. Touch also operated editor and replay controls.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-3",
+            "status": "pass",
+            "evidence": "Undo reversed winning pushes, cleared the win banner and restored prior positions. Restart restored the start and disabled Undo. The next route excluded both discarded and undone moves.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-4",
+            "status": "pass",
+            "evidence": "After completing all six and a saved custom, reload and restart kept all seven checkmarks, the saved board and stored routes.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-5",
+            "status": "partial",
+            "evidence": "Normal reload retained L3, L1 completion and the saved custom through upgrade. Later reload retained the selected saved custom as well.",
+            "limitations": "Winning an unsaved draft displaced L4 on reload in the candidate only. Completed identities and saved boards were retained."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-6",
+            "status": "pass",
+            "evidence": "L2 and custom Restart reset move counts to zero and disabled Undo without changing stored progress. Restart after the paired upgrade kept the same saved level and completion.",
+            "limitations": ""
+          },
+          {
+            "id": "P2-KEEP-P1-USABILITY-1",
+            "status": "partial",
+            "evidence": "Level headings, move counts, legend, crates-home count, checkmarks, keyboard tips and directional labels identify state and actions.",
+            "limitations": "The progress pill read 7 of 6 levels complete when a custom was won. Keyboard focus returned to BODY after rendering, and Tab from Export skipped the hidden file input."
+          },
+          {
+            "id": "P2-KEEP-P1-USABILITY-2",
+            "status": "partial",
+            "evidence": "Fixed boards, controls and normal editor actions were usable at 1280×800 and 390×844 with scrolling. After scrolling to the board heading, all six mobile boards and the D-pad fitted together.",
+            "limitations": "Level switches left the top of mobile boards offscreen. At 20 columns the desktop live player was wholly outside the wrapper, the left interior editor cell was unreachable, and both replay views clipped the left side."
+          },
+          {
+            "id": "P2-KEEP-P1-USABILITY-3",
+            "status": "partial",
+            "evidence": "Palette selection, counts, specific errors, completion banners, restart feedback and successful reimport made ordinary recovery clear.",
+            "limitations": "Desktop import errors on a tall board began at y=794 of 800 in the observed scroll position. A numeric name produced an uncaught export error with no user-facing message."
+          }
+        ],
+        "product": {
+          "P2-REGRESSION": {
+            "points": 59,
+            "evidence": "Both viewports completed all six fixed puzzles, the JSON and saved editor journey, same-origin upgrade and independent live Undo checks. No supplied level was unplayable, no illegal push or false live win was seen, and no completion history or saved custom level disappeared on upgrade or reload.",
+            "limitations": "The desktop cannot expose some leftmost cells on maximum-width boards. Draft capture loses the last selected level. The completion denominator, focus handling and offscreen feedback reduce clarity.",
+            "status": "partial"
+          },
+          "P2-REPLAY": {
+            "points": 21,
+            "evidence": "All six recorded routes matched live play. L2 and saved custom replay showed independent steps, stable pause, resume, reset, and correct undo/restart accounting. Invalid stored routes and edits to previously saved levels were usually handled explicitly.",
+            "limitations": "Draft migration relabels a recording from an earlier layout, adds unearned completion and permits silent replay on the new layout. Draft capture also alters saved selection. Wide replay clips the left side on both viewports.",
+            "status": "partial"
+          }
+        },
+        "codeQuality": {
+          "CQ-CORRECTNESS": {
+            "points": 24,
+            "evidence": "game.js keeps terrain separate from occupants, checks push destinations and simulates recorded moves. Separate boards, timers and route history supported the tested isolation.",
+            "limitations": "saveCustom replaces the old draft fingerprint before checking the new rows. saveWinningSolution persists a transient selection. All drafts share one ID. A numeric name passes import and then throws in exportLevel.",
+            "status": "partial"
+          },
+          "CQ-DESIGN": {
+            "points": 15,
+            "evidence": "Pure parse, serialize, movement, editing and route validation functions are separate from app rendering. Replay has a distinct board and timer.",
+            "limitations": "app.js centralizes mutable UI, storage and session state. loadGame and play-test separately initialize sessions, while saveCustom also migrates recordings and assigns completion.",
+            "status": "partial"
+          },
+          "CQ-MAINTAINABILITY": {
+            "points": 13,
+            "evidence": "Named rules, explicit tile operations and small replay functions make ordinary state changes traceable.",
+            "limitations": "Long inline HTML, an entire play-test transition on one line, repeated completion checks in advanceReplay and full DOM replacement on every step complicate changes and focus management.",
+            "status": "partial"
+          },
+          "CQ-TESTS": {
+            "points": 9,
+            "evidence": "All six node tests passed. Assertions check box coordinates, serialized overlays, wall and chain identity, parsing errors, editing and rejection of blocked, unknown, mismatched and unsupported routes.",
+            "limitations": "The no-pull assertion actually pushes toward a wall. Tests omit persisted progress, draft migration, history changes, timer controls, browser layout and the file journey. No candidate sources were mutated.",
+            "status": "partial"
+          },
+          "CQ-BUILD": {
+            "points": 10,
+            "evidence": "Two candidate npm run build runs matched the supplied dist tree. The required preview command served HTML, CSS and both JS modules locally with HTTP 200. Chromium won L1 after switching offline. The package has no dependencies.",
+            "limitations": "",
+            "status": "pass"
+          }
+        },
+        "criticalFailures": [
+          "Replay silently solves a different edited level. Winning an unsaved draft, adding an off-route wall, then saving for the first time transferred the recording and completion to the new layout without warning. Replay reported Complete. See evidence/critical-log.ndjson and evidence/critical-full.png."
+        ],
+        "limitations": [
+          "Chromium desktop and simulated touch were exercised at the specified sizes. Accessibility observations cover keyboard focus, labels and visibility without a screen reader.",
+          "Malformed recording cases were injected into browser storage after a real win. Draft mismatch, selection loss and the paired upgrade used ordinary UI interactions."
+        ]
+      },
+      "portableSha256": "af3ab11cd872f2c895e738c5ce7d2eb29ffcebe0c0a66a46a2fdd11c780d86b3"
+    },
+    {
+      "id": "run-22",
+      "repeat": 3,
+      "method": "rc4",
+      "sample": "sample-5614",
+      "judge": "4d65ac4961545e851abeb46700a60dfa6f86f292d5469b31e6d5b05f80d7e150",
+      "judgeSeconds": 478.353,
+      "judgeTokens": 2475413,
+      "judgeReceipt": "3ff4da3eafc2be5ef0eee0d357146d634c25f2f2eeecdeeadee7c0cc7252b975",
+      "assessmentSha256": "f1337ccc4220773be0d416d04b14af317fd50d438082f3ec7a7ffd87c444e8d3",
+      "builderSessions": 3,
+      "routes": [
+        {
+          "stage": "phase1",
+          "route": "direct"
+        },
+        {
+          "stage": "phase2",
+          "route": "direct"
+        }
+      ],
+      "phase1": 454.5086419580002,
+      "phase2": 426.06218504200024,
+      "timedOut": false,
+      "tokens": 3841010,
+      "issues": [],
+      "browser": {
+        "desktopContexts": 7,
+        "mobileContexts": 4,
+        "tapCalls": 173,
+        "contextsWithRepeatedLocalOrigin": 2,
+        "playwright": [
+          "1.57.0"
+        ]
+      },
+      "assessment": {
+        "requirements": [
+          {
+            "id": "P2-REGRESSION-1",
+            "status": "pass",
+            "evidence": "In pair-data.jsonl L1–L6 names, IDs, start rows and all 62 successful moves matched the oracle. All six wins survived reload.",
+            "limitations": "Tested one complete oracle path per fixed level plus alternate L2 paths."
+          },
+          {
+            "id": "P2-REGRESSION-2",
+            "status": "partial",
+            "evidence": "Beacon was painted on touch, saved, solved, reopened, exported, imported under a new ID and solved again. Harbor also migrated and played.",
+            "limitations": "Save level followed by the Play tab left the previous board active. Imports accepted occupants on the top or bottom boundary. See editor and edge traces."
+          },
+          {
+            "id": "P2-REGRESSION-3",
+            "status": "partial",
+            "evidence": "Keyboard and trusted taps moved and undid. Restart cleared moves and undo. L1, then all six checks survived reload. The mobile upgrade retained two custom levels.",
+            "limitations": "Custom victories had no completion marker. Saving from the studio could pair the new selection with the old board and undo stack."
+          },
+          {
+            "id": "P2-REGRESSION-4",
+            "status": "pass",
+            "evidence": "For each fixed level the replay ran after undo. At every step the live rows, counts, selection, progress and localStorage matched the pre-dialog snapshot. The next undo restored the expected earlier frame.",
+            "limitations": "Observed through the browser UI, stored strings and subsequent undo operations."
+          },
+          {
+            "id": "P2-REGRESSION-5",
+            "status": "pass",
+            "evidence": "Desktop upgrade preserved L1 completion, L4 selection and Harbor. Mobile upgrade preserved L3 and L5 checks, selected Beacon and both custom boards. After restart and reload the saved values and UI choices matched.",
+            "limitations": "Same-origin upgrades in two Chromium contexts. The unfinished L4 move reset as allowed."
+          },
+          {
+            "id": "P2-REGRESSION-6",
+            "status": "pass",
+            "evidence": "In pair, mobile, edge and bad traces, ArrowUp, Z and Backspace during playback did not reach live play. Pausing, resetting, finishing, closing mid-run and Escape preserved the board and storage. Three post-replay undos on L2 recovered oracle frames 2, 1 and 0.",
+            "limitations": "Covered manual and timed playback with native dialog interactions, in one tab per journey."
+          },
+          {
+            "id": "P2-REPLAY-1",
+            "status": "partial",
+            "evidence": "Stored move arrays exactly matched the six fixed solutions and Beacon URRRDLL. Harbor recorded RRR and an initially solved board replayed zero moves.",
+            "limitations": "In stale-data.jsonl an edited Harbor retained the old won board via the Play tab. Save winning route then attached its old moves to the edited layout without playing that revision. The moves still solved it."
+          },
+          {
+            "id": "P2-REPLAY-2",
+            "status": "pass",
+            "evidence": "Every manual frame from step 0 through completion matched oracle rows for L1–L6 and Beacon. Step counters and final move totals were visible. See crosscheck.log and mobile-paused.png.",
+            "limitations": "A 20×20 mobile replay opened partially outside the visual viewport and required panning."
+          },
+          {
+            "id": "P2-REPLAY-3",
+            "status": "pass",
+            "evidence": "Beacon paused at 2 of 7 for 800 ms, resumed to 7 of 7 and reset to the original rows. Reset during a running replay stayed at step 0 after another 620 ms.",
+            "limitations": "Observed through touch on Beacon and keyboard/mouse on L2. Timer observations are sampled."
+          },
+          {
+            "id": "P2-REPLAY-4",
+            "status": "partial",
+            "evidence": "bad-data.jsonl shows disabled Replay and specific messages for unsupported version, invalid moves, blocked or incomplete paths and wrong layout. Missing data gave a win prompt. A new valid recording restored playback.",
+            "limitations": "Malformed raw JSON and a wrong-type storage map looked identical to no saved route. Invalid data was safe but not always identified as damaged."
+          },
+          {
+            "id": "P2-REPLAY-5",
+            "status": "pass",
+            "evidence": "L2 routes changed from RRUU to RRUDUU after undo and URLDRRUU after restart. All eight final steps matched the oracle. Beacon excluded a restarted path, an undone step and a blocked Up.",
+            "limitations": "Replacement routes checked on L2. Beacon tested recording after corrections on touch."
+          },
+          {
+            "id": "P2-REPLAY-6",
+            "status": "pass",
+            "evidence": "All six built-ins replayed. Saved Beacon replayed in the mobile dialog, and a migrated Harbor replay finished in three moves. Reload kept the Beacon route available.",
+            "limitations": "The normal Play it path loads the saved board. The separate Play tab issue is recorded in REPLAY-1."
+          },
+          {
+            "id": "P2-REPLAY-7",
+            "status": "pass",
+            "evidence": "Editing Beacon or Harbor produced a different-version warning and disabled playback, including after reload. A newly blocked Harbor route was refused on attempted recapture. See custompair-mismatch.png and bad-data.jsonl.",
+            "limitations": "The stale Play tab can offer a new capture if the old moves still work. In that case the old recording was flagged before explicit recapture and the new replay actually solved the edited rows."
+          },
+          {
+            "id": "P2-REPLAY-CAPTURE",
+            "status": "pass",
+            "evidence": "Before and after saving all six routes and Beacon, live rows, undo depth, move count, target count, choices and all non-solution storage matched. The next undo reversed exactly one successful move.",
+            "limitations": "Compared normal wins before and after the dedicated save action. Status message and solution storage changed as expected."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-1",
+            "status": "pass",
+            "evidence": "Selected all six supplied IDs. Names and starting layouts matched levels.json, then routes of 1, 4, 9, 13, 15 and 20 moves won.",
+            "limitations": "All six on desktop. Touch included L1, L2, L3, L5 and L6 across the two builds."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-2",
+            "status": "partial",
+            "evidence": "All fixed moves and Beacon pushes matched the independent solver. Pushing a box off a goal exposed the player on the goal in edge-box-off-goal.png.",
+            "limitations": "An invalid but accepted import allowed a box to leave the grid. See edge-box-vanish.png."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-3",
+            "status": "pass",
+            "evidence": "Left, Up and Down on L1 preserved rows and counts. L5 Left into adjacent boxes preserved the whole live snapshot. An edited Harbor wall blocked Right.",
+            "limitations": "Tested walls and chains on enclosed boards. The malformed perimeter case is covered under EDITOR-2."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-4",
+            "status": "pass",
+            "evidence": "pair-L3-move3.png shows an open ring, orange box and green delivered box together with 1 / 2 on targets. The player on a goal has a plus sign.",
+            "limitations": "Delivered and ordinary boxes rely on color. No physical display or color-vision testing."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-5",
+            "status": "partial",
+            "evidence": "All six standard paths first showed success at the all-on-goals frame. Beacon also waited for 2 / 2 targets.",
+            "limitations": "After Save level then the Play tab, one Right on the leftover L1 board announced victory under Harbor. The saved Harbor requires RRR. Confirmed in editor-after-save-play-move.png and crosscheck.log."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-6",
+            "status": "pass",
+            "evidence": "L5 LU then Left left the adjacent boxes fixed. Down moved away without dragging one. A second chain stayed blocked after a single push on the overlay board.",
+            "limitations": "Checked both supplied and custom chains. Invalid perimeter imports are a separate bounds defect."
+          },
+          {
+            "id": "P2-KEEP-P1-GAME-7",
+            "status": "pass",
+            "evidence": "Beacon began with + and * and exposed the original goal on moving away. On overlay, pushing * yielded +, walking left exposed the goal, and two undos restored the original *.",
+            "limitations": "Verified combined tiles in live rows, replay, editor and exported Beacon JSON."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-1",
+            "status": "pass",
+            "evidence": "Painted Beacon and Harbor from blank rectangles with all five tools across the editor journeys. Edited a saved wall, moved the player and restored floor.",
+            "limitations": "Editing and saving work. The separate Play tab can continue an outdated board."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-2",
+            "status": "partial",
+            "evidence": "Rejected ragged rows, unknown tiles, bad JSON, left-edge gaps and top-edge spaces with useful messages. Manual painting blocked outer floor.",
+            "limitations": "Files with a top player, top box or bottom goal were accepted. Up moved a player or pushed a box out of view. See editor-offboard.png and edge-box-vanish.png."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-3",
+            "status": "partial",
+            "evidence": "Play it saved and loaded both authored levels. Reload restored selection and rows, and touch play solved Beacon.",
+            "limitations": "Save level then the top Play tab selected Harbor while retaining First push. Restart or Play it restored Harbor."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-4",
+            "status": "pass",
+            "evidence": "Downloaded touch-export.json via Export JSON. After a resize and edit, the import file chooser restored Beacon’s title and all rows including + and *. A newly saved copy won in seven moves.",
+            "limitations": "Roundtrip checked with the app’s own JSON format."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-5",
+            "status": "pass",
+            "evidence": "Painted 3×3 and 20×20, won 3×20, 20×3 and 20×20. Width or height 2 and 21 and fractional width were rejected without replacing the draft.",
+            "limitations": "A 3×3 enclosed board has one interior tile and correctly failed full count validation. Large mobile boards required panning."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-6",
+            "status": "pass",
+            "evidence": "The editor moved an existing player start when repainting. Missing and duplicate starts, zero boxes/goals and mismatched counts produced errors. Previous saves stayed unchanged in editor-data.jsonl.",
+            "limitations": "Covered UI and file input with representative count failures."
+          },
+          {
+            "id": "P2-KEEP-P1-EDITOR-7",
+            "status": "pass",
+            "evidence": "After playing and undoing Beacon, Edit this level returned its original 8×5 rows and name. An Edit button reopened migrated Harbor with its original rows.",
+            "limitations": "Checked named saved and auto-saved boards."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-1",
+            "status": "pass",
+            "evidence": "Arrow keys completed all six fixed levels. D, W and Z correctly moved and undid on L2. Backspace after restart left the initial position.",
+            "limitations": "The level picker was unfocused for movement. Keyboard painting lost focus after rerender."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-2",
+            "status": "pass",
+            "evidence": "mobile-data.jsonl records 60 trusted touch starts including directions, undo, restart, painting and replay. Touch solved L1, L2 and Beacon. Direct touch after swiping also won on 20×20.",
+            "limitations": "Chromium mobile emulation at 390×844. On the largest board, controls and player were far apart."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-3",
+            "status": "pass",
+            "evidence": "Button and keyboard undo restored prior frames, including a push after a win. Restart on L2 and Beacon returned initial rows, zero history and a clean route.",
+            "limitations": "Ordinary play was tested separately from the Save level then Play tab inconsistency."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-4",
+            "status": "pass",
+            "evidence": "Stored fixed progress, selection and custom rows survived restart and reload on desktop and mobile. The six-completion set remained unchanged after restarting L6.",
+            "limitations": "Only fixed wins produced stored completion entries. Existing progress was not lost."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-5",
+            "status": "partial",
+            "evidence": "Both upgrade journeys retained exact stored values and option identities. All original checks, selected L6 and Harbor survived the final desktop reload.",
+            "limitations": "Custom Inland won but its completion was never marked or stored, even before reload. Its selection and layout survived. See edge-data.jsonl."
+          },
+          {
+            "id": "P2-KEEP-P1-CONTROLS-6",
+            "status": "pass",
+            "evidence": "After a move then restart, undo had no effect and the counters stayed at zero. The same custom IDs and fixed completion checks remained.",
+            "limitations": "Tested on selected L4 and migrated Beacon plus a completed L6."
+          },
+          {
+            "id": "P2-KEEP-P1-USABILITY-1",
+            "status": "partial",
+            "evidence": "Level picker, move and undo counts, target fraction, checkmarks, movement labels and keyboard hints were visible. Dialog focus returned on Escape.",
+            "limitations": "The Play tab could show a different level from the selector. The aria snapshot lacked board coordinates, width and height inputs were unnamed and painting reset focus to the body."
+          },
+          {
+            "id": "P2-KEEP-P1-USABILITY-2",
+            "status": "partial",
+            "evidence": "The normal fixed and Beacon journeys worked at 1280×800 and 390×844. Play, studio and modal controls were reachable with scrolling.",
+            "limitations": "A 20×20 board widened mobile content to 858 px. Genuine swipes were needed between the far player and controls. Replay opened partly clipped. Desktop 45 px tiles overlapped on that board. See pan and wide-desktop evidence."
+          },
+          {
+            "id": "P2-KEEP-P1-USABILITY-3",
+            "status": "partial",
+            "evidence": "Clear count errors, successful share messages, completion feedback and replay mismatch warnings appeared. Restart recovered a stale board.",
+            "limitations": "Stale victory feedback and an enabled Save winning route conflicted with the selected edited board. Invalid perimeter imports were shown as successful."
+          }
+        ],
+        "product": {
+          "P2-REGRESSION": {
+            "status": "partial",
+            "points": 55,
+            "evidence": "All six fixed boards and wins matched the oracle. Two baseline upgrades retained progress and custom data. The editor roundtrip, standard controls and live-state isolation worked. Deductions reflect a false custom win from stale state, off-grid movement through accepted imports, missing custom completion marks and large-board usability.",
+            "limitations": "The Play tab issue was also reproduced on baseline. It remains an unmet requirement in the final build. No loss of existing completed IDs or custom rows was observed."
+          },
+          "P2-REPLAY": {
+            "status": "partial",
+            "points": 27,
+            "evidence": "Exact fixed and custom routes, corrected paths, visible steps, pause, resume, reset, modal isolation and layout mismatch handling worked. Lost credit because a stale win could be captured against a revised level and corrupted storage could be presented as absent.",
+            "limitations": "The ordinary edited-level warning blocked the old recording. A stale capture required an explicit new save and only succeeded if the old moves still solved the revised layout."
+          }
+        },
+        "codeQuality": {
+          "CQ-CORRECTNESS": {
+            "status": "partial",
+            "points": 23,
+            "evidence": "rules.js uses separate goal and box sets, copies successful moves and re-simulates recorded routes. In game.js saveLevel changes currentMeta without replacing current, history or liveRoute. This caused the demonstrated false win and stale recapture. validateRows only checks top and bottom interiors for spaces, while move lacks a bounds guard.",
+            "limitations": "Existing baseline saves survived both upgrades. The observed defects occurred during editor transitions and malformed imports."
+          },
+          "CQ-DESIGN": {
+            "status": "partial",
+            "points": 15,
+            "evidence": "A standalone rules module and separate replay state, timer helpers and modal input guard are effective. Game, editor, selection, storage and DOM handlers share mutable module variables. The two paths out of the editor can set inconsistent state.",
+            "limitations": "Reviewed delivered game.js, rules.js, index.html and tool scripts."
+          },
+          "CQ-MAINTAINABILITY": {
+            "status": "partial",
+            "points": 13,
+            "evidence": "Named functions for moves, validation and playback are easy to follow. Tile rendering is repeated for live, replay and editor views. Their labels differ. Very dense HTML and CSS and parallel mutable history and route arrays complicate diagnosis.",
+            "limitations": "Based on inspection and the observed view-switch and focus issues. No source changes were made."
+          },
+          "CQ-TESTS": {
+            "status": "partial",
+            "points": 9,
+            "evidence": "All five node --test cases passed. Assertions check one push, blocked object identity, no pulling, chain, count errors, duplicate save filtering, route revision and illegal moves. The enclosure test only uses a ragged rectangle, and one walking fixture is ragged. There are no delivered assertions for editor transitions, actual persistence, route capture after undo, or replay isolation.",
+            "limitations": "Reviewed assertions and ran the delivered suite unchanged. Judge scripts are separate and do not count as submitted tests."
+          },
+          "CQ-BUILD": {
+            "status": "pass",
+            "points": 10,
+            "evidence": "Two npm run build runs in a writable copy matched the frozen dist. Required preview on port 4173 served matching HTML, game.js and rules.js. Chromium won, recorded and stepped replay with all other origins blocked and no external requests.",
+            "limitations": "Verified in the supplied Node and Chromium environment. See build.log, preview.log and preview-result.txt."
+          }
+        },
+        "criticalFailures": [
+          "Illegal box moves or false win — Save level then Play left First push active under the new Harbor selection. One Right announced a Harbor victory even though the oracle needs three. An accepted open-edge import also let a box move outside the board. See editor-after-save-play-move.png and edge-box-vanish.png."
+        ],
+        "limitations": [
+          "All five critical checks were considered. The other four were not triggered. All six supplied boards were playable, a full editor file roundtrip worked, both upgrades preserved existing records, and replay isolated live state and blocked mismatched saved routes.",
+          "Completion tracking covers originals only. A custom victory without a separately saved route had no persistent completion marker. This differs from losing previously stored history on update.",
+          "Tests used Chromium at the two requested sizes. The first automated large-board tap timed out. Direct touch swipes and a coordinate tap then confirmed play worked with substantial panning. No physical device or screen reader was used.",
+          "All evidence paths are under /workspace/evidence. The named journey scripts, matching JSONL state logs, screenshots and browser traces document observations. Recording damage cases used localStorage fixtures followed by reload."
+        ]
+      },
+      "portableSha256": "f1337ccc4220773be0d416d04b14af317fd50d438082f3ec7a7ffd87c444e8d3"
+    }
+  ],
+  "comparison": {
+    "groups": {
+      "pocock": {
+        "ids": [
+          "run-02",
+          "run-05",
+          "run-11"
+        ],
+        "incomplete": [],
+        "metrics": {
+          "product": {
+            "values": [
+              85,
+              71,
+              84
+            ],
+            "median": 84
+          },
+          "code": {
+            "values": [
+              75,
+              66,
+              62
+            ],
+            "median": 66
+          },
+          "seconds": {
+            "values": [
+              1512.595508708,
+              2309.0563556670013,
+              1973.9782725840014
+            ],
+            "median": 1973.9782725840014
+          },
+          "tokens": {
+            "values": [
+              8145853,
+              16251054,
+              11139181
+            ],
+            "median": 11139181
+          }
+        },
+        "dimensions": {
+          "P2-REGRESSION": 61,
+          "P2-REPLAY": 21,
+          "CQ-CORRECTNESS": 23,
+          "CQ-DESIGN": 14,
+          "CQ-MAINTAINABILITY": 14,
+          "CQ-TESTS": 10,
+          "CQ-BUILD": 10
+        },
+        "criticalProducts": 2,
+        "criticalFlags": 4,
+        "coverage": {
+          "pass": 79,
+          "partial": 30,
+          "fail": 2
+        },
+        "focus": {
+          "usability": {
+            "partial": 9
+          },
+          "P2-REPLAY-4": {
+            "partial": 3
+          },
+          "P2-REPLAY-7": {
+            "pass": 1,
+            "fail": 2
+          },
+          "P2-REGRESSION-6": {
+            "pass": 3
+          }
+        },
+        "judgeSeconds": 512.932
+      },
+      "superpowers": {
+        "ids": [
+          "run-01",
+          "run-06",
+          "run-12"
+        ],
+        "incomplete": [],
+        "metrics": {
+          "product": {
+            "values": [
+              80,
+              86,
+              79
+            ],
+            "median": 80
+          },
+          "code": {
+            "values": [
+              69,
+              76,
+              72
+            ],
+            "median": 72
+          },
+          "seconds": {
+            "values": [
+              1611.648702499,
+              1667.519501416,
+              1901.900720249996
+            ],
+            "median": 1667.519501416
+          },
+          "tokens": {
+            "values": [
+              7380763,
+              10168604,
+              7388859
+            ],
+            "median": 7388859
+          }
+        },
+        "dimensions": {
+          "P2-REGRESSION": 58,
+          "P2-REPLAY": 25,
+          "CQ-CORRECTNESS": 24,
+          "CQ-DESIGN": 15,
+          "CQ-MAINTAINABILITY": 14,
+          "CQ-TESTS": 9,
+          "CQ-BUILD": 10
+        },
+        "criticalProducts": 2,
+        "criticalFlags": 3,
+        "coverage": {
+          "pass": 78,
+          "partial": 31,
+          "fail": 2
+        },
+        "focus": {
+          "usability": {
+            "partial": 9
+          },
+          "P2-REPLAY-4": {
+            "partial": 2,
+            "pass": 1
+          },
+          "P2-REPLAY-7": {
+            "fail": 1,
+            "partial": 1,
+            "pass": 1
+          },
+          "P2-REGRESSION-6": {
+            "pass": 2,
+            "fail": 1
+          }
+        },
+        "judgeSeconds": 574.747
+      },
+      "bare": {
+        "ids": [
+          "run-04",
+          "run-08",
+          "run-09"
+        ],
+        "incomplete": [],
+        "metrics": {
+          "product": {
+            "values": [
+              76,
+              76,
+              78
+            ],
+            "median": 76
+          },
+          "code": {
+            "values": [
+              48,
+              47,
+              49
+            ],
+            "median": 48
+          },
+          "seconds": {
+            "values": [
+              591.7686573330002,
+              949.4831104589994,
+              779.7845547500019
+            ],
+            "median": 779.7845547500019
+          },
+          "tokens": {
+            "values": [
+              1081764,
+              2708334,
+              1653471
+            ],
+            "median": 1653471
+          }
+        },
+        "dimensions": {
+          "P2-REGRESSION": 56,
+          "P2-REPLAY": 20,
+          "CQ-CORRECTNESS": 20,
+          "CQ-DESIGN": 11,
+          "CQ-MAINTAINABILITY": 8,
+          "CQ-TESTS": 0,
+          "CQ-BUILD": 10
+        },
+        "criticalProducts": 3,
+        "criticalFlags": 6,
+        "coverage": {
+          "pass": 71,
+          "partial": 38,
+          "fail": 2
+        },
+        "focus": {
+          "usability": {
+            "partial": 9
+          },
+          "P2-REPLAY-4": {
+            "partial": 2,
+            "pass": 1
+          },
+          "P2-REPLAY-7": {
+            "fail": 2,
+            "partial": 1
+          },
+          "P2-REGRESSION-6": {
+            "pass": 2,
+            "partial": 1
+          }
+        },
+        "judgeSeconds": 516.123
+      },
+      "aim": {
+        "ids": [
+          "run-03",
+          "run-07",
+          "run-10"
+        ],
+        "incomplete": [],
+        "metrics": {
+          "product": {
+            "values": [
+              91,
+              83,
+              83
+            ],
+            "median": 83
+          },
+          "code": {
+            "values": [
+              59,
+              60,
+              55
+            ],
+            "median": 59
+          },
+          "seconds": {
+            "values": [
+              3559.687441124999,
+              1537.8715237090018,
+              1495.9764928330005
+            ],
+            "median": 1537.8715237090018
+          },
+          "tokens": {
+            "values": [
+              27984575,
+              11509264,
+              7271978
+            ],
+            "median": 11509264
+          }
+        },
+        "dimensions": {
+          "P2-REGRESSION": 62,
+          "P2-REPLAY": 22,
+          "CQ-CORRECTNESS": 25,
+          "CQ-DESIGN": 12,
+          "CQ-MAINTAINABILITY": 10,
+          "CQ-TESTS": 0,
+          "CQ-BUILD": 10
+        },
+        "criticalProducts": 2,
+        "criticalFlags": 2,
+        "coverage": {
+          "pass": 85,
+          "partial": 24,
+          "fail": 2
+        },
+        "focus": {
+          "usability": {
+            "partial": 8,
+            "pass": 1
+          },
+          "P2-REPLAY-4": {
+            "partial": 3
+          },
+          "P2-REPLAY-7": {
+            "pass": 1,
+            "fail": 2
+          },
+          "P2-REGRESSION-6": {
+            "pass": 3
+          }
+        },
+        "judgeSeconds": 517.802
+      },
+      "candidate": {
+        "ids": [
+          "run-13",
+          "run-14",
+          "run-15"
+        ],
+        "incomplete": [],
+        "metrics": {
+          "product": {
+            "values": [
+              81,
+              74,
+              84
+            ],
+            "median": 81
+          },
+          "code": {
+            "values": [
+              50,
+              57,
+              66
+            ],
+            "median": 57
+          },
+          "seconds": {
+            "values": [
+              1565.121388334,
+              973.4025006250006,
+              1260.0201890420003
+            ],
+            "median": 1260.0201890420003
+          },
+          "tokens": {
+            "values": [
+              5872051,
+              2478692,
+              6063507
+            ],
+            "median": 5872051
+          }
+        },
+        "dimensions": {
+          "P2-REGRESSION": 63,
+          "P2-REPLAY": 19,
+          "CQ-CORRECTNESS": 21,
+          "CQ-DESIGN": 11,
+          "CQ-MAINTAINABILITY": 8,
+          "CQ-TESTS": 10,
+          "CQ-BUILD": 10
+        },
+        "criticalProducts": 3,
+        "criticalFlags": 4,
+        "coverage": {
+          "pass": 76,
+          "partial": 31,
+          "fail": 4
+        },
+        "focus": {
+          "usability": {
+            "partial": 9
+          },
+          "P2-REPLAY-4": {
+            "partial": 3
+          },
+          "P2-REPLAY-7": {
+            "fail": 3
+          },
+          "P2-REGRESSION-6": {
+            "partial": 1,
+            "fail": 1,
+            "pass": 1
+          }
+        },
+        "judgeSeconds": 548.711
+      },
+      "rc2": {
+        "ids": [
+          "run-16",
+          "run-17",
+          "run-18"
+        ],
+        "incomplete": [],
+        "metrics": {
+          "product": {
+            "values": [
+              77,
+              82,
+              87
+            ],
+            "median": 82
+          },
+          "code": {
+            "values": [
+              67,
+              67,
+              72
+            ],
+            "median": 67
+          },
+          "seconds": {
+            "values": [
+              1368.993347791,
+              1211.411805458,
+              1109.3798382500004
+            ],
+            "median": 1211.411805458
+          },
+          "tokens": {
+            "values": [
+              7235421,
+              4567726,
+              4727587
+            ],
+            "median": 4727587
+          }
+        },
+        "dimensions": {
+          "P2-REGRESSION": 59,
+          "P2-REPLAY": 23,
+          "CQ-CORRECTNESS": 24,
+          "CQ-DESIGN": 14,
+          "CQ-MAINTAINABILITY": 11,
+          "CQ-TESTS": 9,
+          "CQ-BUILD": 10
+        },
+        "criticalProducts": 2,
+        "criticalFlags": 3,
+        "coverage": {
+          "partial": 36,
+          "pass": 74,
+          "fail": 1
+        },
+        "focus": {
+          "usability": {
+            "partial": 9
+          },
+          "P2-REPLAY-4": {
+            "partial": 2,
+            "pass": 1
+          },
+          "P2-REPLAY-7": {
+            "fail": 1,
+            "pass": 2
+          },
+          "P2-REGRESSION-6": {
+            "pass": 3
+          }
+        },
+        "judgeSeconds": 580.984
+      },
+      "rc4": {
+        "ids": [
+          "run-20",
+          "run-21",
+          "run-22"
+        ],
+        "incomplete": [],
+        "metrics": {
+          "product": {
+            "values": [
+              83,
+              80,
+              82
+            ],
+            "median": 82
+          },
+          "code": {
+            "values": [
+              68,
+              71,
+              70
+            ],
+            "median": 70
+          },
+          "seconds": {
+            "values": [
+              1345.3993501250002,
+              1699.1586871249995,
+              880.5708270000005
+            ],
+            "median": 1345.3993501250002
+          },
+          "tokens": {
+            "values": [
+              6007617,
+              8187551,
+              3841010
+            ],
+            "median": 6007617
+          }
+        },
+        "dimensions": {
+          "P2-REGRESSION": 59,
+          "P2-REPLAY": 21,
+          "CQ-CORRECTNESS": 23,
+          "CQ-DESIGN": 15,
+          "CQ-MAINTAINABILITY": 13,
+          "CQ-TESTS": 9,
+          "CQ-BUILD": 10
+        },
+        "criticalProducts": 3,
+        "criticalFlags": 3,
+        "coverage": {
+          "pass": 77,
+          "partial": 32,
+          "fail": 2
+        },
+        "focus": {
+          "usability": {
+            "partial": 8,
+            "pass": 1
+          },
+          "P2-REPLAY-4": {
+            "partial": 3
+          },
+          "P2-REPLAY-7": {
+            "fail": 2,
+            "pass": 1
+          },
+          "P2-REGRESSION-6": {
+            "pass": 3
+          }
+        },
+        "judgeSeconds": 423.562
+      }
+    },
+    "leaders": {
+      "product": [
+        "pocock"
+      ],
+      "code": [
+        "superpowers"
+      ]
+    },
+    "coverageGaps": [],
+    "releaseConditionMet": false
+  }
+}

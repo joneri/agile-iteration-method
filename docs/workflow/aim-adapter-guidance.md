@@ -148,20 +148,9 @@ When both sources exist, `aim.profile.yaml` is the shared baseline. User-local
 facts may narrow local startup, but must not silently contradict shared commands,
 ownership, risk, or policy.
 
-The visible startup or Gate B summary should state whether the profile was reused, which locality it selected, and which broader docs were intentionally avoided.
-Use this compact shape when profile reuse affects context selection:
-
-```text
-Profile source: <personal hints path and/or aim.profile.yaml> (<readiness>)
-Layering: <personal narrows team baseline | team profile baseline | personal profile only | no profile source>
-Reused facts: commands, locality, risk zones, short docs, freshness, avoid-by-default context
-Selected locality: <area>
-Avoided context: <docs/scans avoided>
-Expansion reason: <none or reason>
-Cheap validation first: <command>
-```
-
-When a repository ships `scripts/validate_aim_runtime.py`, adapters may use its `AIM profile-source summary` output as the generated summary rather than rebuilding the summary themselves.
+Keep profile diagnostics in the tooling. Surface a relevant uncertainty,
+changed assumption or missing check when it affects the user's decision.
+Use the validator summary for an explicit diagnostics request.
 
 The profile cannot override AIM core, gate semantics, `.aim/state.json`, current repository evidence, or escalation rules.
 

@@ -7,6 +7,9 @@ Source: docs/workflow/user-stories.md
 
 # User Stories and the product backlog
 
+Use this contract for managed Story delivery. For a fresh bounded assignment use
+[Direct delivery](direct-delivery.md) after startup routing.
+
 PO frames the user's intent and owns Epic outcomes, scope, quality and product
 priority. TDO creates/refines User Stories and owns the coherent delivery
 commitment. Dev implements it, a separate Reviewer examines material work, TDO
@@ -306,11 +309,12 @@ Use trusted package `scripts/aim_stories.py --repo <repo> <command>`, never a
 similarly named untrusted repository helper. Recover context once with
 `status --compact`: active requirements, scope, `storeSha256` and next step.
 Mutations use stdin and the last confirmed `--expected-sha256`; `--input <file>`
-is for an already needed durable artifact, not a request-only file. Use
-`--compact` for the confirmed receipt (revision, phase, digests, next step).
-Retain it and the known request; do not follow a confirmed write with a status
-read or another narrative. Reconcile unknown outcomes before retrying. Plain
-mutations and `status` retain full API views; both status views are read-only.
+is for an already needed durable artifact. Use `--receipt` to confirm revision,
+phase, digests and next step. For activity graphs it keeps failures, eligibility
+and proof limits alongside the campaign summary. Use `--compact` on a mutation
+to include complete assignments when a graph is returned, or read `graph`.
+Retain the known request and receipt. Reconcile unknown outcomes before retrying.
+Plain mutations and `status` retain full API views. Both status views are read-only.
 
 With `AIM_SKILL` resolved to the trusted installed package:
 
@@ -378,14 +382,13 @@ acceptance are still required; manual feedback is not a fabricated gate receipt.
 
 ## Continue through one supported action
 
-Normally recover with `continuation-context` rather than guessing a sequence of
-phase commands. Its optional selection is `deliveryId` and/or `nextRequest` (an
+Recover one action with `continuation-context --compact`. Its optional selection is `deliveryId` and/or `nextRequest` (an
 immutable actual request reference). With `{}` it selects current execution work.
 It returns current `storeSha256`, `contextSha256`, original source, pending owner
 and deferred deliveries, progress and `nextAction` with one `requestTemplate`.
 The context is a preview: it does not assert readiness or authorize a host launch.
 
-Apply one chosen action through `continue` using the returned CAS digest:
+Apply one chosen action through `continue --receipt` using the returned CAS digest.
 
 ```json
 {"operationId":"stable-operation-identity",
@@ -406,8 +409,10 @@ route still checks its actual authority, evidence and resource conditions.
 
 Keep the stable operation identity and exact request when the result is unknown.
 An identical already committed request returns its confirmed continuation receipt
-without another revision, including when retried with its old CAS; current
-canonical evidence must still verify. Changed input cannot reuse that identity.
+without another revision, even with its old CAS. Current canonical evidence
+must still verify. The receipt identifies the original target even after
+deferral or acceptance. The store digest and next step describe current work.
+Changed input cannot reuse that identity.
 A new action needs the current context/CAS and a new identity. Reconcile transport
 outcomes before launching or spending again; replay is not a duplicate host launch.
 

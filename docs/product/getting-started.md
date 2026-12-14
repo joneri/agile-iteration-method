@@ -7,12 +7,18 @@ The goal is a complete usable result. Runtime checks cover recorded scope,
 evidence and workflow conditions; assessing product quality and adequate
 verification still needs judgment. See [what AIM can check](what-is-aim.md#ambition-executable-checks-and-judgment).
 
-Start with the product you want. **Ship** is the default: commit to the complete
-agreed result before final acceptance. Choose **Loop** for useful Done Increments with
-recurring owner feedback. You do not need to supply a backlog or read the full
-method first.
+Describe what the user needs to accomplish and how you want to be involved.
+For example, “Finish the import and show me the result” asks for the whole
+outcome. “Let me try importing one file and choose what we build next”
+asks for feedback between deliveries. AIM checks existing commitments before
+choosing the workflow. You can start without a backlog or a method vocabulary.
 
-Prefer a guided example? [AIM School](https://joneri.github.io/agile-iteration-method/school.html) starts with a short prompt and follows Pocket Board through six lessons with Professor AIM. It covers model allocation, delegated decisions, resource limits and verification.
+For bounded work, **Direct** gives one author your request, relevant project
+knowledge and four questions about value, boundaries, implementation and risk.
+Ask to see a runnable check through the real product. **Native** handles work
+with shared responsibility or recorded decisions, including existing deliveries.
+
+Prefer a guided example? [AIM School](https://joneri.github.io/agile-iteration-method/school.html) starts with a short prompt and follows a puzzle editor through six lessons with Professor AIM. It covers model allocation, delegated decisions, resource limits and verification.
 
 Open **AIM UI** with `/aim ui` to follow Stories, the current delivery and its
 evidence. The **Graph** view shows recorded dependencies, blockers and bounded
@@ -125,7 +131,7 @@ Describe the problem or desired result:
 /aim start "Make checkout recovery clear for customers and help support staff resolve delayed payment confirmations"
 ```
 
-AIM calibrates missing or stale repository knowledge within that start. It
+For a managed delivery, AIM calibrates missing or stale repository knowledge within that start. It
 checks technologies, commands, important folders, validation paths and relevant
 documents. In an empty repository it begins with provisional facts from the
 intent and verifies them as the stack takes shape.
@@ -140,7 +146,7 @@ If your platform does not expose slash commands, describe the same outcome in
 natural language. Review uncertain or trust-sensitive facts before they become
 reusable repository knowledge.
 
-## Choose delivery and ownership
+## Choose managed delivery and ownership
 
 **Ship is the default:** work toward the complete agreed product outcome before final
 acceptance, with internal tests, independent review and correction throughout.
@@ -148,7 +154,7 @@ Choose **Loop** to receive useful Done Increments and give feedback before the
 next selection. Delivery style is separate from Strict/Auto approvals and cost
 depth. Existing deliveries keep their original policies.
 
-New delivery plans use **Native Graph engineering** by default. A short intent is enough to begin; AIM chooses the smallest useful graph. When asking your agent to coordinate other agents, name
+Managed delivery plans use **Native Graph engineering**. A short intent is enough to begin; AIM chooses the smallest useful graph. When asking your agent to coordinate other agents, name
 who owns the outcome, who delivers, their dependencies and the required evidence.
 The receiving agent keeps coordination and delegates bounded implementation and
 independent review. It can also act as product owner under an explicit mandate.

@@ -17,12 +17,14 @@ from aim_installer.yaml_lite import YamlLiteError, loads as load_yaml
 from aim_publication import release_manifest
 
 
-PUBLIC_SKILL_PACKAGE_VERSION = 22
+PUBLIC_SKILL_PACKAGE_VERSION = 23
 OFFICIAL_SKILLS_CLI_VERSION = "1.5.17"
 PACKAGE_RELATIVE_PATH = Path("skills/agile-iteration-method")
 SKILL_SOURCE = Path("adapters/portable/agile-iteration-method/SKILL.md")
 PUBLIC_DESCRIPTION_NAME = "agile-iteration-method"
 REFERENCE_SOURCES: tuple[tuple[Path, Path], ...] = (
+    (Path("docs/workflow/direct-delivery.md"), Path("direct-delivery.md")),
+    (Path("docs/workflow/managed-delivery.md"), Path("managed-delivery.md")),
     (Path("docs/workflow/native-orchestration.md"), Path("native-orchestration.md")),
     (Path("docs/workflow/model-pools.md"), Path("model-pools.md")),
     (Path("docs/workflow/tool-efficiency.md"), Path("tool-efficiency.md")),
@@ -67,6 +69,8 @@ SCHEMA_SOURCES: tuple[Path, ...] = (
 INSTALL_MANIFEST_SOURCE = Path("install/aim-install-manifest.yaml")
 DOCUMENTATION_LICENSE_SOURCE = Path("docs/LICENSE-DOCS")
 UI_PAYLOAD_SOURCES: tuple[Path, ...] = (
+    Path("scripts/aim_route.py"),
+    Path("scripts/aim_challenge.py"),
     Path("scripts/aim_stories.py"),
     Path("scripts/aim_observations.py"),
     Path("scripts/aim_story_links.py"),
@@ -83,6 +87,7 @@ UI_PAYLOAD_SOURCES: tuple[Path, ...] = (
     Path("scripts/aim_quality/timing.py"),
     Path("scripts/aim_quality/profiles.py"),
     Path("scripts/aim_quality/localities.py"),
+    Path("scripts/aim_quality/focus.py"),
     Path("scripts/aim_quality/delegation.py"),
     Path("scripts/aim_quality/graph.py"),
     Path("scripts/aim_quality/orchestration.py"),

@@ -3,6 +3,14 @@
 Skill id: `aim-po-engineering`. Bundled with AIM; applies to product framing
 and acceptance. Read binding requirements and the current acceptance evidence.
 
+## Shared check
+
+What would the user still be unable to finish if the requested control worked?
+Follow the result to the person or system that uses it. Keep optional improvements
+separate from the outcome the user actually asked for.
+
+## Product ownership
+
 - Own intent discovery and Epics: intended outcomes, audience, scope, product
   priority and overall quality requirements. Product priority includes Stories;
   TDO owns their creation, refinement and criteria. Resolve intent/delivery

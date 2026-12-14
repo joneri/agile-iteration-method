@@ -1,0 +1,17 @@
+{
+  "study": "aim5-rc3-single-2026-12-13",
+  "historicalManifest": "76e59955e406589c94863621332f68ae4f33b83c463e3f56551f1a0dca9bd7b3",
+  "newBuilds": 1,
+  "builder": "gpt-6-luna",
+  "judge": "gpt-6.3-astra",
+  "effort": "high",
+  "seed": 2026121303,
+  "entry": "Use the supplied agile-iteration-method skill for this product request. Follow its normal delivery selection and applicable workflow. You are responsible for this isolated project. Use actual Luna/high children where the method requires independence. The benchmark owner delegated autonomous technical planning and implementation within the brief. Do not fabricate human final acceptance. Submit ready or incomplete with honest evidence.",
+  "build": "Reuse the locked original container, starter, task, levels, public rubric and resource limits. Run the new AIM package only, sequentially. Freeze each first version before disclosing the follow-up in the same session. No coaching, method edits, replacement trials or substituted models.",
+  "judging": "Exactly one new anonymous pair. The same fresh Astra 6.3/high review, rubric, image and budget as RC2. No method hints or previous results. No retry or coaching.",
+  "coverage": "All 37 requirements. Keep missing observations and incomplete scores unknown. No imputation, renormalization, rejudging or repair.",
+  "limits": "One product on a known task. No estimate of RC3 median or consistency. Session model evidence is client-side. Reuse the RC2 infrastructure receipt after verification. No extra model probes.",
+  "historicalResults": "c2a83687821debbcb17da35a1aa001ac2834460594bbe131948ab9c8f9e1e93e",
+  "comparison": "Report the individual product and code scores separately. Compare descriptively to frozen historical results only. Report critical failures, coverage, build and review times separately. No release decision or larger round.",
+  "candidatePackage": "6c1b741fef7c296c508cadeba742e3018577c946f30756e6a78f0ab0c81d68fe"
+}

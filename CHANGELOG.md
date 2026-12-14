@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-14 - AIM release v5.0.0
+
+Describe what someone should be able to do. AIM chooses how to deliver it.
+
+- Direct gives one author a bounded change, four engineering perspectives
+  and runnable checks in the real product. Keep existing approvals and commitments.
+- Native coordinates shared work, review and recorded decisions. Continue a
+  review interrupted by source changes by reconciling its attempt and refreshing
+  affected evidence. Preserve previous findings, authority and resource limits.
+- Both routes can use Localities, project skills, nearby tests and a relevant
+  lesson. Recheck advice against the current project. Older lessons are flagged
+  after 90 days. Keep role labels out of routine conversation.
+- Test an important effect early. Check the first write through a separate
+  reader, then try the next action before a reload can hide a regression.
+  Investigate which change introduced a failure with a repeatable check.
+- The portable skill, adapters, website, film and six AIM School lessons now
+  cover both routes. Existing managed deliveries keep their recorded policies
+  and protocol versions. No migration of project history is required.
+
 ## 2026-12-12 - AIM release v4.9.0
 
 Continue authorized product work with original intent and early independent review.

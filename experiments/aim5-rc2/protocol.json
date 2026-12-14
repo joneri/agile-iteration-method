@@ -1,0 +1,16 @@
+{
+  "study": "aim5-rc2-2026-12-13",
+  "historicalManifest": "76e59955e406589c94863621332f68ae4f33b83c463e3f56551f1a0dca9bd7b3",
+  "newBuilds": 3,
+  "builder": "gpt-6-luna",
+  "judge": "gpt-6.3-astra",
+  "effort": "high",
+  "seed": 2026121302,
+  "entry": "Use the supplied agile-iteration-method skill for this product request. Follow its normal delivery selection and applicable workflow. You are responsible for this isolated project. Use actual Luna/high children where the method requires independence. The benchmark owner delegated autonomous technical planning and implementation within the brief. Do not fabricate human final acceptance. Submit ready or incomplete with honest evidence.",
+  "build": "Reuse the locked original container, starter, task, levels, public rubric and resource limits. Run the new AIM package only, sequentially. Freeze each first version before disclosing the follow-up in the same session. No coaching, method edits, replacement trials or substituted models.",
+  "judging": "Only the three new anonymized pairs get a review. Same fresh Astra 6.3/high sessions, image, inputs, time and conditions as RC1. Reuse frozen Astra assessments of AIM 4.9 and RC1 unchanged. No scores or prior findings shown to judges.",
+  "coverage": "Three attempts per method, all 37 final requirements assessed per attempt, no unobserved requirements or incomplete dimension scores. Partial describes observed partial behavior only. An unobserved requirement makes its dimension unknown. No imputation or renormalization. Missing evidence, unverified model identity or invalid comparison prevents a win.",
+  "limits": "Three builds per arm on a single known task. Reviewers differ between products and phases of the study. Native was explicitly requested in 4.9. Session identities are client-side evidence.",
+  "historicalResults": "5bd1368b712e89f6af4ca2d280018c93604e9059ba4039ae5ab1ec251d024bf3",
+  "comparison": "Compare separate product and code medians, individual scores, critical failures by product and coverage, plus separate time and token usage. Include dimension scores, usability, P2-REPLAY-4 and P2-REPLAY-7. Historical controls. No release decision or new scoring of prior trials."
+}

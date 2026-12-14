@@ -1699,7 +1699,7 @@ def main() -> int:
     product_backlog_path = repo_root / ".aim/product-backlog.json"
     has_product_backlog = product_backlog_path.exists() or product_backlog_path.is_symlink()
     if has_product_backlog:
-        checked.append("AIM 4 product backlog, delivery scope and evidence")
+        checked.append("AIM product backlog, delivery scope and evidence")
         try:
             load_product_backlog(repo_root, check_evidence=True)
         except (StoryError, OSError, UnicodeError) as exc:

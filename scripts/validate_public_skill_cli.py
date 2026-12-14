@@ -21,7 +21,7 @@ AGENT_TARGETS = {
     "github-copilot": Path(".agents/skills") / SKILL_NAME,
     "claude-code": Path(".claude/skills") / SKILL_NAME,
 }
-PROMPT_MARKERS = (
+PACKAGE_MARKERS = (
     "PO -> TDO -> Dev -> Reviewer -> TDO -> PO",
     "/aim help",
     "Gate A",
@@ -84,9 +84,17 @@ def _validate_installed_package(path: Path, expected_package: Path | None = None
         for file in path.rglob("*")
         if file.is_file()
     )
-    for marker in PROMPT_MARKERS:
+    for marker in PACKAGE_MARKERS:
         if marker not in package_text:
             raise CliValidationError(f"installed package lacks AIM semantic marker: {marker}")
+
+
+def _validate_use_prompt(output: str, entry: str) -> None:
+    """The CLI sends SKILL.md inline and supplies the longer guides separately."""
+    _, start, rest = output.partition("<SKILL.md>")
+    prompt, end, _ = rest.partition("</SKILL.md>")
+    if not start or not end or not entry.strip() or prompt.strip() != entry.strip():
+        raise CliValidationError("skills use prompt differs from the installed SKILL.md")
 
 
 def validate(source: str, cli_version: str) -> None:
@@ -101,6 +109,7 @@ def validate(source: str, cli_version: str) -> None:
                 "DO_NOT_TRACK": "1",
                 "NO_COLOR": "1",
                 "npm_config_cache": str(root / "npm-cache"),
+                "TMPDIR": str(root),
             }
         )
 
@@ -115,6 +124,7 @@ def validate(source: str, cli_version: str) -> None:
         if SKILL_NAME not in list_output:
             raise CliValidationError("official skills CLI did not discover agile-iteration-method")
 
+        entries = []
         for agent, relative_target in AGENT_TARGETS.items():
             project = root / agent / "project"
             home = root / agent / "home"
@@ -137,8 +147,10 @@ def validate(source: str, cli_version: str) -> None:
                 cwd=project,
                 env=agent_env,
             )
-            _validate_installed_package(project / relative_target,
-                                        source_path.resolve() / "skills" / SKILL_NAME if source_path.exists() else None)
+            installed = project / relative_target
+            _validate_installed_package(installed, source_path.resolve() / "skills" / SKILL_NAME
+                                        if source_path.exists() else None)
+            entries.append((installed / "SKILL.md").read_text(encoding="utf-8"))
 
         use_root = root / "use"
         use_root.mkdir()
@@ -148,9 +160,8 @@ def validate(source: str, cli_version: str) -> None:
             cwd=use_root,
             env=dict(environment, HOME=str(root / "use-home")),
         )
-        for marker in PROMPT_MARKERS:
-            if marker not in use_output:
-                raise CliValidationError(f"skills use prompt lacks AIM marker: {marker}")
+        for entry in entries:
+            _validate_use_prompt(use_output, entry)
 
 
 def parse_args() -> argparse.Namespace:

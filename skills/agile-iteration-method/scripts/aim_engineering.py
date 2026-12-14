@@ -6,12 +6,15 @@
 from __future__ import annotations
 
 import argparse
+from heapq import nlargest
+from io import StringIO
 import json
 import sys
 from pathlib import Path
 
 from aim_quality.evidence import check_claims
 from aim_quality.files import fingerprint, read_evidence
+from aim_quality.focus import CHECKS, focus
 from aim_quality.skills import suggest_skills
 from aim_quality.timing import summarize_timing, summarize_trace, TRACE_LIMIT, TRACE_ACTIVITIES
 from aim_quality.profiles import check_profiles
@@ -20,6 +23,22 @@ from aim_quality.delegation import check_delegation
 from aim_quality.review import check_review
 from aim_quality.knowledge import check_knowledge_use
 from aim_quality.patterns import lookup as lookup_pitfalls
+
+
+def _longest_lines(repo: Path, path: str) -> dict:
+    """Locate lines for manual inspection without exporting source or judging style."""
+    source = read_evidence(repo, path).decode("utf-8-sig")
+    if "\x00" in source:
+        raise ValueError(f"Expected a text file: {path}")
+    lines = StringIO(source, newline=None)
+    lengths = enumerate((len(line.rstrip("\n")) for line in lines), start=1)
+    longest = nlargest(3, lengths, key=lambda pair: pair[1])
+    return {
+        "path": path,
+        "longest": [
+            {"line": number, "characters": length} for number, length in longest if length
+        ],
+    }
 
 
 def _unique_object(pairs):
@@ -75,6 +94,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     commands = parser.add_subparsers(dest="command", required=True)
+    selected = commands.add_parser("focus", help="Find relevant checks for an affected file or technical risk")
+    selected.add_argument("--file", dest="files", action="append", default=[], help="Affected repository-relative file")
+    selected.add_argument("--text", default="", help="Sanitized technical risk for local recall and skill discovery")
+    selected.add_argument("--phase", choices=tuple(CHECKS), default="planning")
     learning = commands.add_parser("learning", help="Recall or explicitly share generalized lessons across local projects")
     actions = learning.add_subparsers(dest="learning_action", required=True)
     for name in ("init", "recall", "share", "withdraw", "history", "triage"):
@@ -122,14 +145,20 @@ def main() -> int:
     trace.add_argument("--activity", choices=TRACE_ACTIVITIES, default="mixed")
     trace.add_argument("--max-calls", type=int)
     trace.add_argument("--max-input-bytes", type=int)
+    lines = commands.add_parser("long-lines", help="Locate the three longest lines per selected source file")
+    lines.add_argument("files", nargs="+")
     snapshot = commands.add_parser("fingerprint", help="Print file fingerprints; does not certify facts")
     snapshot.add_argument("files", nargs="+")
     args = parser.parse_args()
     try:
-        if args.command == "learning":
+        if args.command == "focus":
+            result = focus(args.repo, args.files, args.text, args.phase)
+        elif args.command == "learning":
             result = _learning(args)
         elif args.command == "pitfalls":
             result = lookup_pitfalls(args.concern)
+        elif args.command == "long-lines":
+            result = {"advisoryOnly": True, "files": [_longest_lines(args.repo, p) for p in args.files]}
         elif args.command == "skills":
             result = suggest_skills(args.repo, args.requirements)
         elif args.command == "profiles":

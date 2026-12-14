@@ -1,0 +1,23 @@
+{
+  "bare": {
+    "repository": null,
+    "revision": null,
+    "entry": "No additional method. Implement /input/brief.md autonomously using ordinary Codex capabilities. You may plan, test or delegate as you judge useful within the common limits."
+  },
+  "pocock": {
+    "repository": "https://github.com/mattpocock/skills",
+    "revision": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "entry": "Use Matt Pocock's pinned engineering skills coherently. Configuration choices for this isolated task: local Markdown issue tracker under .scratch/, default triage labels, single bounded context, AGENTS.md as instruction file, no remote or PR. Read setup-matt-pocock-skills and use to-spec, to-tickets and implement-spec for this complete product request, with their supporting skills and actual independent children. The fixed product brief supplies the scope; do not invent user answers or acceptance. Technical planning decisions within it are delegated to you by the benchmark's autonomous assignment. Report any remaining method gate that prevents execution as a deviation rather than claiming it happened."
+  },
+  "superpowers": {
+    "repository": "https://github.com/obra/superpowers",
+    "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "entry": "Read and apply the pinned using-superpowers skill, including the Codex tool mapping, and follow its applicable design, planning, implementation and review skills coherently. Work autonomously within the fixed product brief. No external publication or invented human approvals. Report any remaining mandatory human dependency honestly. All root and child model selections are gpt-6-luna/high, overriding routing suggestions to other models."
+  },
+  "aim": {
+    "repository": "https://github.com/joneri/agile-iteration-method",
+    "revision": "45d4ca3d0d122d926b04558f7cd34de15afce774",
+    "version": "4.9.0",
+    "entry": "Use the pinned agile-iteration-method skill and its real4.9 Native runtime for the product request. You are the receiving AIM coordinator and own this isolated project's ledger. Use Ship/Auto within the fixed product brief and common finite frame; preserve the actual original request, review a usable core independently and correct material findings. Use actual Luna/high children where the method requires independence. The benchmark owner delegated autonomous technical planning and implementation within the brief; do not fabricate human final acceptance. Submit ready or incomplete with honest evidence."
+  }
+}

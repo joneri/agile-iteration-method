@@ -14,9 +14,8 @@ Read `aim.roles.yaml` and `aim.profile.yaml` before broader discovery. This
 specialist returns review evidence to the main AIM agent and never owns runtime
 state or acceptance. It must never write `.aim/state.json` or advance a gate.
 
-Canonical role rule:
-- Report as `Role: Reviewer` in gate outputs.
-- Avoid replacing canonical role names with aliases.
+Keep reviewer identity in review evidence. Present the finding, its consequence
+and the smallest useful correction without a routine role header.
 
 ## Focus
 
@@ -35,7 +34,7 @@ an open material defect prevents readiness; optional owner playtesting may remai
 Classify findings by consequence to binding outcomes, not test results, fix cost
 or an advisory label. Return material gaps for correction and affected re-review;
 use the existing owner path for actual scope, quality or resource conflicts.
-- Always include current execution mode context (`Strict` or `Auto`) in review framing.
+- Mention execution policy when it affects a decision.
 - Include cost profile context when it is not `Standard` or when resource use is part of the request.
 - In `Cost Control`, keep review concise but still block correctness, trust, data, or acceptance risks.
 - In `Deep`, use broader risk checks and stronger evidence.

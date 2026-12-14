@@ -4,17 +4,49 @@ from __future__ import annotations
 import stat
 from pathlib import Path
 
-from aim_installer.yaml_lite import loads
-from .files import read_evidence
-from .profiles import check_profiles
+from aim_validator.profile_contract import RUNTIME_REFERENCE_ERROR
+from .profiles import read_repo_profile
 
 
-def _path_kind(root: Path, value: str) -> str:
+def read_locality_profile(root, warnings):
+    """Isolate only literal locality metadata when unrelated runtime references are invalid."""
+    profile, issues = read_repo_profile(root)
+    if issues and all(
+        issue.kind == "product" and issue.message == RUNTIME_REFERENCE_ERROR
+        and not issue.path.startswith("$.aimRepoProfile.repoKnowledge.localities")
+        for issue in issues
+    ):
+        warnings.append("Using locality metadata only. Fix unrelated runtime references in aim.profile.yaml.")
+        entries = profile["aimRepoProfile"]["repoKnowledge"]["localities"]
+        limited = [{k: entry[k] for k in ("id", "path", "paths", "tests", "dependsOn") if k in entry}
+                   for entry in entries]
+        return {"aimRepoProfile": {"repoKnowledge": {"localities": limited, "riskZones": []}}}, []
+    return profile, issues
+
+
+def locality_paths(entry):
+    """Profiles predating the paths list may declare one literal path."""
+    if "paths" in entry:
+        return entry["paths"]
+    return [entry["path"]] if "path" in entry else []
+
+
+def literal_path(value: str) -> Path:
+    if not isinstance(value, str) or any(ord(char) < 32 for char in value):
+        raise ValueError('expected a literal path')
     path = Path(value)
     if not value or path.is_absolute() or '..' in path.parts or not path.parts:
         raise ValueError('expected a contained relative literal path')
-    if any(character in value for character in '*?['):
+    if ".aim" in value.replace("\\", "/").split("/"):
+        raise ValueError("runtime state cannot be a locality path")
+    # Brackets in a literal path such as articles/[slug] are not expanded.
+    if any(character in value for character in '*?'):
         raise ValueError('globs are not literal locality paths')
+    return path
+
+
+def path_kind(root: Path, value: str) -> str:
+    path = literal_path(value)
     current = root.resolve()
     for component in path.parts:
         current = current / component
@@ -29,12 +61,25 @@ def _path_kind(root: Path, value: str) -> str:
 
 
 def check_localities(root: Path, selected: list[str] | None = None) -> dict:
-    report = check_profiles(root, 'repo')
-    report.update(scope='Locality literal paths and declared dependency references; metadata snapshot only',
+    warnings = []
+    try:
+        profile, issues = read_locality_profile(root, warnings)
+    except (OSError, ValueError, IndexError, RecursionError) as exc:
+        profile, issues = None, [exc]
+    report = inspect_localities(root, profile, issues, selected)
+    report.update(profileValid=not issues and not warnings, warnings=warnings)
+    return report
+
+
+def inspect_localities(root, profile, issues, selected):
+    """Use one validated profile snapshot for matching and inspecting references."""
+    report = dict(version=1, valid=not issues, checked=['aim.profile.yaml'],
+                  diagnostics=[{'path': 'aim.profile.yaml', 'error': str(issue)} for issue in issues],
+                  scope='Locality literal paths and declared dependency references; metadata snapshot only',
                   localities=[], overlaps=[], semanticTruthVerified=False)
-    if not report['valid']:
+    if issues:
         return report
-    entries = loads(read_evidence(root, 'aim.profile.yaml').decode('utf-8'))['aimRepoProfile']['repoKnowledge']['localities']
+    entries = profile['aimRepoProfile']['repoKnowledge']['localities']
     diagnostics = report['diagnostics']
     if len(entries) > 512:
         report.update(valid=False, diagnostics=[{"path": "localities", "error": "more than 512 entries; narrow the profile"}])
@@ -58,7 +103,7 @@ def check_localities(root: Path, selected: list[str] | None = None) -> dict:
         entry = by_id[identifier]
         item = {'id': identifier, 'references': [], 'dependsOn': []}
         for field in ('paths', 'tests', 'dependsOn'):
-            values = entry.get(field, [])
+            values = locality_paths(entry) if field == 'paths' else entry.get(field, [])
             if not isinstance(values, list) or any(not isinstance(value, str) or not value for value in values):
                 diagnostics.append({'path': identifier + '.' + field, 'error': 'expected a list of nonempty strings'})
                 continue
@@ -74,7 +119,7 @@ def check_localities(root: Path, selected: list[str] | None = None) -> dict:
                     return report
                 reference = {'field': field, 'path': value}
                 try:
-                    reference['kind'] = _path_kind(root, value)
+                    reference['kind'] = path_kind(root, value)
                     if field == 'paths':
                         owners.append((identifier, Path(value)))
                 except (OSError, ValueError) as exc:

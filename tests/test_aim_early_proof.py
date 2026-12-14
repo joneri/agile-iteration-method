@@ -25,7 +25,7 @@ class EarlyReviewProofTests(unittest.TestCase):
     start = native.NativeRuntimeTests.start
     finish = native.NativeRuntimeTests.finish
 
-    def prepare(self, role='reviewer'):
+    def prepare(self, role='reviewer', *, sibling=False):
         graph=construct_default_graph('cohesive_delivery',
             [dict(id='INT-ACCESS',requirement=self.document['intents'][0]['statement'],paths=['app.py'])],
             dict(session='native-coordinator',capability=dict(id='aim-native-orchestrator',version='4.8.0'),
@@ -33,6 +33,9 @@ class EarlyReviewProofTests(unittest.TestCase):
             dict(delegationAllowed=False,maxWorkers=1,checkpointAttemptBudget=1 if role=='reviewer' else 2))
         core=copy.deepcopy(graph['nodes'][-1]);core.update(id='core-review',kind='read',role=role,dependsOn=['implement'])
         graph['nodes'].insert(1,core);graph['nodes'][-1]['dependsOn']=['core-review']
+        if sibling:
+            graph['nodes'].insert(2, dict(core, id='second-review'))
+            graph['nodes'][-1]['dependsOn'].append('second-review')
         self.mutate('plan',dict(id='DI-1',title='Repair actual early proof',goal='Keep the complete recovery outcome.',
             storyIds=['US-BUYER'],planEvidence=[self.plan_evidence],
             executionPlan=prepare_plan(graph,{'US-BUYER':['INT-ACCESS']})))
@@ -133,6 +136,35 @@ class EarlyReviewProofTests(unittest.TestCase):
         prerequisite=self.document['deliveries'][0]['activityReceipts'][0]
         (self.repo/prerequisite['evidence'][0]['path']).write_text('Unrelated completed implementation evidence changed.\n')
         self.reject(self.request,'stale|unresolved|prerequisite')
+
+    def test_continuation_retries_failed_sibling_before_repairing_damaged_review_proof(self):
+        from aim_quality.continuation import prepare
+        self.prepare(sibling=True)
+        self.finish(activity='core-review')
+        first = self.document['deliveries'][0]['activityReceipts'][-1]
+        self.start(activity='second-review', session='second-reviewer', key='check-other-behavior')
+        self.mutate('activity', dict(deliveryId='DI-1', activityId='second-review', attempt=1,
+            session='second-reviewer', status='failed', reason='Host attempt ended before completing the assessment.'))
+        (self.repo / first['evidence'][0]['path']).write_text('Damaged first review proof.')
+
+        def context():
+            return prepare(self.repo, self.document, self.token, {},
+                graph=lambda identifier: project_graph(self.repo, self.document, self.token, identifier))
+
+        c = context()
+        self.assertEqual(c['nextAction']['operation'], 'activity')
+        self.assertEqual(c['nextAction']['requestTemplate']['activityId'], 'second-review')
+        self.mutate('continue', dict(operationId='retry-sibling', contextSha256=c['contextSha256'],
+            input=dict(session='second-reviewer', actionKey='repeat-incomplete-assessment')))
+        self.finish(activity='second-review')
+        c = context()
+        self.assertEqual(c['nextAction']['operation'], 'repair-review')
+        self.mutate('continue', dict(operationId='restore-first-proof', contextSha256=c['contextSha256'],
+            input=dict(reason='Restore the actual first review after its sibling finished.',
+                       handoff=self.handoff(notes='Final assessment of unchanged reviewed product.'))))
+        self.assertEqual(context()['nextAction']['requestTemplate']['activityId'], 'integrate-review')
+        self.assertEqual(len([r for r in self.document['deliveries'][0]['activityReceipts']
+                              if r['activityId'] == 'core-review']), 1)
 
     def test_known_negative_findings_and_original_gap_cannot_be_cleared_administratively(self):
         negative=dict(findings=[dict(id='F-LOSS',severity='material',status='open',description='Required recovery state is lost.')],

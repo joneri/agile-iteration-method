@@ -17,6 +17,14 @@ knowledge supports discovery and still needs checking where facts may be stale.
 
 ## Delivery loop
 
+**Direct** lets one author deliver a bounded request through the real product.
+AIM looks for affected code, relevant skills and tests. Four short checks cover
+the user outcome, decision boundaries, implementation and potential blind spots.
+An independent review requires another reviewer.
+
+**Native** coordinates work across owners, keeps recorded commitments and supports
+a board. The following delivery choices apply to managed work.
+
 - Ship is the default: complete the agreed product before final acceptance.
 - Choose Loop for useful Done Increments with recurring owner feedback.
 - Recommend Graph engineering to connect ownership, dependencies and proof.
@@ -43,10 +51,9 @@ See [User Stories and product backlog](../workflow/user-stories.md) and the
   complete-result time when it matters to the product.
 - Keep raw observations behind the quality assessment. Missing, failed or stale
   evidence calls for correction or an explicit owner decision.
-- Reuse the normal product route and existing checks. Direct observations need
-  no new automated recipe or route map; add automation for meaningful risk or
-  worthwhile repetition. Reuse meaningful existing tests; zero new tests is valid
-  when existing checks and actual use suffice.
+- Exercise the normal product route and retain a runnable regression for a
+  consequential changed rule, transition, format or defect. An existing test
+  that detects the failure already provides that protection.
 - Reuse unchanged results and compact checkpoints when scope and dependencies
   still match; recheck affected changes and consequential uncertainty. Stop
   extending verification when it cannot improve the product or change readiness.

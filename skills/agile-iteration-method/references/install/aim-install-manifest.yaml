@@ -135,6 +135,7 @@ aimInstallManifest:
         - scripts/aim_quality/timing.py
         - scripts/aim_quality/profiles.py
         - scripts/aim_quality/localities.py
+        - scripts/aim_quality/focus.py
         - scripts/aim_quality/delegation.py
         - scripts/aim_quality/graph.py
         - scripts/aim_quality/orchestration.py
@@ -166,6 +167,8 @@ aimInstallManifest:
         - scripts/aim_recovery.py
         - scripts/aim_catalog_repair.py
         - scripts/aim_backlog.py
+        - scripts/aim_route.py
+        - scripts/aim_challenge.py
         - scripts/aim_stories.py
         - scripts/aim_observations.py
         - scripts/aim_story_links.py

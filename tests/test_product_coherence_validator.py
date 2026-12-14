@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from aim_test_source import copy_source_tree
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -16,13 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class ProductCoherenceValidatorTests(unittest.TestCase):
     def _copy_repo(self, temporary: str) -> Path:
-        copied = Path(temporary) / "repo"
-        shutil.copytree(
-            REPO_ROOT,
-            copied,
-            ignore=shutil.ignore_patterns(".git", ".aim", "__pycache__", "*.pyc"),
-        )
-        return copied
+        return copy_source_tree(Path(temporary) / "repo")
 
     def _validate(self, repo: Path) -> subprocess.CompletedProcess[str]:
         return subprocess.run(

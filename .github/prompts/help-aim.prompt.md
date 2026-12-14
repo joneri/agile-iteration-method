@@ -27,8 +27,6 @@ When recommending start, show a realistic example:
 
 ```text
 /aim start "Improve the onboarding flow so a new homeowner can list a room and understand the next review step"
-Mode: Strict
-Cost profile: Cost Control
 ```
 
 When repository context should be captured first, show:
@@ -49,5 +47,5 @@ If AIM helper files or instructions were updated recently, mention `/aim upgrade
 If no active Epic exists and calibration is ready, end by telling me the exact
 next start command to run.
 
-For new work, follow `docs/workflow/user-stories.md`: PO owns Epics and
-product priority; TDO owns Stories, criteria and the coherent delivery selection.
+The default for a fresh bounded request is Direct. Describe Epics, Stories
+and gates when the user asks for managed work or has a managed commitment.

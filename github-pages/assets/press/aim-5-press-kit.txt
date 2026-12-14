@@ -1,0 +1,38 @@
+Agile Iteration Method (AIM)
+Release version: 5.0.0
+14 December 2026
+Created by Jonas Eriksson
+
+You set the goal. AIM adapts.
+
+AIM 5 helps coding agents deliver software while people keep the decisions
+that matter to them. Tell the agent what someone should be able to do.
+AIM checks existing commitments and chooses how to organize the work.
+
+A bounded change can go to one author with four perspectives on the outcome,
+the design, the implementation and potential defects. For shared work, Native
+coordinates ownership, dependencies and independent review. An interrupted
+review can resume with previous findings and resource limits intact.
+
+Both routes can draw on the project's code, tests, skills and local lessons.
+The new AIM School follows a puzzle editor through six lessons. Readers can
+try a bug that a reload hides, then use the same test idea in their projects.
+
+AIM works with Codex, Claude Code and GitHub Copilot. The portable Agent Skill
+uses Node.js and npx for setup and Python 3 for local tools.
+
+Film and installation
+https://joneri.github.io/agile-iteration-method/
+
+AIM School
+https://joneri.github.io/agile-iteration-method/school.html
+
+Release
+https://github.com/joneri/agile-iteration-method/releases/tag/v5.0.0
+
+Sokoban results and test design
+https://github.com/joneri/agile-iteration-method/blob/main/docs/features/aim-5-sokoban.md
+
+This kit includes the transparent AIM 5 logo for light backgrounds, English
+and Swedish launch copy, image provenance and the documentation license.
+Keep the mark in its original proportions. Credit Jonas Eriksson.

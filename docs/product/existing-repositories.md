@@ -1,8 +1,9 @@
 # Use AIM in an existing repository
 
 AIM can work with the code, architecture and delivery practices your project
-already has. Start from a change you need; AIM uses that outcome to prepare
-relevant repository knowledge and project-specific roles before planning delivery.
+already has. For a bounded change, Direct uses the current stack, real consumer and
+project test runner. For coordinated work, Native prepares the repository
+knowledge and roles described below.
 
 ## Start from the project you have
 
@@ -17,7 +18,7 @@ Describe a useful change and the constraints that matter. For example:
 /aim start "Improve checkout recovery in this existing application. Customers must be able to check a delayed payment confirmation without placing a duplicate order. Use the current stack, architecture and test tools. Preserve existing checkout behavior and unrelated local changes. Verify the recovery journey and relevant regressions. I retain scope changes, publication and final acceptance."
 ```
 
-You do not need to run setup commands before each intent. Within the start, AIM
+You do not need to run setup commands before each intent. For a managed start, AIM
 checks the applicable knowledge and role configuration, refreshes what is missing
 or stale, then continues into requirements and planning. Current verified facts
 and user-edited agent settings are reused. Starting work does not grant a rewrite,

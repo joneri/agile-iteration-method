@@ -1,0 +1,36 @@
+{
+  "current": {
+    "areasAvailable": 59,
+    "areasReturned": 59,
+    "isolated": 4,
+    "localities": 10,
+    "localitiesValid": 10,
+    "pairedStarts": 166,
+    "profileValid": 7,
+    "projectSkills": 2,
+    "projects": 12,
+    "risks": 3,
+    "rolesPresent": 10,
+    "rolesValid": 7,
+    "rules": 1,
+    "tests": 2,
+    "usableMaps": 10,
+    "warnings": 7
+  },
+  "historical": {
+    "direct": {
+      "phases": 14,
+      "route": 12
+    },
+    "native": {
+      "contextInputError": 2,
+      "coreReview": 2,
+      "delivery": 2,
+      "dispatch": 1,
+      "emptyRecall": 2,
+      "ledger": 4,
+      "phases": 6,
+      "recall": 2
+    }
+  }
+}

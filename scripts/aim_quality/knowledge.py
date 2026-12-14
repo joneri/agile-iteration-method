@@ -13,27 +13,33 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from aim_installer.yaml_lite import loads
 from .files import read_evidence
-from .profiles import check_profiles
-from .localities import check_localities
+from .profiles import read_repo_profile
+from .localities import inspect_localities
 
 
 def rule_fingerprint(rule: dict) -> str:
     return hashlib.sha256(json.dumps(rule, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
 
 
+def valid_scope(scopes, locality_ids):
+    return (isinstance(scopes, list) and bool(scopes)
+            and (scopes == ["repository"] or all(
+                isinstance(value, str) and value != "repository" and value in locality_ids for value in scopes)))
+
+
 def check_knowledge_use(root: Path, record: dict | None, selected_localities: list[str]) -> dict:
     if not isinstance(selected_localities, list) or not selected_localities or any(not isinstance(x, str) or not x for x in selected_localities):
         raise ValueError('select one or more concrete locality IDs')
-    profile_check = check_profiles(root, 'repo')
-    if not profile_check['valid']:
-        return {'version': 1, 'valid': False, 'diagnostics': profile_check['diagnostics'], 'semanticTruthVerified': False}
-    locality_check = check_localities(root, selected_localities)
+    try:
+        document, issues = read_repo_profile(root)
+    except (OSError, ValueError, IndexError, RecursionError) as exc:
+        document, issues = None, [exc]
+    locality_check = inspect_localities(root, document, issues, selected_localities)
     if not locality_check['valid']:
         return {'version': 1, 'valid': False, 'diagnostics': locality_check['diagnostics'], 'semanticTruthVerified': False}
     selected = {x['id'] for x in locality_check['localities']}
-    profile = loads(read_evidence(root, 'aim.profile.yaml').decode())['aimRepoProfile']['repoKnowledge']
+    profile = document['aimRepoProfile']['repoKnowledge']
     locality_ids = {x['id'] for x in profile.get('localities', [])}
     if record is not None and (not isinstance(record, dict) or type(record.get('version')) is not int or record['version'] != 1):
         raise ValueError('knowledge-use record version must be 1')
@@ -82,7 +88,7 @@ def check_knowledge_use(root: Path, record: dict | None, selected_localities: li
                 if key in indexed:
                     diagnostics.append(dict(name, error='recorded rule has no explicit applicability'))
                 missing_metadata.append(name);continue
-            if not isinstance(scopes, list) or not scopes or any(not isinstance(x, str) or x not in locality_ids | {'repository'} for x in scopes) or ('repository' in scopes and len(scopes) != 1):
+            if not valid_scope(scopes, locality_ids):
                 diagnostics.append(dict(name, error='invalid or unknown applicability'));continue
             if 'repository' not in scopes and not selected.intersection(scopes):
                 outside_entry = dict(name)

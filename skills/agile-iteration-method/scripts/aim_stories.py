@@ -913,6 +913,7 @@ def _require_activity_completion(repo, delivery, *, cache=None, document=None):
     if "executionPlan" not in delivery:
         return
     graph = project_graph(repo, document if document is not None else {"deliveries": [delivery]}, None,
+                          include_assignments=False,
                           check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
     require(all(a["status"] == "completed" for a in graph["activities"]),
             "Delivery has unresolved or stale execution activities; finish or rework before review. "
@@ -923,7 +924,8 @@ def _require_repair_graph(repo,document,delivery,request,*,cache):
     task=next(a for a in delivery['executionPlan']['activities'] if a['id']==request['activityId'])
     if task['kind']=='review':
         return _require_activity_completion(repo,delivery,cache=cache,document=document)
-    graph=project_graph(repo,document,None,delivery['id'],check_reference=lambda ref:_ref(repo,ref,product=True,cache=cache))
+    graph = project_graph(repo, document, None, delivery['id'], include_assignments=False,
+                          check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
     descendants={task['id']}
     for _ in graph['activities']:
         descendants.update(a['id'] for a in graph['activities'] if set(a['dependsOn']) & descendants)
@@ -1394,6 +1396,10 @@ def _change(repo, document, command, request, *, cache=None):
         validate_goals(request.get("qualityGoals", []))
         identity(request["id"], "DI")
         require(not any(item["id"] == request["id"] for item in document["deliveries"]), "Delivery identity is already allocated.")
+        active = next((item for item in document["deliveries"] if execution_active(document, item)), None)
+        if active is not None:
+            raise StoryError(f"Only one nonterminal delivery may run at a time. {active['id']} is {active['status']}. "
+                             "Read continuation-context for its current action and remaining allowance before planning another delivery.")
         require(isinstance(request["storyIds"], list) and 1 <= len(request["storyIds"]), "Select one or more Stories.")
         unique(request["storyIds"], "selected Stories")
         selected = [_by_id(document, "stories", item) for item in request["storyIds"]]
@@ -1664,16 +1670,26 @@ def dispatch_check(repo, request, expected_sha256=None):
     verify_evidence(repo, candidate, cache=cache)
     delivery = _by_id(candidate, "deliveries", request["deliveryId"])
     _finish_verification(repo, cache)
+    from aim_quality.focus import delivery_advice
+    task = _by_id(delivery["executionPlan"], "activities", request["activityId"])
     return {"eligible": True, "committed": False, "storeSha256": store_hash,
             "deliveryId": delivery["id"], "scopeSha256": delivery["scopeSha256"],
+            "advice": delivery_advice(repo, task["paths"], role=task["role"]),
             "prospectiveAttempt": delivery["activityReceipts"][-1],
             "nextStep": "Record this exact activity start under the unchanged CAS digest before host dispatch; this check neither launches nor reserves a worker."}
 
 
-def execute(repo, command, request, expected_sha256=None):
+def _delivery_target(command, request):
+    if command == "replace":
+        return request["replacement"]["id"]
+    if command == "plan":
+        return request["id"]
+    return request.get("deliveryId")
+
+
+def execute(repo, command, request, expected_sha256=None, *, brief_graph=False):
     """Apply one CAS mutation under a process lock, atomically replacing one file."""
     repo = Path(repo).resolve()
-    prepares_acceptance = command == "validate" and "acceptance" in request
     require(repo.is_dir(), "Repository directory does not exist.")
     aim = repo / ".aim"
     require(not aim.is_symlink(), ".aim must not be a symbolic link.")
@@ -1707,6 +1723,13 @@ def execute(repo, command, request, expected_sha256=None):
         # artifact changed. Rework removes those bindings, then validates all
         # remaining authority and evidence before committing.
         candidate = copy.deepcopy(document)
+
+        def response_graph(store_hash):
+            graph = project_graph(repo, candidate, store_hash, request["deliveryId"],
+                                  include_assignments=not brief_graph,
+                                  check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
+            return _graph_receipt(graph) if brief_graph else graph
+
         if command == 'execution-focus':
             from aim_quality.deferral import apply
             record,changed = apply(candidate,request,
@@ -1765,9 +1788,7 @@ def execute(repo, command, request, expected_sha256=None):
                 validate_document(candidate)
                 verify_evidence(repo, candidate, cache=cache)
                 result = status_result(candidate, current_hash)
-                result.update(bindingRelocation=record, idempotent=True,
-                    executionGraph=project_graph(repo, candidate, current_hash, request["deliveryId"],
-                        check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache)))
+                result.update(bindingRelocation=record, idempotent=True, executionGraph=response_graph(current_hash))
                 _finish_verification(repo, cache)
                 return result
         else:
@@ -1787,8 +1808,7 @@ def execute(repo, command, request, expected_sha256=None):
         candidate["updatedAt"] = now()
         validate_document(candidate)
         from aim_story_links import validate_links
-        selected_delivery_id = (request.get('replacement', {}).get('id') if command == 'replace'
-                                else request.get('deliveryId', request.get('id')))
+        selected_delivery_id = _delivery_target(command, request)
         changed_links = [story for story in candidate['stories'] if story.get('corrects') and
                          (((command in {'plan', 'replace', 'approve', 'review', 'acceptance', 'accept'} or prepares_acceptance) and
                            any(story['id'] in [item['id'] for item in delivery['stories']]
@@ -1824,8 +1844,7 @@ def execute(repo, command, request, expected_sha256=None):
         if command == 'repair-review':
             result.update(reviewProofCorrection=record,idempotent=False)
         if command in {"activity", "orchestrate", "relocate-bindings", "repair-review"}:
-            result["executionGraph"] = project_graph(repo, candidate, result["storeSha256"], request["deliveryId"],
-                                                     check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
+            result["executionGraph"] = response_graph(result["storeSha256"])
         _finish_verification(repo, cache)
         if command in {'acceptance', 'accept'} or prepares_acceptance:
             from aim_story_links import incoming_context
@@ -1895,6 +1914,21 @@ def status_result(document, store_hash, *, quality=None):
             **({"quality": quality} if quality is not None else {})}
 
 
+def _graph_receipt(graph):
+    """Keep eligibility, failure reasons and proof limits. Assignments live in graph."""
+    activity_fields = {
+        "id", "status", "reason", "kind", "role", "session", "attempt", "canRepairProof",
+        "proofOnlyStale", "reassessmentRequired", "retryContextSha256", "nativeStartAllowed",
+        "nativeBlocker", "modelSelection", "modelObservation",
+    }
+    return {
+        **{k: v for k, v in graph.items()
+           if k not in {"activities", "stories", "edges", "orchestration", "goal", "title"}},
+        "activities": [{k: v for k, v in a.items() if k in activity_fields}
+                       for a in graph["activities"]],
+    }
+
+
 def compact_result(result, *, receipt=False, delivery_id=None):
     """Derive an active view from a confirmed snapshot, without another read.
 
@@ -1907,8 +1941,13 @@ def compact_result(result, *, receipt=False, delivery_id=None):
     if receipt:
         # The caller already has its request and the prior confirmed context.
         # Return new state/identities, not another copy of requirements or plans.
-        selected = [d for d in document["deliveries"] if d["id"] == delivery_id] if delivery_id else [
-            d for d in document["deliveries"] if execution_active(document,d)]
+        if "continuation" in result:
+            # A replay returns current next steps but confirms the original operation.
+            delivery_id = result["continuation"]["deliveryId"] or delivery_id
+        if delivery_id or "continuation" in result:
+            selected = [d for d in document["deliveries"] if d["id"] == delivery_id]
+        else:
+            selected = [d for d in document["deliveries"] if execution_active(document,d)]
         deliveries = []
         for delivery in selected:
             entry = {k: delivery[k] for k in ("id", "status", "scopeSha256", "acceptanceSha256", "deliveryPolicy", "disposition") if k in delivery}
@@ -2070,11 +2109,14 @@ def main(argv=None):
     parser.add_argument("command", choices=(*COMMANDS, "status", "quality", "graph", "closure-preview", "review-record", "review-handoff", "reconciliation-context", "dispatch-check", "disposition-context", "model-budget-context", "execution-focus-context", "request-record", "core-review-record", "continuation-context"))
     parser.add_argument("--input", default="-", help="JSON file, or - for stdin")
     parser.add_argument("--expected-sha256", help="Digest returned by the last successful read or write")
-    parser.add_argument("--compact", action="store_true", help="Current context for status; confirmed receipt for mutations; full history stays in the ledger")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--compact", action="store_true", help="Active status or mutation receipt including full graph when available")
+    output.add_argument("--receipt", action="store_true", help="Mutation receipt with activity status and eligibility, omitting full assignments")
     parser.add_argument("--save", action="store_true", help="review-record only: save an immutable version and return its evidence reference")
     args = parser.parse_args(argv)
     try:
         require(not args.save or args.command in {"review-record","review-handoff"}, "--save is only supported for review records.")
+        require(not args.receipt or args.command in COMMANDS, "--receipt requires a mutation.")
         if args.command == "quality":
             document, _ = load(args.repo, check_evidence=False)
             result = quality_result(args.repo, document)
@@ -2086,8 +2128,14 @@ def main(argv=None):
             require("executionGraph" in board, "; ".join(board["issues"]) or "Execution graph unavailable.")
             result = board["executionGraph"]
         else:
-            raw = sys.stdin.buffer.read(MAX_REQUEST_BYTES + 1) if args.input == "-" else Path(args.input).read_bytes()
+            optional = args.command == "continuation-context" and args.input == "-"
+            if args.input != "-":
+                raw = Path(args.input).read_bytes()
+            else:
+                raw = b"" if optional and sys.stdin.isatty() else sys.stdin.buffer.read(MAX_REQUEST_BYTES + 1)
             require(len(raw) <= MAX_REQUEST_BYTES, "Request exceeds input size limit.")
+            if optional and not raw.strip():
+                raw = b"{}"
             def pairs(items):
                 result = {}
                 for key, value in items:
@@ -2110,6 +2158,10 @@ def main(argv=None):
                 result["progress"]=progress_projection(document,next_action=result["nextAction"])
                 result["evidenceReadiness"]="checked_by_selected_mutation; context alone grants no readiness"
                 _finish_verification(args.repo,cache)
+                assignment = result["context"].get("assignment")
+                if assignment:
+                    from aim_quality.focus import delivery_advice
+                    result["advice"] = delivery_advice(args.repo, assignment["paths"], role=assignment["role"])
             elif args.command == "core-review-record":
                 document,store_hash=load(args.repo)
                 require(store_hash==args.expected_sha256,'Stale core assessment digest.')
@@ -2140,11 +2192,19 @@ def main(argv=None):
             elif args.command == "closure-preview":
                 result = closure_preview(args.repo, request)
             else:
-                result = execute(args.repo, args.command, request, args.expected_sha256)
-        if args.compact:
-            result = compact_result(result, receipt=args.command in COMMANDS,
-                                    delivery_id=request.get("deliveryId", request.get("id")) if args.command in COMMANDS else None)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+                result = execute(args.repo, args.command, request, args.expected_sha256, brief_graph=args.receipt)
+        if args.compact or args.receipt:
+            target = None
+            if args.command == "continue":
+                # Older plan receipts predate recording the new delivery ID.
+                if result["continuation"]["action"] == "plan":
+                    target = request["input"].get("id")
+            elif args.command in COMMANDS:
+                target = _delivery_target(args.command, request)
+            result = compact_result(result, receipt=args.command in COMMANDS, delivery_id=target)
+            print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+        else:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         print(json.dumps({"error": str(exc), "committed": False}), file=sys.stderr)

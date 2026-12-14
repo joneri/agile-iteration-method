@@ -26,24 +26,24 @@ def read_repo_profile(root: Path) -> tuple[object, list]:
     )
 
 
+def read_roles_profile(root: Path) -> tuple[object, list]:
+    """Validate metadata independently of opening any referenced project skills."""
+    document = loads(read_evidence(root, 'aim.roles.yaml').decode('utf-8'))
+    return document, validate(document, _profile_schema('aim-project-roles.schema.json'))
+
+
 def check_profiles(root: Path, only: str = "all") -> dict:
     """Check both shared profiles without treating readiness as factual truth."""
     if only not in {"all", "repo", "roles"}:
         raise ValueError("profile selection must be all, repo or roles")
     diagnostics, checked = [], []
-    for filename, schema_name in (
-        ('aim.profile.yaml', 'aim-repo-profile.schema.json'),
-        ('aim.roles.yaml', 'aim-project-roles.schema.json'),
-    ):
+    for filename in ('aim.profile.yaml', 'aim.roles.yaml'):
         if only != "all" and filename != {"repo": "aim.profile.yaml", "roles": "aim.roles.yaml"}[only]:
             continue
         try:
-            if filename == 'aim.profile.yaml':
-                document, contract_issues = read_repo_profile(root)
-                issues = [str(issue) for issue in contract_issues]
-            else:
-                document = loads(read_evidence(root, filename).decode('utf-8'))
-                issues = [str(issue) for issue in validate(document, _profile_schema(schema_name))]
+            reader = read_repo_profile if filename == 'aim.profile.yaml' else read_roles_profile
+            document, contract_issues = reader(root)
+            issues = [str(issue) for issue in contract_issues]
             if not issues and filename == 'aim.roles.yaml':
                 issues.extend(role_skill_issues(root, document))
             diagnostics.extend({'path': filename, 'error': issue} for issue in issues)

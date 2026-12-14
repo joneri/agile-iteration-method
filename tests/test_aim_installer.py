@@ -12,6 +12,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from aim_test_source import copy_source_tree
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "scripts"
@@ -769,11 +771,7 @@ class ModeFootprintContractTests(unittest.TestCase):
     def test_validator_rejects_mode_and_public_package_drift(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = Path(temporary) / "repo"
-            shutil.copytree(
-                REPO_ROOT,
-                copied,
-                ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
-            )
+            copy_source_tree(copied)
             manifest_path = copied / "install/aim-install-manifest.yaml"
             content = manifest_path.read_text(encoding="utf-8")
             content = content.replace(
@@ -801,11 +799,7 @@ class ModeFootprintContractTests(unittest.TestCase):
     def test_validator_rejects_invalid_plain_scalar_in_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = Path(temporary) / "repo"
-            shutil.copytree(
-                REPO_ROOT,
-                copied,
-                ignore=shutil.ignore_patterns(".git", ".aim", "__pycache__", "*.pyc"),
-            )
+            copy_source_tree(copied)
             manifest_path = copied / "install/aim-install-manifest.yaml"
             content = manifest_path.read_text(encoding="utf-8")
             content = content.replace(

@@ -40,6 +40,21 @@ class ErrorPatternTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     patterns.lookup(concerns)
 
+    def test_live_and_delayed_results_share_one_advisory_in_both_packages(self):
+        for root in (ROOT, ROOT / "skills/agile-iteration-method"):
+            for concern in ("live-preview", "stale-result", "async-results", "result-handoff",
+                            "persistent-state", "result-replacement"):
+                with self.subTest(root=root, concern=concern):
+                    result = subprocess.run(
+                        [sys.executable, "-B", str(root / "scripts/aim_engineering.py"),
+                         "pitfalls", "--concern", concern],
+                        capture_output=True, text=True, timeout=10, check=True,
+                    )
+                    report = json.loads(result.stdout)
+                    self.assertEqual([p["id"] for p in report["patterns"]], ["PIT-RESULT-IDENTITY"])
+                    self.assertTrue(report["advisoryOnly"])
+                    self.assertFalse(report["benefitVerified"])
+
     def test_withdrawn_patterns_are_never_returned(self):
         self.document["patterns"][0]["status"] = "withdrawn"
         result = self.supplied(self.document)

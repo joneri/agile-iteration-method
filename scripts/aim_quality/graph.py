@@ -202,7 +202,93 @@ def _fresh(repo, refs, cache, check_reference=None):
     return True
 
 
-def project_graph(repo, document, store_hash, delivery_id=None, *, check_reference=None):
+def _assignment(delivery, task, receipt, original_request, retry, reassessment_required):
+    identifier = task["id"]
+    selected_stories = [s for s in delivery["stories"] if s["id"] in task["storyIds"]]
+    checks = [check for check in delivery.get("qualityPlan", {}).get("checks", [])
+              if not check.get("criteria") or any(
+                  criterion.split("/", 1)[0] in task["storyIds"] for criterion in check["criteria"])]
+    assignment = dict(deliveryId=delivery["id"], scopeSha256=delivery["scopeSha256"],
+                      activityId=identifier, title=task["title"], goal=delivery["goal"],
+                      role=task["role"], skills=list(task.get("skills", [])),
+                      skillsToResolve=list(task.get("skills", [])), skillAvailabilityVerified=False,
+                      storyIds=list(task["storyIds"]), paths=list(task["paths"]), dependsOn=list(task["dependsOn"]),
+                      stories=copy.deepcopy(selected_stories), checks=copy.deepcopy(checks),
+                      intents=copy.deepcopy(delivery["intents"]), epics=copy.deepcopy(delivery["epics"]),
+                      planEvidence=copy.deepcopy(delivery["planEvidence"]),
+                      sharedRequirements=copy.deepcopy(delivery.get("qualityPlan", {}).get("sharedRequirements", [])),
+                      boundary="Work only in these approved paths; record actual session, attempt and proof. Activity completion does not advance native gates.")
+    if 'requestContext' in delivery:
+        assignment['requestContext']=copy.deepcopy(delivery['requestContext'])
+        assignment['originalRequest'] = copy.deepcopy(original_request)
+        from .core_review import stage
+        assignment['stage'] = stage(delivery, receipt) if task['kind'] == 'write' else 'assigned_work'
+        if assignment['stage']=='usable_core':
+            assignment['boundary']+=' Deliver only the smallest usable core, publish core-checkpoint and obtain independent core-review before expand-core. This is the same attempt, not a new owner gate.'
+    if reassessment_required:
+        assignment['diagnosticReassessment'] = dict(contextSha256=retry['contextSha256'],
+            instruction='Relate this technical goal to the approved user outcome; assess cumulative spent/unknown resources across sessions, uncertainty, alternatives and one bounded next action. Preserve quality and actual authority. Use an existing owner/block decision if a tradeoff needs it; independent ready work can continue.')
+    return assignment
+
+
+def _project_native(repo, document, delivery, result, check_reference):
+    """Check every start independently, sharing only this projection's assignment data."""
+    from .orchestration_runtime import assessment, campaigns, check_activity, summary
+
+    contract = delivery["executionPlan"]["orchestration"]
+    nodes = {node["id"]: node for node in contract["nodes"]}
+    by_outcome = {campaign["outcomeId"]: campaign for campaign in campaigns(document)}
+    priority = document.get("orchestration", {}).get("ownerPriority", [])
+    actor = delivery.get("orchestrationActivation", {}).get("coordinatorSession")
+    result["orchestration"] = summary(document, delivery)
+    assessments = {}
+    running = {r["activityId"]: r["attempt"] for r in delivery.get("activityReceipts", [])
+               if r["status"] == "running"}
+    active_actions = {a["activityId"]: a["actionKey"] for c in by_outcome.values() for a in c["attempts"]
+                      if a["deliveryId"] == delivery["id"] and running.get(a["activityId"]) == a["attempt"]}
+
+    def check_native_ref(ref):
+        if check_reference:
+            check_reference(ref)
+        elif hashlib.sha256(read_evidence(Path(repo), ref["path"])).hexdigest() != ref["sha256"]:
+            raise ValueError("Native source/evidence changed.")
+
+    for item in result["activities"]:
+        native = nodes[item["id"]]
+        relevant = [by_outcome[key] for key in native["outcomeIds"] if key in by_outcome]
+        decisions = [c["decisions"][-1] for c in relevant if c["decisions"]]
+        action = decisions[-1]["actionKey"] if decisions else "next-bounded-action"
+        assignment = item["assignment"]
+        if assignment is not None:
+            for campaign in relevant:
+                key = campaign["outcomeId"]
+                if key not in assessments:
+                    assessments[key] = assessment(campaign, check_native_ref, owner_priority=priority)
+            assignment.update(
+                nativeContract=dict(origin=copy.deepcopy(contract["origin"]),
+                                    **{k: copy.deepcopy(native[k]) for k in
+                                       ("outcomeIds", "inputs", "outputs", "proofExpectations")}),
+                coordinatorSession=actor, ownerPriority=copy.deepcopy(priority),
+                actionKey=active_actions.get(item["id"], action),
+                campaigns=[copy.deepcopy(assessments[c["outcomeId"]]) for c in relevant],
+            )
+        try:
+            check_activity(document, delivery, dict(activityId=item["id"], coordinatorSession=actor,
+                                                    actionKey=action), check_reference=check_native_ref)
+            item["nativeStartAllowed"] = True
+        except (ValueError, OSError) as exc:
+            item.update(nativeStartAllowed=False, nativeBlocker=str(exc))
+            if item["status"] == "ready":
+                item.update(status="blocked", reason=str(exc))
+            result["blockers"].append(dict(activityId=item["id"], status="blocked", reason=str(exc)))
+
+    allowed = {a["id"] for a in result["activities"] if a["nativeStartAllowed"]}
+    for key in ("readyIds", "retryIds"):
+        result[key] = [identifier for identifier in result[key] if identifier in allowed]
+
+
+def project_graph(repo, document, store_hash, delivery_id=None, *, check_reference=None,
+                  include_assignments=True):
     """Project all nodes without writes, command execution, launches or acceptance."""
     active = [d for d in document["deliveries"] if execution_active(document,d)]
     delivery = (next((d for d in document["deliveries"] if d["id"] == delivery_id), None)
@@ -220,7 +306,7 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
                   scopeSha256=delivery["scopeSha256"], phase=delivery["status"],
                   historical=delivery["status"] in {"accepted", "cancelled"} or is_deferred(document,delivery),
                   executionDeferred=is_deferred(document,delivery),
-                  stories=copy.deepcopy(delivery["stories"]))
+                  stories=copy.deepcopy(delivery["stories"]) if include_assignments else [])
     if is_deferred(document,delivery):
         result.update(configured="executionPlan" in delivery,executionDeferred=True,
             currentReadiness="not_asserted",blockers=[dict(status="awaiting_owner",
@@ -228,6 +314,8 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
         return result
     if "executionPlan" not in delivery:
         return _lifecycle(result, delivery)
+    from .source_request import read_context
+    original_request = read_context(repo, delivery)
     plan = delivery["executionPlan"]
     result["configured"] = True
     result["identityVerified"] = False
@@ -236,6 +324,7 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
     tasks = {a["id"]: a for a in plan["activities"]}
     receipts = {r["activityId"]: r for r in delivery.get("activityReceipts", [])}
     nodes, cache = {}, {}
+    invalid_receipts = set()
     approved = delivery["status"] == "in_progress" and delivery.get("approval", {}).get("scopeSha256") == delivery["scopeSha256"]
     def node(identifier):
         if identifier in nodes:
@@ -245,24 +334,27 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
         status, reason = "pending", "Waiting for prerequisite activities."
         obsolete = any(dep["status"] == "stale" for dep in dependencies)
         if receipt:
-            obsolete = obsolete or receipt.get('reworkRevision', 0) != delivery.get('activityReworkRevision', 0)
+            old_round = receipt.get('reworkRevision', 0) != delivery.get('activityReworkRevision', 0)
             snapshot = {d["activityId"]: d for d in receipt["dependencies"]}
             changed = any(dep not in receipts or snapshot[dep]["attempt"] != receipts[dep]["attempt"]
                           or snapshot[dep]["receiptSha256"] != _digest(receipts[dep])
                           for dep in task["dependsOn"])
-            obsolete = obsolete or changed or any(dep["status"] != "completed" for dep in dependencies)
-            if receipt["status"] == "completed" and not _fresh(
-                    repo, effective_bindings(delivery, receipt) + effective_evidence(delivery, receipt), cache, check_reference):
-                obsolete = True
+            stale_bytes = receipt["status"] == "completed" and not _fresh(
+                repo, effective_bindings(delivery, receipt) + effective_evidence(delivery, receipt), cache, check_reference)
+            if old_round or changed or stale_bytes or receipt["status"] != "completed":
+                invalid_receipts.add(identifier)
+            obsolete = obsolete or old_round or changed or stale_bytes or any(dep["status"] != "completed" for dep in dependencies)
             status, reason = receipt["status"], receipt.get("reason", "Recorded activity receipt.")
+        proof_only_stale = False
         if obsolete:
             status, reason = "stale", "Source, proof or prerequisite receipt changed; resolve stale prerequisite proof or start a fresh attempt for changed work."
-            if (task['kind'] == 'review' and receipt and receipt['status'] == 'completed'
+            if (is_review_task(task) and receipt and receipt['status'] == 'completed'
                     and receipt.get('reworkRevision',0) == delivery.get('activityReworkRevision',0)
                     and not changed and all(dep['status'] == 'completed' for dep in dependencies)
                     and _fresh(repo,effective_bindings(delivery,receipt),cache,check_reference)):
-                reason = 'Final review proof changed on unchanged product and prerequisites. Publish the actual finalized review-handoff and use repair-review; preserve original receipts and resources.'
-            if task["kind"] == "read" and receipt and receipt["status"] == "completed":
+                proof_only_stale = True
+                reason = 'Review proof changed on unchanged product and prerequisites. Read continuation-context for the next eligible action.'
+            elif task["kind"] == "read" and receipt and receipt["status"] == "completed":
                 reason = "Historical read input or proof changed. Use relocate-bindings for verified identical baseline inputs, or a fresh assessment for changed content/proof."
             if receipt and receipt.get('reworkRevision', 0) != delivery.get('activityReworkRevision', 0):
                 reason = 'A new rework round requires a fresh activity attempt; earlier receipts remain history.'
@@ -276,35 +368,15 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
         if delivery["status"] == "cancelled":
             status = receipt["status"] if receipt else "blocked"
             reason = "Cancelled delivery; recorded activity is historical and cannot resume."
-        selected_stories = [s for s in delivery["stories"] if s["id"] in task["storyIds"]]
-        checks = [check for check in delivery.get("qualityPlan", {}).get("checks", [])
-                  if not check.get("criteria") or any(
-                      criterion.split("/", 1)[0] in task["storyIds"] for criterion in check["criteria"])]
-        assignment = dict(deliveryId=delivery["id"], scopeSha256=delivery["scopeSha256"],
-                          activityId=identifier, title=task["title"], goal=delivery["goal"],
-                          role=task["role"], skills=task.get("skills", []),
-                          skillsToResolve=task.get("skills", []), skillAvailabilityVerified=False,
-                          storyIds=task["storyIds"], paths=task["paths"], dependsOn=task["dependsOn"],
-                          stories=copy.deepcopy(selected_stories), checks=copy.deepcopy(checks),
-                          intents=copy.deepcopy(delivery["intents"]), epics=copy.deepcopy(delivery["epics"]),
-                          planEvidence=copy.deepcopy(delivery["planEvidence"]),
-                          sharedRequirements=copy.deepcopy(delivery.get("qualityPlan", {}).get("sharedRequirements", [])),
-                          boundary="Work only in these approved paths; record actual session, attempt and proof. Activity completion does not advance native gates.")
-        if 'requestContext' in delivery:
-            from .source_request import read_context
-            assignment['requestContext']=copy.deepcopy(delivery['requestContext'])
-            assignment['originalRequest']=read_context(repo,delivery)
-            from .core_review import stage
-            assignment['stage']=stage(delivery,receipt) if task['kind']=='write' and receipt else 'usable_core' if task['kind']=='write' else 'assigned_work'
-            if assignment['stage']=='usable_core':
-                assignment['boundary']+=' Deliver only the smallest usable core, publish core-checkpoint and obtain independent core-review before expand-core. This is the same attempt, not a new owner gate.'
         retry = _retry_context(delivery, identifier)
         reassessment_required = status in {'failed', 'stale'} and retry['required'] and 'orchestration' not in plan
         if reassessment_required:
             reason += ' Repeated diagnosis requires benefit/cumulative-resource reassessment before another attempt.'
-            assignment['diagnosticReassessment'] = dict(contextSha256=retry['contextSha256'],
-                instruction='Relate this technical goal to the approved user outcome; assess cumulative spent/unknown resources across sessions, uncertainty, alternatives and one bounded next action. Preserve quality and actual authority. Use an existing owner/block decision if a tradeoff needs it; independent ready work can continue.')
+        current = receipt if receipt and (receipt["status"] == "running" or status == "completed") else None
+        assignment = (_assignment(delivery, task, current, original_request, retry, reassessment_required)
+                      if include_assignments else None)
         value = {**copy.deepcopy(task), "skills": task.get("skills", []), "status": status,
+                 **({"proofOnlyStale": True} if proof_only_stale else {}),
                  "reassessmentRequired": reassessment_required,
                  "retryContextSha256": retry['contextSha256'], "diagnosticFailures": retry['failures'],
                  "reason": reason, "evidence": effective_evidence(delivery, receipt) if receipt else [],
@@ -329,17 +401,33 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
         raise ValueError('Activity dependency cycle.') from exc
     for identifier in order:
         node(identifier)
+    # A proof correction can revive downstream completions bound to this same
+    # receipt. It cannot repair another receipt's own bytes, status or inputs.
+    if len(invalid_receipts) == 1:
+        target = next(iter(invalid_receipts))
+        if nodes[target].get('proofOnlyStale') and delivery.get('orchestrationActivation') and not any(
+                r['status'] == 'running' for r in delivery['activityReceipts']):
+            descendants = set()
+            if tasks[target]['kind'] == 'read':
+                for identifier in order:
+                    if any(dep == target or dep in descendants for dep in tasks[identifier]['dependsOn']):
+                        descendants.add(identifier)
+            if tasks.keys() - receipts.keys() <= descendants:
+                nodes[target]['canRepairProof'] = True
+                nodes[target]['reason'] = 'Review proof changed on unchanged product and prerequisites. Publish the finalized review-handoff and use repair-review.'
     result["activities"] = [nodes[identifier] for identifier in tasks]
     if 'modelPool' in plan:
         result['modelPool'] = model_pool.projection(delivery)
         for item in result['activities']:
             receipt = receipts.get(item['id'])
-            item['assignment']['modelPoolSha256'] = model_pool.digest(plan['modelPool'])
-            item['assignment']['modelSelectionRequiredForChild'] = True
+            if include_assignments:
+                item['assignment']['modelPoolSha256'] = model_pool.digest(plan['modelPool'])
+                item['assignment']['modelSelectionRequiredForChild'] = True
             if receipt and 'modelSelection' in receipt:
                 item['modelSelection'] = copy.deepcopy(receipt['modelSelection'])
                 item['modelObservation'] = copy.deepcopy(receipt.get('modelObservation', model_pool.unknown_observation()))
-                item['assignment']['spawnRequest'] = copy.deepcopy(receipt['modelSelection']['spawnRequest'])
+                if include_assignments and (receipt["status"] == "running" or item["status"] == "completed"):
+                    item['assignment']['spawnRequest'] = copy.deepcopy(receipt['modelSelection']['spawnRequest'])
     result["edges"] = [{"from": dep, "to": a["id"]} for a in plan["activities"] for dep in a["dependsOn"]]
     result["readyIds"] = [a["id"] for a in result["activities"] if a["status"] == "ready"]
     result["retryIds"] = [a["id"] for a in result["activities"]
@@ -351,51 +439,19 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
     running = [identifier for identifier, r in receipts.items() if r["status"] == "running"]
     result["runningIds"] = running
     capacity = plan["maxWorkers"] if plan["delegationAllowed"] else 1
+    result["blockers"] = [{"activityId": a["id"], "status": a["status"], "reason": a["reason"]}
+                          for a in result["activities"] if a["status"] in {"failed", "blocked", "stale"}]
+    if 'orchestration' in plan:
+        _project_native(repo, document, delivery, result, check_reference)
     chosen = []
-    for identifier in result["retryIds"] + result["readyIds"]:
+    candidates = result["retryIds"] + result["readyIds"]
+    # Finish eligible sibling work before spending a new review attempt on
+    # proof that the original reviewer can repair afterwards.
+    for identifier in sorted(candidates, key=lambda identifier: bool(nodes[identifier].get('proofOnlyStale'))):
         occupied = set(running + chosen) - {identifier}
         if len(occupied) < capacity and not any(_conflict(tasks[identifier], tasks[other]) for other in occupied):
             chosen.append(identifier)
     result["recommendedIds"] = chosen
-    result["blockers"] = [{"activityId": a["id"], "status": a["status"], "reason": a["reason"]}
-                          for a in result["activities"] if a["status"] in {"failed", "blocked", "stale"}]
-    if 'orchestration' in plan:
-        from .orchestration_runtime import (summary, check_activity, campaign_for, assessment)
-        result['orchestration'] = summary(document, delivery)
-        contract = plan['orchestration']
-        activation = delivery.get('orchestrationActivation')
-        actor = activation['coordinatorSession'] if activation else None
-        def check_native_ref(ref):
-            if check_reference:
-                check_reference(ref)
-            elif hashlib.sha256(read_evidence(Path(repo), ref['path'])).hexdigest() != ref['sha256']:
-                raise ValueError('Native source/evidence changed.')
-        for item in result['activities']:
-            native = next(n for n in contract['nodes'] if n['id'] == item['id'])
-            item['assignment']['nativeContract'] = dict(origin=copy.deepcopy(contract['origin']),
-                outcomeIds=copy.deepcopy(native['outcomeIds']), inputs=copy.deepcopy(native['inputs']),
-                outputs=copy.deepcopy(native['outputs']), proofExpectations=copy.deepcopy(native['proofExpectations']))
-            item['assignment']['coordinatorSession'] = actor
-            item['assignment']['ownerPriority'] = copy.deepcopy(document.get('orchestration', {}).get('ownerPriority', []))
-            item['assignment']['campaigns'] = [assessment(campaign_for(document, outcome), check_native_ref, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
-                for outcome in native['outcomeIds'] if campaign_for(document, outcome) is not None]
-            decisions = [campaign_for(document, outcome)['decisions'][-1] for outcome in native['outcomeIds']
-                         if campaign_for(document, outcome) is not None and campaign_for(document, outcome)['decisions']]
-            key = decisions[-1]['actionKey'] if decisions else 'next-bounded-action'
-            item['assignment']['actionKey'] = key
-            try:
-                check_activity(document, delivery, dict(activityId=item['id'], coordinatorSession=actor, actionKey=key),
-                               check_reference=check_native_ref)
-                item['nativeStartAllowed'] = True
-            except (ValueError, OSError) as exc:
-                item['nativeStartAllowed'] = False
-                item['nativeBlocker'] = str(exc)
-                if item['status'] == 'ready':
-                    item.update(status='blocked', reason=str(exc))
-                result['blockers'].append(dict(activityId=item['id'], status='blocked', reason=str(exc)))
-        allowed = {a['id'] for a in result['activities'] if a['nativeStartAllowed']}
-        for key in ('readyIds', 'retryIds', 'recommendedIds'):
-            result[key] = [identifier for identifier in result[key] if identifier in allowed]
     result["summary"] = {state: sum(a["status"] == state for a in result["activities"]) for state in STATES}
     return result
 
@@ -432,7 +488,8 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
     _require(request["status"] in {"running", "completed", "failed"}, "Activity status must be running, completed or failed.")
     task = next((a for a in delivery["executionPlan"]["activities"] if a["id"] == request["activityId"]), None)
     _require(task is not None, "Unknown activity ID.")
-    graph = project_graph(repo, document if document is not None else {"deliveries": [delivery]}, None, check_reference=check_reference)
+    graph = project_graph(repo, document if document is not None else {"deliveries": [delivery]}, None,
+                          check_reference=check_reference, include_assignments=False)
     state = next(a for a in graph["activities"] if a["id"] == task["id"])
     records = delivery.setdefault("activityReceipts", [])
     latest = {r["activityId"]: r for r in records}
@@ -518,7 +575,11 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         _require('modelObservation' not in request, 'Only a selected child can report model-pool observations.')
     if request["status"] == "completed":
         _require("reason" not in request, "Completed activity does not take a failure reason.")
-        _require(state["status"] == "running", "Activity inputs changed since start; resolve stale prerequisites with relocate-bindings only for identical historical read inputs, otherwise restart for changed work.")
+        _require(state["status"] == "running",
+                 f"Activity inputs changed since start for {task['id']} attempt {previous['attempt']}. "
+                 "Read continuation-context for this delivery. Confirm the host attempt has ended before recording its failed outcome. "
+                 "Changed product requires fresh prerequisite and review attempts under the existing allowance. "
+                 "Use relocate-bindings only for identical historical read inputs.")
         if task["kind"]=="write" and delivery.get("workflow",{}).get("coreReviewRequired"):
             from .core_review import stage
             _require(stage(delivery,previous)=="expansion", "Writer completion requires independent usable-core review and checked expansion in this same attempt.")

@@ -127,7 +127,7 @@ def audit(repo_root: Path) -> list[str]:
     current_publication = {
         "index.html": (release_url,),
         "docs/product/platforms-and-adoption.md": (release_url,),
-        "github-pages/assets/press/aim-4-press-kit.txt": (f"Release version: {version}\n", release_url),
+        "github-pages/assets/press/aim-5-press-kit.txt": (f"Release version: {version}\n", release_url),
         "github-pages/assets/press/launch-copy-en.txt": (f"AIM {version} ·",),
         "github-pages/assets/press/launch-copy-sv.txt": (f"AIM {version} ·",),
     }

@@ -21,23 +21,20 @@ runtime tools check recorded scope, evidence and workflow conditions; product
 completeness and quality still require engineering judgment. Read the
 [capability boundaries](what-is-aim.md#ambition-executable-checks-and-judgment).
 
-**Ship** is the default: work toward the
-complete agreed product before final acceptance. Choose **Loop** for useful
-Done Increments with recurring owner feedback. Both use the same engineering,
-review and verification discipline.
+In **AIM 5**, describe who needs the change, what they should be able to do and
+which decisions you keep. AIM checks existing commitments before choosing a route.
 
-Use **Graph engineering** to connect the goal, dependencies, assignments and
-proof. **AIM UI** is the local control room: follow the current Increment,
-explore User Stories and inspect Graph. An explicitly delegated agent owner can
-provide feedback within a human-approved mandate; Epic closure remains human-owned.
+- **Direct** gives one author a bounded change. Test the first important
+  effect early, try the next action in the open product and keep a runnable check.
+- **Native** coordinates responsibility, decisions and independent review.
+  The original request stays connected to the work. Follow Stories in AIM UI,
+  inspect dependencies in Graph and resume with `/aim continue`.
+- Both use relevant project knowledge, skills and tests. Localities connect
+  the files you touch to the checks and risks that matter there.
 
-You describe the outcome you want.
-PO owns Epics and product priority. TDO creates and owns Stories and criteria, then plans a coherent increment that can cross Epic boundaries. AIM checks the first working core before expanding it, reviews and validates the delivered behavior, and returns acceptance to you. The working result is an increment; a Sprint is an optional timebox.
-
-Quality goals are agreed before implementation. A separate reviewer challenges
-the core with an independent example; runnable user journeys and retained raw
-results support the final decision. Project knowledge, compact checkpoints and
-relevant shared lessons help later sessions reuse work that still applies.
+For managed work, **Ship** delivers the agreed outcome for acceptance.
+Choose **Loop** when trying each working increment should shape what comes next.
+Keep or delegate specific decisions within a clear mandate. Epic closure stays human-owned.
 
 The [retained Enigma M3 results](../features/aim-enigma-evaluation.md) compare
 GPT-6 Luna with AIM (**96.5/100** in the latest assessment) and
@@ -73,7 +70,7 @@ You will learn:
 
 ### I want to start using AIM
 
-Start with [AIM School and Professor AIM](https://joneri.github.io/agile-iteration-method/school.html): a short guide and six practical lessons follow one task-board example from an empty repository to a verified result.
+Start with [AIM School and Professor AIM](https://joneri.github.io/agile-iteration-method/school.html): a short guide and six practical lessons follow a puzzle editor from an empty repository to a verified result.
 
 For full installation choices and operating details, follow the [First-time journey](getting-started.md).
 

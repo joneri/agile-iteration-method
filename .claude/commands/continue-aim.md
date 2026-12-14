@@ -5,7 +5,13 @@ Map it to `/aim continue` from
 `docs/workflow/adapter-command-contract.md`.
 
 Follow [runtime source routing](../../docs/workflow/adapter-command-contract.md#runtime-source-routing)
-before selecting state. Native Story work resumes the selected delivery
+before selecting state. If continuing identified Direct work, follow
+[Direct delivery](../../docs/workflow/direct-delivery.md) from the current product
+and retained checks. When work is in progress, change the input or replace
+the result and resume before refreshing. After saving, verify storage with a
+separate reader before any further write. Check which version the next
+action uses in the original view before reload.
+Native Story work resumes the selected delivery
 through the trusted Story helper's compact receipt, preserving frozen scope,
 policy and the actual designated owner's authority. Exact action envelopes use
 their named authority path without fallback.

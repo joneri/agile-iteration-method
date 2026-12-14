@@ -1,10 +1,12 @@
 """CLI profile readiness distinguishes reported status from validated coverage."""
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+
+from aim_test_source import copy_source_tree
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -78,7 +80,7 @@ class ValidatorReadinessTests(unittest.TestCase):
 
     def test_cli_prints_scope_and_does_not_claim_no_calibration_action(self):
         copied = self.repo / "source"
-        shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+        copy_source_tree(copied)
         original = (copied / "aim.profile.yaml").read_text()
         # Use an existing locality from the source profile, through the actual parser.
         from aim_quality.profiles import read_repo_profile

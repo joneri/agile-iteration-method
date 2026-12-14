@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from aim_test_source import copy_source_tree
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -22,22 +23,18 @@ PACKAGE_REFERENCE_RE = re.compile(
 
 
 def read_contract_surface(relative: str) -> str:
-    """Follow the two explicitly routed command references, retaining assertions.
-
-    A thin entry point need not duplicate every rule. Removing its explicit
-    routing reference still makes the corresponding parity assertions fail.
-    """
+    """Follow package-local routing links to the shared behavioral contracts."""
     content = (REPO_ROOT / relative).read_text(encoding="utf-8")
     if relative in {"adapters/portable/agile-iteration-method/SKILL.md",
                     "adapters/codex/agile-iteration-method/SKILL.md"}:
-        for name in ("skill-command-runtime.md", "skill-completion.md"):
-            if f"`references/{name}`" in content:
+        for name in ("managed-delivery.md", "skill-command-runtime.md", "skill-completion.md"):
+            if f"references/{name}" in content:
                 content += "\n" + (REPO_ROOT / "docs/workflow" / name).read_text(encoding="utf-8")
     return content
 
 
 class AdapterCommandContractTests(unittest.TestCase):
-    def test_new_intent_prepares_repository_agents_and_skills_in_same_start(self) -> None:
+    def test_managed_intent_prepares_repository_agents_and_skills_in_same_start(self) -> None:
         runtime = (REPO_ROOT / "docs/workflow/skill-command-runtime.md").read_text(encoding="utf-8")
         start = runtime[runtime.index("### Intent-led start and Story continuation"):runtime.index("### Start and resume")]
         self.assertLess(start.index("/aim calibrate-repo"), start.index("/aim configure-agents"))
@@ -56,7 +53,7 @@ class AdapterCommandContractTests(unittest.TestCase):
         )
         for relative in entrypoints:
             with self.subTest(entrypoint=relative):
-                content = (REPO_ROOT / relative).read_text(encoding="utf-8").lower()
+                content = read_contract_surface(relative).lower()
                 self.assertIn("skill-command-runtime.md", content)
                 self.assertIn("calibrat", content)
                 self.assertIn("skill", content)
@@ -104,13 +101,7 @@ class AdapterCommandContractTests(unittest.TestCase):
                 self.assertIn(marker.lower(), combined)
 
     def _copy_repo(self, temporary: str) -> Path:
-        copied = Path(temporary) / "repo"
-        shutil.copytree(
-            REPO_ROOT,
-            copied,
-            ignore=shutil.ignore_patterns(".git", ".aim", "output", "__pycache__", "*.pyc"),
-        )
-        return copied
+        return copy_source_tree(Path(temporary) / "repo")
 
     def _validate(self, repo: Path) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -292,9 +283,7 @@ class AdapterCommandContractTests(unittest.TestCase):
         self.assertIn("Gate E accepts the Increment only", contract)
         self.assertIn("requires the user", contract)
         self.assertIn("no legacy Gate E action envelope may itself", contract)
-        portable = (
-            REPO_ROOT / "adapters/portable/agile-iteration-method/SKILL.md"
-        ).read_text(encoding="utf-8")
+        portable = read_contract_surface("adapters/portable/agile-iteration-method/SKILL.md")
         self.assertNotIn("Final Epic acceptance always remains yours", portable)
         self.assertIn("no automatic", portable)
         self.assertIn("Epic closure", portable)
@@ -414,7 +403,7 @@ class AdapterCommandContractTests(unittest.TestCase):
             ".claude/commands/start-aim.md",
         )
         for relative_path in surfaces:
-            content = (REPO_ROOT / relative_path).read_text(encoding="utf-8")
+            content = read_contract_surface(relative_path)
             with self.subTest(surface=relative_path):
                 self.assertIn("stateSchemaVersion", content)
                 self.assertIn("read-only", content)
@@ -432,7 +421,7 @@ class AdapterCommandContractTests(unittest.TestCase):
         }
         for surface, path in status_surfaces.items():
             with self.subTest(surface=surface):
-                content = " ".join(path.read_text(encoding="utf-8").split())
+                content = " ".join(read_contract_surface(str(path.relative_to(REPO_ROOT))).split())
                 self.assertIn("product release", content)
                 self.assertIn("VERSION", content)
                 self.assertIn("runtime contract", content)
@@ -511,17 +500,17 @@ class AdapterCommandContractTests(unittest.TestCase):
             completed.stdout,
         )
 
-    def test_onboarding_guidance_drift_is_contradictory_until_regenerated(self) -> None:
+    def test_delivery_route_drift_is_contradictory_until_regenerated(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = self._copy_repo(temporary)
             portable = copied / "adapters/portable/agile-iteration-method/SKILL.md"
             content = portable.read_text(encoding="utf-8")
-            before = "On first use show current position, recommended next action"
+            before = "aim_route.py"
             self.assertIn(before, content, "The negative-case mutation must match current instructions")
             portable.write_text(
                 content.replace(
                     before,
-                    "On first use show the available AIM commands",
+                    "missing_route.py",
                     1,
                 ),
                 encoding="utf-8",

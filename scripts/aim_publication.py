@@ -55,14 +55,20 @@ PUBLIC_BRAND_IMAGE_SHA256 = (
     "75b1a6a632f311a377e4d6d3f70c75e1445d3183637c9eaa43524566fc5991c5"
 )
 VERSIONLESS_BRAND_ARTWORK_MARKER = "Brand artwork version policy: versionless"
-PUBLIC_CAMPAIGN_IMAGE_PATH = "github-pages/assets/images/aim-4-logo.png"
-PUBLIC_PREVIEW_IMAGE_PATH = "github-pages/assets/images/aim-4-preview.png"
+PUBLIC_CAMPAIGN_IMAGE_PATH = "github-pages/assets/images/aim-5-logo.png"
+PUBLIC_PREVIEW_IMAGE_PATH = "github-pages/assets/images/aim-5-preview.png"
 PUBLIC_ICON_PATH = "github-pages/assets/images/aim-icon.png"
 PUBLIC_CAMPAIGN_IMAGE_SIZE = (2172, 724)
 PUBLIC_CAMPAIGN_IMAGE_SHA256 = (
-    "5e1cd88bed8e78b5dfe08238b24c9006d1dac9a85fcd56779c30eef6c97ff3d7"
+    "fcc9fd413a79a7a3056222ad65d8c360de622f446912a33a4b0d0ac19fb32156"
 )
-PUBLIC_SITE_ASSETS = ("github-pages/assets/aim4-site.css", "github-pages/assets/aim4-site.js")
+PUBLIC_FILM_FILES = {
+    "github-pages/assets/film/aim-5-poster.webp": "c9f3befd27b7f8f1b3b85adda247d0f87817602f23896d2dafb3bff0c5dd434c",
+    "github-pages/assets/film/aim-5.en.vtt": "5f56b7e1a3889f8d99f56099ad6826c2fece39fa067692b51120d1e07f8bfb90",
+    "github-pages/assets/film/aim-5.mp4": "56de92622ad882478e151b2d25607d05df87b10e9152db55eef22993566b82e8",
+    "github-pages/assets/film/first-ride.jpg": "c514bc74d354b7e898a3d753b98c52d7f591533ccf7b619b96bfdd842c4f39ae"
+}
+PUBLIC_SITE_ASSETS = ("github-pages/assets/aim5-site.css", "github-pages/assets/aim5-site.js")
 PUBLIC_PRODUCT_CAPTURES = (
     "github-pages/assets/images/aim-ui-story-board.png",
     "github-pages/assets/images/aim-ui-story-dependencies.png",
@@ -73,10 +79,10 @@ PUBLIC_SCHOOL_ASSETS = (
     "github-pages/assets/aim-school.js",
     "github-pages/assets/images/professor-aim.png",
 )
-PUBLIC_PRESS_KIT_PATH = "github-pages/assets/press/aim-4-press-kit.zip"
-PUBLIC_PRESS_TEXT_PATH = "github-pages/assets/press/aim-4-press-kit.txt"
+PUBLIC_PRESS_KIT_PATH = "github-pages/assets/press/aim-5-press-kit.zip"
+PUBLIC_PRESS_TEXT_PATH = "github-pages/assets/press/aim-5-press-kit.txt"
 PUBLIC_PRESS_MEMBERS = {
-    "aim-4-logo.png", "aim-4-press-kit.txt", "launch-copy-en.txt",
+    "aim-5-logo.png", "aim-5-press-kit.txt", "launch-copy-en.txt",
     "launch-copy-sv.txt", "logo-generation.txt", "LICENSE-DOCS.txt",
 }
 PUBLIC_LICENSE_PATH = "licenses/LICENSE-DOCS"
@@ -105,6 +111,9 @@ class _Homepage(HTMLParser):
         self.captures: list[dict[str, Any]] = []
         self.current_capture: dict[str, Any] | None = None
         self.in_caption = False
+        self.film: dict[str, str | None] = {}
+        self.film_tracks: list[dict[str, str | None]] = []
+        self.in_film = False
         self.evidence_version: str | None = None
         self.evidence_text = ""
         self.evidence_depth = 0
@@ -115,6 +124,11 @@ class _Homepage(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
+        if tag == "video" and attributes.get("id") == "launch-film":
+            self.film = attributes
+            self.in_film = True
+        if tag == "track" and self.in_film:
+            self.film_tracks.append(attributes)
         if tag == "meta":
             key = attributes.get("property") or attributes.get("name")
             if key:
@@ -157,6 +171,8 @@ class _Homepage(HTMLParser):
             self.evidence_text += data
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "video":
+            self.in_film = False
         if tag == "script":
             self.in_schema = False
         if tag == "figure":
@@ -252,13 +268,37 @@ def validate_school(root: Path) -> None:
         raise PublicationError("index.html: AIM School needs a discoverable entry link")
 
 
+def _film_contract(root: Path, page: _Homepage) -> None:
+    film = page.film
+    if (film.get("src") != "github-pages/assets/film/aim-5.mp4"
+            or film.get("poster") != "github-pages/assets/film/aim-5-poster.webp"
+            or "controls" not in film or "playsinline" not in film
+            or "autoplay" in film or film.get("preload") != "none"):
+        raise PublicationError("index.html: launch film needs on-demand inline playback and controls")
+    if not any(track.get("src") == "github-pages/assets/film/aim-5.en.vtt"
+               and track.get("kind") == "captions" and track.get("srclang") == "en"
+               for track in page.film_tracks):
+        raise PublicationError("index.html: launch film needs English captions")
+    for relative, expected in PUBLIC_FILM_FILES.items():
+        digest = hashlib.sha256()
+        try:
+            with (root / relative).open("rb") as media:
+                for block in iter(lambda: media.read(1024 * 1024), b""):
+                    digest.update(block)
+        except OSError as exc:
+            raise PublicationError(f"Missing film asset: {relative}") from exc
+        if digest.hexdigest() != expected:
+            raise PublicationError(f"Launch film asset differs from the reviewed export: {relative}")
+
+
 def _homepage_contract(root: Path) -> None:
     index = _read_text(root / "index.html")
     page = _Homepage()
     page.feed(index)
+    _film_contract(root, page)
     for identifier in ("ui", "method", "start", "evidence", "press"):
         if identifier not in page.ids:
-            raise PublicationError(f"index.html: required AIM 4 section is missing: {identifier}")
+            raise PublicationError(f"index.html: required AIM 5 section is missing: {identifier}")
     for path in PUBLIC_PRODUCT_CAPTURES:
         if not (root / path).is_file():
             raise PublicationError(f"required AIM UI capture is missing: {path}")
@@ -309,18 +349,18 @@ def _press_contract(root: Path, *, artifact: bool = False) -> None:
     try:
         with zipfile.ZipFile(root / PUBLIC_PRESS_KIT_PATH) as archive:
             if set(archive.namelist()) != PUBLIC_PRESS_MEMBERS or archive.testzip():
-                raise PublicationError("AIM 4 press kit has missing, unexpected or corrupt members")
+                raise PublicationError("AIM 5 press kit has missing, unexpected or corrupt members")
             for member in PUBLIC_PRESS_MEMBERS:
-                if member == "aim-4-logo.png":
+                if member == "aim-5-logo.png":
                     source = root / PUBLIC_CAMPAIGN_IMAGE_PATH
                 elif member == "LICENSE-DOCS.txt":
                     source = root / (PUBLIC_LICENSE_PATH if artifact else "docs/LICENSE-DOCS")
                 else:
                     source = root / "github-pages/assets/press" / member
                 if not source.is_file() or archive.read(member) != source.read_bytes():
-                    raise PublicationError(f"AIM 4 press kit does not match its source: {member}")
+                    raise PublicationError(f"AIM 5 press kit does not match its source: {member}")
     except (OSError, zipfile.BadZipFile) as exc:
-        raise PublicationError(f"AIM 4 press kit cannot be read: {exc}") from exc
+        raise PublicationError(f"AIM 5 press kit cannot be read: {exc}") from exc
 
 
 def expected_schema_id(relative_path: str) -> str:

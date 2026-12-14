@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 from aim_installer.seed import shared_profile_seed
@@ -45,6 +46,12 @@ class KnowledgeUseTests(unittest.TestCase):
         self.assertEqual(result['rules'][0]['benefit'],'unmeasured');self.assertEqual(result['rules'][0]['freshness'],'unchanged')
         self.assertFalse(result['semanticTruthVerified']);self.assertFalse(result['benefitVerified'])
         self.assertEqual(result['outsideScope'],[{'category':'validation','id':'display'}])
+    def test_validate_and_use_one_profile_snapshot(self):
+        from aim_quality import profiles
+        with patch.object(profiles, "read_evidence", wraps=profiles.read_evidence) as reads:
+            result = check_knowledge_use(self.root, None, ["api"])
+            self.assertTrue(result["valid"])
+            self.assertEqual(sum(call.args[1] == "aim.profile.yaml" for call in reads.call_args_list), 1)
     def test_observation_retains_contradiction_and_current_artifact_limits(self):
         record=self.record();record['claims'][0]['observation']={'outcome':'helped','summary':'Used known fee in new test','artifacts':[fingerprint(self.root,'result.txt')]}
         result=check_knowledge_use(self.root,record,['api'])

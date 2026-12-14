@@ -1,17 +1,20 @@
 # Start AIM
 
-## New intent-first work
+## Start from an outcome
 
-Use `/aim start "<desired outcome>"` and load `docs/workflow/user-stories.md`.
-After receiving the intent, perform conditional calibration and agent/skill
-configuration in `docs/workflow/skill-command-runtime.md` within the same
-start. Use provisional facts and bundled role skills in an empty repo; reuse
-current profiles and preserve native overrides.
-PO identifies and owns Epics and product priority; TDO creates and owns Stories,
-their criteria and a coherent delivery selection that may span Epics. Use trusted `scripts/aim_stories.py`
-for `.aim/product-backlog.json`. Resolve an existing Story delivery before
-considering a new one. Do not create legacy DI workspaces for this path.
-Default to Strict unless existing user authorization supplies a different mode.
+For `/aim start "<desired outcome>"` and equivalent natural language, run the
+trusted `scripts/aim_route.py --repo <target>` before setup or product edits.
+Pass `--managed` for requested Native, Strict/Auto gates, Loop, Stories, board or graph
+work or when coordinated ownership is required. Use `docs/workflow/direct-delivery.md`
+on `direct` and the selected contract for Native, legacy or an observed exception.
+Resolve routing errors before work. Infer the workflow from the requested
+outcome and ownership. A request to choose each next increment from feedback
+uses the managed Loop policy. On either route, use `aim_engineering.py focus`
+for unfamiliar code or new risks. Keep routine process labels internal.
+
+For a new Native plan use `docs/workflow/user-stories.md`. Perform applicable
+calibration and skill configuration in `docs/workflow/skill-command-runtime.md`
+within the same start. Bind the approved selection before product edits.
 
 ## Legacy Epic and Portfolio compatibility
 
@@ -100,10 +103,3 @@ Whole-Backlog form:
 ```text
 /aim start "PORTFOLIO" mode:auto
 ```
-
-For new intent-led work, use Ship delivery by default and explicit Loop for owner
-feedback on useful Done Increments. Keep Strict/Auto independent. Explain Graph
-engineering: the current agent coordinates outcome, dependencies, delivery and
-verification. Strict Loop can use an agent owner only with an actual human mandate
-and scope-bound owner decisions under docs/workflow/user-stories.md. Resume old
-work under its existing policy; Ship never authorizes publication.

@@ -1,5 +1,5 @@
 {
-  "description": "Plan and deliver repository-aware AI-assisted software work through Agile Iteration Method using intent discovery, PO-owned Epics, TDO-owned User Stories, cross-Epic delivery planning, explicit gates, review, validation, and user-owned acceptance. Use for repository-aware product discussion, Epic and Story refinement, delivery planning, implementation, review, validation, project specialists, calibration, shared learning and knowledge consolidation across local AIM projects, modes and cost profiles, local AIM UI, and run continuation.",
+  "description": "Build, test, review or continue software from a user outcome. AIM selects the workflow and relevant project skills. Supports planning, delegated delivery, recorded owner decisions and the local AIM UI on Codex, Claude Code and GitHub Copilot.",
   "files": [
     "SKILL.md",
     "aim-ui/app.js",
@@ -15,11 +15,13 @@
     "references/adaptive-execution.md",
     "references/agile-iteration-method.md",
     "references/autonomous-interaction.md",
+    "references/direct-delivery.md",
     "references/engineering-delivery.md",
     "references/epic-closure-truth-audit.md",
     "references/example-user-story.md",
     "references/install/aim-install-manifest.yaml",
     "references/local-runtime-access.md",
+    "references/managed-delivery.md",
     "references/model-pools.md",
     "references/native-orchestration.md",
     "references/operating-modes.md",
@@ -50,6 +52,7 @@
     "scripts/aim_activation.py",
     "scripts/aim_backlog.py",
     "scripts/aim_catalog_repair.py",
+    "scripts/aim_challenge.py",
     "scripts/aim_codex_bridge.py",
     "scripts/aim_decisions.py",
     "scripts/aim_engineering.py",
@@ -74,6 +77,7 @@
     "scripts/aim_quality/error_patterns.json",
     "scripts/aim_quality/evidence.py",
     "scripts/aim_quality/files.py",
+    "scripts/aim_quality/focus.py",
     "scripts/aim_quality/goals.py",
     "scripts/aim_quality/graph.py",
     "scripts/aim_quality/knowledge.py",
@@ -93,6 +97,7 @@
     "scripts/aim_quality/source_request.py",
     "scripts/aim_quality/timing.py",
     "scripts/aim_recovery.py",
+    "scripts/aim_route.py",
     "scripts/aim_runtime_contract.py",
     "scripts/aim_runtime_lock.py",
     "scripts/aim_start.py",
@@ -119,25 +124,35 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "4.9.0",
+  "productVersion": "5.0.0",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
     "repoProfile": "0.2"
   },
-  "publicSkillPackageVersion": 22,
+  "publicSkillPackageVersion": 23,
   "runtimeContractVersion": "2.0",
   "runtimeStateSchemaVersion": "1.0",
   "sourceProvenance": [
     {
       "output": "SKILL.md",
       "source": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sourceSha256": "f67a035ea93f05b4610dd89d6428a7d74a7f7c84a08ca5576bec4277674fdb5f"
+      "sourceSha256": "2531fe1755cbcb9b2e32ad35baa2f8e4f7b93316e0b00b6fc325b350a39cbd11"
+    },
+    {
+      "output": "references/direct-delivery.md",
+      "source": "docs/workflow/direct-delivery.md",
+      "sourceSha256": "dd94245a841d79008719f3b371d32432b298e8a980072277e8bf919e85f15618"
+    },
+    {
+      "output": "references/managed-delivery.md",
+      "source": "docs/workflow/managed-delivery.md",
+      "sourceSha256": "f18c0d5e47034b4d6e273010c83572d63f8992af681d159d20446906c62f278d"
     },
     {
       "output": "references/native-orchestration.md",
       "source": "docs/workflow/native-orchestration.md",
-      "sourceSha256": "c5ecc410f1f2ca6ff39abd8e4f49120203412be17bf7164e569da941e2f32733"
+      "sourceSha256": "fa3f53fa423371c282d4fa8ada8d34ec70dfca6a4d3bf7329376d458717f9ead"
     },
     {
       "output": "references/model-pools.md",
@@ -152,7 +167,7 @@
     {
       "output": "references/user-stories.md",
       "source": "docs/workflow/user-stories.md",
-      "sourceSha256": "23207ec0772b2cb0bc4bc3d427a0aa238c056115de5df6937d740ed95522cd65"
+      "sourceSha256": "1f4ed5e8b49fd3ac48cafd40c748994404ace9aca0529deffc9d80921d6555a2"
     },
     {
       "output": "references/local-runtime-access.md",
@@ -177,42 +192,42 @@
     {
       "output": "references/adaptive-execution.md",
       "source": "docs/workflow/adaptive-execution.md",
-      "sourceSha256": "db699c53abccb5d5c5030663efbe767e1a1f3d34161b938df9affd84fb14d0fd"
+      "sourceSha256": "4dc76614072ff4310440cf5435b185dfc7c6f18910bfb408b322d7be357d49d5"
     },
     {
       "output": "references/engineering-delivery.md",
       "source": "docs/workflow/engineering-delivery.md",
-      "sourceSha256": "5189e43d74d2e1af4c995cc67e81c571d1828b85f7a771960c2bcbf52565c772"
+      "sourceSha256": "8a4fe85d72fc093b6b4bbd8943cd0885fa2107ad328b297f08bc29deb856130f"
     },
     {
       "output": "references/role-skill-po.md",
       "source": "docs/workflow/role-skill-po.md",
-      "sourceSha256": "58d47e302dba8e39d09409f283d473e96db78822e399c7cd26528baa49eaf2e7"
+      "sourceSha256": "0ce798c65133ff89f53ea52fb46880d9f2a779ba76e70a43bdf31059aed30793"
     },
     {
       "output": "references/role-skill-tdo.md",
       "source": "docs/workflow/role-skill-tdo.md",
-      "sourceSha256": "f228e325dbe00391b39b2b95cdf118b946cb88da2532ed053265a18f78e7cb83"
+      "sourceSha256": "57166392789d1360c7406d95ea9217d7318e7f824f619abd81fb079a90edfe8b"
     },
     {
       "output": "references/role-skill-dev.md",
       "source": "docs/workflow/role-skill-dev.md",
-      "sourceSha256": "d4c4a892631ab4fcaad67e1fc2af61706794820c6443ef9f3afeed8f74a295ef"
+      "sourceSha256": "41f3d0dc6c61b1a7b00415b2464e2e1ff79e8419324c1872c7278b4cf24a2767"
     },
     {
       "output": "references/role-skill-reviewer.md",
       "source": "docs/workflow/role-skill-reviewer.md",
-      "sourceSha256": "2dff6c6336ba227b61010c7f9521fe2defc3e60ead522380cb8f5ee52757bd1d"
+      "sourceSha256": "10c0474dbcd00897b4997b199c69956e8d57ae25d44536053ac55997ac5d535a"
     },
     {
       "output": "references/skill-user-guide.md",
       "source": "docs/workflow/skill-user-guide.md",
-      "sourceSha256": "19142a0baa8f63dd789c6b0cd174830bbd1cad5b403e733725cd0a9d2f53899f"
+      "sourceSha256": "49dd2deb6933b841de6a23a8f3be42317024db77c44875dbe08ec6e95c40173d"
     },
     {
       "output": "references/skill-command-runtime.md",
       "source": "docs/workflow/skill-command-runtime.md",
-      "sourceSha256": "ebe8acdc2983e30ef89e592ec558f226b4ae4233ac528d33d468545ee1fddfeb"
+      "sourceSha256": "591e76627c75af2ff8e6c2b409ceb86a1b9656587550034c2d5ce438d748dce2"
     },
     {
       "output": "references/skill-completion.md",
@@ -222,12 +237,12 @@
     {
       "output": "references/agile-iteration-method.md",
       "source": "docs/workflow/agile-iteration-method.md",
-      "sourceSha256": "b84f0abdd0df16725b3ed18d5a952a7d08c4235749028acc92c834d45d80cd95"
+      "sourceSha256": "0e9877f144a2d6b2ef73080fed352615f96400c58c7d41a6a64d6f2f388e30e9"
     },
     {
       "output": "references/adapter-command-contract.md",
       "source": "docs/workflow/adapter-command-contract.md",
-      "sourceSha256": "ec779e067aea95168244167a7705c0fcbc050783d71db5f0ee510192846e49cd"
+      "sourceSha256": "a3b881a9189d423f01e8a6a3a226a4b35c26bff421c94388b762613f8ed2211b"
     },
     {
       "output": "references/adapter-entry-model.md",
@@ -267,7 +282,7 @@
     {
       "output": "references/repo-awareness-calibration.md",
       "source": "docs/workflow/repo-awareness-calibration.md",
-      "sourceSha256": "34fc4a131301c7cb210fa646262e2cdc02a2546e8ebc0216024841d7d9edcd33"
+      "sourceSha256": "8641df8184c31980ff9091306fdd9ba1a24f5f940939a9838be0893466025fc5"
     },
     {
       "output": "references/repo-awareness-two-layer-model.md",
@@ -317,7 +332,7 @@
     {
       "output": "references/install/aim-install-manifest.yaml",
       "source": "install/aim-install-manifest.yaml",
-      "sourceSha256": "a3202e4b49017ad1bb2713a8f8ccac7000c0845b9fb53c6b256a39596d0796b5"
+      "sourceSha256": "1baa38a9d074abb3024627e0dd21504f2fd0d3e81a59f262ab8c27e56f4dc20c"
     },
     {
       "output": "references/LICENSE-DOCS",
@@ -327,22 +342,32 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "b9c635e14ee1fd055bbf8779b20efb85b5eff17d66df342c4735683297373176"
+      "sourceSha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
     },
     {
       "output": "references/version-and-installation.md",
       "source": "scripts/aim_publication.py",
-      "sourceSha256": "c2becf56ae2c4130c4f64c5664728736a47ec8558a12206a3616a65a67e4c2af"
+      "sourceSha256": "937e67b4f7b3763266005781e4591639faf5deac1b42c212acca00a3e5c691f8"
     },
     {
       "output": "manifest.json",
       "source": "scripts/build_public_skill.py",
-      "sourceSha256": "440b8777669f1652ba3403a59a602ef442be763c7dfba2304dc941bea299d611"
+      "sourceSha256": "9e7cc882c4c66856f8725969a501b987faedc786eea88a9fddea005f21ea6237"
+    },
+    {
+      "output": "scripts/aim_route.py",
+      "source": "scripts/aim_route.py",
+      "sourceSha256": "245c3fd43cd29430320d40d30932a82d1b5001a4e0633efe1dc12443ab4b3a31"
+    },
+    {
+      "output": "scripts/aim_challenge.py",
+      "source": "scripts/aim_challenge.py",
+      "sourceSha256": "be0afaea4ba03ef8cc8473f555be25f668edac61e5961f1a0b91af45ee8ddafd"
     },
     {
       "output": "scripts/aim_stories.py",
       "source": "scripts/aim_stories.py",
-      "sourceSha256": "a032c1d5c4d414743d1c2f8d38d6c07195fd7801c75e5686139a6d6e630ecc0f"
+      "sourceSha256": "c0f11728ff3e8c0382ab0b436fa5e8ff1133f38e09d18c10f6f4d6d06301e3b5"
     },
     {
       "output": "scripts/aim_observations.py",
@@ -367,7 +392,7 @@
     {
       "output": "scripts/aim_engineering.py",
       "source": "scripts/aim_engineering.py",
-      "sourceSha256": "ef53841415d0dcb89f77eeef97b03ec2e338a75c1abf5046fce8163a904479c1"
+      "sourceSha256": "3ba0c06fc39999300296e03dfc5f2bd8061e49c9165cdc473891212a74f175de"
     },
     {
       "output": "scripts/aim_quality/__init__.py",
@@ -412,12 +437,17 @@
     {
       "output": "scripts/aim_quality/profiles.py",
       "source": "scripts/aim_quality/profiles.py",
-      "sourceSha256": "a080792129b05aa5d6e3b1e5cb4627c967496d9632b0549b4ed08dd0fabb8c41"
+      "sourceSha256": "3905b1e0fbda05fe2cbebfa65b2a5b004700a6077a19ad8410df45e3f19a6101"
     },
     {
       "output": "scripts/aim_quality/localities.py",
       "source": "scripts/aim_quality/localities.py",
-      "sourceSha256": "3cb01551b9a11ada643e93da11e7b47de1d805a318b2058e817404094778c4d8"
+      "sourceSha256": "e35058e3f64e3e9c1d722a04eff3f77f4353d7d84b73366cd35e634dbf35686c"
+    },
+    {
+      "output": "scripts/aim_quality/focus.py",
+      "source": "scripts/aim_quality/focus.py",
+      "sourceSha256": "fbfe0022c56e6057505b9583a3cf47079dcce0b4afe254deda5e143877fd2a34"
     },
     {
       "output": "scripts/aim_quality/delegation.py",
@@ -427,7 +457,7 @@
     {
       "output": "scripts/aim_quality/graph.py",
       "source": "scripts/aim_quality/graph.py",
-      "sourceSha256": "aa7251092a2befae5d6c7bf54b9deb1fd29bc4626896822300028405a47b0fae"
+      "sourceSha256": "d8b217057d35cbed9ac42073ca3e19201fcf1ebc634a64c10a39343faacc8877"
     },
     {
       "output": "scripts/aim_quality/orchestration.py",
@@ -492,12 +522,12 @@
     {
       "output": "scripts/aim_quality/core_review.py",
       "source": "scripts/aim_quality/core_review.py",
-      "sourceSha256": "1c698b339f106450df1d6f4656c4b627030de93d0bdc8b5d83445949db0e567d"
+      "sourceSha256": "e31a659fd08f30b3474870baf2ff50488d0f4f99b669ad25b2610b1dc4c14a30"
     },
     {
       "output": "scripts/aim_quality/continuation.py",
       "source": "scripts/aim_quality/continuation.py",
-      "sourceSha256": "9d02aa1c97a0c980f32041e7fb2efe3d0824dcfa3d5f57379e9eb501805c920b"
+      "sourceSha256": "a77a8fd809833859b82da7352193135f0be96e9b5c0e9b9e40a5c15565c65e22"
     },
     {
       "output": "scripts/aim_quality/progress.py",
@@ -507,7 +537,7 @@
     {
       "output": "scripts/aim_quality/knowledge.py",
       "source": "scripts/aim_quality/knowledge.py",
-      "sourceSha256": "179ac347c05f5f83d2b03d8c08067a4fcac2834e059df1b99f0085cd5e451c91"
+      "sourceSha256": "395edaa05726fceb19a090b35bad6a81fc3d7a50022acb8c84ab6e7e036f9c75"
     },
     {
       "output": "scripts/aim_quality/patterns.py",
@@ -517,12 +547,12 @@
     {
       "output": "scripts/aim_quality/learning.py",
       "source": "scripts/aim_quality/learning.py",
-      "sourceSha256": "a92419d1e1998b72157724fda9e6f60cac94c9833ff08b8c6099f10dfcb23491"
+      "sourceSha256": "00d10bb2d6f6e3b48f2142de100f3d8b697f1793fbda002fb03be987e179530e"
     },
     {
       "output": "scripts/aim_quality/error_patterns.json",
       "source": "scripts/aim_quality/error_patterns.json",
-      "sourceSha256": "48ad9fb761a7c42f6f588ee8aedd91027332e029996ad831f606a94b14d95b47"
+      "sourceSha256": "062be47660096c2697a72dc677e32b616566a6b870805a7084c0da56811f4cb9"
     },
     {
       "output": "scripts/aim_installer/__init__.py",
@@ -532,7 +562,7 @@
     {
       "output": "scripts/aim_installer/yaml_lite.py",
       "source": "scripts/aim_installer/yaml_lite.py",
-      "sourceSha256": "73c0dc9780571cc86a4b19dbe2f4f3093c4a13faabb38a17656a99a88381b4b5"
+      "sourceSha256": "232bb9a0281155a4d680dd52b717aa46b9afc622978b8486eb90bfdc4ddee349"
     },
     {
       "output": "scripts/aim_validator/__init__.py",
@@ -547,7 +577,7 @@
     {
       "output": "scripts/aim_validator/profile_contract.py",
       "source": "scripts/aim_validator/profile_contract.py",
-      "sourceSha256": "aa4f25f359c6e8f2ad93ad1cd0927a314d8dbdc7bb97c6af38b7a7234270c28f"
+      "sourceSha256": "5aa1d060e986a55854cf26461799f90615b6966677bd57cd6985b2facb91d92b"
     },
     {
       "output": "scripts/aim_runtime_contract.py",
@@ -627,7 +657,7 @@
     {
       "output": "scripts/aim_codex_bridge.py",
       "source": "scripts/aim_codex_bridge.py",
-      "sourceSha256": "936dca750e1abbc39b7401c516d72049f98e6da13292e95a455e5fd4f40706e9"
+      "sourceSha256": "f1b6fcd08aa7e292ae8ed8f9825c8f5d384a1708ce9e5023d31af47bbcf205db"
     },
     {
       "output": "aim-ui/index.html",

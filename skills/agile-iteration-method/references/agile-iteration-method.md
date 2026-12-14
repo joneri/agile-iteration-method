@@ -44,9 +44,17 @@ product is correct or complete. Reuse evidence within its proven limits. No
 general improvement in agent adherence, quality, time or cost follows from a
 green validator. These boundaries change no existing gate, mandate or frozen policy.
 
-## Requirements and delivery
+## Choose the delivery path
 
-Read [User Stories and product backlog](user-stories.md) for new intent-led work.
+Start bounded software work with [Direct delivery](direct-delivery.md). One author
+takes the request through the real product and leaves runnable protection for
+consequential behavior. Use the installed read-only `aim_route.py` at the
+project root before editing. Existing commitments, explicit managed requests,
+and work that requires coordinated ownership use [managed delivery](managed-delivery.md).
+
+## Managed requirements and delivery
+
+Read [User Stories and product backlog](user-stories.md) for managed intent-led work.
 The model is **Intent → Epics → User Stories → delivery selection → increment**.
 PO owns Epic intent, outcomes, audience, scope, overall quality and product
 priority, including priority between Stories. TDO owns Story creation, refinement,
@@ -62,9 +70,9 @@ Existing `.aim/state.json` and catalogued `DI-*` workspaces keep their original
 runtime semantics. The legacy protocol sections below apply only to those
 workspaces. Never relabel `DI-*` or `INC-*` as User Stories, derive acceptance
 from their status, or migrate them during start, validation, UI polling or
-upgrade. New work uses `.aim/product-backlog.json`; these stores can coexist.
+upgrade. New managed work uses `.aim/product-backlog.json`; these stores can coexist.
 
-## Core idea
+## Managed delivery sequence
 
 1. The user describes an **intent**, problem or desired outcome.
 2. **PO** identifies affected users and one or more outcome-focused **Epics**.
@@ -94,7 +102,7 @@ scope or turn automatic execution into automatic product acceptance.
 
 ## Coherent delivery and bounded autonomy
 
-New delivery plans default to [Native orchestration](native-orchestration.md), which connects
+New managed delivery plans default to [Native orchestration](native-orchestration.md), which connects
 original outcomes to executable activities, their ownership and proof contracts.
 Choose a small default or validate a supplied graph before approval. Activate
 the actual coordinating sessions against that scope. The delivery coordinator
@@ -328,19 +336,9 @@ The profile must not own:
 
 If the profile conflicts with current repository evidence, AIM treats it as stale or incomplete and escalates or refreshes the smallest affected area.
 
-At startup or Gate B, AIM should show a compact profile-source summary when profile reuse affects context selection:
-
-```text
-Profile source: aim.profile.yaml (ready)
-Reused facts: commands, locality, risk zones, short docs, freshness, avoid-by-default context
-Selected locality: <directly affected area or nearest known area>
-Avoided context: <broad docs, adapter docs, repo-wide scan, or none>
-Expansion reason: <none | missing evidence | stale profile | risk | ownership | user requested Deep>
-Cheap validation first: <command or nearest check>
-```
-
-This summary is not a new gate.
-It explains why AIM stayed local or expanded context.
+Use the selected locality to reach relevant code, tests and instructions.
+Explain the source when a conflict, coverage gap or decision makes it useful.
+Detailed profile diagnostics remain available on request.
 
 ### Cost-first bootstrap
 
@@ -697,7 +695,7 @@ Front-door rule:
 
 ## Delivery styles: Ship and Loop
 
-**Ship is the default for new intent-led work.** Complete the agreed product
+**Ship is the default for managed intent-led work.** Complete the agreed product
 outcome, including relevant experience quality, before final owner acceptance.
 Use internal implementation steps, independent review and correction without
 routine owner-feedback stops. Make the usable result or preview available early
@@ -739,8 +737,7 @@ execution mode; Loop must be selected explicitly.
 The following Auto behavior is preserved for legacy Epic/DI workspaces:
 
 In Auto mode:
-- roles and gates still execute and are reported
-- current mode is shown in gate output (`Mode: Strict` or `Mode: Auto`)
+- preserve roles, gates and the current mode in the runtime and report material decisions
 - manual pauses between Done Increments are skipped unless escalation is required
 - final full review is required before Epic completion; ordinary Auto then
   returns final Epic acceptance to the user
@@ -852,25 +849,20 @@ but **never replaces PO ownership of value or the user’s acceptance authority*
 
 ## Interaction model
 
-AIM replaces the generic visible approval template with a role-specific, step-specific interaction model.
-
-Core method stays the same:
-- role order stays the same
-- gate order stays the same
-- one bounded approved delivery selection is active at a time; it may contain several Stories from several Epics
-
-What changes is the visible response shape.
-Each role should sound like that role and should ask only for the decision that belongs at that step.
+Infer the workflow from the outcome, existing commitments and decisions the
+user retains. A single author can deliver a new application. Coordinate work
+when ownership is split, decisions must be recorded or the owner wants to
+select the next increment after trying each one. An ordinary follow-up
+alone does not request that policy.
 
 ### Interaction authority
 
-For visible output, the role-specific, step-specific interaction model is authoritative.
-
-That means:
-- visible output should match the current role and checkpoint
-- visible output should include only the information needed for that step
-- AIM should not force all checkpoints into one reusable visible approval template
-- the user should not have to infer meaning from repeated boilerplate when the role context can say it directly
+Keep role order, actual ownership, gates, mandate and current state intact.
+One bounded approved delivery selection can contain several Stories.
+Explain progress, evidence, uncertainty and decisions in the user's language.
+Skip routine role announcements, mode headers and summaries of tool use.
+Name roles or policies when asked, when ownership matters or when a decision
+depends on them. Keep identities in review, delegation and runtime records.
 
 ### Hard-gate conceptual minimums
 
@@ -992,7 +984,7 @@ Aliases may exist in tooling but are non-canonical:
 - `Planner` maps to `TDO` (or a `PO+TDO` wrapper)
 - `Builder` maps to `Dev`
 
-Method-level docs and gate reporting should use canonical names.
+Use canonical names in records and when naming a role is useful.
 
 ## Roles and responsibilities
 

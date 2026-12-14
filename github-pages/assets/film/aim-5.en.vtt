@@ -1,0 +1,148 @@
+WEBVTT
+
+00:00.523 --> 00:03.602
+I started building AIM
+over the Christmas break.
+
+00:04.083 --> 00:07.647
+On January 31,
+I shipped the first version.
+
+00:08.123 --> 00:11.542
+Back then, I approved every single step.
+
+00:12.053 --> 00:15.026
+I thought that was how
+I stayed in control.
+
+00:16.003 --> 00:18.242
+I was getting very good at clicking.
+
+00:19.243 --> 00:22.622
+Then I tried something I called AUTO.
+
+00:24.693 --> 00:28.027
+I let the AI agent make
+the small decisions.
+
+00:29.263 --> 00:31.068
+I could go and make a cup of coffee.
+
+00:32.443 --> 00:35.314
+When I came back,
+I had something I could try.
+
+00:36.833 --> 00:39.134
+And I wanted to take
+that feeling with me.
+
+00:40.760 --> 00:44.264
+With Global Skill,
+I could open a different project,
+
+00:44.653 --> 00:46.844
+and bring the way
+I worked along with me.
+
+00:49.293 --> 00:53.049
+With Ship, I could ask for
+the thing I actually wanted.
+
+00:54.093 --> 00:57.738
+Let me save a puzzle, close it,
+and play it again tomorrow.
+
+01:00.024 --> 01:03.224
+There was a question in the
+very first version of AIM.
+
+01:04.848 --> 01:08.603
+Does this feel like a skateboard,
+or just a better pedal?
+
+01:10.523 --> 01:13.244
+You can spend a week perfecting a pedal.
+
+01:14.749 --> 01:16.178
+But give me a skateboard,
+
+01:16.803 --> 01:19.731
+and I can tell you,
+on the very first ride,
+
+01:20.873 --> 01:22.371
+where it pulls to the left.
+
+01:24.982 --> 01:26.864
+That was the part I’d been missing.
+
+01:29.453 --> 01:31.809
+I didn’t need to make every decision.
+
+01:33.623 --> 01:36.563
+I needed to keep the
+decisions that were mine.
+
+01:38.953 --> 01:39.919
+What are we building?
+
+01:40.633 --> 01:41.528
+Who’s it for?
+
+01:43.205 --> 01:44.764
+Would I put my name on it?
+
+01:46.883 --> 01:49.719
+That’s what I’m proud of in AIM 5.
+
+01:50.793 --> 01:53.522
+It figures out how much
+process the job needs.
+
+01:55.414 --> 01:59.203
+For a small fix, one agent can
+look at it from four angles.
+
+02:00.843 --> 02:02.476
+And when I need a second opinion,
+
+02:04.293 --> 02:06.474
+a different agent can
+challenge the work.
+
+02:09.783 --> 02:12.744
+We put three methods to
+the test with Sokoban.
+
+02:13.633 --> 02:17.069
+AIM 5, Pocock, and Superpowers.
+
+02:17.388 --> 02:18.967
+On median build time,
+
+02:19.123 --> 02:22.428
+AIM took 32 percent
+less time than Pocock,
+
+02:22.643 --> 02:25.347
+and 19 percent less than Superpowers.
+
+02:26.083 --> 02:29.398
+It used 46 percent fewer
+tokens than Pocock
+
+02:29.410 --> 02:32.293
+and 19 percent fewer than Superpowers.
+
+02:32.563 --> 02:34.393
+Add the product and code medians,
+
+02:34.405 --> 02:37.705
+and we tied Superpowers,
+two points ahead of Pocock.
+
+02:39.630 --> 02:41.670
+For that mix of quality and efficiency,
+
+02:42.422 --> 02:45.385
+my overall winner is AIM.

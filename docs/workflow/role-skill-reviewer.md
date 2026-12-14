@@ -2,6 +2,14 @@
 
 Skill id: `aim-reviewer-engineering`. Bundled with AIM; applies to review.
 
+## Shared check
+
+What plausible defect would still pass the current checks? Try a different
+route from the user request. Observe the first wrong effect before a reload,
+retry or subsequent action can hide it.
+
+## Independent review
+
 Begin with the intended user's task and the working product. Use its normal
 entry or consumer route to judge usefulness, behavior, clarity, interaction and
 relevant experience. Tests support that judgment; passing commands and complete
@@ -35,24 +43,32 @@ outcome from a plausible consequential failure. Reduced test volume does not
 reduce scrutiny: a short happy path cannot establish behavior it does not cover.
 Inspect relevant source and dependencies to select any needed observation, rather
 than increasing test quantity or accepting the author's success signal.
-Reuse current independent evidence and existing checks. Direct use can suffice; do not require
-a new automated harness, user-route map, exhaustive successful journey or fresh
-counterexample without a consequential gap. Controlled boundary states establish
-only the behavior they exercise. A real defect merits correction and a targeted
-regression when useful. Stop expanding checks when they are unlikely to improve
-the product or change readiness; required project/release checks still apply.
-Accept zero new tests when existing checks and actual use sufficiently establish
-the outcome. Judge new tests by uncovered consequential regression risk and
-observable behavior with independent expectations, not quantity or coverage growth.
-Flag redundant cases, implementation mirrors and mocks that remove the behavior
-under test within the same review; no separate cleanup or mutation campaign.
+Choose your own shortest failure sequence before reading the author's tests.
+Can a second entry bypass a guard? Save a distinctive revision. Check the
+store independently before an autosave or another write could mask a lost
+save. Leave the editor normally and act in the original view before reloading
+or reselecting. Check which version actually received the effect.
+Could a reload hide stale work? Trace the transition in the maintained source.
+Flag dense handlers or duplicated rules that make the decision hard to verify.
+Verify the triggering action occurred and protected data stayed intact.
+Could another reason for rejection mask a missing guard? Isolate the condition.
+Change an input under a live result. Where possible replace the result on
+unchanged input while paused or in flight. Resume before refreshing. Inspect
+the first effect, final state and recovery including feedback. In the tightest
+supported view reach both extremes of demanding content and complete the task
+using advertised inputs. In a modal, activate by keyboard and verify background
+actions stay blocked. Inspect assertions and results. Rerun missing, stale or
+uncertain checks.
+Distinguish observed failure, untested behavior and a passed check.
+If a durable test is inapplicable or cannot run, report that limitation.
+Recheck affected behavior after correction and reuse unaffected observations.
 
-For a consequential false-pass risk, inspect final state, actual consumer effects
-and received arguments under the boundary's normalization contract. Apply the
-optional fault-challenge guidance in `engineering-delivery.md` only where current
-evidence leaves a gap; a passing valid control and relevant assertion failure
-establish detection, while a setup failure does not. Judge reduced test selections
-against their stated purpose and preserve required checks and acceptance criteria.
+Inspect final state, actual consumer effects and received arguments under
+the boundary's normalization contract. For a serious silent failure, check
+the passing control and relevant assertion failure on the old bug or a
+realistic fault. A setup error leaves detection unproved. Reuse credible
+evidence per `engineering-delivery.md`. Judge reduced test selections against
+their stated purpose and preserve required checks and acceptance criteria.
 
 Inspect relevant source and actual observations, including rendered behavior and
 side effects. Missing credible evidence for decisive binding behavior remains an
