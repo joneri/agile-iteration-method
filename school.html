@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AIM School — Learn AIM 5 by building a puzzle editor</title>
-  <meta name="description" content="Six hands-on lessons with Professor AIM. Start a project, keep the decisions you want and find a bug that a passing test can miss.">
+  <title>AIM School — Learn to guide an AI coding agent</title>
+  <meta name="description" content="Learn AIM in six practical lessons. Describe a useful result, challenge the plan, catch a hidden bug and decide whether the work is ready. Practice here without installing anything.">
   <link rel="canonical" href="https://joneri.github.io/agile-iteration-method/school.html">
   <link rel="icon" type="image/png" href="github-pages/assets/images/aim-icon.png">
-  <meta property="og:title" content="AIM School — Build your first project with AIM 5">
-  <meta property="og:description" content="Six lessons, one puzzle editor and a bug you can catch yourself.">
+  <meta property="og:title" content="AIM School — Learn to guide an AI coding agent">
+  <meta property="og:description" content="Six practical lessons. One puzzle editor. Practice here without installing anything.">
   <meta property="og:image" content="https://joneri.github.io/agile-iteration-method/github-pages/assets/images/aim-5-preview.png">
   <meta property="og:url" content="https://joneri.github.io/agile-iteration-method/school.html">
   <meta property="og:type" content="website">
@@ -22,183 +22,219 @@
     <div class="container nav-inner">
       <a class="brand" href="index.html" aria-label="AIM 5 home"><img src="github-pages/assets/images/aim-5-logo.png" alt="AIM 5" width="2172" height="724"></a>
       <div class="nav-links"><a href="index.html#method">How it works</a><a href="index.html#evidence">Results</a><a href="school.html" aria-current="page">AIM School</a></div>
-      <a class="github" href="https://github.com/joneri/agile-iteration-method" aria-label="AIM on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" width="21" height="21" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-2.14c-3.22.7-3.9-1.36-3.9-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04a4.5 4.5 0 0 1 1.19 3.1c0 4.43-2.71 5.4-5.28 5.69.42.36.78 1.06.78 2.14v3.15c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg><span>GitHub</span></a>
-      <a class="button small" href="#install">Install AIM</a>
+      <a class="text-link setup-link" href="#quick-start">Project setup</a>
     </div>
   </nav>
   <main id="main">
     <header class="school-hero tint">
       <div class="container school-intro">
         <div>
-          <p class="eyebrow">AIM School</p>
-          <h1 id="school-title">Build a puzzle editor.<br><em>Catch a real bug.</em></h1>
-          <p class="lead">Join Professor AIM for six lessons. Start with a player’s request, let your coding agent build it and find out how a perfectly good save can still load the wrong puzzle.</p>
-          <div class="actions"><a class="button" href="#quick-start">Start the project ↓</a><a class="text-link" href="#lesson-3">Try the bug exercise →</a></div>
+          <p class="eyebrow">AIM School · Six practical lessons</p>
+          <h1 id="school-title">Build a puzzle editor.<br><em>Learn AIM by using it.</em></h1>
+          <p class="lead">An AI coding agent can write and change software for you. AIM gives that work a method: agree on the result, check the plan, try the product and decide whether it meets your needs.</p>
+          <p>Build a small browser game with your coding agent, then test what it actually does. You do not need to know AIM or write the code yourself. Each lesson tells you what to do, what to look for and how to continue.</p>
+          <div class="actions"><a class="button" href="#quick-start">Prepare your project →</a><a class="text-link" href="#lesson-1">Preview the lessons</a></div>
           <p class="edition-note">For AIM 5.0.0 · Guidance checked <time datetime="2026-12-14">14 December 2026</time></p>
         </div>
-        <img src="github-pages/assets/images/professor-aim.png" alt="Professor AIM, the robot teacher" width="512" height="768">
+        <img src="github-pages/assets/images/professor-aim.png" alt="Professor AIM, the robot course guide" width="512" height="768">
       </div>
     </header>
-    <section class="container block" id="quick-start" aria-labelledby="quick-title" data-preparation>
-      <p class="eyebrow">Project setup</p>
-      <h2 id="quick-title">Where are you starting?</h2>
-      <div class="prepare-tabs" data-preparation-tabs aria-label="Project setup" hidden>
-        <button type="button" id="new-project-tab" data-preparation-tab="new-project">New project</button>
-        <button type="button" id="existing-repo-tab" data-preparation-tab="existing-repo">Existing project</button>
-      </div>
-      <div class="setup">
-        <div>
-          <section id="new-project" aria-labelledby="new-project-title" data-preparation-panel>
-            <h3 id="new-project-title">Open an empty project</h3>
-            <p>Create a folder for the puzzle editor. Open it in Codex, Claude Code or GitHub Copilot. Use the project terminal to install AIM. Choose your agent and project scope, then reload the session if needed.</p>
-            <p>One sentence is enough to start. Try the request in <a href="#lesson-1">lesson one</a> after installation. You can leave the workflow choice to AIM.</p>
-          </section>
-          <section id="existing-repo" aria-labelledby="existing-repo-title" data-preparation-panel>
-            <h3 id="existing-repo-title">Keep the project you have</h3>
-            <p>Open the repository root. Check for an installed skill first. If you have an active delivery, use <code>/aim status</code> to inspect the next step and <code>/aim continue</code> when you want to resume. Preserve local changes and pending decisions.</p>
-            <p id="calibration-title">Use the read-only prompt below after setup. Adapt the puzzle lessons to a save or edit in your application.</p>
-            <div class="school-command"><pre><code id="school-existing-intent">/aim discuss "Find a save flow in this project. Show me where the data goes, which test covers it and what a user does next. Leave the project unchanged."</code></pre>
-            <button type="button" class="copy-button" data-school-copy="school-existing-intent" data-copy-target="agent" hidden>Copy prompt</button>
-            <span class="school-copy-status" role="status"></span></div>
-          </section>
-          <p class="hint" data-preparation-scroll-hint hidden>Already installed? <a href="#lesson-1">Go to the lessons ↓</a></p>
+    <section class="container course-start" aria-labelledby="course-start-title">
+      <h2 id="course-start-title">One project, from request to review</h2>
+      <p>Our example is a browser puzzle editor. You place a player, a box and a goal on a grid, save the puzzle and press Play. Push the box onto the goal to win. We will follow the same save-and-play journey through all six lessons.</p>
+      <p><strong>In your project:</strong> use your coding agent to plan and build the editor. Follow the “In your project” steps in order. The agent gives you the local app and instructions to open it. This school page is the guide, not the editor.</p>
+      <p><strong>On this page:</strong> short exercises show what a test can miss and give feedback on your choices. You can try these without setup first, then return to build. They simulate a project and do not change your files.</p>
+    </section>
+    <section class="container setup-section" id="quick-start" aria-labelledby="quick-title" data-preparation>
+      <details class="setup-details" open>
+        <summary id="quick-title">Prepare your project before lesson 1</summary>
+        <p>You need a coding agent such as Codex, Claude Code or GitHub Copilot that can read and run a project on your computer. An agent is the chat you ask to inspect files, write code and run checks. Use its project chat throughout the course. No agent available? <a href="#lesson-1">Preview the on-page exercises</a> and build later.</p>
+        <div class="prepare-tabs" data-preparation-tabs aria-label="Project setup" hidden>
+          <button type="button" id="new-project-tab" data-preparation-tab="new-project">New project</button>
+          <button type="button" id="existing-repo-tab" data-preparation-tab="existing-repo">Already have a project?</button>
         </div>
-        <div id="install">
-          <h3>Install the AIM skill</h3>
-          <p>Run this in your project terminal. The installer uses Node.js and npx. AIM’s local tools use Python 3.</p>
-          <div class="school-command"><pre><code id="school-install">npx skills add joneri/agile-iteration-method --skill agile-iteration-method</code></pre>
-            <button type="button" class="copy-button" data-school-copy="school-install" data-copy-target="terminal" hidden>Copy command</button>
-            <span class="school-copy-status" role="status"></span></div>
-          <details><summary>Prefer to ask your agent?</summary>
-            <div class="school-command"><pre><code id="school-install-chat">Check for the agile-iteration-method skill first. Verify Python 3 and Node.js/npm with npx in your environment. Ask before installing system software. If the skill is missing, install agile-iteration-method from joneri/agile-iteration-method using the official skills CLI for this agent and project. Confirm the version in manifest.json and tell me if I should restart the session. Stop before changing product code.</code></pre>
-            <button type="button" class="copy-button" data-school-copy="school-install-chat" data-copy-target="agent" hidden>Copy prompt</button>
-            <span class="school-copy-status" role="status"></span></div>
-          </details>
-          <details><summary>Upgrading from AIM 4?</summary><p>For a portable skill run <code>npx skills update agile-iteration-method --yes</code> and reopen your agent. For an adaptive setup use <code>/aim upgrade</code>. Existing commitments keep their original approvals. <a href="index.html#get-started">More setup options</a></p></details>
+        <div class="setup">
+          <div>
+            <section id="new-project" aria-labelledby="new-project-title" data-preparation-panel>
+              <h3 id="new-project-title">Start in an empty folder</h3>
+              <ol><li>Create a folder called <code>puzzle-editor</code> on your computer.</li><li>Open that folder as the project in your coding tool. Start its agent chat.</li><li>Use the installation prompt alongside this guide. Wait for the agent to confirm that AIM is available.</li></ol>
+              <p><strong>Ready means:</strong> your agent can read AIM 5 and report its installed version. If it reports AIM 4, use the update guidance below and recheck before building. Then use lesson 1’s discussion prompt to describe the project before asking it to build.</p>
+            </section>
+            <section id="existing-repo" aria-labelledby="existing-repo-title" data-preparation-panel>
+              <h3 id="existing-repo-title">Keep your app separate from this exercise</h3>
+              <p><strong>To follow this course as written:</strong> create a separate empty <code>puzzle-editor</code> folder outside your existing repository. Select <a href="#new-project">New project</a> and use that practice folder for every puzzle-building prompt. Leave your application and its active work unchanged.</p>
+              <p id="calibration-title"><strong>To inspect your existing app instead:</strong> open its repository root in another chat and use only the read-only prompt below. Later, adapt the course’s checks to that app’s own save-and-use journey. Do not paste the puzzle-editor build request into it.</p>
+              <p>If a Native delivery is active, <code>/aim status</code> shows its next step and <code>/aim continue</code> resumes authorized work; it does not approve pending decisions. Keep existing changes, commitments and resource history.</p>
+              <p><strong>Ready for the course:</strong> your separate practice folder is open and its agent can read AIM. The discussion below is an optional application of the lesson, not permission to change your existing app.</p>
+              <div class="school-command"><p class="command-label">In your agent’s chat · Read-only</p><pre><code id="school-existing-intent">/aim discuss "Find a save-and-use journey in this project. Show what the user does, where the data is saved and what happens next in the still-open view. Identify existing tests and active commitments. Leave files unchanged."</code></pre><button type="button" class="copy-button" data-school-copy="school-existing-intent" data-copy-target="agent" hidden>Copy discussion prompt</button><span class="school-copy-status" role="status"></span></div>
+            </section>
+          </div>
+          <div id="install">
+            <h3>Ask your agent to install AIM</h3>
+            <p>Paste this into the <strong>agent chat</strong> in your project. It checks prerequisites first. Wait for confirmation; installation alone does not start product work.</p>
+            <div class="school-command"><p class="command-label">In your agent’s chat · Setup only</p><pre><code id="school-install-chat">Check for the agile-iteration-method skill first. Verify Python 3 and Node.js/npm with npx in your environment. Ask before installing system software. If the skill is missing, install agile-iteration-method from joneri/agile-iteration-method using the official skills CLI for this agent and project. Confirm the installed AIM package version from its VERSION file or manifest.json productVersion, and whether you can read the skill. Tell me if I should restart the session. Stop before changing product code.</code></pre><button type="button" class="copy-button" data-school-copy="school-install-chat" data-copy-target="agent" hidden>Copy installation prompt</button><span class="school-copy-status" role="status"></span></div>
+            <details><summary>Install from a terminal instead</summary><p>Use your project terminal, not the agent chat. The installer needs Node.js/npm with npx; AIM’s tools also need Python 3. Choose your agent and project scope when prompted, then reopen the agent session if needed.</p><div class="school-command"><p class="command-label">In your project terminal</p><pre><code id="school-install">npx skills add joneri/agile-iteration-method --skill agile-iteration-method</code></pre><button type="button" class="copy-button" data-school-copy="school-install" data-copy-target="terminal" hidden>Copy terminal command</button><span class="school-copy-status" role="status"></span></div></details>
+            <details><summary>Already installed, or upgrading?</summary><p>This course describes AIM 5. Ask your agent which installed version it can actually read. If it reports AIM 4, update and verify again before using the build prompts. For a portable skill, use <code>npx skills update agile-iteration-method --yes</code> and reopen the agent. For an adaptive setup, use <code>/aim upgrade</code>. Existing commitments keep their approvals. <a href="index.html#get-started">More setup options</a></p></details>
+          </div>
         </div>
-      </div>
+        <p class="hint" data-preparation-scroll-hint hidden><strong>Next:</strong> <a href="#lesson-1">start lesson 1</a>. If setup is unavailable, you can still complete every exercise on this page.</p>
+      </details>
     </section>
     <div class="course">
       <div class="container classroom" id="lessons">
         <nav class="lesson-nav" aria-label="Lesson navigation">
           <p class="eyebrow">Your course</p>
-          <a href="#lesson-1">1. Describe the outcome</a>
-          <a href="#lesson-2">2. Follow the work</a>
-          <a href="#lesson-3">3. Find the wrong puzzle</a>
-          <a href="#lesson-4">4. Keep key decisions</a>
-          <a href="#lesson-5">5. Coordinate a review</a>
+          <a href="#lesson-1">1. Describe the result</a>
+          <a href="#lesson-2">2. Challenge the plan</a>
+          <a href="#lesson-3">3. Catch the hidden bug</a>
+          <a href="#lesson-4">4. Set decisions and limits</a>
+          <a href="#lesson-5">5. Ask for independent review</a>
           <a href="#lesson-6">6. Decide if it’s ready</a>
-          <a href="#learning-from-mistakes">Reference and recovery</a>
+          <a href="#course-finish">Finish and use AIM</a>
+          <a href="#learning-from-mistakes">Help and recovery</a>
         </nav>
         <div class="lesson-list">
           <section class="lesson" id="lesson-1" data-lesson aria-labelledby="lesson-1-title">
-            <p class="eyebrow">Lesson 1 of 6 · Intent</p>
-            <h2 id="lesson-1-title">Ask for a first ride.</h2>
-            <p>In the <a href="index.html#film">launch film</a>, Jonas asks whether the result feels like a skateboard or just a better pedal. You can ride the skateboard and feel it pull to the left. Ask for the smallest whole experience you could try today.</p>
-            <p>In an empty project, paste the following into your agent. If slash commands are unavailable, ask the agent to use the installed AIM skill and use the same request.</p>
-            <div class="school-command"><pre><code id="lesson-1-prompt">/aim start "Build a small browser puzzle editor. Let me place a player, a box and a goal on a grid, save two named puzzles locally and play either one after reopening the browser. I win when I push the box onto the goal. Keep it local. Leave a test I can run again."</code></pre>
-            <button type="button" class="copy-button" data-school-copy="lesson-1-prompt" data-copy-target="agent" hidden>Copy prompt</button>
-            <span class="school-copy-status" role="status"></span></div>
-            <aside class="professor-note"><strong>Professor AIM</strong><p>Try making two puzzles that need different moves. The first useful result is a puzzle you can create, reopen and solve. A working Save button alone tells you very little.</p></aside>
-            <a class="text-link" href="#lesson-2">Next lesson ↓</a>
+            <p class="eyebrow">Lesson 1 of 6</p>
+            <h2 id="lesson-1-title">Describe a result you can try.</h2>
+            <p class="lesson-goal"><strong>Your goal:</strong> ask for a complete user experience so you can tell whether it works.</p>
+            <p>You want to make a puzzle today and play it tomorrow. A Save button is one part of that experience. The useful result is creating, saving, reopening and solving the same puzzle.</p>
+            <h3>Try it here: choose the clearer request</h3>
+            <div class="knowledge-check" data-check="outcome">
+              <p>Which request gives the agent a result you can check as a player?</p>
+              <div class="choices" data-exercise-actions hidden><button type="button" data-answer="button">Add a Save button to the editor.</button><button type="button" data-answer="journey">Let me create a puzzle, save it and solve that same puzzle after reopening.</button></div>
+              <p class="exercise-feedback" data-feedback role="status">Choose a request. The feedback will explain what it lets you verify.</p>
+              <noscript><p>The second request describes the whole journey. A working button alone does not show that the saved puzzle can be played.</p></noscript>
+            </div>
+            <p><strong>Why it matters:</strong> AIM starts from your intended result, often called an <strong>intent</strong>. Describe who uses it, what they must achieve and any limits, such as “keep puzzles on this computer.”</p>
+            <details class="agent-application" open><summary>In your project · Step 1: describe, don’t build yet</summary><p><strong>Where:</strong> your project’s agent chat after setup. This is a read-only discussion; it does not authorize implementation.</p><div class="school-command"><p class="command-label">In your agent’s chat · Read-only</p><pre><code id="lesson-1-prompt">/aim discuss "I want a small browser puzzle editor. Let me place a player, one box and one goal on a grid, save two named puzzles locally and play either one after reopening. Make a board with at least five free squares in a straight row and tell me the editing and play controls. I win by pushing the box onto the goal. Help me describe the complete user journey and observable checks. No accounts or server. Leave files unchanged."</code></pre><button type="button" class="copy-button" data-school-copy="lesson-1-prompt" data-copy-target="agent" hidden>Copy discussion prompt</button><span class="school-copy-status" role="status"></span></div><p><strong>Look for:</strong> a description of create → save → reopen → play, with a way to identify which puzzle is being played. Ask for missing steps before proceeding. If slash commands are unavailable, ask the agent to use the installed AIM skill with the same request.</p></details>
+            <p class="lesson-next"><strong>Next:</strong> decide whether the proposed checks could miss a failure. <a class="text-link" href="#lesson-2">Go to lesson 2 →</a></p>
           </section>
           <section class="lesson" id="lesson-2" data-lesson aria-labelledby="lesson-2-title">
-            <p class="eyebrow">Lesson 2 of 6 · Direct and Native</p>
-            <h2 id="lesson-2-title">See how AIM picks a route.</h2>
-            <p><strong>Direct</strong> lets one author deliver a bounded change. The agent works in the product and its tests. It checks existing commitments first. <strong>Native</strong> manages work that needs shared ownership, a board or recorded decisions. Both can consult the same project knowledge.</p>
-            <h3 id="role-skills-title">Four ways to question a save</h3>
-            <ol>
-              <li><strong>Product.</strong> Can the player finish tomorrow?</li>
-              <li><strong>Design.</strong> Which saved version should Play open?</li>
-              <li><strong>Implementation.</strong> Do both ways of opening a puzzle use the same rule?</li>
-              <li><strong>Review.</strong> What could still go wrong if every test passes?</li>
-            </ol>
-            <p>One agent can apply all four perspectives. Independent review needs a different reviewer. Once you have a working version, ask for a read-only walkthrough.</p>
-            <div class="school-command"><pre><code id="lesson-2-prompt">/aim discuss "Trace Save through storage to the next press of Play. Find the test for that path. Show me one way the player might see a stale puzzle and which check would expose it."</code></pre>
-            <button type="button" class="copy-button" data-school-copy="lesson-2-prompt" data-copy-target="agent" hidden>Copy prompt</button>
-            <span class="school-copy-status" role="status"></span></div>
-            <aside class="professor-note"><strong>Professor AIM</strong><p>Localities connect parts of a repository to files, risks, skills and tests. The agent should verify those suggestions against your code. A new project can start from its own test runner before it has a map.</p></aside>
-            <a class="text-link" href="#lesson-3">Next lesson ↓</a>
+            <p class="eyebrow">Lesson 2 of 6</p>
+            <h2 id="lesson-2-title">Challenge the plan before coding.</h2>
+            <p class="lesson-goal"><strong>Your goal:</strong> spot a gap in the planned checks before the agent builds the feature.</p>
+            <p>The agent proposes: save the puzzle, check its name, reload the page and play. Those checks sound useful. But players can also press Play straight after saving, without a reload. What if that still-open view uses an older board?</p>
+            <p>For work with significant risks, an independent reviewer starts from your original request, then challenges the proposed solution and checks. It asks: “Could these checks pass while the player’s task still fails?” Resolve important gaps before coding. This review does not require writing every automated test first.</p>
+            <h3>Try it here: find the missing check</h3>
+            <div class="knowledge-check" data-check="plan">
+              <p>The plan already checks Save and Play after reloading. What should the reviewer add?</p>
+              <div class="choices" data-exercise-actions hidden><button type="button" data-answer="reload">Reload again and check the puzzle’s name.</button><button type="button" data-answer="live">Press Play in the original tab immediately after Save.</button></div>
+              <p class="exercise-feedback" data-feedback role="status">Choose the check that exercises a different way a player uses the product.</p>
+              <noscript><p>Add Play in the original tab immediately after Save. Reloading again would repeat the path already covered and could replace the faulty state.</p></noscript>
+            </div>
+            <h3 id="role-skills-title">How AIM carries out the work</h3>
+            <p>For a bounded change, <strong>Direct</strong> keeps one author working in the product and its tests. <strong>Native</strong> manages work that needs coordinated ownership, a board or recorded decisions. AIM checks existing commitments before choosing a route. An author considering several perspectives is still self-review; independent review needs a different reviewer.</p>
+            <details class="agent-application" open><summary>In your project · Step 2: review, agree limits and build</summary><p><strong>Before starting:</strong> finish lesson 1’s discussion. The first prompt below leaves files unchanged. Before building, you will agree what may change and how much work is allowed. Lesson 4 explains these decisions in more detail.</p><div class="school-command"><p class="command-label">In your agent’s chat · Read-only</p><pre><code id="lesson-2-prompt">/aim discuss "Review the puzzle-editor plan against my original request before coding. Include two puzzles with different solutions. Could the checks pass while Play in the still-open tab uses the wrong board? Explain the expected outcome and the missing check. If a separate reviewer is available within my approved resources, use it; otherwise state that this is self-review. Leave files unchanged."</code></pre><button type="button" class="copy-button" data-school-copy="lesson-2-prompt" data-copy-target="agent" hidden>Copy review prompt</button><span class="school-copy-status" role="status"></span></div><p><strong>Look for:</strong> checks for both immediate Play and Play after reopening, with expected results that distinguish the two puzzles. When you are ready to build, paste this separate request into the agent chat for your <strong>practice puzzle-editor folder</strong>. It asks the agent to agree limits with you first. Do not use it as written in an unrelated existing app.</p><div class="school-command"><p class="command-label">In your agent’s chat · Requests product work</p><pre><code id="school-build-intent">/aim start "Build the local browser puzzle editor we discussed: create two named puzzles with a player, one box and one goal; save, reopen and play either puzzle. Win by pushing the box onto the goal. Make room for five free squares in a row and show the actual editing and play controls. Verify that Play uses the right board immediately after Save and after reopening. Keep accounts and servers out. Before implementation, agree the scope, checks and resource limits with me. I retain scope changes, resource increases, publication and final acceptance. Show me how to run the product and its checks."</code></pre><button type="button" class="copy-button" data-school-copy="school-build-intent" data-copy-target="agent" hidden>Copy build request</button><span class="school-copy-status" role="status"></span></div><p>Read the proposed scope, checks and resource limits. If they fit, tell the agent to proceed within that agreement; otherwise describe what to change. Wait for a runnable first version and its opening instructions. If you already have an active delivery, discuss this within its current commitment instead of starting another one.</p></details>
+            <p class="lesson-next"><strong>Next:</strong> see exactly how a reload can hide the missing check. <a class="text-link" href="#lesson-3">Go to lesson 3 →</a></p>
           </section>
           <section class="lesson" id="lesson-3" data-lesson aria-labelledby="lesson-3-title">
-            <p class="eyebrow">Lesson 3 of 6 · Test early</p>
-            <h2 id="lesson-3-title">Spot the wrong puzzle.</h2>
-            <p>You saved Harbor, a puzzle that takes three moves. The game now says Harbor. Try the two checks below on the same faulty save. Each button starts from the original state.</p>
-            <div class="exercise" id="final-state-check">
-              <p class="label">Practice · After Save</p>
+            <p class="eyebrow">Lesson 3 of 6</p>
+            <h2 id="lesson-3-title">Catch the bug a reload can hide.</h2>
+            <p class="lesson-goal"><strong>Your goal:</strong> compare immediate Play with Play after a reload and explain why both checks matter.</p>
+            <p><strong>The situation:</strong> you were playing a short practice puzzle that needs one push to win. You then used the editor to save <strong>Harbor</strong>, a different puzzle that needs <strong>three pushes to the right</strong>. Harbor is saved correctly and the game’s title now says Harbor. But a bug leaves the <strong>previous one-push board in the still-open Play tab</strong>.</p>
+            <p>Use the simulation below. First try Play without reloading. Then try reloading before Play. Each trial starts from that same faulty moment after Save; the reload is simulated here, so you stay on this lesson.</p>
+            <div class="exercise" id="final-state-check" aria-labelledby="harbor-exercise-title">
+              <h3 id="harbor-exercise-title">After Save: the name is right, the open board is wrong</h3>
+              <p class="simulation-label">Teaching simulation · This is not your own project</p>
               <div class="boards">
-                <div><strong>Saved Harbor</strong><div class="grid-row" aria-label="The box is three squares from the goal" role="img"><i></i><b></b><span></span><span></span><em></em></div></div>
-                <div><strong id="board-name">Open Play tab</strong><div class="grid-row stale" id="live-board" aria-label="The box is one square from the goal" role="img"><i></i><b></b><span></span><span></span><em></em></div></div>
+                <div class="board-panel"><h4>Saved puzzle: Harbor</h4><p>Correct data · 3 pushes to win</p><div class="grid-row" aria-label="Saved Harbor: player in square 1, box in square 2, goal in square 5; three rightward pushes to win" role="img"><i></i><b></b><span></span><span></span><em></em></div><p class="board-caption">This board is what Play should use.</p></div>
+                <div class="board-panel"><h4>Open tab title: Harbor</h4><p id="board-state">Previous board still active · 1 push to win</p><div class="grid-row stale" id="live-board" aria-label="Open tab before a move: previous board, player in square 3, box in square 4, goal in square 5; one rightward push to win" role="img"><i></i><b></b><span></span><span></span><em></em></div><p class="board-caption" id="board-caption">The title changed. The active board did not.</p></div>
               </div>
-              <p class="legend">Blue player · Gold box · Ring marks the goal</p>
-              <div class="actions" id="trials" hidden><button type="button" class="button small" data-trial="now">Play immediately</button><button type="button" class="button small" data-trial="reload">Reload, then play</button></div>
-              <p id="observation" role="status">Compare the position of each box with its goal.</p>
-              <noscript><p>The open tab wins in one move. Reloading replaces it with the correct three-move board and hides the bug.</p></noscript>
+              <p class="legend">Circle = player · Solid square = box · Dashed outline = goal. One push moves the box one square to the right.</p>
+              <div class="trial-options" id="trials" hidden>
+                <div><button type="button" class="button" data-trial="now">1. Play without reloading</button><p>Push right once in the still-open tab.</p></div>
+                <div><button type="button" class="button secondary" data-trial="reload">2. Reload, then play</button><p>Load saved Harbor, then push right once.</p></div>
+              </div>
+              <p id="observation" class="exercise-feedback" role="status">Before playing: Harbor should need three pushes. Can one push in the open tab really be a Harbor win?</p>
+              <ul class="trial-results" aria-label="Your trial results"><li id="result-now">Without reload: not tried yet.</li><li id="result-reload">After reload: not tried yet.</li></ul>
+              <p id="trial-takeaway" hidden><strong>What you found:</strong> saving worked, but immediate Play used the old board. Reloading fetched correct Harbor and made the reload-only check pass. Keep the original tab open when testing what happens straight after a save.</p>
+              <button type="button" class="reset-button" id="reset-trials" hidden>Reset both trials</button>
+              <noscript><p><strong>Without reload:</strong> one push reaches the goal on the previous board. The game wrongly awards Harbor a win. <strong>After reload:</strong> saved Harbor replaces the old board; one push leaves two more to win. A reload-only check misses the fault in the still-open tab.</p></noscript>
             </div>
-            <p>Before fixing a bug, save a test that can reproduce it. Read the stored puzzle through a separate reader before another write. Then play in the original window. Reopen separately to check persistence.</p>
-            <div class="school-command"><pre><code id="lesson-3-prompt">Add a regression test using two different puzzles. After saving Harbor, inspect the saved data independently, check the other puzzle is unchanged and press Play without reloading. One move must not win Harbor. Verify the three-move solution, then reopen and repeat. Show the test command and any untested paths.</code></pre>
-            <button type="button" class="copy-button" data-school-copy="lesson-3-prompt" data-copy-target="agent" hidden>Copy prompt</button>
-            <span class="school-copy-status" role="status"></span></div>
-            <aside class="professor-note"><strong>Professor AIM</strong><p>This exercise models a real failure from the <a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/features/aim-5-sokoban.md">Sokoban comparison</a>. A correct name on screen hid a different board underneath.</p></aside>
-            <a class="text-link" href="#lesson-4">Next lesson ↓</a>
+            <details><summary>Read the before-and-after explanation</summary><ol><li><strong>Before either trial:</strong> storage contains correct Harbor, the title says Harbor, but the open tab still has the old board.</li><li><strong>Without reloading:</strong> one push wins on that old board. Crediting that win to Harbor is wrong because Harbor needs three pushes.</li><li><strong>Reloading first:</strong> the tab loads correct Harbor. One push leaves two pushes. That result is right for this route, but tells you nothing about the faulty route you replaced.</li></ol></details>
+            <p>This simulates a documented failure from the <a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/features/aim-5-sokoban.md">Sokoban comparison</a>. Your own editor may behave correctly. The lesson is to choose actions that can expose a wrong version, then check both the saved data and the next action in the open product.</p>
+            <details class="agent-application" open><summary>In your project · Step 3: make two puzzles and try both routes</summary><p><strong>Start with:</strong> the runnable editor from lesson 2. Follow the agent’s instructions to open its local preview in a separate tab. Ask it to show which controls place the player, box and goal and which keys move the player. Keep this guide open alongside it.</p>
+              <ol class="project-steps"><li><strong>Make Practice.</strong> In a straight row of five free squares, put the player in square 3, the box in square 4 and the goal in square 5. Save as “Practice” and enter Play. One rightward push should win.</li><li><strong>Make Harbor.</strong> Return to Edit. Put the player in square 1, the box in square 2 and the goal in square 5. Save as “Harbor.” Keep the same app tab open.</li><li><strong>Play before reloading.</strong> Enter Play in that tab and push right once. Harbor’s box should still be two squares from the goal. Two more pushes should win. If one push wins, you found the simulated bug in your own app.</li><li><strong>Check reopening separately.</strong> Reload or reopen the app, select Harbor and try its three-push solution. Reopen Practice too; it should still need one push.</li></ol>
+              <p><strong>If the editor looks different:</strong> ask the agent to help create these two arrangements using its actual controls. Empty squares elsewhere do not matter; keep the player, box and goal in the stated row. A “move” may include walking; here we count only pushes of the box.</p>
+              <p><strong>Expected result:</strong> the right puzzle and solution on both routes. A correct app will not reproduce the bug. Ask the agent to retain useful checks; a regression test is a repeatable check that catches a bug if it returns. Use test puzzles, not valuable saved work.</p><div class="school-command"><p class="command-label">In your agent’s chat · Requests checks and any needed correction</p><pre><code id="lesson-3-prompt">Check Save then Play using two test puzzles with different solutions. Keep the original view open. After saving, verify the exact saved puzzle and that the other puzzle is unchanged through a separate fresh reader before another write. Press Play without reloading or reselecting; check which board is used and which puzzle receives the win. Then reopen and check persistence. Reuse meaningful tests and retain a regression for an uncovered consequential bug. If you find a defect, reproduce it, fix it within our agreed scope and show the same check on the old and corrected behavior. Report the test command and any untested paths.</code></pre><button type="button" class="copy-button" data-school-copy="lesson-3-prompt" data-copy-target="agent" hidden>Copy verification prompt</button><span class="school-copy-status" role="status"></span></div><p><strong>Look for:</strong> actual observations from the original view and the reopened one. A passing reopen test alone does not answer what happened before the reload.</p></details>
+            <p class="lesson-next"><strong>Next:</strong> decide what the agent may do and when it must return to you. <a class="text-link" href="#lesson-4">Go to lesson 4 →</a></p>
           </section>
           <section class="lesson" id="lesson-4" data-lesson aria-labelledby="lesson-4-title">
-            <p class="eyebrow">Lesson 4 of 6 · Delivery and authority</p>
-            <h2 id="lesson-4-title">Decide when to step in.</h2>
-            <p>Suppose you want players to replay a solution. If you already know the result you need, ask for it in one delivery. If you want to try playback before deciding whether to add sharing, ask for feedback between working versions.</p>
-            <dl>
-              <dt>When do I try the product?</dt><dd>In managed work, <strong>Ship</strong> aims for the complete agreed outcome. You can try a preview along the way. <strong>Loop</strong> brings you a usable increment so your feedback shapes the next one.</dd>
-              <dt>Who approves the work?</dt><dd><strong>Strict</strong> asks the owner to approve the plan. <strong>Auto</strong> proceeds inside an existing mandate. Keep any decisions you want to make yourself. You can explicitly delegate a specific acceptance decision. You retain Epic closure.</dd>
-            </dl>
-            <p>Use this example if you want to extend your editor with a managed delivery.</p>
-            <div class="school-command"><pre><code id="lesson-4-prompt">/aim start "Let me replay a solution on the exact puzzle I solved. Use Loop. Let me try local playback before I choose the next step. Keep old puzzles readable. I retain scope changes, publication and acceptance. Show me the plan and resource limits first."</code></pre>
-            <button type="button" class="copy-button" data-school-copy="lesson-4-prompt" data-copy-target="agent" hidden>Copy prompt</button>
-            <span class="school-copy-status" role="status"></span></div>
-            <aside class="professor-note"><strong>Professor AIM</strong><p>Your first response can be a product decision. “Keep playback local. I want to compare two saved versions before we discuss sharing.”</p></aside>
-            <a class="text-link" href="#lesson-5">Next lesson ↓</a>
+            <p class="eyebrow">Lesson 4 of 6</p>
+            <h2 id="lesson-4-title">Set decisions and limits.</h2>
+            <p class="lesson-goal"><strong>Your goal:</strong> let the agent make progress while keeping the decisions you want to make yourself.</p>
+            <p>You agreed to a local puzzle editor. The agent can fix immediate Play within that agreement and its resource limit. Adding accounts or buying a service changes the agreement. State those boundaries before work starts; if you are already building, preserve the limits you agreed in lesson 2.</p>
+            <h3>Try it here: which action can continue?</h3>
+            <div class="knowledge-check" data-check="authority">
+              <p>You authorized the local editor within an agreed limit. You kept scope changes, extra resources and acceptance. Which action stays inside that permission?</p>
+              <div class="choices" data-exercise-actions hidden><button type="button" data-answer="expand">Add cloud accounts and raise the resource limit to finish them.</button><button type="button" data-answer="correct">Fix the wrong board used by immediate Play within the agreed limit.</button></div>
+              <p class="exercise-feedback" data-feedback role="status">Choose an action. The feedback will connect it to the permission you gave.</p>
+              <noscript><p>Fixing the wrong board stays within the agreed result and limit. Adding accounts or increasing resources needs your decision first.</p></noscript>
+            </div>
+            <h3>Two separate choices in managed work</h3>
+            <p>If AIM uses Native to manage the work, these terms describe when you give feedback and who makes decisions:</p>
+            <dl><dt>When do I help choose the next result?</dt><dd><strong>Ship</strong> completes the agreed outcome before final acceptance; you can still try a preview along the way. Choose <strong>Loop</strong> when you want to try a usable version and use that feedback to choose the next piece of work.</dd><dt>Who approves the plan?</dt><dd><strong>Strict</strong> keeps plan approval with the owner. <strong>Auto</strong> proceeds within authority already given. Auto does not grant new scope, extra resources, publication or acceptance.</dd></dl>
+            <details class="agent-application" open><summary>In your project · Step 4: check the agreement</summary><p><strong>Where:</strong> the same agent chat. If you have not started building, include these boundaries in the plan. If work is active, ask for the current agreement; do not reset its resources or start a second delivery.</p><div class="school-command"><p class="command-label">In your agent’s chat · Confirm existing limits</p><pre><code id="lesson-4-prompt">For this puzzle-editor work, keep the current scope and cumulative resource limits. Continue routine implementation and corrections within that agreement. I retain scope changes, resource increases, paid services, publication and final acceptance. Restate the current limits and tell me which usage you can actually track. If a necessary limit has not been agreed, propose one before relying on it. Do not treat unknown usage as zero or reset the budget on a retry.</code></pre><button type="button" class="copy-button" data-school-copy="lesson-4-prompt" data-copy-target="agent" hidden>Copy boundaries prompt</button><span class="school-copy-status" role="status"></span></div><p><strong>Look for:</strong> named decisions and a limit with a unit. “Two more work attempts,” “30 minutes elapsed” and “a money budget” measure different things. If the agent cannot track the measure you want, agree on a supported alternative before using it. A smaller model or shorter answer does not remove required checks.</p></details>
+            <p class="lesson-next"><strong>Next:</strong> give someone else a chance to challenge the result. <a class="text-link" href="#lesson-5">Go to lesson 5 →</a></p>
           </section>
           <section class="lesson" id="lesson-5" data-lesson aria-labelledby="lesson-5-title">
-            <p class="eyebrow">Lesson 5 of 6 · Native and resources</p>
-            <h2 id="lesson-5-title">Give a reviewer a different job.</h2>
-            <p>For a change that could quietly lose someone’s work, ask a second agent to challenge the first usable version. Let the reviewer start from the original request and choose an independent example.</p>
-            <p>Open <code>/aim ui</code> to see Stories and checks. <code>/aim graph</code> shows dependencies and blockers. A graph may contain several tasks for one agent. Model availability depends on your host.</p>
-            <details><summary>Choosing models and limits</summary><p>For a model pool, agree the exact available model and reasoning pairs, the total allowed starts and any spending boundary. Count across retries and agents. Missing usage stays unknown. If the host can’t launch a separate reviewer, ask for the gap to be stated.</p></details>
-            <p>Try this before agreeing to the review plan. Replace the example limits if needed.</p>
-            <div class="school-command"><pre><code id="lesson-5-prompt">Keep one author. I authorize one separate reviewer start using the current model and reasoning level if available, with no additional paid tools. Have the reviewer try two versions that accept the same moves and verify which one earned the win. Ask before increasing the allowance. Report known and unknown usage.</code></pre>
-            <button type="button" class="copy-button" data-school-copy="lesson-5-prompt" data-copy-target="agent" hidden>Copy prompt</button>
-            <span class="school-copy-status" role="status"></span></div>
-            <aside class="professor-note"><strong>Professor AIM</strong><p>The reviewer should be able to disagree. Ask what they observed, which version they tested and whether the same review can follow the change through correction.</p></aside>
-            <a class="text-link" href="#lesson-6">Next lesson ↓</a>
+            <p class="eyebrow">Lesson 5 of 6</p>
+            <h2 id="lesson-5-title">Give the reviewer a different question.</h2>
+            <p class="lesson-goal"><strong>Your goal:</strong> get independent evidence about the player’s task, rather than a second copy of the author’s checks.</p>
+            <p>The author reports that Save and Play after reloading passed. A reviewer should start from your original request, choose an example that can expose a mistake and try the usable product. In our project, that means checking which puzzle is played straight after Save, as well as after reopening.</p>
+            <h3>Try it here: choose the stronger review</h3>
+            <div class="knowledge-check" data-check="review">
+              <p>Which assignment could reveal a gap in the author’s passing reload test?</p>
+              <div class="choices" data-exercise-actions hidden><button type="button" data-answer="repeat">Run the author’s reload test again and report its green result.</button><button type="button" data-answer="challenge">Start from the player’s request. Try two different boards and immediate Play in the original tab.</button></div>
+              <p class="exercise-feedback" data-feedback role="status">Choose a review assignment. You can try the other one after reading the feedback.</p>
+              <noscript><p>The second assignment challenges a route the author’s check missed. A separate agent is independent; merely calling the author a reviewer is self-review.</p></noscript>
+            </div>
+            <p><strong>Ask early:</strong> use the first working create–save–play journey before expanding the interface. Keep the same reviewer through corrections and final review when possible. A different reviewer may use the same model; independence comes from a separate agent and its own examination.</p>
+            <details class="agent-application" open><summary>In your project · Step 5: review the runnable editor</summary><p><strong>Start with:</strong> a usable version, the original request and permission for a separate reviewer. Use the same reviewer if one is already following this delivery; the example allows one start rather than unlimited retries.</p><div class="school-command"><p class="command-label">In your agent’s chat · Authorizes one bounded review</p><pre><code id="lesson-5-prompt">Keep one author. Reuse an existing separate reviewer for this delivery if available. Otherwise I authorize one separate reviewer start using the current model and reasoning level if supported, within our existing resource limit and with no additional paid tools. If that is unavailable, state the gap before substituting a model or claiming independence. Give the reviewer my original puzzle-editor request and the runnable version. Have them choose their own two-board example and check Save, immediate Play in the original tab, the credited win and reopening. Ask them to report what they actually observed and any material gaps. Correct in-scope defects and reuse the same reviewer for affected corrections. Ask before increasing resources.</code></pre><button type="button" class="copy-button" data-school-copy="lesson-5-prompt" data-copy-target="agent" hidden>Copy independent review prompt</button><span class="school-copy-status" role="status"></span></div><p><strong>Look for:</strong> who reviewed which version, what they did, what happened and what remains uncertain. If the tool cannot start a second agent, the agent should say so. You can use another supported chat or a human review, but an author’s self-review must stay labelled as such.</p><p>If you use Native, <code>/aim ui</code> opens its board of user needs, called <strong>Stories</strong>, and checks. <code>/aim graph</code> shows dependencies and blockers. These views help you follow managed work; you do not need them to solve a puzzle or interpret the test.</p></details>
+            <p class="lesson-next"><strong>Next:</strong> try the reviewed version yourself and make the acceptance decision. <a class="text-link" href="#lesson-6">Go to lesson 6 →</a></p>
           </section>
           <section class="lesson" id="lesson-6" data-lesson aria-labelledby="lesson-6-title">
-            <p class="eyebrow">Lesson 6 of 6 · Acceptance</p>
-            <h2 id="lesson-6-title">Would you put your name on it?</h2>
-            <p>Change a puzzle after solving it. Leave the moves valid, but move the player, box and goal together to another row. An older replay should keep its original identity. If the agent claims success, try the case yourself.</p>
-            <ul>
-              <li>Open both versions and identify which one earned the win.</li>
-              <li>Run the saved regression and the surrounding project tests together.</li>
-              <li>Ask what happens in an untouched project with older saves.</li>
-            </ul>
-            <p>For a serious silent failure, a useful test should fail at the intended assertion on the old bug and pass on the fix. Keep experiments isolated from real data.</p>
-            <div class="school-command"><pre><code id="lesson-6-prompt">Compare the current product with my original request. Show me how to try it, which checks ran, what failed on the old behavior and what remains uncertain. Keep my acceptance decision open.</code></pre>
-            <button type="button" class="copy-button" data-school-copy="lesson-6-prompt" data-copy-target="agent" hidden>Copy prompt</button>
-            <span class="school-copy-status" role="status"></span></div>
-            <aside class="professor-note"><strong>Professor AIM</strong><p>Decide whether the result is usable. If an old solution receives credit for a changed puzzle, describe that failure and request a correction. For Native work, accepting a delivery and closing the whole Epic are separate decisions.</p></aside>
-            <a class="text-link" href="#learning-from-mistakes">Reference and recovery ↓</a>
+            <p class="eyebrow">Lesson 6 of 6</p>
+            <h2 id="lesson-6-title">Decide whether the result is ready.</h2>
+            <p class="lesson-goal"><strong>Your goal:</strong> accept a result you can use, or give feedback that leads to a specific correction.</p>
+            <p>A passing test is evidence about what that test checked. Your decision concerns the whole agreed result. In the puzzle editor, that includes creating two puzzles, saving them and playing the right one before and after reopening.</p>
+            <h3>Try it here: respond to a known failure</h3>
+            <div class="knowledge-check" data-check="acceptance">
+              <p>Imagine the agent’s tests pass, but your still-open tab awards Harbor a win after one push. What do you say?</p>
+              <div class="choices" data-exercise-actions hidden><button type="button" data-answer="accept">The tests pass, so I accept the delivery.</button><button type="button" data-answer="correct">In this version, one push immediately after saving Harbor wins. It should need three. Please reproduce and correct that route.</button></div>
+              <p class="exercise-feedback" data-feedback role="status">Choose your response. This exercise does not accept or change work in your own project.</p>
+              <noscript><p>Request the specific correction. A green reload test does not resolve a known immediate-Play failure. Retest the corrected version before deciding.</p></noscript>
+            </div>
+            <details class="agent-application" open><summary>In your project · Step 6: retest and decide</summary><p><strong>Start with:</strong> the version returned after review and any corrections. Use the agent’s opening instructions so you test that version rather than an older preview.</p><ol class="project-steps"><li>Create or open Practice and Harbor from lesson 3. Verify their different starting boards and one-push/three-push solutions.</li><li>Save Harbor and enter Play in the same tab without reloading. Check the board, the three-push solution and which puzzle receives the win.</li><li>Reopen the app and play both saved puzzles. Practice must still have its original board.</li><li>Ask the agent to run the retained check and relevant existing tests together. Read the review findings and remaining limitations.</li></ol><div class="school-command"><p class="command-label">In your agent’s chat · Requests readiness evidence</p><pre><code id="lesson-6-prompt">Compare this version with my original puzzle-editor request and the agreed checks. Give me the exact local opening instructions and version to test. Summarize actual results for saving, immediate Play, the credited win and reopening both puzzles. Run the retained regression and relevant existing checks together. For a corrected serious silent failure, show that the decisive check failed on the old bug and passed on the correction. Include independent review findings and remaining uncertainty. Keep my acceptance decision open.</code></pre><button type="button" class="copy-button" data-school-copy="lesson-6-prompt" data-copy-target="agent" hidden>Copy readiness prompt</button><span class="school-copy-status" role="status"></span></div><p><strong>If it fails:</strong> name the version, what you did, what happened and what you expected. For example: “I saved Harbor in this preview, pressed Play without reloading and won in one push. Harbor should need three.” Ask for correction and evidence, then retest.</p><p><strong>If it works:</strong> you can tell the agent that you accept the named scope and version, with any stated limitations. Acceptance does not by itself authorize publication. In Native, accepting a delivery and closing the larger product outcome, called an <strong>Epic</strong>, are separate decisions; Epic closure stays with you.</p></details>
+            <p class="lesson-next"><strong>Next:</strong> take the same approach into your next change. <a class="text-link" href="#course-finish">Finish the course →</a></p>
           </section>
-
-          <section id="learning-from-mistakes" class="lesson">
-            <p class="eyebrow">Reference and recovery</p>
-            <h2>When something goes wrong</h2>
-            <details open><summary>Which change broke the product?</summary><p>Reproduce the earliest wrong effect. Run the same check on an isolated known-good version and the failing version. Narrow the changes between them, then confirm the suspected change with that check. A setup error leaves the cause open.</p></details>
-            <details><summary>What if review was interrupted?</summary><p>Use <code>/aim continue</code>. Native checks the recorded attempt, source and dependencies. If the product changed, reconcile the old attempt and renew affected review evidence. The previous findings and resource history stay attached to the work. A pending owner choice still needs a decision.</p></details>
-            <details id="repository-knowledge"><summary>How can I reuse what we learned?</summary><p>Both routes can look up relevant local lessons and skills. Check advice against current behavior, especially when it is over 90 days old. Save verified project facts with <code>/aim remember-repo</code>. Use <code>/aim calibrate-repo</code> to refresh the project map or <code>/aim configure-agents</code> to revisit specialists.</p></details>
-            <p><a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/product/existing-repositories.md">Take AIM into your own repository ↗</a></p>
+          <section class="lesson course-finish" id="course-finish" aria-labelledby="finish-title">
+            <p class="eyebrow">Course complete</p>
+            <h2 id="finish-title">You can now guide a whole change.</h2>
+            <p>You described a result, challenged its checks, tried the next action before a reload, set boundaries, used independent review and made an acceptance decision. If you built along, you also have a local puzzle editor and checks you can run again.</p>
+            <p><strong>Try this next:</strong> choose one change in your own application. Describe the user’s complete task, name the limits, ask what could fail while tests pass and try that route in the running product. Start with discussion when you are still deciding what to build.</p>
+            <p>For a saved appointment, for example, check both the stored time and the next invitation sent from the still-open calendar. Reopening first might hide a stale time just as it hid the old puzzle board.</p>
+            <div class="actions"><a class="button" href="#quick-start">Return to your project setup</a><a class="text-link" href="#lesson-3">Try Harbor again</a></div>
+            <p>Need help with a step? Use the short guides below.</p>
+          </section>
+          <section id="learning-from-mistakes" class="lesson" aria-labelledby="recovery-title">
+            <p class="eyebrow">Help and recovery</p>
+            <h2 id="recovery-title">If you get stuck</h2>
+            <details><summary>I cannot open the app the agent built</summary><p>Return to the same project chat. Ask: “Give me the command to start this version, the folder to run it in and the local URL to open. Tell me whether that command must stay running.” Keep that terminal open while using the app. A school exercise is not the app preview.</p></details>
+            <details><summary>My editor has different controls or a different board</summary><p>Ask the agent to show the actual Edit, Save and Play controls in its version. Ask how to make a row of five free squares, place the three pieces and move the player. Use the two arrangements in lesson 3; do not assume button names or keys from another app.</p></details>
+            <details><summary>My editor does not have the Harbor bug</summary><p>That is the expected result for a correct app. Keep the immediate-Play and reopening checks; they protect different routes. The on-page simulation shows why those checks are useful. You do not need to break your app to finish the course.</p></details>
+            <details><summary>The prompt did not copy, or slash commands do not work</summary><p>Select the prompt text and copy it manually into your project’s agent chat. If a slash command is unavailable, ask the agent to use the installed agile-iteration-method skill and give it the same request in ordinary words. Ask it to confirm that it can read AIM.</p></details>
+            <details><summary>The agent cannot start an independent reviewer</summary><p>Keep that limitation visible. Do not treat a role-name change as independent review. Use another supported agent chat or a human reviewer if available within your limits. Give them the original request, the version and the opening instructions.</p></details>
+            <details><summary>Work stopped or a decision is waiting</summary><p>Ask what is complete, what remains and which decision is pending. For active Native work, <code>/aim status</code> shows the next step and <code>/aim continue</code> resumes authorized work. Continue does not answer a pending approval. Earlier findings, commitments and resource history remain attached.</p></details>
+            <details><summary>Which change caused a bug?</summary><p>Ask the agent to reproduce the earliest wrong effect in isolated test data, compare a known-good version with the failing one and run the same check on both. A setup error does not establish a product cause. Keep valuable saved work out of experiments.</p></details>
+            <details id="repository-knowledge"><summary>How does AIM reuse project knowledge?</summary><p>Both Direct and Native can look up relevant lessons, skills and project knowledge. <strong>Localities</strong> map parts of a repository to files, risks and tests; the agent must verify those suggestions against current code. Use <code>/aim remember-repo</code> for verified project facts, <code>/aim calibrate-repo</code> to refresh the map and <code>/aim configure-agents</code> to revisit specialists. These commands do not replace evidence from the running product.</p></details>
+            <p><a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/product/existing-repositories.md">More help for an existing repository ↗</a></p>
           </section>
         </div>
       </div>
     </div>
   </main>
-  <footer class="site-footer"><div class="container footer-inner"><strong>AIM School · Jonas Eriksson</strong><a href="index.html#film">Watch the AIM 5 film</a><a href="#quick-start">Back to setup ↑</a></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><strong>AIM School · Jonas Eriksson</strong><a href="#lesson-1">Back to lesson 1 ↑</a><a href="#quick-start">Project setup</a></div></footer>
 </body>
 </html>
