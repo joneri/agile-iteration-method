@@ -83,6 +83,8 @@ let retry = null;
 const fallback = film.querySelector("source:last-of-type");
 let startTimer;
 let frameRequest;
+let downloading = false;
+let localCopy;
 
 // Opt-in, local readout for troubleshooting on devices without Web Inspector.
 let showFilmCheck;
@@ -92,7 +94,7 @@ if (new URLSearchParams(location.search).has("filmcheck")) {
   let state = "Ready";
   showFilmCheck = (next) => {
     if (next) state = next;
-    const source = film.currentSrc === fallback?.src ? "720p" : "1080p";
+    const source = localCopy ? "720p local" : film.currentSrc === fallback?.src ? "720p" : "1080p";
     const code = film.error ? ` · error ${film.error.code}` : "";
     details.textContent = `Film check · ${source} · ${state} · ${film.currentTime.toFixed(1)} s · R${film.readyState} N${film.networkState}${code}`;
   };
@@ -133,7 +135,7 @@ function watchStart(current, seconds) {
     if (film.currentTime > seconds + 0.25) return;
     if (!onBackup && fallback) {
       if (film.currentSrc === fallback.src) watchStart(current, seconds);
-      else playChapter(seconds, true);
+      else playChapter(seconds, fallback.src);
     } else {
       offerRetry("Start timed out");
     }
@@ -157,11 +159,60 @@ function offerRetry(reason) {
   if (document.activeElement === film) cover.focus({preventScroll: true});
 }
 
-// Safari can report exhausted sources without rejecting the play promise.
-fallback?.addEventListener("error", () => offerRetry("Both files failed"));
-film.addEventListener("error", () => offerRetry("MediaError"));
+// Both native sources can fail on the same byte-range request. Only then,
+// after a tap, try one ordinary GET of the smaller file in the same player.
+async function loadLocalCopy() {
+  if (!attempt || retry || downloading || localCopy || !fallback) return;
+  downloading = true;
+  ++attempt;
+  stopWatchingStart();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 75000);
+  filmAction.textContent = "Loading…";
+  cover.disabled = true;
+  cover.hidden = false;
+  filmStatus.textContent = "Loading a 21 MB copy to play here…";
+  showFilmCheck?.("Downloading");
+  let failure;
+  try {
+    const url = new URL(fallback.src);
+    url.searchParams.set("inline", "1");
+    const response = await fetch(url, {
+      mode: "same-origin", cache: "no-store", signal: controller.signal
+    });
+    if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
+    const file = await response.blob();
+    // A login or error page may return 200. Both Cut 05 exports start with an MP4 ftyp box.
+    if (await file.slice(4, 8).text() !== "ftyp") throw new Error("Invalid MP4");
+    localCopy = URL.createObjectURL(file.slice(0, file.size, "video/mp4"));
+  } catch (error) {
+    failure = controller.signal.aborted ? "Download timed out" : error.message;
+  } finally {
+    clearTimeout(timeout);
+    downloading = false;
+    cover.disabled = false;
+  }
+  if (!localCopy) return offerRetry(failure);
+  filmAction.textContent = "Watch the film";
+  playChapter(requestedTime, localCopy);
+}
 
-function playChapter(seconds, useFallback = false) {
+// Safari may exhaust its source list without rejecting the play promise.
+fallback?.addEventListener("error", loadLocalCopy);
+film.addEventListener("error", () => {
+  if (downloading) return;
+  if (!localCopy && fallback && (film.src === fallback.src || film.error?.code === 4)) {
+    loadLocalCopy();
+  } else {
+    offerRetry("MediaError");
+  }
+});
+
+function playChapter(seconds, source) {
+  if (downloading) {
+    requestedTime = seconds;
+    return;
+  }
   stopWatchingStart();
   const current = ++attempt;
   requestedTime = seconds;
@@ -170,6 +221,8 @@ function playChapter(seconds, useFallback = false) {
     retry = null;
     if (previousFailure === "reload") {
       film.removeAttribute("src");
+      if (localCopy) URL.revokeObjectURL(localCopy);
+      localCopy = undefined;
       film.load();
     }
     filmAction.textContent = "Watch the film";
@@ -177,14 +230,18 @@ function playChapter(seconds, useFallback = false) {
   }
   filmStatus.textContent = "";
   cover.hidden = true;
-  if (useFallback) film.src = fallback.src;
-  showFilmCheck?.(useFallback ? "Switching to 720p" : "Play requested");
+  if (source) film.src = source;
+  showFilmCheck?.("Play requested");
   if (seconds !== 0 || film.currentTime !== 0) film.currentTime = seconds;
   watchStart(current, seconds);
   film.play().catch(error => {
     if (current !== attempt) return;
     if (error.name === "AbortError" && film.paused && !film.error) return;
     stopWatchingStart();
+    if (error.name === "NotSupportedError" && !localCopy && fallback) {
+      loadLocalCopy();
+      return;
+    }
     if (previousFailure === "blocked" && error.name === "NotAllowedError") {
       filmStatus.textContent = "Press Play in the video controls to start the film.";
       return;
