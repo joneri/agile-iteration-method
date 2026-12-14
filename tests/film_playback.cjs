@@ -19,10 +19,17 @@ async function check(browser, home, scenario) {
   if (inspect) address.searchParams.set('filmcheck', '1');
   const target = address.href;
   const invalid = scenario === 'HTML response';
-  const retry = invalid || scenario === 'both unavailable';
+  const direct = invalid || scenario === 'both unavailable';
+  const original = new URL('github-pages/assets/film/aim-5.mp4', home).href;
+  let navigations = 0;
   const blocked = scenario === 'play rejected';
-  if (mediaBlocked || retry || scenario === 'original unavailable') {
-    await page.route(retry || mediaBlocked ? '**/aim-5*.mp4*' : '**/aim-5.mp4', route => {
+  if (mediaBlocked || direct || scenario === 'original unavailable') {
+    await page.route(direct || mediaBlocked ? '**/aim-5*.mp4*' : '**/aim-5.mp4', route => {
+      if (route.request().isNavigationRequest()) {
+        navigations++;
+        return route.continue();
+      }
+      if (navigations) return route.continue();
       if (route.request().resourceType() === 'fetch') {
         if (mediaBlocked) return route.continue();
         if (invalid) return route.fulfill({ contentType: 'text/html', body: '<html>Unavailable</html>' });
@@ -54,9 +61,21 @@ async function check(browser, home, scenario) {
   const button = page.locator('.play-action');
   assert.equal(downloads.length, 0);
   await button.tap();
-  if (retry || blocked) {
+  if (direct) {
+    await page.waitForURL(original, { waitUntil: 'commit' });
+    assert.equal(downloads.length, 1);
+    assert.equal(navigations, 1);
+    await page.goBack();
+    await button.waitFor();
+    assert.equal(page.url(), target);
+    assert.equal(navigations, 1);
+    console.log('PASS', scenario, 'automatic original and Back');
+    await page.close();
+    return;
+  }
+  if (blocked) {
     await page.getByText('Try again', { exact: true }).waitFor();
-    assert.match(await page.locator('#film-status').innerText(), blocked ? /blocked/ : /couldn’t load/);
+    assert.match(await page.locator('#film-status').innerText(), /blocked/);
     await page.unrouteAll();
     await button.tap();
   }
@@ -66,7 +85,7 @@ async function check(browser, home, scenario) {
   });
   const fallback = stalled || scenario === 'original unavailable';
   const expected = fallback ? 'aim-5-720p.mp4' : 'aim-5.mp4';
-  assert.equal(downloads.length, retry || mediaBlocked ? 1 : 0);
+  assert.equal(downloads.length, mediaBlocked ? 1 : 0);
   if (mediaBlocked) {
     assert.equal(downloads[0].headers().range, undefined);
     assert.ok(await film.evaluate(video => video.currentSrc.startsWith('blob:') && video.videoWidth === 1280));
@@ -87,7 +106,7 @@ async function check(browser, home, scenario) {
     return !video.paused && !video.seeking && video.currentTime > 60.2 &&
       video.currentTime < 65 && video.textTracks[0].activeCues?.length > 0;
   });
-  assert.equal(downloads.length, retry || mediaBlocked ? 1 : 0);
+  assert.equal(downloads.length, mediaBlocked ? 1 : 0);
   console.log('PASS', scenario, mediaBlocked ? 'local 720p' : expected);
   await page.close();
 }

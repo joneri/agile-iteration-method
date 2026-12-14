@@ -137,7 +137,8 @@ function watchStart(current, seconds) {
       if (film.currentSrc === fallback.src) watchStart(current, seconds);
       else playChapter(seconds, fallback.src);
     } else {
-      offerRetry("Start timed out");
+      if (localCopy) openOriginal("Start timed out");
+      else offerRetry("Start timed out");
     }
   }, onBackup ? 15000 : 6000);
 }
@@ -157,6 +158,20 @@ function offerRetry(reason) {
   cover.setAttribute("aria-label", "Try playing the AIM 5 film again");
   cover.hidden = false;
   if (document.activeElement === film) cover.focus({preventScroll: true});
+}
+
+// Opening the original as a document lets Safari use its standalone player.
+// Leave a usable page in history if the user goes back or navigation is blocked.
+function openOriginal(reason) {
+  if (retry) return;
+  offerRetry(reason);
+  const original = new URL(film.querySelector("source").src);
+  if (requestedTime > 0) original.hash = "t=" + Math.floor(requestedTime);
+  const link = document.createElement("a");
+  link.href = original.href;
+  link.textContent = "Open the original film";
+  filmStatus.replaceChildren(link);
+  if (!document.hidden) location.assign(original.href);
 }
 
 // Both native sources can fail on the same byte-range request. Only then,
@@ -192,7 +207,7 @@ async function loadLocalCopy() {
     downloading = false;
     cover.disabled = false;
   }
-  if (!localCopy) return offerRetry(failure);
+  if (!localCopy) return openOriginal(failure);
   filmAction.textContent = "Watch the film";
   playChapter(requestedTime, localCopy);
 }
@@ -201,7 +216,8 @@ async function loadLocalCopy() {
 fallback?.addEventListener("error", loadLocalCopy);
 film.addEventListener("error", () => {
   if (downloading) return;
-  if (!localCopy && fallback && (film.src === fallback.src || film.error?.code === 4)) {
+  if (localCopy) return openOriginal("MediaError");
+  if (fallback && (film.src === fallback.src || film.error?.code === 4)) {
     loadLocalCopy();
   } else {
     offerRetry("MediaError");
@@ -238,7 +254,8 @@ function playChapter(seconds, source) {
     if (current !== attempt) return;
     if (error.name === "AbortError" && film.paused && !film.error) return;
     stopWatchingStart();
-    if (error.name === "NotSupportedError" && !localCopy && fallback) {
+    if (localCopy) return openOriginal(error.name);
+    if (error.name === "NotSupportedError" && fallback) {
       loadLocalCopy();
       return;
     }
