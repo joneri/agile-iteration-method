@@ -100,6 +100,8 @@ for (let index = 1; index <= 6; index++) {
         observations.push({trial, result, positions: actual, feedback: text});
       }
       if (!await lesson.locator('#trial-takeaway').isVisible()) throw Error('Both trials lost their shared explanation');
+      if ((await lesson.locator('#observation').innerText()).includes('Now try'))
+        throw Error('Feedback asks for an already completed trial');
       if (!await lesson.locator('#result-now').innerText().then(text => text.includes('WRONG')))
         throw Error('Reload erased the immediate-Play observation');
     }
