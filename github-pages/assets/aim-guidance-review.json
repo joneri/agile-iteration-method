@@ -5,7 +5,7 @@
   "pages": [
     {
       "path": "index.html",
-      "sha256": "bbfe76b1c9e60908bf21a455d3b2ddb43e8d2a7e8c64b3dcd9b7a1611dab578c"
+      "sha256": "19cca7a3d94327165f48b321545a465e418bcfd2ec520b2d053f740462474fae"
     },
     {
       "path": "school.html",
@@ -73,7 +73,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "Confirmed the skills CLI installation command, project scope, Python and Node requirements, update paths and separate adaptive preview. The film and School share a puzzle request with a new and existing project entry."
+      "summary": "Confirmed the skills CLI installation command, project scope, Python and Node requirements, update paths and separate adaptive preview. The film and School share a puzzle request with a new and existing project entry. The homepage first request now explicitly starts a small local to-do app in an empty project folder and names the agent-chat destination and runnable opening instructions; it assumes no existing game or saved data. The adjacent two-task check covers add, complete and remove, with phone use and optional persistence only as a later request. The School link names a separate guided puzzle-editor project."
     },
     "deliveryModes": {
       "conclusion": "updated",
