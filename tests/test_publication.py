@@ -44,7 +44,7 @@ class PublicationContractTests(unittest.TestCase):
             build_artifact(REPO_ROOT, output)
             page = (output / "index.html").read_text()
             self.assertLess(page.index("<video"), page.index('id="terminal-install"'))
-            for name in ("aim-5.mp4", "aim-5.en.vtt", "aim-5-poster.webp"):
+            for name in ("aim-5.mp4", "aim-5-720p.mp4", "aim-5.en.vtt", "aim-5-poster.webp"):
                 with self.subTest(asset=name):
                     asset = output / "github-pages/assets/film" / name
                     original = asset.read_bytes()
@@ -67,6 +67,22 @@ class PublicationContractTests(unittest.TestCase):
                     page.write_text(original.replace(before, after))
                     with self.assertRaisesRegex(PublicationError, "film"):
                         validate_source(copied)
+
+    def test_native_film_sources_keep_cut_05_first_and_never_bypass_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = self._copy_repo(temporary)
+            page = copied / "index.html"
+            original = page.read_text()
+            master = '<source src="github-pages/assets/film/aim-5.mp4" type="video/mp4">'
+            fallback = '<source src="github-pages/assets/film/aim-5-720p.mp4" type="video/mp4">'
+            self.assertLess(original.index(master), original.index(fallback))
+            for broken in (original.replace(fallback, ""),
+                           original.replace(fallback, master),
+                           original.replace("<video ", '<video src="only.mp4" '),
+                           original.replace(master, "TEMP").replace(fallback, master).replace("TEMP", fallback)):
+                page.write_text(broken)
+                with self.assertRaisesRegex(PublicationError, "film"):
+                    validate_source(copied)
 
     def test_school_is_shipped_with_working_local_destinations(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

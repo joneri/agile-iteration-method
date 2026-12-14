@@ -59,6 +59,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
 .play-action svg{color:var(--gold);width:16px}
 .play:hover .play-action{background:var(--blue)}
 .duration{bottom:6%;right:4%;padding:3px 9px;background:var(--ink);border-radius:5px;font:600 13px/1.45 var(--mono)}
+#film-status:not(:empty){margin-top:14px;font-size:15px}
 .chapters{display:flex;gap:5px;margin-top:21px}
 .chapters button{position:relative;flex:1;text-align:left;padding-top:10px;font-weight:650;line-height:1.45;font-size:15px}
 .chapters button::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:#c9d8e9}

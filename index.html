@@ -67,16 +67,19 @@
         </div>
         <div id="film" class="film">
           <div class="cinema">
-            <video id="launch-film" controls playsinline preload="none" width="1920" height="1080" aria-label="Jonas Eriksson introduces AIM 5" poster="github-pages/assets/film/aim-5-poster.webp" src="github-pages/assets/film/aim-5.mp4">
+            <video id="launch-film" controls playsinline preload="none" width="1920" height="1080" aria-label="Jonas Eriksson introduces AIM 5" poster="github-pages/assets/film/aim-5-poster.webp">
+              <source src="github-pages/assets/film/aim-5.mp4" type="video/mp4">
+              <source src="github-pages/assets/film/aim-5-720p.mp4" type="video/mp4">
               <track kind="captions" label="English" srclang="en" src="github-pages/assets/film/aim-5.en.vtt">
               <a href="github-pages/assets/film/aim-5.mp4">Watch the AIM 5 film</a>
             </video>
             <button type="button" class="play" aria-label="Play the AIM 5 film, 2 minutes 58 seconds" hidden>
               <img src="github-pages/assets/film/first-ride.jpg" alt="" width="1920" height="1080" fetchpriority="high">
-              <span class="play-action"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3q0-2 2-1l12 7q1.5 1 0 2L6 18q-2 1-2-1Z"/></svg>Watch the film</span>
+              <span class="play-action"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3q0-2 2-1l12 7q1.5 1 0 2L6 18q-2 1-2-1Z"/></svg><span id="film-action">Watch the film</span></span>
               <span class="duration">2:58</span>
             </button>
           </div>
+          <div id="film-status" role="status"></div>
           <div class="chapters" role="group" aria-label="Jump to a film chapter" hidden>
             <button type="button" data-time="0"><span>0:00</span>Origins</button>
             <button type="button" data-time="60"><span>1:00</span>The skateboard</button>
