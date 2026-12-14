@@ -9,7 +9,7 @@
     },
     {
       "path": "school.html",
-      "sha256": "52a34dda6dc87fba00050326d68f821cb111e3128b9ca550174fab6b8655d098"
+      "sha256": "729d7ee743d4a88fb342cfd25c032823ae9c32220cda5d974d227c3aaf080252"
     }
   ],
   "sources": [
@@ -73,27 +73,27 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "Confirmed the skills CLI installation command, project scope, Python and Node requirements, update paths and separate adaptive preview. The film and School share a puzzle request with a new and existing project entry. The homepage first request now explicitly starts a small local to-do app in an empty project folder and names the agent-chat destination and runnable opening instructions; it assumes no existing game or saved data. The adjacent two-task check covers add, complete and remove, with phone use and optional persistence only as a later request. The School link names a separate guided puzzle-editor project."
+      "summary": "School now guides a beginner from project folder and agent chat through prerequisite checks, installed AIM package version, read-only discussion and an explicit build request. New/existing routes retain current commitments and separate terminal commands from chat prompts. Setup and each project step state readiness, next action and recovery; browser exercises can be previewed without installation. Existing-app learners use a separate practice folder for puzzle build prompts. Readiness explicitly requires readable AIM 5, with update/recheck guidance for AIM 4. The homepage first request now explicitly starts a small local to-do app in an empty project folder and names the agent-chat destination and runnable opening instructions; it assumes no existing game or saved data. The adjacent two-task check covers add, complete and remove, with phone use and optional persistence only as a later request. The School link names a separate guided puzzle-editor project."
     },
     "deliveryModes": {
       "conclusion": "updated",
-      "summary": "AIM 5 starts from the outcome and existing commitments. The pages distinguish one-author Direct from Native coordination and scope Ship and Loop to managed work. Both can apply project skills, tests and Localities."
+      "summary": "School keeps one create-save-play project through all six lessons. Direct is bounded one-author delivery; Native manages coordinated ownership, a board or recorded decisions. Managed Ship/Loop describe feedback timing, separately from Strict/Auto approval authority. Both retain project checks; browser practice grants no product authority."
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "Native preserves the original request, dependencies and findings. School covers early review by a separate agent, interrupted work and reconciliation of the affected attempt. Four perspectives in Direct do not imply independent review."
+      "summary": "Before coding, a reviewer derives expectations from the original request and challenges proposed checks. The first usable version and corrections receive continuing review by a genuinely separate agent when available. School names the self-review fallback honestly, explains Stories/Graph only when useful and retains interrupted-work commitments."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
-      "summary": "Managed Strict and Auto are separate from feedback timing. Both pages preserve reserved decisions, specific acceptance authority and human Epic closure. School demonstrates ownership boundaries with an optional playback feature."
+      "summary": "School explicitly preserves scope, resource increases, paid services, publication and acceptance. Its in-scope correction example distinguishes fixing immediate Play from adding accounts. Auto acts within an existing mandate. Final product acceptance and human Epic closure remain separate; no exercise accepts real work."
     },
     "resourceUse": {
       "conclusion": "updated",
-      "summary": "The example sets an explicit reviewer start allowance. Model choices depend on host support. School retains cumulative usage across retries, separates unknown costs and reserves any increase."
+      "summary": "The build request asks the owner to agree scope, checks and resources before implementation. Later steps preserve those cumulative limits, distinguish attempts, elapsed time and money, and keep unavailable usage unknown. The review example reuses one existing reviewer or authorizes one conditional current-model start within existing limits, without paid tools or silent substitutions."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The interactive exercise contrasts an immediate action with a reload after saving Harbor. Instructions check the first write through a separate reader, exercise the open view and contrast a failing regression with a corrected version before acceptance."
+      "summary": "The School explicitly shows correct saved Harbor and title with the previous one-push board still active. Separate trials preserve direct-play wrong win versus reload loading correct three-push Harbor and hiding the fault, with reset, text alternatives and explanatory feedback. Project steps construct Practice and Harbor and check both actual routes. Final retest compares original intent, current version, retained checks, independent findings and uncertainty before owner acceptance. This is a simulation of the documented failure, not a claim that every built editor is defective."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
