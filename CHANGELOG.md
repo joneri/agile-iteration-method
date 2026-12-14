@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-14 - AIM release v5.0.1
+
+- Check what the recipient can actually use. Direct and Native now ask for a
+  fresh observation when first use or a handoff depends on unstated context.
+- In Native, bind the trial to an existing delivery journey. A missing
+  prerequisite, shared author session or incomplete trial prevents a positive
+  final assessment. Unrelated core checkpoints can still proceed.
+- Keep the original AIM 5 first request as a regression case. Check the
+  corrected request from an empty folder through the resulting application.
+  Bind the public guidance review to the actual card and clipboard.
+
 ## 2026-12-14 - AIM release v5.0.0
 
 Describe what someone should be able to do. AIM chooses how to deliver it.

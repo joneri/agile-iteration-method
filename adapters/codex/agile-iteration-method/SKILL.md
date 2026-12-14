@@ -187,6 +187,10 @@ while preserving accessible names and necessary explanations. Expressive writing
 is welcome when it serves the product. Review actual rendered copy and correct
 material quality defects within scope; see `references/engineering-delivery.md`.
 
+For first use and consequential handoffs, follow the cold start review in
+`engineering-delivery.md`. A fresh observer tries the real entry with only
+the recipient's context before seeing internal requirements.
+
 Apply audience-context integrity to every generated product artifact. User-facing
 copy, UI labels and headlines, code comments, and documentation must communicate
 the intended current meaning without referring to private conversation,

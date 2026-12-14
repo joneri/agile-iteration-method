@@ -80,12 +80,13 @@ class StoryDeliveryTests(unittest.TestCase):
             checks = [dict(id='QC-JOURNEY', criteria=refs, kind='journey', stage='both',
                            workload='both fixture personas', environment='fixture host',
                            method='synthetic lifecycle oracle', expected={'recoverable':1, 'explainable':1}, goalIds=[])]
+            checks.extend(getattr(self, "delivery_checks", []))
             if goal_ids:
                 checks.append(dict(id='QC-NUMERIC', criteria=refs, kind='behavior', stage='delivery',
                                    workload='numeric fixture', environment='fixture host',
                                    method='linked raw measurements', expected={}, goalIds=goal_ids))
             request = {**request, 'qualityPlan':dict(checks=checks, numericGoals='required' if goal_ids else 'not_applicable',
-                reviewPolicy=dict(mode='independent'),
+                reviewPolicy=dict(mode='independent', **getattr(self, "review_options", {})),
                 primaryResult=dict(checkId='QC-JOURNEY', notApplicableReason='Synthetic state-transition fixture, not a computation workload; latency behavior is covered by the delivery-quality fixture.'),
                 caseCoverage=dict(failureCases=dict(checkIds=['QC-JOURNEY']),
                     nonDefaultModes=dict(notApplicableReason='No selectable modes in this lifecycle fixture.'),

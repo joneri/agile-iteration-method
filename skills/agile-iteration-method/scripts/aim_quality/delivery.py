@@ -86,6 +86,9 @@ def validate_plan(plan, goals, stories, *, require_current_contract=False):
         _require(policy.get("mode") in ("independent", "self"),
                  "Review policy must require independent review or justify self-review of nonmaterial work.")
         policy_fields = {"mode", "reason"} if policy["mode"] == "self" else {"mode"}
+        if "coldStart" in policy:
+            policy_fields.add("coldStart")
+            _require(policy["mode"] == "independent", "coldStart needs independent review.")
         if "outcomeAssessment" in policy:
             policy_fields.add("outcomeAssessment")
             _require(policy["outcomeAssessment"] is True,
@@ -162,6 +165,10 @@ def validate_plan(plan, goals, stories, *, require_current_contract=False):
     _require(any("core" in stages(c) for c in checks), "Quality plan requires an early core check.")
     _require(any(c["kind"] == "journey" and "delivery" in stages(c) for c in checks),
              "Quality plan requires a real-entry delivery journey check.")
+    if "coldStart" in plan.get("reviewPolicy", {}):
+        entry = plan["reviewPolicy"]["coldStart"]
+        _require(any(c["id"] == entry and c["kind"] == "journey" and "delivery" in stages(c)
+                     for c in checks), "coldStart must name a delivery journey check.")
     if "primaryResult" in plan:
         primary = plan["primaryResult"]
         _require(isinstance(primary, dict), "Primary result must identify its core check.")

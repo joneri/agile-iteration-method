@@ -15,19 +15,19 @@
         },
         {
           "path": "docs/workflow/role-skill-po.md",
-          "sha256": "0ce798c65133ff89f53ea52fb46880d9f2a779ba76e70a43bdf31059aed30793"
+          "sha256": "391e6c3480c811eb94620f83d13978812ab3a114c068a83924521345b2d0af17"
         },
         {
           "path": "docs/workflow/role-skill-tdo.md",
-          "sha256": "57166392789d1360c7406d95ea9217d7318e7f824f619abd81fb079a90edfe8b"
+          "sha256": "b093b6df8c4ed72e37d0d253cd246995d536e6c8daf5c5b7e2bae4d73b67164a"
         },
         {
           "path": "docs/workflow/role-skill-dev.md",
-          "sha256": "41f3d0dc6c61b1a7b00415b2464e2e1ff79e8419324c1872c7278b4cf24a2767"
+          "sha256": "6199e393259603b74ff1584ceec42a36f9ed0429dda98d5c1f3e2bcbe471bbef"
         },
         {
           "path": "docs/workflow/role-skill-reviewer.md",
-          "sha256": "10c0474dbcd00897b4997b199c69956e8d57ae25d44536053ac55997ac5d535a"
+          "sha256": "3720ff96b3ffc45b9c72bab5e58853a58852828f21143960ff6ce5025c5a010e"
         }
       ]
     },

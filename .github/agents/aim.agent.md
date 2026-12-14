@@ -385,6 +385,10 @@ If Cost Control discovers trust, data correctness, user-facing meaning, migratio
 
 ## Audience-context integrity
 
+For first use and consequential handoffs, follow the cold start review in
+`engineering-delivery.md`. A fresh observer tries the real entry with only
+the recipient's context before seeing internal requirements.
+
 Every generated product artifact must communicate the intended current meaning
 inside its audience's context. Do not put private conversation, rejected drafts,
 prior AI mistakes, prompts, or review feedback into user-facing copy, UI labels

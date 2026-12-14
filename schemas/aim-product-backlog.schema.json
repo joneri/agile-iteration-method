@@ -1382,6 +1382,12 @@
                 "self"
               ]
             },
+            "coldStart": {
+              "type": "string",
+              "pattern": "^QC-[A-Z0-9]+(-[A-Z0-9]+)*$",
+              "maxLength": 100,
+              "description": "First-use delivery journey requiring an independent, context-free observation."
+            },
             "outcomeAssessment": {
               "enum": [
                 true

@@ -178,7 +178,7 @@ def main():
                                                    direct=result["route"] == "direct")
             result["engineering"] = (
                 "Use applicable checks and verify any untrusted hints against the project. "
-                "For a newly identified risk or area, use the installed aim_engineering.py focus "
+                "For a newly identified risk or area, use the installed aim_engineering.py --repo . focus "
                 "with --file <relative-path> or --text <sanitized-risk>. Use a relevant check "
                 "in the product. Skip repeated lookups and routine role announcements."
             )

@@ -48,7 +48,7 @@ Explain results and decisions in plain language. Skip role and mode headers.
 - **legacy** — inspect the indicated workspace under Start and resume in
   `references/skill-command-runtime.md`. Check the addressed outcome before resuming.
 
-For new risks or unfamiliar code use `aim_engineering.py focus` as described
+For new risks or unfamiliar code use `aim_engineering.py --repo . focus` as described
 in the guide. Reuse relevant checks. On follow-up run old and new tests
 together. Prove detection of serious silent faults. Preserve scope, resources,
 independent review and owner decisions. Report gaps. Only the owner accepts.
@@ -62,6 +62,8 @@ and Python 3. For installation readiness see
 `references/version-and-installation.md`. Preserve audience-context integrity:
 write product copy, labels and code comments for their actual readers. Keep
 prior AI mistakes and rejected drafts in intentionally historical records.
+For first use and handoffs, check recipient prerequisites with a cold start
+review in `references/engineering-delivery.md` when needed.
 
 ## Command dispatch before state access
 

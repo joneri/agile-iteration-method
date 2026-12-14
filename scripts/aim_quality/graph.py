@@ -218,6 +218,9 @@ def _assignment(delivery, task, receipt, original_request, retry, reassessment_r
                       planEvidence=copy.deepcopy(delivery["planEvidence"]),
                       sharedRequirements=copy.deepcopy(delivery.get("qualityPlan", {}).get("sharedRequirements", [])),
                       boundary="Work only in these approved paths; record actual session, attempt and proof. Activity completion does not advance native gates.")
+    entry = delivery.get("qualityPlan", {}).get("reviewPolicy", {}).get("coldStart")
+    if entry and task["kind"] == "review":
+        assignment["coldStart"] = entry
     if 'requestContext' in delivery:
         assignment['requestContext']=copy.deepcopy(delivery['requestContext'])
         assignment['originalRequest'] = copy.deepcopy(original_request)

@@ -1,0 +1,25 @@
+{
+  "clipboard": "/aim start \"Let me save a puzzle, close it and play it again tomorrow. Keep my older puzzles intact.\"",
+  "implementers": [
+    {
+      "id": "site-author",
+      "session": "homepage-build"
+    }
+  ],
+  "coldStart": {
+    "entry": "QC-JOURNEY",
+    "observer": {
+      "id": "visitor-one",
+      "session": "isolated-visitor-one"
+    },
+    "isolated": true,
+    "firstAction": "Expected a new puzzle project. Copied the first request into an empty project.",
+    "observed": "The clipboard contained only the request. There was no prior state for the comparison. A separate coding agent using AIM 5.0.1 in an empty project stopped to ask for the app and its saved data.",
+    "missing": [
+      "A playable puzzle with a movable goal or a way to create one",
+      "An older saved puzzle with a known state to check for preservation"
+    ],
+    "completed": false
+  },
+  "cardSha256": "061f61bf24f5dc8c4db33bfb76bba3d8ca369537a1220a6cd5bca9c94d833b04"
+}

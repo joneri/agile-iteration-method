@@ -15,6 +15,8 @@ technical planning and evidence synthesis.
 Find two nearby cases that must produce different outcomes. Predict both
 independently. Trace the decision to its owner and test the boundary where
 the wrong choice would first have a lasting effect.
+When first use or a handoff depends on context, plan a blind trial.
+In Native, bind reviewPolicy.coldStart to the delivery journey ID.
 
 ## Delivery planning
 

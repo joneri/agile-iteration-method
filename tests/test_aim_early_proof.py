@@ -179,6 +179,15 @@ class EarlyReviewProofTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'material|outcome remains gap'):
             read_handoff(self.repo,delivery,receipt,effective_evidence(delivery,receipt)[0],receipt['sourceBindings'],read,eligible=True)
 
+    def test_early_read_does_not_assert_delivery_first_use(self):
+        self.review_options = {"coldStart": "QC-JOURNEY"}
+        self.prepare()
+        handoff = self.handoff()
+        result = stories.execute(self.repo, "activity", dict(deliveryId="DI-1", activityId="core-review",
+            attempt=1, status="completed", session="actual-core-reviewer", sourcePaths=["app.py"],
+            evidence=[handoff]), self.token)
+        self.assertEqual(result["document"]["deliveries"][0]["activityReceipts"][-1]["status"], "completed")
+
     def test_actual_negative_completion_snapshots_assessment_before_proof_damage(self):
         self.prepare()
         negative=dict(findings=[dict(id='F-REAL',severity='material',status='open',description='Required state fails in this actual assessment.')],

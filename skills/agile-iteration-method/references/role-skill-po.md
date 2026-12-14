@@ -15,6 +15,8 @@ and acceptance. Read binding requirements and the current acceptance evidence.
 What would the user still be unable to finish if the requested control worked?
 Follow the result to the person or system that uses it. Keep optional improvements
 separate from the outcome the user actually asked for.
+For first use or handoffs, name the audience, starting state and what
+they can actually access. Who provides any required data?
 
 ## Product ownership
 

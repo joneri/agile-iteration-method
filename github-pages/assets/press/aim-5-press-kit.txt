@@ -1,5 +1,5 @@
 Agile Iteration Method (AIM)
-Release version: 5.0.0
+Release version: 5.0.1
 14 December 2026
 Created by Jonas Eriksson
 
@@ -28,7 +28,7 @@ AIM School
 https://joneri.github.io/agile-iteration-method/school.html
 
 Release
-https://github.com/joneri/agile-iteration-method/releases/tag/v5.0.0
+https://github.com/joneri/agile-iteration-method/releases/tag/v5.0.1
 
 Sokoban results and test design
 https://github.com/joneri/agile-iteration-method/blob/main/docs/features/aim-5-sokoban.md

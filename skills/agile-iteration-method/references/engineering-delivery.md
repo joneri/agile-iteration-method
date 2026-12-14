@@ -477,6 +477,67 @@ relevance, redundancy, tone and factual claims in the rendered view or equivalen
 use context. A word list or automated text check is insufficient. Meaningless or
 misleading copy is a product quality defect, not automatically optional polish.
 
+## Cold start review
+
+Use this when a new or changed entry, instruction or handoff depends on
+what a recipient knows, receives or already has. Skip cosmetic changes and
+reuse evidence for an unchanged journey. Agree on the audience, initial
+state and observable success before the trial. A new customer might have an
+empty account. An existing customer might have a specified sample invoice.
+
+1. Give an independent observer a fresh session with only the ordinary entry,
+   audience and starting state. Use the brief from the trusted installation
+   (`python3 AIM_DIR/scripts/aim_engineering.py cold-start`). No inherited
+   chat, repository, internal tests, expected answer or coaching. Allow the
+   same resources and instructions as a real user. Stay inside the mandate.
+2. Record the expected result and first action before trying it. Trace each
+   prerequisite to something supplied, reachable or created during normal
+   use. For a transfer, try exactly what reaches a clean recipient, including
+   actual clipboard contents or exported bytes. Verify the advertised effect.
+   Record the first obstacle before repair. Freely chosen implementation
+   details and explicitly requested inputs are legitimate. Inventing an
+   earlier file to prove compatibility leaves a gap.
+3. Freeze that observation before disclosing the full review context. An
+   already briefed reviewer needs a separate fresh observer. An eligible
+   observer can continue as the informed reviewer after the trial. Preserve
+   ordinary source bindings, original intent, findings and owner decisions.
+   Check for inherited context even in a new session. If isolation or
+   execution was unavailable, report unproven. Avoid a new
+   standing role or a blanket extra review round.
+
+In Direct check the trial with the installed helper
+`python3 AIM_DIR/scripts/aim_engineering.py --repo . cold-start --record trial.json`.
+Use an opaque entry ID, the real implementer identities and the recorded
+observation. Keep private payloads out of shared reports. A first export
+from a seeded account might produce the following record.
+
+```json
+{
+  "entry": "QC-EXPORT",
+  "implementers": [{"id": "author", "session": "build"}],
+  "coldStart": {
+    "entry": "QC-EXPORT",
+    "observer": {"id": "visitor", "session": "fresh"},
+    "isolated": true,
+    "firstAction": "Expected a CSV. Opened Export in the supplied account.",
+    "observed": "The spreadsheet contained the two sample invoices, total 300.",
+    "missing": [],
+    "completed": true
+  }
+}
+```
+
+In Native use the inner object under `outcomeAssessment.coldStart`. The
+approved journey supplies the entry ID. Use `observer: null` for an unavailable
+observer. A missing prerequisite yields `gap` even if a guess worked.
+Only list missing product inputs under `missing`. If test tools failed,
+record that limitation under `observed` and set `completed` to false.
+An incomplete trial, wrong entry or lack of independence yields `unproven`.
+Only a completed independent observation with no missing prerequisites
+supports `met`. Check the actual meaning and effect during informed review.
+The helper checks declarations and cannot authenticate people or infer
+meaning from text. Keep a passing example and a failing one in project tests.
+
 ## Correctness, boundaries and readability
 
 Give each transition one owner and route equivalent inputs through it.

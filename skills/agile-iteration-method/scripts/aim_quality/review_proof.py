@@ -68,11 +68,18 @@ def handoff_metadata(delivery, receipt):
                 reworkRevision=receipt.get("reworkRevision", 0))
 
 
-def requirements(delivery, repo=None):
+def requirements(delivery, repo=None, *, stage="delivery"):
+    require(stage in ("delivery", "core", "read"), "Unknown review stage.")
     result = copy.deepcopy({"goal":delivery['goal'], "intents":delivery['intents'],
         "epics":delivery['epics'], "stories":delivery['stories'],
         "planEvidence":delivery['planEvidence'],
         "sharedRequirements":delivery.get('qualityPlan',{}).get('sharedRequirements',[])})
+    plan = delivery.get("qualityPlan", {})
+    entry = plan.get("reviewPolicy", {}).get("coldStart")
+    # This observation concerns the integrated user journey. Individual
+    # writers and preparatory reads may only have a subset of its inputs.
+    if entry and stage == "delivery":
+        result["coldStart"] = entry
     if 'requestContext' in delivery:
         require(repo is not None, 'Original source requirements need the repository context.')
         from .source_request import read_context
@@ -104,7 +111,7 @@ def read_handoff(repo, delivery, receipt, reference, bindings, read_reference, *
             'Review handoff finalization must be explicit.')
     require(report.get("scopeSha256") == delivery["scopeSha256"] and report.get("sources") == bindings,
             "Review handoff does not bind the unchanged product scope and sources.")
-    require(report.get('originalRequirements') == requirements(delivery, repo),
+    require(report.get('originalRequirements') == requirements(delivery, repo, stage="read" if early else "delivery"),
             'Review handoff must retain original product requirements.')
     if completing or early:
         require(isinstance(report.get('reviewer'), dict)

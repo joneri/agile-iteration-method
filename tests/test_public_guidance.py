@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from aim_guidance import (  # noqa: E402
     GUIDANCE_PAGES, GUIDANCE_SOURCES, GUIDANCE_TOPICS, REVIEW_PATH,
-    GuidanceError, validate_guidance,
+    GuidanceError, first_request_digest, validate_guidance,
 )
 from aim_docs import audit  # noqa: E402
 from aim_publication import PublicationError, build_artifact, validate_artifact  # noqa: E402
@@ -36,11 +36,19 @@ class GuidanceReviewTests(unittest.TestCase):
         (self.root / "school.html").write_text(
             '<body data-aim-version="4.8.3"><p class="edition-note">For AIM 4.8.3 · '
             'Guidance checked <time datetime="2026-11-01">1 November 2026</time></p></body>')
+        card = ('<div class="example"><p id="first-prompt">Create a note</p>'
+                '<button data-copy="first-prompt">Copy</button></div>')
+        (self.root / "index.html").write_text(card)
         def bindings(paths):
             return [{"path": path, "sha256": hashlib.sha256((self.root / path).read_bytes()).hexdigest()}
                     for path in paths]
         self.review = {
-            "guidanceReviewVersion": 1, "productVersion": "4.8.3", "reviewedOn": "2026-11-01",
+            "guidanceReviewVersion": 2, "productVersion": "4.8.3", "reviewedOn": "2026-11-01",
+            "firstUse": dict(cardSha256=first_request_digest(card), clipboard="Create a note",
+                implementers=[dict(id="author", session="one")],
+                coldStart=dict(entry="QC-JOURNEY", observer=dict(id="reader", session="two"),
+                    isolated=True, firstAction="Copy first prompt", observed="Note opened",
+                    missing=[], completed=True)),
             "pages": bindings(GUIDANCE_PAGES), "sources": bindings(GUIDANCE_SOURCES),
             "assessments": {topic: {"conclusion": "current", "summary": "Synthetic fixture assessment for " + topic}
                             for topic in GUIDANCE_TOPICS},

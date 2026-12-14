@@ -601,6 +601,15 @@ This does not create independent review or waive freshness, coverage or findings
 Unavailability is not a material-review waiver. The policy is part of Gate B
 scope; it cannot be relaxed during validation.
 
+For context-dependent first use or handoff, set
+`reviewPolicy` to `{"mode":"independent","coldStart":"QC-EXPORT"}` using
+the affected journey's actual ID (stage `delivery` or `both`). Run the
+[cold start review](engineering-delivery.md#cold-start-review) before briefing
+its observer. Keep the observation in `outcomeAssessment.coldStart` at final
+integrated review. Earlier core checks still run at their planned stage.
+Record a blocked journey as `gap` or `unproven` with its cause. A `met` claim
+without matching independent evidence fails review.
+
 Applicable `qualityGoals` (at most 32) contain `id` (`KPI-*`), `outcome`,
 `workload`, `environment`, `method`, `unit`, `source`, `owner`, `action`,
 `threshold`, `operator` (`<=` or `>=`), `aggregation` (`median`, `min`, `max`) and
