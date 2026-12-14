@@ -75,6 +75,11 @@ class ServiceActivationTests(unittest.TestCase):
         for args in ([], ["--managed"]):
             expected = ["po", "tdo"] if args else ["po", "tdo", "dev", "reviewer"]
             self.assertEqual(list(self.route(*args)["advice"]["checks"]), expected)
+            checks = self.route(*args, "--file", "index.html")["advice"]["checks"]
+            self.assertIn("coldStart", checks["tdo"])
+            self.assertIn("first use", checks["po"])
+            if not args:
+                self.assertIn("cold-start", checks["reviewer"])
         self.assertFalse(list(self.root.iterdir()))
         example(self.root)
         for args in ([], ["--managed"]):
@@ -162,6 +167,7 @@ class ServiceActivationTests(unittest.TestCase):
             response = f.check()
         self.assertEqual(response["advice"]["tests"], ["test_app.py"])
         self.assertEqual(list(response["advice"]["checks"]), ["dev"])
+        self.assertIn("recipient", response["advice"]["checks"]["dev"])
         self.assertEqual(response["advice"]["projectSkills"], [])
         self.assertNotIn("advice", response["prospectiveAttempt"])
         self.assertEqual(path.read_bytes(), before)

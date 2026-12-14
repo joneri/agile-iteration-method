@@ -1,10 +1,14 @@
-# Agile Iteration Method (AIM) 5.0.0
+# Agile Iteration Method (AIM) 5.0.1
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 
 **You set the goal. AIM adapts.** Tell your coding agent what someone should be able to do and which decisions you keep. AIM 5 picks a way to deliver it, from one author testing a bounded fix to coordinated work with independent review. Use it with Codex, Claude Code or GitHub Copilot.
 
-> /aim start "Let me save a puzzle, close it and play it again tomorrow. Keep my older puzzles intact."
+After installing AIM, open an empty project folder and paste this into your coding agent's chat.
+
+> /aim start "Build a small browser to-do list from scratch. Let me add tasks, mark them done and remove them. Make it usable on a phone and show me how to open it."
+
+Add two tasks, mark one done and remove it. The other should remain unfinished.
 
 [Watch Jonas introduce AIM 5](https://joneri.github.io/agile-iteration-method/#film) · [Try the puzzle in AIM School](https://joneri.github.io/agile-iteration-method/school.html) · [What AIM can check](docs/product/what-is-aim.md#ambition-executable-checks-and-judgment)
 
@@ -123,6 +127,8 @@ The standard installation adds the selected supplier skills and native project s
 All adapters share the same workflow selection, ownership rules and `/aim` commands. Supplier-specific files define how each project specialist works.
 
 ## Write for the intended audience
+
+Give people the information and starting data they need to act. For context-dependent first use or handoffs, [cold start review](docs/workflow/engineering-delivery.md#cold-start-review) asks a fresh observer to try the actual entry before seeing internal requirements. For example, a new account needs sample invoices or instructions to create them before a first export can demonstrate the promised totals.
 
 AIM instructs agents to apply **audience-context integrity**: write the intended current meaning for the reader, and keep private conversations, rejected drafts, prompts, AI mistakes, and review feedback out of product copy, UI, code comments, and documentation. Changelogs and other intentionally historical artifacts keep the history their audience actually needs.
 

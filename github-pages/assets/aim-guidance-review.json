@@ -1,37 +1,37 @@
 {
-  "guidanceReviewVersion": 1,
-  "productVersion": "5.0.0",
+  "guidanceReviewVersion": 2,
+  "productVersion": "5.0.1",
   "reviewedOn": "2026-12-14",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "3e5eb45dad01ec4c2bf7e344ca7a4b0ea93993facdecd4bc326a3d77e2a89d0d"
+      "sha256": "1f1a7343aed2bba8cd1c1364a2019b01672ddd806153ce7606bb44fcf803bf28"
     },
     {
       "path": "school.html",
-      "sha256": "729d7ee743d4a88fb342cfd25c032823ae9c32220cda5d974d227c3aaf080252"
+      "sha256": "41527c8a76448d757835242adbb58342d9f693a8c89372e87dd3d1d0d0478f7d"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "372f0ccd73026fb4adf7a954d58acc1a9c69c3fe71d869ba662a18414bef8f67"
+      "sha256": "3b3be3ab87bb53b679da42ce98109ad768eb74667a7be9f1b6d1209e472de359"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "2531fe1755cbcb9b2e32ad35baa2f8e4f7b93316e0b00b6fc325b350a39cbd11"
+      "sha256": "0ced5559cb0e7af95721c258175b3047590f2a9b8899a3a64e1757d4c0dda8bd"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
-      "sha256": "dd94245a841d79008719f3b371d32432b298e8a980072277e8bf919e85f15618"
+      "sha256": "861c9dcde7d6c6789e3c932eb0b3f5956827111acc51a3b31996153da993b1ae"
     },
     {
       "path": "docs/workflow/managed-delivery.md",
-      "sha256": "f18c0d5e47034b4d6e273010c83572d63f8992af681d159d20446906c62f278d"
+      "sha256": "38a7ddfd0a08c5401471532c1ecbb92a1b07aaf8e3005ae1795e2fd7bcda68b1"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "1f4ed5e8b49fd3ac48cafd40c748994404ace9aca0529deffc9d80921d6555a2"
+      "sha256": "a972a87c90a303a290fa57e163fa0c4b2d749527d430f1c99cf2915e02eb1276"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/workflow/engineering-delivery.md",
-      "sha256": "8a4fe85d72fc093b6b4bbd8943cd0885fa2107ad328b297f08bc29deb856130f"
+      "sha256": "595e7152f5044deddc3f095bc7cc9c30d7bf8535407d3a44874ff0f49506e3cc"
     },
     {
       "path": "experiments/aim5-rc4/results-2026-12-13.json",
@@ -93,11 +93,37 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The School explicitly shows correct saved Harbor and title with the previous one-push board still active. Separate trials preserve direct-play wrong win versus reload loading correct three-push Harbor and hiding the fault, with reset, text alternatives and explanatory feedback. Project steps construct Practice and Harbor and check both actual routes. Final retest compares original intent, current version, retained checks, independent findings and uncertainty before owner acceptance. This is a simulation of the documented failure, not a claim that every built editor is defective. A School-scoped CSS follow-up fixes inherited white-on-light prompt text inside nested details. Actual WebKit mobile/desktop checks cover all ten prompt panels, effective text/selection/button/status contrast, touch copy/paste bytes and manual-selection recovery; no homepage or film styles change."
+      "summary": "A fresh visitor tried the generated application without the internal review context. The first request trial records the two-task result at two widths. Native requires the selected first-use journey at integrated review. School retains its separate puzzle project, immediate Play versus reload exercise, approval boundaries, and desktop/mobile copy checks."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
       "summary": "Checked December Sokoban scores, build time and token medians against the frozen comparison. The film attributes the overall choice to Jonas. The site distinguishes the composite score, individual metrics and the October Enigma assessment."
+    }
+  },
+  "firstUse": {
+    "cardSha256": "b64eaf481cc24a5aa9c4a8cfb2d7fe44eff7b61542f5581413dea8165ea771d9",
+    "clipboard": "/aim start \"Build a small browser to-do list from scratch. Let me add tasks, mark them done and remove them. Make it usable on a phone and show me how to open it.\"",
+    "implementers": [
+      {
+        "id": "homepage-author",
+        "session": "first-request-edit"
+      },
+      {
+        "id": "app-builder",
+        "session": "recipient-two"
+      }
+    ],
+    "coldStart": {
+      "entry": "QC-JOURNEY",
+      "observer": {
+        "id": "visitor-two",
+        "session": "isolated-visitor-two"
+      },
+      "isolated": true,
+      "firstAction": "Expected an empty list. Opened the app generated from the clipboard in an empty project and added Buy milk.",
+      "observed": "Desktop 1280 × 800 and touch emulation 375 × 812 showed 0 of 2 done after adding Buy milk and Call Alex. Checking Buy milk showed 1 of 2. Removing it left Call Alex unchecked and 0 of 1 done.",
+      "missing": [],
+      "completed": true
     }
   }
 }

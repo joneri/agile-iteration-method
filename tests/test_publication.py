@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import textwrap
@@ -38,6 +39,36 @@ from aim_publication import (  # noqa: E402
 
 
 class PublicationContractTests(unittest.TestCase):
+    def test_first_request_catches_the_launch_failure_even_with_fresh_fingerprints(self):
+        from aim_guidance import GuidanceError, validate_first_request, REVIEW_PATH
+
+        fixtures = REPO_ROOT / "tests/fixtures/first_use"
+        original = (fixtures / "aim-5.0.0.html").read_text()
+        blocked = json.loads((fixtures / "aim-5.0.0.json").read_text())
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "site"
+            build_artifact(REPO_ROOT, output)
+            validate_artifact(output)
+            page = output / "index.html"
+            html = page.read_text()
+            review = json.loads((output / REVIEW_PATH).read_text())
+            trial = review["firstUse"]
+            start = html.index('<p class="eyebrow">How it works')
+            end = html.index('<div class="split" id="assurance">', start)
+            page.write_text(html[:start] + original + html[end:])
+            binding = next(item for item in review["pages"] if item["path"] == "index.html")
+            binding["sha256"] = hashlib.sha256(page.read_bytes()).hexdigest()
+            # First reuse a successful witness, then supply the real failed trial.
+            for record, reason in [(trial, "clipboard"), (blocked, "gap.*older saved puzzle")]:
+                review["firstUse"] = record
+                (output / REVIEW_PATH).write_text(json.dumps(review))
+                with self.assertRaisesRegex(PublicationError, reason):
+                    validate_artifact(output)
+        with self.assertRaisesRegex(GuidanceError, "stale"):
+            validate_first_request(html.replace("empty project folder", "existing workspace"), trial)
+        with self.assertRaisesRegex(GuidanceError, "clipboard"):
+            validate_first_request(html, dict(trial, clipboard=blocked["clipboard"]))
+
     def test_launch_film_is_captioned_and_integral_in_both_artifacts(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "site"

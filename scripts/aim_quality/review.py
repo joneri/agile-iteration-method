@@ -82,6 +82,53 @@ def _identity(value, label: str) -> dict:
     return result
 
 
+BLIND_BRIEF = (
+    "Use only the supplied entry and what an ordinary user can reach from it. "
+    "Before acting, record what you expect and your first action. Try the task. "
+    "At a handoff use exactly what the recipient receives. Do not invent prior "
+    "work, data or instructions. Report the first obstacle, any missing prerequisites "
+    "and what you actually observed. Distinguish missing product inputs from trial "
+    "limitations such as unavailable tools. Stop before asking the author or reading internals."
+)
+
+
+def assess_cold_start(entry, implementers, witness):
+    """Assess declarations. The independent observer supplies the semantic evidence."""
+    _text(entry, "coldStart entry", 256)
+    authors = [_identity(item, "implementer") for item in _list(implementers, "implementers", 1)]
+    fields = {"entry", "observer", "isolated", "firstAction", "observed", "missing", "completed"}
+    if not isinstance(witness, dict) or set(witness) != fields:
+        raise ValueError("coldStart requires " + ", ".join(sorted(fields)))
+    _text(witness["entry"], "coldStart entry", 256)
+    for field in ("observed", "firstAction"):
+        _text(witness[field], "coldStart " + field)
+    for field in ("isolated", "completed"):
+        if type(witness[field]) is not bool:
+            raise ValueError("coldStart " + field + " must be a boolean")
+    missing = [_text(item, "missing prerequisite") for item in _list(witness["missing"], "missing", 0)]
+    observer = witness["observer"]
+    if observer is not None:
+        observer = _identity(observer, "observer")
+    diagnostics = []
+    if witness["entry"] != entry:
+        diagnostics.append("Observation belongs to another journey.")
+    if not witness["isolated"] or observer is None or any(
+        observer[key] == author[key] for author in authors for key in ("id", "session")
+    ):
+        diagnostics.append("A fresh independent observer is required.")
+    status = "unproven"
+    if not diagnostics:
+        if missing:
+            status = "gap"
+            diagnostics.extend("Missing prerequisite: " + item for item in missing)
+        elif not witness["completed"]:
+            diagnostics.append("The promised effect was not observed.")
+        else:
+            status = "met"
+    return {"status": status, "diagnostics": diagnostics, "eligible": status == "met",
+            "semanticTruthVerified": False}
+
+
 def _absent(root: Path, relative: str) -> bool:
     """Check absence under safe directory descriptors; never open source bytes.
 
@@ -178,13 +225,23 @@ def check_review(root: Path, document: dict, changed_paths: list[str], *,
         _text(exception.get("reason"), "exception reason")
 
     diagnostics = []
+    requirements = document.get("originalRequirements")
+    entry = requirements.get("coldStart") if isinstance(requirements, dict) else None
+    if entry is not None and "outcomeAssessment" not in document:
+        raise ValueError("coldStart needs an outcomeAssessment")
     if "outcomeAssessment" in document:
         outcome = document["outcomeAssessment"]
-        if not isinstance(outcome, dict) or set(outcome) != {"status", "summary"}:
+        if not isinstance(outcome, dict) or set(outcome) - {"coldStart"} != {"status", "summary"}:
             raise ValueError("outcomeAssessment requires status and summary")
         if outcome["status"] not in ("met", "gap", "unproven"):
             raise ValueError("outcomeAssessment status must be met, gap or unproven")
         _text(outcome["summary"], "Original product outcome assessment")
+        if "coldStart" in outcome:
+            trial = assess_cold_start(entry, implementers, outcome["coldStart"])
+            if outcome["status"] == "met" and not trial["eligible"]:
+                raise ValueError("coldStart " + trial["status"] + ": " + " ".join(trial["diagnostics"]))
+        elif entry is not None and outcome["status"] == "met":
+            raise ValueError("A met outcome needs coldStart evidence for " + entry)
         if outcome["status"] != "met":
             diagnostics.append("Original product outcome remains " + outcome["status"])
     missing = [path for path in changed if path not in sources]

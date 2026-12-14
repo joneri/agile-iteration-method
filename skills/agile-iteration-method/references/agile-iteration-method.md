@@ -158,6 +158,12 @@ and `source-only/cost-control-mode.md` for mandate and resource boundaries.
 
 ## Audience-context integrity
 
+Trace prerequisites in both directions. Keep private history out and make
+required information, data and access available at the point of use. For
+first use and consequential handoffs, [test from the recipient's starting
+state](engineering-delivery.md#cold-start-review). A worked example can build
+on its lesson. A standalone action must supply or establish its own context.
+
 AIM-generated product content must stand on its own inside the intended
 audience's present context. Human-AI conversation history, rejected drafts,
 prompts, corrections, and review feedback may shape the result, but they must

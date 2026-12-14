@@ -113,6 +113,19 @@ observations through the normal AIM/project review evidence. This release-time
 check uses the existing workflow, without a separate polling service or approval
 round for each page.
 
+For the homepage's first request, run `node tests/first_request.cjs <local-preview-url>`
+with Playwright Chromium against the built site. Check both rendered widths.
+Give the entry to a fresh visitor and only the clipboard to a clean coding
+agent in the advertised environment. Try the resulting app. Keep the actual
+first action, missing prerequisites and observed result in the version 2
+guidance record under `firstUse`. Store public aliases for distinct sessions.
+Bind the exact clipboard and `aim_guidance.first_request_digest` of the
+tested markup. With a generated list using standard controls, pass its
+`index.html` path as a second argument to replay the two-task check on
+desktop and touch widths. Otherwise try the equivalent actual controls.
+Repeat after changing this journey or its copy behavior.
+Keep the 5.0.0 counterexample in `tests/fixtures/first_use` unchanged.
+
 ## GitHub Release Workflow
 
 `.github/workflows/release.yml` publishes versioned release assets from an

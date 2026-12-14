@@ -20,7 +20,7 @@ from aim_quality.timing import summarize_timing, summarize_trace, TRACE_LIMIT, T
 from aim_quality.profiles import check_profiles
 from aim_quality.localities import check_localities
 from aim_quality.delegation import check_delegation
-from aim_quality.review import check_review
+from aim_quality.review import BLIND_BRIEF, assess_cold_start, check_review
 from aim_quality.knowledge import check_knowledge_use
 from aim_quality.patterns import lookup as lookup_pitfalls
 
@@ -45,7 +45,7 @@ def _unique_object(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError("Duplicate JSON key in lesson")
+            raise ValueError("Duplicate JSON key in input")
         result[key] = value
     return result
 
@@ -98,6 +98,8 @@ def main() -> int:
     selected.add_argument("--file", dest="files", action="append", default=[], help="Affected repository-relative file")
     selected.add_argument("--text", default="", help="Sanitized technical risk for local recall and skill discovery")
     selected.add_argument("--phase", choices=tuple(CHECKS), default="planning")
+    cold = commands.add_parser("cold-start", help="Print a context-free brief or assess a first-use observation")
+    cold.add_argument("--record", help="Local JSON containing entry, implementers and coldStart")
     learning = commands.add_parser("learning", help="Recall or explicitly share generalized lessons across local projects")
     actions = learning.add_subparsers(dest="learning_action", required=True)
     for name in ("init", "recall", "share", "withdraw", "history", "triage"):
@@ -153,6 +155,16 @@ def main() -> int:
     try:
         if args.command == "focus":
             result = focus(args.repo, args.files, args.text, args.phase)
+        elif args.command == "cold-start":
+            result = {"brief": BLIND_BRIEF}
+            if args.record is not None:
+                try:
+                    data = json.loads(read_evidence(args.repo, args.record, 65536), object_pairs_hook=_unique_object)
+                except RecursionError as exc:
+                    raise ValueError("Cold start record exceeds its nesting limit") from exc
+                if not isinstance(data, dict) or set(data) != {"entry", "implementers", "coldStart"}:
+                    raise ValueError("Supply entry, implementers and coldStart")
+                result = assess_cold_start(data["entry"], data["implementers"], data["coldStart"])
         elif args.command == "learning":
             result = _learning(args)
         elif args.command == "pitfalls":

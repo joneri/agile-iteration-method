@@ -31,6 +31,12 @@ adequate coverage or save the first useful journey before implementing it.
 Use the project's runner or the stack's standard one in an empty project.
 Exercise the real entry and check the consumer's result before expanding.
 
+If first use or a handoff depends on what the recipient knows or has,
+run the [cold start review](engineering-delivery.md#cold-start-review).
+Use a fresh observer before sharing internals. Keep the first unsupported
+assumption and actual result with the test. A gap requires correction.
+Report missing proof as unproven. No Story, new owner stop or extra author.
+
 For writes use a temporary store. Give competing versions different values.
 Create related items through the operation that could confuse them.
 

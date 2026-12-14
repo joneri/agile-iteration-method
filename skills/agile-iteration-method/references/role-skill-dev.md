@@ -14,6 +14,8 @@ Skill id: `aim-dev-engineering`. Bundled with AIM; applies to implementation.
 Keep the decision in one readable operation shared by all entry points.
 Exercise it through the real consumer. Verify the effect and the neighboring
 state it must leave alone before adding more paths.
+At a handoff, test the exact input the recipient gets in the stated
+starting environment. Keep the case that exposed missing context.
 
 ## Implementation
 

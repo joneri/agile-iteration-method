@@ -85,7 +85,7 @@ def read_report(repo,delivery,checkpoint,reference,read_reference,*,require_elig
     need(report.get('coreCheckpointSha256')==digest(checkpoint)
          and report.get('scopeSha256')==delivery['scopeSha256']
          and report.get('sources')==checkpoint['sourceBindings']
-         and report.get('originalRequirements')==requirements(delivery,repo=repo),
+         and report.get('originalRequirements')==requirements(delivery,repo=repo,stage="core"),
          'Core assessment does not retain its exact checkpoint and original request.')
     need(report.get('outcomeAssessment',{}).get('status') in {'met','gap','unproven'},'Core assessment must assess decisive original outcomes.')
     _,receipt=writer(delivery,checkpoint['activityId'],checkpoint['attempt'])
@@ -212,7 +212,7 @@ def format_report(repo,delivery,request):
     need(bool(cs) and digest(cs[-1])==request['checkpointSha256'],'Assessment names a stale core checkpoint.')
     c=cs[-1]
     report=dict(version=1,scopeSha256=delivery['scopeSha256'],coreCheckpointSha256=digest(c),
-        sources=copy.deepcopy(c['sourceBindings']),originalRequirements=requirements(delivery,repo=repo),
+        sources=copy.deepcopy(c['sourceBindings']),originalRequirements=requirements(delivery,repo=repo,stage="core"),
         implementers=copy.deepcopy(request['implementers']),reviewer=copy.deepcopy(request['reviewer']),
         findings=copy.deepcopy(request['findings']),outcomeAssessment=copy.deepcopy(request['outcomeAssessment']),reviewMode='independent')
     for key in ('notes','observations'):

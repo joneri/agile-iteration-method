@@ -59,6 +59,46 @@ class CoreContinuationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,pattern):s.execute(self.repo,command,body,self.token)
         self.assertEqual((self.repo/s.FILE).read_bytes(),before)
 
+    def test_later_first_use_does_not_block_an_unrelated_core(self):
+        self.review_options = {"coldStart": "QC-EXPORT"}
+        self.delivery_checks = [dict(id="QC-EXPORT", criteria=["US-BUYER/AC-1"], kind="journey",
+            stage="delivery", workload="new account", environment="browser",
+            method="download and open CSV", expected={"rows": 2}, goalIds=[])]
+        self.active()
+        self.checkpoint()
+        self.review()
+        self.go("expand", {})
+        self.assertEqual(s.review_requirements(self.document["deliveries"][0], self.repo)["coldStart"], "QC-EXPORT")
+
+    def test_integrated_first_use_is_only_due_for_the_final_reviewer(self):
+        self.review_options = {"coldStart": "QC-JOURNEY"}
+        self.active()
+        self.checkpoint()
+        self.review()
+        self.go("expand", {})
+        graph = s.project_graph(self.repo, self.document, self.token, "DI-1")
+        final = next(a for a in graph["activities"] if a["kind"] == "review")
+        self.assertEqual(final["assignment"]["coldStart"], "QC-JOURNEY")
+        self.go("complete", dict(sourcePaths=["app.py"], evidence=[self.evidence]))
+        self.go("start-review", dict(session="final-independent-reviewer", actionKey="review-first-use"))
+        request = dict(deliveryId="DI-1", activityId="integrate-review", attempt=1,
+                       implementer=dict(id="author", session="actual-author"), reviewMode="independent",
+                       reviewer=dict(id="reviewer", session="final-independent-reviewer"),
+                       finalized=True, sourcePaths=["app.py"], findings=[],
+                       outcomeAssessment=dict(status="met", summary="Entry verified."))
+        with self.assertRaisesRegex(ValueError, "coldStart"):
+            s.review_record(self.repo, request, self.token, handoff=True)
+        request["outcomeAssessment"]["coldStart"] = dict(
+            entry="QC-JOURNEY", observer=dict(id="visitor", session="empty-account"),
+            isolated=True, firstAction="Opened the provided receipt", observed="Recovered order 27",
+            missing=[], completed=True)
+        record = s.review_record(self.repo, request, self.token, handoff=True)
+        ref = s.save_review_record(self.repo, record)
+        result = s.execute(self.repo, "activity", dict(deliveryId="DI-1", activityId="integrate-review",
+            status="completed", session="final-independent-reviewer", attempt=1,
+            sourcePaths=["app.py"], evidence=[ref]), self.token)
+        self.assertEqual(result["document"]["deliveries"][0]["activityReceipts"][-1]["status"], "completed")
+
     def test_handoff_matches_actor_checkpoint_and_actual_attempt(self):
         self.active()
         self.assertEqual(self.next()["context"]["assignment"]["actionKey"], "core")

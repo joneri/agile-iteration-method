@@ -1909,6 +1909,12 @@
           "additionalProperties": false,
           "description": "New plans require independent material review; self mode needs a concrete nonmaterial reason. Exact mode fields are enforced by the helper. Historical plans retain their approved scope.",
           "properties": {
+            "coldStart": {
+              "description": "First-use delivery journey requiring an independent, context-free observation.",
+              "maxLength": 100,
+              "pattern": "^QC-[A-Z0-9]+(-[A-Z0-9]+)*$",
+              "type": "string"
+            },
             "mode": {
               "enum": [
                 "independent",

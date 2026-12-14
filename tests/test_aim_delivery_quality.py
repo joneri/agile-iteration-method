@@ -230,6 +230,15 @@ class DeliveryQualityTests(unittest.TestCase):
                     stories.closure_preview(self.repo,request)
                 self.assertEqual((self.repo/stories.FILE).read_bytes(),before)
 
+    def test_cold_start_must_bind_an_independent_delivery_journey(self):
+        for policy in (dict(mode="self", reason="small change", coldStart="QC-ENTRY"),
+                       dict(mode="independent", coldStart="QC-CORE"),
+                       dict(mode="independent", coldStart="QC-UNKNOWN")):
+            request = self.plan_request()
+            request["qualityPlan"]["reviewPolicy"] = policy
+            with self.subTest(policy=policy):
+                self.unchanged_failure("plan", request, "coldStart")
+
     def test_new_plans_cannot_omit_obligations_or_applicable_goals(self):
         request = self.plan_request()
         omitted = copy.deepcopy(request); omitted['qualityPlan'].pop('reviewPolicy')

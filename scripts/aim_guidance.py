@@ -7,11 +7,14 @@ review, authenticate its author, or prove that public claims are correct.
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
+
+from aim_quality.review import assess_cold_start
 
 
 REVIEW_PATH = "github-pages/assets/aim-guidance-review.json"
@@ -121,6 +124,33 @@ def _bindings(root: Path, rows: object, expected: tuple[str, ...], *, check_byte
                 )
 
 
+def first_request_digest(markup: str) -> str:
+    """Bind the whole first task, including its setup and success check."""
+    opening = '<div class="example">'
+    if markup.count(opening) != 1:
+        raise GuidanceError("Expected one first request card")
+    card = markup.split(opening)[1].partition('<div class="split" id="assurance">')[0]
+    return hashlib.sha256(card.strip().encode()).hexdigest()
+
+
+def validate_first_request(markup: str, trial: dict) -> None:
+    """A general page fingerprint refresh cannot replace a first-use trial."""
+    if not isinstance(trial, dict) or set(trial) != {"cardSha256", "clipboard", "implementers", "coldStart"}:
+        raise GuidanceError("Supply the first request and its recorded cold start observation")
+    prompts = re.findall(r'<p id="first-prompt">([^<]+)</p>', markup)
+    if (len(prompts) != 1 or markup.count('data-copy="first-prompt"') != 1
+            or html.unescape(prompts[0]) != trial["clipboard"]):
+        raise GuidanceError("First request differs from the reviewed clipboard")
+    if trial["cardSha256"] != first_request_digest(markup):
+        raise GuidanceError("First request trial is stale. Retry the changed entry with a fresh observer.")
+    try:
+        result = assess_cold_start("QC-JOURNEY", trial["implementers"], trial["coldStart"])
+    except ValueError as exc:
+        raise GuidanceError(f"Invalid first request trial: {exc}") from exc
+    if not result["eligible"]:
+        raise GuidanceError(f"First request {result['status']}: " + " ".join(result["diagnostics"]))
+
+
 def validate_guidance(root: Path, *, source: bool = True) -> dict:
     """Validate source review, or page freshness in a source-less Pages artifact.
 
@@ -133,10 +163,10 @@ def validate_guidance(root: Path, *, source: bool = True) -> dict:
         review = json.loads(_text(root, REVIEW_PATH), object_pairs_hook=_unique_object)
     except ValueError as exc:
         raise GuidanceError(f"{REVIEW_PATH}: invalid review JSON: {exc}") from exc
-    required = {"guidanceReviewVersion", "productVersion", "reviewedOn", "pages", "sources", "assessments"}
+    required = {"guidanceReviewVersion", "productVersion", "reviewedOn", "pages", "sources", "assessments", "firstUse"}
     if not isinstance(review, dict) or set(review) != required:
         raise GuidanceError(f"{REVIEW_PATH}: missing or unsupported review fields")
-    if type(review["guidanceReviewVersion"]) is not int or review["guidanceReviewVersion"] != 1:
+    if type(review["guidanceReviewVersion"]) is not int or review["guidanceReviewVersion"] != 2:
         raise GuidanceError(f"{REVIEW_PATH}: unsupported guidanceReviewVersion")
     version = _text(root, "VERSION").strip()
     if review["productVersion"] != version:
@@ -159,6 +189,7 @@ def validate_guidance(root: Path, *, source: bool = True) -> dict:
             raise GuidanceError(f"{REVIEW_PATH}: {topic} needs a current/updated conclusion and review summary")
     _bindings(root, review["pages"], GUIDANCE_PAGES, check_bytes=True)
     _bindings(root, review["sources"], GUIDANCE_SOURCES, check_bytes=source)
+    validate_first_request(_text(root, "index.html"), review["firstUse"])
     edition = _SchoolEdition()
     edition.feed(_text(root, "school.html"))
     edition.close()

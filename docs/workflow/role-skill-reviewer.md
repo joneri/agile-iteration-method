@@ -7,6 +7,9 @@ Skill id: `aim-reviewer-engineering`. Bundled with AIM; applies to review.
 What plausible defect would still pass the current checks? Try a different
 route from the user request. Observe the first wrong effect before a reload,
 retry or subsequent action can hide it.
+For first use or a changed handoff, get a cold-start observation from a
+fresh session with only user-visible context. Record the first obstacle
+before sharing the plan. Follow engineering-delivery.md.
 
 ## Independent review
 

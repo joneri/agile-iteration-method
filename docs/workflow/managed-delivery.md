@@ -41,6 +41,13 @@ coordinator/dispatchers and cumulative campaign history in the same ledger.
 Apply consequential dispatch decisions; component passes and heartbeats cannot
 reset stagnation. Frozen legacy scopes and graph capability versions stay unchanged.
 
+For a material first-use or handoff dependency, freeze the relevant delivery
+journey ID in `qualityPlan.reviewPolicy.coldStart`. Arrange a
+[cold start review](engineering-delivery.md#cold-start-review) within the
+mandate. Preserve the blind observation before normal informed review.
+Include it in `outcomeAssessment.coldStart` for the bound journey. Missing
+or contaminated evidence leaves readiness unproven. Preserve existing scopes.
+
 Default new intent-led work to **Ship**: complete the agreed product outcome
 before final owner acceptance. A request to choose each next delivery from
 feedback explicitly selects **Loop**. It uses useful Done Increments

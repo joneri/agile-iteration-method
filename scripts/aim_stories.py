@@ -985,17 +985,17 @@ def _require_review(repo, delivery, *, cache, document=None):
 
 
 
-def review_requirements(delivery, repo=None):
+def review_requirements(delivery, repo=None, *, stage="delivery"):
     """The preserved product context, not a reconstruction from passing checks."""
     from aim_quality.review_proof import requirements
-    return requirements(delivery,repo=repo)
+    return requirements(delivery, repo=repo, stage=stage)
 
 
-def _require_outcome_assessment(delivery, record, repo=None):
+def _require_outcome_assessment(delivery, record, repo=None, *, stage="delivery"):
     if delivery.get("qualityPlan", {}).get("reviewPolicy", {}).get("outcomeAssessment"):
         require("outcomeAssessment" in record,
                 "Review must assess the original product outcome and decisive limitations in outcomeAssessment; passing checks alone are insufficient.")
-        require(record.get("originalRequirements") == review_requirements(delivery,repo=repo),
+        require(record.get("originalRequirements") == review_requirements(delivery, repo=repo, stage=stage),
                 "Review must retain the frozen originalRequirements, including shared product obligations.")
 
 
@@ -1068,10 +1068,11 @@ def review_record(repo, request, expected_sha256=None, *, handoff=False):
     for key in ("exception", "notes", "observations", "outcomeAssessment"):
         if key in request:
             record[key] = copy.deepcopy(request[key])
-    record["originalRequirements"] = review_requirements(delivery,repo=repo)
+    stage = "read" if handoff and task["kind"] == "read" else "delivery"
+    record["originalRequirements"] = review_requirements(delivery, repo=repo, stage=stage)
     if metadata is not None:
         record['handoff'] = metadata
-    _require_outcome_assessment(delivery, record, repo=repo)
+    _require_outcome_assessment(delivery, record, repo=repo, stage=stage)
     require(len((json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()) <= EVIDENCE_MAX_BYTES,
             "Review record exceeds the bounded evidence size.")
     def reviewed_reference(root, reference):

@@ -69,6 +69,8 @@ Managed core constraints:
   recommend exactly one next action whenever possible, and do not lead with
   internal file paths, runtime locations, adapter packaging, architecture
   details, or a command inventory
+- for first use or consequential handoffs run the cold start review in
+  `engineering-delivery.md` using a fresh observer with only user-visible context
 - apply audience-context integrity to generated product artifacts: communicate
   the intended current meaning without leaking private conversation, rejected
   drafts, prior AI mistakes, prompts, or review feedback to an audience that did

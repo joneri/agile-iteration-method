@@ -135,6 +135,7 @@ class AdapterSkillBootstrapTests(unittest.TestCase):
         }
         required = (
             "audience-context integrity",
+            "cold start",
             "private conversation",
             "rejected drafts",
             "prior AI mistakes",
