@@ -27,7 +27,22 @@
 [data-preparation-panel] + [data-preparation-panel] { margin-top: 22px; }
 [data-preparation-ready] [data-preparation-panel] { margin-top: 0; }
 .school-command { padding: 21px 23px; flex-wrap: wrap; margin-top: 20px; gap: 12px; background: var(--ink); font-size: 16px; }
-.school-command pre { width: 100%; line-height: 1.55; }
+.school-command pre {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: 1.55;
+  color: #fff;
+  background: var(--ink);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.school-command code { font-size: inherit; color: inherit; background: transparent; }
+.school-command pre::selection, .school-command code::selection {
+  color: var(--ink);
+  background: var(--gold);
+}
 .school-command p { color: #c3d4eb; }
 .command-label { font-size: 13px; font-weight: 650; color: #c3d4eb; width: 100%; margin: 0; }
 .school-copy-status { font-size: 14px; flex: 1; min-width: 8rem; color: #c3d4eb; }
