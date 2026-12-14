@@ -363,6 +363,14 @@ class PublicationContractTests(unittest.TestCase):
             self.assertEqual(archive.read("aim-5-logo.png"), (REPO_ROOT / PUBLIC_CAMPAIGN_IMAGE_PATH).read_bytes())
             self.assertIn(b"Agile Iteration Method (AIM)", archive.read("aim-5-press-kit.txt"))
 
+    def test_film_player_update_requires_a_fresh_script_url(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = self._copy_repo(temporary)
+            script = copied / PUBLIC_SITE_ASSETS[1]
+            script.write_text(script.read_text() + "\n// updated player\n")
+            with self.assertRaisesRegex(PublicationError, "asset URL is missing or stale"):
+                validate_source(copied)
+
     def test_missing_install_script_blocks_assembled_publication(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "site"
