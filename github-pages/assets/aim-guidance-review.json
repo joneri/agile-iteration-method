@@ -93,7 +93,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The School explicitly shows correct saved Harbor and title with the previous one-push board still active. Separate trials preserve direct-play wrong win versus reload loading correct three-push Harbor and hiding the fault, with reset, text alternatives and explanatory feedback. Project steps construct Practice and Harbor and check both actual routes. Final retest compares original intent, current version, retained checks, independent findings and uncertainty before owner acceptance. This is a simulation of the documented failure, not a claim that every built editor is defective."
+      "summary": "The School explicitly shows correct saved Harbor and title with the previous one-push board still active. Separate trials preserve direct-play wrong win versus reload loading correct three-push Harbor and hiding the fault, with reset, text alternatives and explanatory feedback. Project steps construct Practice and Harbor and check both actual routes. Final retest compares original intent, current version, retained checks, independent findings and uncertainty before owner acceptance. This is a simulation of the documented failure, not a claim that every built editor is defective. A School-scoped CSS follow-up fixes inherited white-on-light prompt text inside nested details. Actual WebKit mobile/desktop checks cover all ten prompt panels, effective text/selection/button/status contrast, touch copy/paste bytes and manual-selection recovery; no homepage or film styles change."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",

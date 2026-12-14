@@ -13,12 +13,132 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import shutil
+import sys
 from threading import Thread
 import uuid
 
 from verify_aim_ui import PlaywrightCli, VerificationError, utc_now
 
 ROOT = Path(__file__).resolve().parents[1]
+
+COPY_PANELS = r"""
+await page.goto(expected.url);
+const activate = async locator => expected.mobile ? locator.tap() : locator.click();
+await activate(page.getByRole('link', {name: 'Prepare your project →', exact: true}));
+await page.locator('#school-install-chat').waitFor({state: 'visible'});
+const ids = await page.locator('[data-school-copy]').evaluateAll(buttons => buttons.map(button => button.dataset.schoolCopy));
+const measurements = [];
+for (const id of ids) {
+  if (id !== 'school-install-chat') await page.goto(expected.url + '#' + id);
+  const source = page.locator('#' + id);
+  await source.scrollIntoViewIfNeeded();
+  const measure = await source.evaluate(el => {
+    const rgb = color => color.match(/[\d.]+/g).map(Number);
+    function background(node) {
+      for (; node; node = node.parentElement) {
+        const color = rgb(getComputedStyle(node).backgroundColor);
+        if (color.length === 3 || color[3] === 1) return color.slice(0, 3);
+        if (color[3] !== 0) throw Error('Translucent background requires compositing');
+      }
+      return [255, 255, 255];
+    }
+    const luminance = color => color.slice(0, 3).map(value => {
+      value /= 255;
+      return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+    }).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+    function contrast(text, surface) {
+      const a = luminance(text), b = luminance(surface);
+      return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    }
+    const panel = el.closest('.school-command');
+    const button = panel.querySelector('[data-school-copy]');
+    const text = getComputedStyle(el);
+    const selection = getComputedStyle(el, '::selection');
+    const selectionColor = rgb(selection.color), selectionBackground = rgb(selection.backgroundColor);
+    const rect = button.getBoundingClientRect();
+    const label = panel.querySelector('.command-label');
+    return {
+      text: text.color, background: background(el), contrast: contrast(rgb(text.color), background(el)),
+      selectionText: selection.color, selectionBackground: selection.backgroundColor,
+      selectionContrast: selectionBackground.length === 4 && selectionBackground[3] !== 1
+        ? 0 : contrast(selectionColor, selectionBackground),
+      buttonContrast: contrast(rgb(getComputedStyle(button).color), background(button)),
+      labelContrast: contrast(rgb(getComputedStyle(label).color), background(label)),
+      statusContrast: contrast(rgb(getComputedStyle(panel.querySelector('.school-copy-status')).color), background(panel)),
+      fontSize: parseFloat(text.fontSize), userSelect: text.webkitUserSelect || text.userSelect,
+      buttonWidth: rect.width, buttonHeight: rect.height,
+    };
+  });
+  for (const property of ['contrast', 'selectionContrast', 'buttonContrast', 'labelContrast', 'statusContrast']) {
+    if (measure[property] < 4.5) throw Error(id + ' ' + property + ' below 4.5:1: ' + measure[property]);
+  }
+  if (measure.fontSize < 15 || measure.userSelect === 'none') throw Error(id + ' prompt is too small or cannot be selected');
+  if (expected.mobile && (measure.buttonWidth < 44 || measure.buttonHeight < 44))
+    throw Error(id + ' copy target is smaller than 44px');
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
+    throw Error(id + ' produces horizontal overflow');
+  const text = await source.textContent();
+  const copy = page.locator('[data-school-copy="' + id + '"]');
+  await activate(copy);
+  await page.waitForFunction(id => document.querySelector('[data-school-copy="' + id + '"]')
+    .parentElement.querySelector('.school-copy-status').textContent.startsWith('Copied.'), id);
+  // Paste through a trusted keyboard action: WebKit restricts readText/permissions.
+  await page.evaluate(() => {
+    const input = document.createElement('textarea');
+    input.id = 'verification-paste';
+    input.style.position = 'fixed';
+    input.style.left = '-10000px';
+    document.body.append(input);
+    input.focus();
+  });
+  try {
+    await page.keyboard.press(expected.pasteShortcut);
+    if (await page.locator('#verification-paste').inputValue() !== text)
+      throw Error(id + ' copied text differs from visible source');
+  } finally { await page.locator('#verification-paste').evaluate(el => el.remove()); }
+  await source.scrollIntoViewIfNeeded();
+  if (['school-install-chat', 'school-install'].includes(id))
+    await source.locator('..').locator('..').screenshot({path: expected.output + '/' + id + '.png'});
+  measurements.push({id, ...measure, exactCopy: true});
+}
+const selections = [];
+for (const id of ['school-install-chat', 'school-install']) {
+  await page.goto(expected.url + '#' + id);
+  const source = page.locator('#' + id);
+  await source.scrollIntoViewIfNeeded();
+  const restoreClipboard = await page.evaluateHandle(() => {
+    const original = Object.getOwnPropertyDescriptor(navigator.clipboard, 'writeText');
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      configurable: true, value: () => Promise.reject(new Error('Denied for verification')),
+    });
+    return () => {
+      if (original) Object.defineProperty(navigator.clipboard, 'writeText', original);
+      else delete navigator.clipboard.writeText;
+    };
+  });
+  try {
+    await activate(page.locator('[data-school-copy="' + id + '"]'));
+    await page.waitForFunction(id => document.querySelector('[data-school-copy="' + id + '"]')
+      .parentElement.querySelector('.school-copy-status').textContent.startsWith('Text selected'), id);
+    if (await page.evaluate(() => getSelection().toString()) !== await source.textContent())
+      throw Error(id + ' manual-copy fallback selects different text');
+    await source.locator('..').locator('..').screenshot({path: expected.output + '/' + id + '-selected.png'});
+    selections.push({id, exactSelection: true});
+  } finally {
+    await restoreClipboard.evaluate(restore => restore());
+    await restoreClipboard.dispose();
+  }
+  // Use an action that waits for stable layout after scrolling/screenshots.
+  // This is native pointer word selection, independently of scripted fallback.
+  await source.dblclick({position: {x: 10, y: 9}});
+  const selected = await page.evaluate(() => getSelection().toString());
+  if (!selected.trim() || !(await source.textContent()).includes(selected))
+    throw Error(id + ' rendered text cannot be manually selected');
+  await source.locator('..').locator('..').screenshot({path: expected.output + '/' + id + '-manual-selection.png'});
+  selections.push({id, pointerSelection: true, selectedCharacters: selected.length});
+}
+return {phase: expected.phase, browser: await page.context().browser().version(), measurements, selections};
+"""
 
 JOURNEY = r"""
 const errors = [];
@@ -219,6 +339,13 @@ def run(args):
             try:
                 cli.run('open', 'open', url, '--config', str(config_path))
                 cli.run('snapshot', 'snapshot')
+                result['checks'][name + '-copy-panels'] = cli.code(name + '-copy-panels', COPY_PANELS, {
+                    'phase': name + '-copy-panels', 'url': url, 'output': str(directory),
+                    'mobile': name == 'mobile',
+                    'pasteShortcut': 'Meta+V' if sys.platform == 'darwin' else 'Control+V',
+                })
+                if getattr(args, 'copy_panels_only', False):
+                    continue
                 result['checks'][name] = cli.code(name, JOURNEY, {
                     'phase': name, 'url': url, 'output': str(directory),
                 })
@@ -246,6 +373,8 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('output/playwright/aim-school'))
     parser.add_argument('--config', type=Path, help='Optional Playwright CLI browser configuration.')
     parser.add_argument('--playwright-cli', help='Path to an installed Playwright CLI or wrapper.')
+    parser.add_argument('--copy-panels-only', action='store_true',
+                        help='Check prompt contrast, selection, touch/copy and wrapping only; supports WebKit configs.')
     args = parser.parse_args()
     try:
         result = run(args)

@@ -46,6 +46,25 @@ forces clipboard denial to check selection recovery, and checks readable
 no-JavaScript alternatives. JSON results, CLI logs and screenshots stay in the
 output folder. A failed check exits nonzero.
 
+It also measures effective text/background, selection, label, status and button
+contrast in every copyable prompt, including nested `details`. Normal text must
+reach 4.5:1; mobile prompts must be at least 15px and copy targets at least 44px.
+Each button's exact text is checked through a real copy and keyboard paste.
+Setup and terminal prompts also receive native pointer word selection and clipboard-denial
+checks, with selected-text screenshots. These checks use the system clipboard.
+
+For a focused check with an already available WebKit browser, use a Playwright
+CLI configuration with `browser.browserName` set to `webkit`:
+
+```sh
+python3 scripts/verify_aim_school.py --copy-panels-only --config webkit.json
+```
+
+This mode opens the actual preparation path, then checks every prompt on desktop
+and at 390px mobile width with touch enabled. It avoids Chromium-only clipboard
+permissions. WebKit emulation and pointer selection do not establish physical
+iPhone long-press handles, system copy menus or share-sheet behavior.
+
 ## Editorial and practical review
 
 Automation does not establish that a beginner understands a lesson. Ask a reader
