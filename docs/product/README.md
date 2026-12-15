@@ -70,7 +70,7 @@ You will learn:
 
 ### I want to start using AIM
 
-Start with [AIM School and Professor AIM](https://joneri.github.io/agile-iteration-method/school.html): a short guide and six practical lessons follow a puzzle editor from an empty repository to a verified result.
+Start with [AIM School and Professor AIM](https://joneri.github.io/agile-iteration-method/school.html): make a birthday invitation in your browser and check what guests receive. Six lessons also guide you through building the app with your coding agent.
 
 For full installation choices and operating details, follow the [First-time journey](getting-started.md).
 

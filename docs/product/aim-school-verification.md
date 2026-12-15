@@ -1,8 +1,9 @@
 # Preview and verify AIM School
 
-AIM School teaches a beginner to build and test a local puzzle editor with a
-coding agent. Its six project steps share one create–save–play journey. Browser
-exercises explain the decisions without requiring an installed editor.
+The six exercises work in a browser without installation. A visitor can
+personalise and download a birthday invitation. Lesson 3 simulates a separate
+faulty app and never sends or downloads a file. The optional project track
+takes a coding agent from an empty practice folder to a tested app.
 
 ## Local preview
 
@@ -39,8 +40,8 @@ python3 scripts/verify_aim_school.py --url http://127.0.0.1:8766/school.html
 ```
 
 The check traverses setup, all six lessons, finish and recovery on desktop and
-mobile. It tries both choices and keyboard activation, both Harbor orders and
-reset, preserves the two trial observations, checks rendered piece positions,
+mobile. It tries both choices and keyboard activation, the time change, faulty picture,
+correction, reset and long name example. It
 exercises setup tabs and deep links, verifies copy contents and destination,
 forces clipboard denial to check selection recovery, and checks readable
 no-JavaScript alternatives. JSON results, CLI logs and screenshots stay in the
@@ -65,6 +66,22 @@ and at 390px mobile width with touch enabled. It avoids Chromium-only clipboard
 permissions. WebKit emulation and pointer selection do not establish physical
 iPhone long-press handles, system copy menus or share-sheet behavior.
 
+## Downloaded pictures
+
+With Playwright available to Node and its Chromium and WebKit browsers
+installed, keep the local preview running and run
+
+```sh
+node tests/school_invitation.cjs http://127.0.0.1:8766/school.html
+```
+
+Set `CHROMIUM_CHANNEL` or `WEBKIT_EXECUTABLE` for alternative installed browsers.
+The script follows the new AIM School link from the homepage. It opens the
+actual downloads, decodes the PNGs and compares all pixels to the preview. It checks an edit to just the time, invalid input, personal
+details, a colour change and a second download after the practice exercise.
+Inspect the exported examples under `output/invitations` for legibility.
+Use only sample details. The checks run at desktop and mobile widths.
+
 ## Editorial and practical review
 
 Automation does not establish that a beginner understands a lesson. Ask a reader
@@ -73,11 +90,11 @@ They should know what to do in the project, what result to expect, why it matter
 and how to continue. Try the actual agent prompts in a disposable project when
 changing their workflow; distinguish this from browser-only checks.
 
-For Harbor, require these observations together: correct saved puzzle, correct
-visible title, previous one-push board still active, erroneous immediate win,
-correct board after reload, and the explanation that reloading conceals the live
-view failure. The simulation does not imply every learner-built editor has that
-bug. A correct editor should pass both routes.
+Give a fresh reader the lesson 3 link. Ask what guests will see, why that
+matters and how they would verify a correction. The editor should shift to
+19:00, the guest’s picture should still read 18:00 and the corrected example
+should show 19:00 in both places. The visitor’s real download must keep their
+own details. The app their agent builds can be correct on the first attempt.
 
 Review changed method claims against the canonical sources, refresh the School
 page fingerprint and affected assessments in

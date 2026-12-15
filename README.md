@@ -10,7 +10,7 @@ After installing AIM, open an empty project folder and paste this into your codi
 
 Add two tasks, mark one done and remove it. The other should remain unfinished.
 
-[Watch Jonas introduce AIM 5](https://joneri.github.io/agile-iteration-method/#film) · [Try the puzzle in AIM School](https://joneri.github.io/agile-iteration-method/school.html) · [What AIM can check](docs/product/what-is-aim.md#ambition-executable-checks-and-judgment)
+[Watch Jonas introduce AIM 5](https://joneri.github.io/agile-iteration-method/#film) · [Make a birthday invitation in AIM School](https://joneri.github.io/agile-iteration-method/school.html) · [What AIM can check](docs/product/what-is-aim.md#ambition-executable-checks-and-judgment)
 
 ## Install
 

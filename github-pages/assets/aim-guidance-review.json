@@ -1,15 +1,15 @@
 {
   "guidanceReviewVersion": 2,
   "productVersion": "5.0.1",
-  "reviewedOn": "2026-12-14",
+  "reviewedOn": "2026-12-15",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "1f1a7343aed2bba8cd1c1364a2019b01672ddd806153ce7606bb44fcf803bf28"
+      "sha256": "94fec359e16158c72d66e9a0ef48b14bbd05dd11e137422b9c0d0ec88cdbc789"
     },
     {
       "path": "school.html",
-      "sha256": "41527c8a76448d757835242adbb58342d9f693a8c89372e87dd3d1d0d0478f7d"
+      "sha256": "fb96d9cb2ab8c4c43bbc004d65c4de968dc19c75be234d8d2cf5c15db743ef88"
     }
   ],
   "sources": [
@@ -73,27 +73,27 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "School now guides a beginner from project folder and agent chat through prerequisite checks, installed AIM package version, read-only discussion and an explicit build request. New/existing routes retain current commitments and separate terminal commands from chat prompts. Setup and each project step state readiness, next action and recovery; browser exercises can be previewed without installation. Existing-app learners use a separate practice folder for puzzle build prompts. Readiness explicitly requires readable AIM 5, with update/recheck guidance for AIM 4. The homepage first request now explicitly starts a small local to-do app in an empty project folder and names the agent-chat destination and runnable opening instructions; it assumes no existing game or saved data. The adjacent two-task check covers add, complete and remove, with phone use and optional persistence only as a later request. The School link names a separate guided puzzle-editor project."
+      "summary": "The original homepage to-do prompt still starts in an empty folder. The homepage introduction and guided project link both open the new School invitation maker. Visitors can make an invitation and try all six lessons with just a browser. The optional build track requires a separate practice folder, a coding agent, prerequisite checks and a readable AIM 5 installation. The setup prompts distinguish chat from terminal. Existing projects keep their commitments. The discussion is read-only and the build request supplies the entire task."
     },
     "deliveryModes": {
       "conclusion": "updated",
-      "summary": "School keeps one create-save-play project through all six lessons. Direct is bounded one-author delivery; Native manages coordinated ownership, a board or recorded decisions. Managed Ship/Loop describe feedback timing, separately from Strict/Auto approval authority. Both retain project checks; browser practice grants no product authority."
+      "summary": "School uses one invitation maker throughout. Direct covers a bounded change with one author. Native coordinates shared ownership, a board or recorded decisions. Lesson 4 distinguishes Ship and Loop feedback timing from Strict and Auto approval authority. Browser exercises grant no authority over real projects."
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "Before coding, a reviewer derives expectations from the original request and challenges proposed checks. The first usable version and corrections receive continuing review by a genuinely separate agent when available. School names the self-review fallback honestly, explains Stories/Graph only when useful and retains interrupted-work commitments."
+      "summary": "Lesson 2 asks for a challenge to the plan against the request before coding. Lesson 5 distinguishes self-review, a separate reviewer and a fresh visitor. It gives the visitor the ordinary entry and task first. Continuing review checks the requirements and corrections. Recovery preserves interrupted work and existing commitments."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
-      "summary": "School explicitly preserves scope, resource increases, paid services, publication and acceptance. Its in-scope correction example distinguishes fixing immediate Play from adding accounts. Auto acts within an existing mandate. Final product acceptance and human Epic closure remain separate; no exercise accepts real work."
+      "summary": "Correcting the time on a picture is in scope. Guest accounts and a paid mail service need a new decision. The owner retains changes to scope and resources, paid services, publication and acceptance. Auto uses existing authority. Native Epic closure remains a separate human decision."
     },
     "resourceUse": {
       "conclusion": "updated",
-      "summary": "The build request asks the owner to agree scope, checks and resources before implementation. Later steps preserve those cumulative limits, distinguish attempts, elapsed time and money, and keep unavailable usage unknown. The review example reuses one existing reviewer or authorizes one conditional current-model start within existing limits, without paid tools or silent substitutions."
+      "summary": "The standalone build prompt asks for agreement on scope, checks and resources before implementation. Lesson 4 keeps retries within cumulative limits and distinguishes time, attempts and spending from unknown usage. Lesson 5 permits one conditional separate reviewer start using the current model and reasoning level within the existing limit, with no extra paid tools."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "A fresh visitor tried the generated application without the internal review context. The first request trial records the two-task result at two widths. Native requires the selected first-use journey at integrated review. School retains its separate puzzle project, immediate Play versus reload exercise, approval boundaries, and desktop/mobile copy checks."
+      "summary": "A fresh visitor followed the updated homepage entry, replayed the unchanged to-do task and used the guided alternative. A separate first-time student opened lesson 3 directly and saw 19:00 in the editor, 18:00 in the guest picture and then 19:00 in both. The simulated fault is separate from real downloads. Browser checks decode PNGs, compare preview pixels and verify long details, edits and the final handoff. Lesson 6 keeps acceptance with the owner."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
@@ -101,7 +101,7 @@
     }
   },
   "firstUse": {
-    "cardSha256": "b64eaf481cc24a5aa9c4a8cfb2d7fe44eff7b61542f5581413dea8165ea771d9",
+    "cardSha256": "dd734cc4cc5b9a01c220a79f021cfb637c7a44f407180e7ca2d191f85611e6b4",
     "clipboard": "/aim start \"Build a small browser to-do list from scratch. Let me add tasks, mark them done and remove them. Make it usable on a phone and show me how to open it.\"",
     "implementers": [
       {
@@ -111,17 +111,21 @@
       {
         "id": "app-builder",
         "session": "recipient-two"
+      },
+      {
+        "id": "school-author",
+        "session": "school-invitations"
       }
     ],
     "coldStart": {
       "entry": "QC-JOURNEY",
       "observer": {
-        "id": "visitor-two",
-        "session": "isolated-visitor-two"
+        "id": "visitor-guided-project",
+        "session": "isolated-homepage-and-school"
       },
       "isolated": true,
-      "firstAction": "Expected an empty list. Opened the app generated from the clipboard in an empty project and added Buy milk.",
-      "observed": "Desktop 1280 × 800 and touch emulation 375 × 812 showed 0 of 2 done after adding Buy milk and Call Alex. Checking Buy milk showed 1 of 2. Removing it left Call Alex unchecked and 0 of 1 done.",
+      "firstAction": "Opened the first request with AIM installed and an empty project as the starting point. Used Copy prompt and checked the actual clipboard before trying the app.",
+      "observed": "The prompt is unchanged. The visitor tried the previously generated app at 1250 × 840 and 390 × 844. Adding Buy milk and Call Alex, completing only Buy milk and removing it left only Call Alex unchecked. The guided alternative opened AIM School at 390 × 844. The visitor edited the card, copied the first discussion prompt, tried all six exercises and found the new PNG in Downloads.",
       "missing": [],
       "completed": true
     }
