@@ -1,15 +1,15 @@
 {
   "guidanceReviewVersion": 2,
   "productVersion": "5.0.1",
-  "reviewedOn": "2026-12-14",
+  "reviewedOn": "2026-12-15",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "0e9bad77ba6f2b465e1cfb2576e1936d9f65eab5c2236ef39856fbc2f90d42de"
+      "sha256": "94fec359e16158c72d66e9a0ef48b14bbd05dd11e137422b9c0d0ec88cdbc789"
     },
     {
       "path": "school.html",
-      "sha256": "61ceb0c1104c0300e7343888d9ff424631ff6bb6b2f1184cfa42058b5585e73a"
+      "sha256": "fb96d9cb2ab8c4c43bbc004d65c4de968dc19c75be234d8d2cf5c15db743ef88"
     }
   ],
   "sources": [
@@ -73,7 +73,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "The original homepage to-do prompt still starts in an empty folder. Its alternative opens the invitation maker in School. All six exercises work without setup. The optional build track requires a separate practice folder, a coding agent, prerequisite checks and a readable AIM 5 installation. The setup prompts distinguish chat from terminal. Existing projects keep their commitments. The discussion is read-only and the build request supplies the entire task."
+      "summary": "The original homepage to-do prompt still starts in an empty folder. The homepage introduction and guided project link both open the new School invitation maker. Visitors can make an invitation and try all six lessons with just a browser. The optional build track requires a separate practice folder, a coding agent, prerequisite checks and a readable AIM 5 installation. The setup prompts distinguish chat from terminal. Existing projects keep their commitments. The discussion is read-only and the build request supplies the entire task."
     },
     "deliveryModes": {
       "conclusion": "updated",

@@ -18,7 +18,13 @@ async function visit(browser, mobile) {
   const shot = name => page.screenshot({path: path.join(output, label + '-' + name + '.png')});
   page.setDefaultTimeout(6000);
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(url);
+  await page.goto(new URL('.', url).href);
+  const school = page.locator('.hero-copy').getByRole('link', {name: /new AIM School/i});
+  await school.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await shot('homepage');
+  await activate(school);
+  await page.waitForURL(url);
   await page.getByRole('heading', {name: /birthday invitation/i, level: 1}).waitFor();
   await page.evaluate(() => document.fonts.ready);
   await shot('start');

@@ -76,8 +76,8 @@ node tests/school_invitation.cjs http://127.0.0.1:8766/school.html
 ```
 
 Set `CHROMIUM_CHANNEL` or `WEBKIT_EXECUTABLE` for alternative installed browsers.
-The script opens the actual downloads, decodes the PNGs and compares all pixels
-to the preview. It checks an edit to just the time, invalid input, personal
+The script follows the new AIM School link from the homepage. It opens the
+actual downloads, decodes the PNGs and compares all pixels to the preview. It checks an edit to just the time, invalid input, personal
 details, a colour change and a second download after the practice exercise.
 Inspect the exported examples under `output/invitations` for legibility.
 Use only sample details. The checks run at desktop and mobile widths.
