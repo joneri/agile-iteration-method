@@ -43,14 +43,14 @@
   </script>
   <link rel="preload" href="github-pages/assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="github-pages/assets/aim5-site.css">
-  <script src="github-pages/assets/aim5-site.js?v=9e5e55fd3dff" defer></script>
+  <script src="github-pages/assets/aim5-site.js?v=2d0dc2666e0c" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="site-nav" aria-label="Main navigation">
-    <div class="container nav-inner">
+    <div class="container nav-inner home-nav">
       <a class="brand" href="#top" aria-label="AIM 5 home"><img src="github-pages/assets/images/aim-5-logo.png" alt="AIM 5" width="2172" height="724"></a>
-      <div class="nav-links"><a href="#method">How it works</a><a href="#evidence">Results</a><a href="school.html">AIM School</a></div>
+      <div class="nav-links"><a href="#method">How it works</a><a href="#built-with-aim">Built with AIM</a><a href="#evidence">Results</a><a href="school.html">AIM School</a></div>
       <a class="github" href="https://github.com/joneri/agile-iteration-method" aria-label="AIM on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" width="21" height="21" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-2.14c-3.22.7-3.9-1.36-3.9-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04a4.5 4.5 0 0 1 1.19 3.1c0 4.43-2.71 5.4-5.28 5.69.42.36.78 1.06.78 2.14v3.15c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg><span>GitHub</span></a>
       <a class="button small" href="#start">Install AIM</a>
     </div>
@@ -217,9 +217,36 @@ checkout and its no-write preview before apply.</code></pre>
           </figure>
       </div>
     </section>
+    <section class="tint" id="built-with-aim" aria-labelledby="built-heading">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">AIMEdit trailer · 1:16</p>
+          <h2 id="built-heading">Built with AIM</h2>
+          <p class="lead">We used the Agile Iteration Method to build AIMEdit, a native video editor for Mac. Watch four clips become a short film and see how one request in Codex changes the final shot.</p>
+          <details>
+            <summary>Video description</summary>
+            <p>On the AIMEdit timeline, a sunset dissolves into an eclipse. A twisting chrome sculpture and a neon tunnel follow. The editor adjusts the music, adds animated titles and moves a shared camera across clips.</p>
+            <p>The editor asks Codex to add one second of camera shake at the eight-second mark. AIMEdit confirms the change above the timeline. The finished film, <em>Pulse</em>, plays to an electronic score. The trailer has music and sound effects throughout, with no speech.</p>
+          </details>
+        </div>
+        <div>
+          <div class="cinema">
+            <video id="aimedit-trailer" controls playsinline preload="none" width="1280" height="720" aria-label="AIMEdit trailer, 1 minute 16 seconds" poster="github-pages/assets/film/aimedit.jpg">
+              <source src="github-pages/assets/film/aimedit.mp4" type="video/mp4">
+              <track kind="captions" label="English" srclang="en" src="github-pages/assets/film/aimedit.en.vtt">
+            </video>
+            <button type="button" id="play-aimedit" class="play" aria-label="Play the AIMEdit trailer, 1 minute 16 seconds" hidden>
+              <img src="github-pages/assets/film/aimedit.jpg" alt="" width="1600" height="900" loading="lazy">
+              <span class="play-action"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3q0-2 2-1l12 7q1.5 1 0 2L6 18q-2 1-2-1Z"/></svg>Play trailer</span>
+            </button>
+          </div>
+          <div id="trailer-status" role="status"></div>
+        </div>
+      </div>
+    </section>
     <section class="results" id="evidence" data-evidence-version="4.4.0-rc.11" aria-labelledby="results-heading">
       <div class="container block">
-        <p class="eyebrow">The test from the film</p>
+        <p class="eyebrow">The test from the AIM 5 film</p>
         <h2 id="results-heading">Three methods. Nine builds.</h2>
         <p class="lead">Luna built a puzzle editor, then added replay. Astra 6.3 reviewed the results blind. AIM tied Superpowers on combined quality and finished fastest.</p>
         <div class="results-table-wrap" role="region" aria-label="Sokoban results" tabindex="0">

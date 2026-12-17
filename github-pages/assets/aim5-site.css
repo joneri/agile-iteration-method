@@ -58,8 +58,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
 .play-action{gap:12px;top:7%;left:5%;padding:12px 19px;background:var(--ink);border-radius:50px;font-size:16px;box-shadow:0 4px 14px #06142d25}
 .play-action svg{color:var(--gold);width:16px}
 .play:hover .play-action{background:var(--blue)}
+#play-aimedit .play-action{top:50%;left:76%;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 0 0 1px #ffffff80,0 4px 16px #06142d55}
 .duration{bottom:6%;right:4%;padding:3px 9px;background:var(--ink);border-radius:5px;font:600 13px/1.45 var(--mono)}
-#film-status:not(:empty){margin-top:14px;font-size:15px}
+#film-status:not(:empty),#trailer-status:not(:empty){margin-top:14px;font-size:15px}
 .chapters{display:flex;gap:5px;margin-top:21px}
 .chapters button{position:relative;flex:1;text-align:left;padding-top:10px;font-weight:650;line-height:1.45;font-size:15px}
 .chapters button::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:#c9d8e9}
@@ -130,6 +131,10 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--ink)}
   .container{width:92%}.hero-grid{grid-template-columns:.94fr 1.06fr;gap:3%}.chapters button{font-size:13px}.nav-inner,.nav-links{gap:22px}.github{padding-left:20px}
   .install-grid{gap:4%}.actions{gap:17px}.hero-copy .lead{font-size:17px}
 }
+@media (max-width:920px){
+  .home-nav .github span{display:none}
+  .home-nav .github{border:0;padding:0}
+}
 @media (max-width:850px){
   .hero-grid,.split,.example,.install-grid,.captures{grid-template-columns:minmax(0,1fr);gap:32px}
   .hero-grid{padding-block:40px}.hero-copy .lead{max-width:54ch}
@@ -139,8 +144,12 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--ink)}
   .github span{display:none}.github{border:0;padding:0}.nav-inner{font-size:14px}
   .block{padding-block:56px}th,td{font-size:15px;padding:14px}
 }
+@media (max-width:760px){
+  .home-nav{flex-wrap:wrap;padding-block:10px;row-gap:10px}
+  .home-nav .nav-links{order:1;flex-basis:100%;justify-content:space-between;gap:8px}
+}
 @media (max-width:650px){
-  .container{width:89%}.nav-inner{gap:16px;min-height:65px}.nav-links a:not([href="school.html"]){display:none}
+  .container{width:89%}.nav-inner{column-gap:16px;min-height:65px}
   .nav-links a[aria-current]{display:none}.nav-links:has([aria-current]){display:none}
   .brand{width:111px;margin-left:-6px}.nav-inner .button{font-size:14px;padding:10px 14px;min-height:39px}
   .hero-grid{padding-block:32px 35px;gap:26px}.eyebrow{font-size:12px;margin-bottom:12px}
@@ -151,7 +160,11 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--ink)}
   .copy-button{align-self:flex-end}.example{margin:25px 0 32px}.example h3{font-size:21px}
   .footer-inner{flex-direction:column;align-items:flex-start;gap:15px}
 }
-@media (max-width:395px){.github{display:none}.nav-inner{gap:9px}.nav-links a{font-size:13px}.brand{width:99px}.chapters button{font-size:11px}.actions{gap:12px}.hero-copy .actions{font-size:14px}}
+@media (max-width:395px){.github{display:none}.nav-inner{column-gap:9px}.nav-links a{font-size:13px}.brand{width:99px}.chapters button{font-size:11px}.actions{gap:12px}.hero-copy .actions{font-size:14px}}
+@media (max-width:355px){
+  .home-nav .nav-links{gap:4px}
+  .home-nav .nav-links a{font-size:12px}
+}
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
   .play img{transition:transform .65s ease}.play:hover img{transform:scale(1.035)}

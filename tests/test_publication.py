@@ -85,6 +85,25 @@ class PublicationContractTests(unittest.TestCase):
                     asset.write_bytes(original)
             validate_artifact(output)
 
+    def test_built_with_aim_shows_the_trailer_without_distributing_aimedit(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "site"
+            build_artifact(REPO_ROOT, output)
+            page = (output / "index.html").read_text()
+            self.assertIn('href="#built-with-aim"', page)
+            section = page.split('id="built-with-aim"', 1)[1].split("</section>", 1)[0]
+            self.assertIn("Built with AIM", section)
+            self.assertIn('controls playsinline preload="none"', section)
+            self.assertIn('kind="captions" label="English" srclang="en"', section)
+            self.assertNotIn("autoplay", section)
+            self.assertNotRegex(page, r"""(?i)href=["'][^"']*aimedit""")
+            media = {f"github-pages/assets/film/aimedit.{ext}" for ext in ("mp4", "jpg", "en.vtt")}
+            self.assertEqual({p.relative_to(output).as_posix() for p in output.rglob("*")
+                              if "aimedit" in p.name.lower()}, media)
+            for path in media:
+                self.assertIn(f'"{path}"', section)
+                self.assertEqual((output / path).read_bytes(), (REPO_ROOT / path).read_bytes())
+
     def test_launch_film_requires_accessible_non_autoplay_playback(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = self._copy_repo(temporary)

@@ -71,7 +71,7 @@ document.querySelector(".install-tabs").hidden = false;
 selectInstallTab(installTabs[0]);
 
 const film = document.getElementById("launch-film");
-const cover = document.querySelector(".play");
+const cover = document.querySelector("#film .play");
 const chapters = document.querySelector(".chapters");
 const jumps = [...chapters.querySelectorAll("button")];
 const filmStatus = document.getElementById("film-status") || document.createElement("div");
@@ -295,3 +295,25 @@ film.addEventListener("timeupdate", () => {
     else button.removeAttribute("aria-current");
   });
 });
+
+// Keep the native player available without JavaScript and after the first play request.
+const trailer = document.getElementById("aimedit-trailer");
+const playTrailer = document.getElementById("play-aimedit");
+trailer.controls = false;
+playTrailer.hidden = false;
+playTrailer.addEventListener("click", () => {
+  playTrailer.hidden = true;
+  trailer.controls = true;
+  trailer.focus({preventScroll: true});
+  trailer.play().catch(error => {
+    if (error.name === "AbortError") return;
+    document.getElementById("trailer-status").textContent = error.name === "NotAllowedError"
+      ? "Press Play in the video controls to start the trailer."
+      : "The trailer could not load. Refresh the page to try again.";
+  });
+});
+trailer.addEventListener("play", () => {
+  film.pause();
+  document.getElementById("trailer-status").textContent = "";
+});
+film.addEventListener("play", () => trailer.pause());
