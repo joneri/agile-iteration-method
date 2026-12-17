@@ -1,0 +1,202 @@
+#built-with-aim { padding-block: clamp(40px, 5vw, 72px); }
+#built-with-aim .hero-grid { padding-block: clamp(26px, 3vw, 48px) clamp(38px, 4vw, 62px); }
+
+.melo {
+  --paper: #fff6e6;
+  --light: #ffc581;
+  --night: #111329;
+  --smoke: #d4d4e5;
+  --gutter: clamp(28px, 4.4vw, 64px);
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-areas: "story cover" "choices cover" "note cover";
+  column-gap: 6%;
+  padding: var(--gutter);
+  background:
+    radial-gradient(ellipse 45% 95% at 95% 38%, #924457 0%, transparent 92%),
+    radial-gradient(ellipse 55% 85% at 67% 12%, #3c3b7d, transparent 90%),
+    var(--night);
+  color: var(--paper);
+  border-radius: 20px;
+  box-shadow: 0 26px 52px -28px #09133666;
+}
+.melo-story { grid-area: story; }
+.melo p { color: var(--smoke); max-width: 51ch; }
+.melo a { color: var(--paper); text-underline-offset: .2em; }
+.melo a:hover { color: var(--light); }
+.melo .melo-kicker {
+  display: flex;
+  align-items: center;
+  gap: .75em;
+  color: var(--light);
+  font: 700 .78rem/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.melo-kicker span { color: var(--smoke); }
+.melo h3 {
+  margin: 11px 0 22px;
+  font: 700 clamp(72px, 7vw, 104px)/.92 var(--display);
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+.melo-bio, .melo-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  min-height: 44px;
+  font-weight: 750;
+  text-decoration: none;
+  margin-top: 6px;
+}
+.melo-bio:hover, .melo-note a:hover { text-decoration: underline; }
+.melo a span { font-size: 1.25em; line-height: 1; }
+.melo-choices {
+  grid-area: choices;
+  display: flex;
+  align-items: stretch;
+  gap: 1.2em;
+  margin: 20px 0 16px;
+  border-bottom: 1px solid #ffffff45;
+}
+.melo-choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-block: 12px;
+  min-height: 48px;
+  margin-bottom: -1px;
+  font-size: .94rem;
+  line-height: 1.3;
+  font-weight: 650;
+  text-wrap: balance;
+  color: var(--smoke);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+}
+.melo-choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.melo-choices label:hover { color: white; border-color: var(--smoke); }
+.melo-choices label:has(:checked) { border-color: currentColor; color: var(--light); }
+.melo-choices label:has(:focus-visible), .melo a:focus-visible {
+  outline: 3px solid var(--light);
+  outline-offset: 4px;
+}
+.melo-mixes, .melo-selection { display: contents; }
+.melo-note { grid-area: note; min-height: 6.3em; }
+.melo-note a { color: var(--light); }
+.melo:has([value="vocal"]:checked) .melo-selection:not(.melo-vocal),
+.melo:has([value="best"]:checked) .melo-selection:not(.melo-best),
+.melo:has([value="year"]:checked) .melo-selection:not(.melo-year) { display: none; }
+
+/* The square jacket and grooved disc share the dimensions of the selected pressing. */
+.melo-cover {
+  grid-area: cover;
+  position: relative;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 1.3;
+  container-type: inline-size;
+  transform: rotate(-7deg);
+  --label: #ffa462;
+}
+.melo-best { --jacket: #ede6db; }
+.melo-best .melo-cover { --label: #e7cfaa; }
+.melo-year .melo-cover { --label: #c9c9ff; }
+.melo-cover::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 2%;
+  height: 96%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #100f17 1%, var(--label) 1.3% 13%, #26181a 13.4% 13.8%, var(--label) 14% 20%, #0c0d12 20.5% 24%, transparent 24.3% 66%, #0c0d12 67%),
+    repeating-radial-gradient(circle, #ffffff20 0 .4px, #08091730 .8px 2px, transparent 2px 3px),
+    repeating-conic-gradient(from 34deg, #080911, #504b59 23deg, #12121b 46deg, #070812 78deg, #272630 139deg, #080911 180deg);
+  box-shadow: inset 0 0 0 1px #ffeadc5e, 2px 12px 18px #08081970;
+}
+.melo-sleeve {
+  position: relative;
+  width: 76.923%;
+  aspect-ratio: 1;
+  background: var(--jacket, #1a1119);
+  box-shadow: -1px 2px 1px #e7dacc70, 0 5px 18px #05041199, -14px 30px 38px -6px #05041180;
+}
+.melo-sleeve img { width: 100%; height: 100%; object-fit: cover; }
+.melo-vocal img { object-position: 90% 50%; }
+.melo-sleeve::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, #ffffff26, transparent 42%), linear-gradient(transparent 46%, #0f0812cf);
+  border: 1px solid #fffaed38;
+}
+.melo-sleeve::before {
+  content: "DJ MELO";
+  position: absolute;
+  top: 6%;
+  left: 7%;
+  font: 800 2.15cqw/1 "DM Sans", sans-serif;
+  letter-spacing: .23em;
+  color: white;
+  text-shadow: 0 1px 6px #000;
+}
+.melo-sleeve span {
+  position: absolute;
+  z-index: 1;
+  left: 7%;
+  bottom: 8%;
+  font: 700 8.5cqw/.94 var(--display);
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  color: white;
+}
+.melo-sleeve i {
+  display: block;
+  font: italic 1.1em/.96 Georgia, serif;
+  text-transform: none;
+  color: var(--light);
+}
+.melo-best .melo-sleeve::after { background: linear-gradient(transparent 47%, #efe9df 84%); }
+.melo-best .melo-sleeve :is(span, i), .melo-best .melo-sleeve::before { color: #34251f; text-shadow: none; }
+.melo-best .melo-sleeve i { font-size: .84em; color: #724728; }
+.melo-year i { color: var(--label); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .melo-cover::before { animation: melo-slide .6s ease-out; }
+  @keyframes melo-slide { from { transform: translateX(-25%) rotate(-54deg); } }
+}
+@media (max-width: 850px) {
+  .melo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "story" "cover" "choices" "note";
+    background: radial-gradient(ellipse 95% 49% at 86% 58%, #924457, #393672 54%, transparent), var(--night);
+    padding: clamp(22px, 6vw, 48px);
+  }
+  .melo p { max-width: none; }
+  .melo-cover { width: min(92%, 410px); margin: 9% auto 6%; }
+  .melo-choices { gap: 4%; }
+  .melo-choices label { flex: 1; justify-content: center; text-align: center; }
+}
+@media (max-width: 520px) {
+  .melo { border-radius: 14px; font-size: 1rem; }
+  .melo h3 { font-size: clamp(54px, 16vw, 72px); margin-bottom: 16px; }
+  .melo .melo-kicker { font-size: .68rem; letter-spacing: .07em; gap: .55em; flex-wrap: wrap; }
+  .melo-choices label { font-size: .84rem; }
+}
+@supports not selector(:has(input:checked)) {
+  .melo, .melo-selection { display: block; }
+  .melo-choices { display: none; }
+  .melo-cover { max-width: 380px; margin: 60px auto; }
+}

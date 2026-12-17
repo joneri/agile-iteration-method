@@ -104,3 +104,13 @@ Both use the same timeline, chapter positions and English captions.
 The chapter player uses a frame at 75.15 seconds for its cover.
 Barlow Semi Condensed and DM Sans are served locally with their OFL licenses
 in `../fonts/`.
+
+## DJ Melo
+
+The three sleeves in Built with AIM use the 1100px WebP images from the
+djmelo.com Astro build (joneri/AIWebSite, fb6482c). The source artwork is
+`public/assets/woman/vocal-deluxe-transparent.png` for Vocal De Luxe,
+`src/assets/mix-series/best-of-vocal-de-luxe-1.png` for Best Of and
+`src/assets/mix-series/end-of-year-scene.png` for End Of Year Shows.
+These images represent the series. The record, typography and sleeve
+treatment are CSS.
