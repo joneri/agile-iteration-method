@@ -558,9 +558,9 @@ def validate_source(repo_root: Path) -> None:
             index,
             "Shared learning is part of ordinary delivery",
         ),
-        "index.html retired command compatibility": (
+        "index.html optional project reflection": (
             index,
-            "retired compatibility aliases",
+            "What did we miss here?",
         ),
         "index.html AIM UI section": (
             index,

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="github-pages/assets/aim-school.css">
   <script defer src="github-pages/assets/aim-school.js"></script>
 </head>
-<body class="school-page" data-aim-version="5.0.1">
+<body class="school-page" data-aim-version="5.1.0">
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="site-nav" aria-label="Main navigation">
     <div class="container nav-inner">
@@ -67,7 +67,7 @@
         <h2 id="course-start-title">You’re in charge of the result.</h2>
         <p>AIM helps you work with an AI coding agent. You decide what guests should receive. The agent plans, builds and tests the invitation maker. You try the result before you accept it.</p>
         <p><strong>Practise here.</strong> Follow the <a href="#lesson-1">six lessons</a> using the examples on this page. Want to build your own app too? Prepare a separate project, then open “With your agent” in each lesson.</p>
-        <p class="edition-note">For AIM 5.0.1 · Guidance checked <time datetime="2026-12-15">15 December 2026</time></p>
+        <p class="edition-note">For AIM 5.1.0 · Guidance checked <time datetime="2026-12-21">21 December 2026</time></p>
       </div>
     </section>
     <section class="container setup-section" aria-labelledby="quick-title" data-preparation>
@@ -334,7 +334,7 @@
             <details><summary>The agent cannot start an independent reviewer</summary><p>Keep that limitation visible. Do not treat a role-name change as independent review. Use another supported agent chat or a human reviewer if available within your limits. Give them the original request, the version and the opening instructions.</p></details>
             <details><summary>Work stopped or a decision is waiting</summary><p>Ask what is complete, what remains and which decision is pending. For active Native work, <code>/aim status</code> shows the next step and <code>/aim continue</code> resumes authorized work. Continue does not answer a pending approval. Earlier findings, commitments and resource history remain attached.</p></details>
             <details><summary>Which change caused a bug?</summary><p>Ask the agent to reproduce the earliest wrong effect in isolated test data, compare a known-good version with the failing one and run the same check on both. A setup error does not establish a product cause. Keep valuable saved work out of experiments.</p></details>
-            <details id="repository-knowledge"><summary>How does AIM reuse project knowledge?</summary><p>Both Direct and Native can look up relevant lessons, skills and project knowledge. <strong>Localities</strong> map parts of a repository to files, risks and tests; the agent must verify those suggestions against current code. Use <code>/aim remember-repo</code> for verified project facts, <code>/aim calibrate-repo</code> to refresh the map and <code>/aim configure-agents</code> to revisit specialists. These commands do not replace evidence from the running product.</p></details>
+            <details id="repository-knowledge"><summary>How does AIM reuse project knowledge?</summary><p>Both Direct and Native can look up relevant lessons, skills and project knowledge. If a test passed but your picture showed the wrong time, describe what you saw. AIM can find related review findings as it works. Ask “What did we miss here?” to see past problems and a check worth adding. <strong>Localities</strong> map parts of a repository to files, risks and tests; the agent must verify those suggestions against current code. Use <code>/aim remember-repo</code> for verified project facts, <code>/aim calibrate-repo</code> to refresh the map and <code>/aim configure-agents</code> to revisit specialists. These commands do not replace evidence from the running product.</p></details>
             <p><a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/product/existing-repositories.md">More help for an existing repository ↗</a></p>
           </section>
         </div>

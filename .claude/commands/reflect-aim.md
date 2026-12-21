@@ -1,17 +1,13 @@
 ---
-description: Retired compatibility alias; show bounded shared advice relevant to the current task or question.
+description: Review past project mistakes and identify a better check.
 ---
 
 # AIM reflect
 
-Handle the retired `/aim reflect` intent from `docs/workflow/reflection.md`, preserving
-`docs/workflow/adapter-command-contract.md`.
-
-Explain that learning now belongs to ordinary delivery and never recommend this
-retired alias as a normal next action. Use a bounded read-only shared registry view. No repository scan, state mutation,
-promotion or mandatory report. Ordinary learning already belongs to delivery.
-Give a supported next action or uncertainty. Do not execute a proposed change
-through the view. Only a named unresolved knowledge gap justifies the targeted
-audit within existing authority and data boundaries.
+Handle questions about project mistakes or `/aim reflect` using the read-only
+project view in `docs/workflow/reflection.md`. Preserve
+`docs/workflow/adapter-command-contract.md`. Cite the project review or registry
+lesson and its limits. Give one supported next action or uncertainty. Use a
+targeted audit for a concrete gap. No automatic changes or mandatory report.
 
 If literal routing is unavailable, preserve the same intent in ordinary Claude chat.

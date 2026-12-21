@@ -520,6 +520,34 @@ def recall(path, text="", phase="planning", technologies=(), *, focused=False):
     return _bounded(result, "lessons")
 
 
+def from_project(record, root):
+    return record["originSha256"] == _sha(str(Path(root).resolve()).encode())
+
+
+def project_lessons(path, root, text):
+    """Scope before ranking, including for registries created before project reflection."""
+    if not _path(path).exists():
+        return {"registryAvailable": False, "lessons": []}
+    origin = _sha(str(Path(root).resolve()).encode())
+    tokens = list(dict.fromkeys(re.findall(r"[^\W_]+", text.casefold())))[:24]
+    sql = ("SELECT substr(record,1,32001) FROM lessons WHERE state='active' "
+           "AND json_extract(record,'$.originSha256')=? ")
+    params = [origin]
+    if text.strip():
+        if not tokens:
+            return {"registryAvailable": True, "lessons": []}
+        sql += "AND id IN (SELECT id FROM search WHERE search MATCH ?) "
+        params.append(" OR ".join('"' + token[:64] + '"*' for token in tokens))
+    sql += "ORDER BY json_extract(record,'$.updatedAt') DESC,id LIMIT 4"
+    with _database(path) as connection:
+        rows = connection.execute(sql, params).fetchall()
+        lessons = [_stored(row[0]) for row in rows[:3]]
+        _require(all(from_project(item, root) and item["state"] == "active" for item in lessons),
+                 "Invalid project lesson metadata.")
+    return _bounded({"registryAvailable": True, "lessons": lessons,
+                     "moreLessons": len(rows) > 3}, "lessons")
+
+
 def history(path, lesson_id):
     identifier = _identifier(lesson_id)
     result = {"available": False, "revisions": [], "truncated": False}

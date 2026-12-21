@@ -1,4 +1,4 @@
-AIM 5.0.1 · 14 December 2026
+AIM 5.1.0 · 21 December 2026
 
 AIM is dead. Long live AIM!
 
@@ -11,6 +11,9 @@ when the stakes are higher.
 
 I made a short film about that journey, a skateboard and the puzzle that
 taught us a passing test can miss the point.
+
+In AIM 5.1, ask “What did we miss here?” to look back at earlier reviews.
+AIM can also bring up related findings while you work.
 
 Watch the film and try AIM 5
 https://joneri.github.io/agile-iteration-method/

@@ -91,6 +91,7 @@
     "scripts/aim_quality/profiles.py",
     "scripts/aim_quality/progress.py",
     "scripts/aim_quality/reconciliation.py",
+    "scripts/aim_quality/reflection.py",
     "scripts/aim_quality/review.py",
     "scripts/aim_quality/review_proof.py",
     "scripts/aim_quality/skills.py",
@@ -124,7 +125,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "5.0.1",
+  "productVersion": "5.1.0",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -137,17 +138,17 @@
     {
       "output": "SKILL.md",
       "source": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sourceSha256": "0ced5559cb0e7af95721c258175b3047590f2a9b8899a3a64e1757d4c0dda8bd"
+      "sourceSha256": "a6375d9fa19251ed29ca732e528dce3e9e21afd54ec44c8d14b14c0a55651951"
     },
     {
       "output": "references/direct-delivery.md",
       "source": "docs/workflow/direct-delivery.md",
-      "sourceSha256": "861c9dcde7d6c6789e3c932eb0b3f5956827111acc51a3b31996153da993b1ae"
+      "sourceSha256": "7a7248ac026411037b1bc3778edf5f344e4c5efc26819390745cddc186593578"
     },
     {
       "output": "references/managed-delivery.md",
       "source": "docs/workflow/managed-delivery.md",
-      "sourceSha256": "38a7ddfd0a08c5401471532c1ecbb92a1b07aaf8e3005ae1795e2fd7bcda68b1"
+      "sourceSha256": "c4ea2a6c279a53078d8011526e885938e887f758c0558697e27abdaefb965f7a"
     },
     {
       "output": "references/native-orchestration.md",
@@ -197,7 +198,7 @@
     {
       "output": "references/engineering-delivery.md",
       "source": "docs/workflow/engineering-delivery.md",
-      "sourceSha256": "595e7152f5044deddc3f095bc7cc9c30d7bf8535407d3a44874ff0f49506e3cc"
+      "sourceSha256": "ecd0754f0491733c50c6ec7fae3b62f017e14efbe9aa2b5ff907c678d37959fb"
     },
     {
       "output": "references/role-skill-po.md",
@@ -222,12 +223,12 @@
     {
       "output": "references/skill-user-guide.md",
       "source": "docs/workflow/skill-user-guide.md",
-      "sourceSha256": "49dd2deb6933b841de6a23a8f3be42317024db77c44875dbe08ec6e95c40173d"
+      "sourceSha256": "5dd0b43db1f47c627df818fd530e7863e84a0d7c81495a084b936a3d08c7151e"
     },
     {
       "output": "references/skill-command-runtime.md",
       "source": "docs/workflow/skill-command-runtime.md",
-      "sourceSha256": "591e76627c75af2ff8e6c2b409ceb86a1b9656587550034c2d5ce438d748dce2"
+      "sourceSha256": "d2af003322ed41b519bcb7cf2bfc6c7064adfa21d39e8465839f0e991a87671a"
     },
     {
       "output": "references/skill-completion.md",
@@ -242,7 +243,7 @@
     {
       "output": "references/adapter-command-contract.md",
       "source": "docs/workflow/adapter-command-contract.md",
-      "sourceSha256": "a3b881a9189d423f01e8a6a3a226a4b35c26bff421c94388b762613f8ed2211b"
+      "sourceSha256": "83a890bcdf867c3c02e70dadb58b9554491831d93ec846e61977a4c3116f4a8f"
     },
     {
       "output": "references/adapter-entry-model.md",
@@ -262,7 +263,7 @@
     {
       "output": "references/reflection.md",
       "source": "docs/workflow/reflection.md",
-      "sourceSha256": "27eef9d7e7be7a0da8b2f93c2f20510a67458786aa797fdc8745fbd0d7990d84"
+      "sourceSha256": "466698b66122151d72dce3bfc8b121ee217155bb7d865885806e40d850ca6ffc"
     },
     {
       "output": "references/operating-modes.md",
@@ -292,7 +293,7 @@
     {
       "output": "references/repo-awareness.md",
       "source": "docs/workflow/repo-awareness.md",
-      "sourceSha256": "987bc53e4c1caaae306a42b18ce0cc02da11749aaa0c2455c87f55490a56bafb"
+      "sourceSha256": "fc612c1c8b50e5345668282343f02c7ac1580b6477eb5d72444be7100da61571"
     },
     {
       "output": "references/version-and-installation.md",
@@ -332,7 +333,7 @@
     {
       "output": "references/install/aim-install-manifest.yaml",
       "source": "install/aim-install-manifest.yaml",
-      "sourceSha256": "1baa38a9d074abb3024627e0dd21504f2fd0d3e81a59f262ab8c27e56f4dc20c"
+      "sourceSha256": "f96909a550c2d12d3ca0452da6157a2e84878bd01afa44e4bdd1ee0015561c10"
     },
     {
       "output": "references/LICENSE-DOCS",
@@ -342,17 +343,17 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "23b6867924dfeb9cf532753438dc919669bf93ad88215e11c15630a4acbf4299"
+      "sourceSha256": "c0eacacd7e27bbf341d21e7e0e2997a363840a210d8e358d4babaebd765b5bfd"
     },
     {
       "output": "references/version-and-installation.md",
       "source": "scripts/aim_publication.py",
-      "sourceSha256": "b88f431654367cce3ef83c4bd22a3f418a4f8f371c1cdaa3db2de80b14832932"
+      "sourceSha256": "54b980637b060679a77473329ade0b929616270fa8cea3baf033bb7c812bf8a7"
     },
     {
       "output": "manifest.json",
       "source": "scripts/build_public_skill.py",
-      "sourceSha256": "9e7cc882c4c66856f8725969a501b987faedc786eea88a9fddea005f21ea6237"
+      "sourceSha256": "067dee51f06bfc7f8d13df76de15d255d860da78611f8aa55d3e530eb7c41716"
     },
     {
       "output": "scripts/aim_route.py",
@@ -392,7 +393,7 @@
     {
       "output": "scripts/aim_engineering.py",
       "source": "scripts/aim_engineering.py",
-      "sourceSha256": "7704fd155d5823e40ebb8f4a7ccbf8a59ee19d63144ccf5b2dae48c8d70421ff"
+      "sourceSha256": "2b26cd682e7291ea4b14c6eec28713942bc88249b133e31649180094f8639fa3"
     },
     {
       "output": "scripts/aim_quality/__init__.py",
@@ -447,7 +448,7 @@
     {
       "output": "scripts/aim_quality/focus.py",
       "source": "scripts/aim_quality/focus.py",
-      "sourceSha256": "fbfe0022c56e6057505b9583a3cf47079dcce0b4afe254deda5e143877fd2a34"
+      "sourceSha256": "6cbc278943eac729d9d6c785abfd3d8e353b93e3ba9ff069602b6ba9b75bffb8"
     },
     {
       "output": "scripts/aim_quality/delegation.py",
@@ -547,7 +548,12 @@
     {
       "output": "scripts/aim_quality/learning.py",
       "source": "scripts/aim_quality/learning.py",
-      "sourceSha256": "00d10bb2d6f6e3b48f2142de100f3d8b697f1793fbda002fb03be987e179530e"
+      "sourceSha256": "dc4baf53cc37aab681efdca1baa7cb2144cf87ea7911c9d9606384bf47805cb1"
+    },
+    {
+      "output": "scripts/aim_quality/reflection.py",
+      "source": "scripts/aim_quality/reflection.py",
+      "sourceSha256": "e436cdd276400b7462202c91611a6a8dab07d1a67f5403ceb482f5aab7e3952c"
     },
     {
       "output": "scripts/aim_quality/error_patterns.json",

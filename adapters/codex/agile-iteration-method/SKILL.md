@@ -385,11 +385,11 @@ Then point to that static source from the profile or external memory index.
 Reading `.aim/state.json` to resume work is allowed; citing `.aim/reviews`,
 `.aim/increments`, `.aim/decisions`, `.aim/archive`, or other runtime artifacts
 as long-lived repository knowledge is not allowed.
-The retired compatibility aliases `/aim reflect` and `/aim reflect-all` use
-`references/reflection.md` as bounded read-only shared registry views.
-Never recommend them as a normal next action. Ordinary learning is part of delivery;
-no repository scan, state mutation, promotion or mandatory report follows from
-these views. Give one supported next action or uncertainty. A named unresolved
+Ordinary learning needs no user command. Follow a matching `projectFinding`
+during correction. Questions about past project mistakes and `/aim reflect`
+use the read-only project view in `references/reflection.md`.
+Retired `/aim reflect-all` reads shared registry advice only.
+Give one supported next action or uncertainty. A named unresolved
 knowledge gap may use the targeted audit within existing authority/data boundaries.
 Do not execute a proposed change through a view.
 `/aim upgrade` must inspect selected AIM-owned packages through the deterministic

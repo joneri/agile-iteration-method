@@ -30,10 +30,13 @@ current project. Old observations can still be useful. New ones can be wrong.
 Only share a generalized, evidence-backed lesson within the project's mandate.
 Coverage depends on what the agent actually checked and recorded.
 
-The old `reflect` and `reflect-all` names are retired compatibility aliases for
-bounded read-only registry views. They are not a normal learning step and do not
-scan repos or promote knowledge. Profiles,
-architecture facts and useful successful patterns remain in their maintained
+Ask “What did we miss here?” or use `/aim reflect` for a read-only look at
+recent findings, rework and lessons from this project. Add a symptom to narrow
+the search. For example, “Why did the sleeve hit the kettle when the hand
+tests passed?” AIM can surface a matching finding during normal work even if
+you never ask. See [project reflection](reflection.md) for coverage limits.
+
+Profiles, architecture facts and useful successful patterns remain in their maintained
 project sources. Ask for a targeted audit when a concrete stale fact,
 contradiction or suspected missing lesson cannot be settled by the registry.
 Its source scope and stopping point stay bounded by the actual mandate.

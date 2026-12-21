@@ -208,7 +208,7 @@ Internal maintainer/build-memory docs:
 | `docs/workflow/modularity-context-efficiency.md` | canonical file-boundary and context-efficiency behavior |
 | `docs/workflow/install-aim-2.0.md` | canonical install guidance constrained by model docs |
 | `docs/workflow/release-publication-model.md` | canonical public artifact and release-gate model |
-| `docs/workflow/reflection.md` | canonical ordinary learning, retired command compatibility and targeted knowledge-audit boundaries |
+| `docs/workflow/reflection.md` | canonical ordinary learning, optional project reflection and targeted knowledge-audit boundaries |
 | `docs/workflow/version-and-installation.md` | canonical public Agent Skill distribution and skills.sh publication model |
 | `docs/features/` as a folder | support/reference by default; promote behavior-defining docs to `docs/workflow/` |
 | `AGENTS.md` | outside AIM architecture; remove from AIM product surfaces |

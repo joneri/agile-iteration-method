@@ -49,9 +49,9 @@ Managed core constraints:
 - load other workflow docs only when their behavior area is relevant
 - route new Native delivery plans through `docs/workflow/native-orchestration.md`; preserve frozen legacy plans, actual session activation and original campaign history
 - use `docs/workflow/repo-awareness-calibration.md` for calibrate, remember, and forget intents
-- treat `/aim reflect` and `/aim reflect-all` as retired compatibility aliases in
-  `docs/workflow/reflection.md`: bounded read-only shared registry views only;
-  never recommend them as a normal next action; ordinary learning occurs during delivery
+- for past project mistakes or `/aim reflect` use the read-only project view in
+  `docs/workflow/reflection.md`. Retired `/aim reflect-all` reads shared advice only.
+  Follow a matching `projectFinding` during correction without a user command.
 - no repository scan, state mutation, promotion or mandatory report through a view;
   state a supported next action or uncertainty, never execute a proposed change
 - use a targeted audit only for a named knowledge gap within existing authority

@@ -1,4 +1,4 @@
-# Agile Iteration Method (AIM) 5.0.1
+# Agile Iteration Method (AIM) 5.1.0
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 
@@ -80,7 +80,7 @@ To keep a project rule for later runs, try `/aim remember-repo habits "Keep user
 
 On either path, AIM can use affected files and a technical question to find relevant project skills, tests and bounded shared advice. A focused search returns at most one prior lesson to check against the current product. [How AIM chooses checks](docs/workflow/engineering-delivery.md#choose-checks-for-the-current-risk)
 
-The old `reflect` and `reflect-all` names are retired compatibility aliases for read-only access. No manual reflection step is needed.
+AIM can bring up earlier project findings when a similar risk returns. Ask “What did we miss here?” or use `/aim reflect` for a read-only review of this project. No manual reflection step is needed.
 
 Use `/aim continue` to resume work or `/aim help` for the next useful action.
 

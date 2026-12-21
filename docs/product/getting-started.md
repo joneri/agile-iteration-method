@@ -216,8 +216,8 @@ user-level hints. It should not store reusable project knowledge in `.aim/`.
 AIM recalls relevant shared advice during planning, material review and failure
 diagnosis. It shares new verified reusable corrections and independently
 confirmed failures with existing proof; an unverified remedy stays proposed.
-No manual reflection command or routine report is required. The old `reflect`
-and `reflect-all` names are retired compatibility aliases for read-only views.
+No manual reflection command or routine report is required.
+Ask “What did we miss here?” or use `/aim reflect` for a read-only review of this project.
 If a named stale fact,
 contradiction or missing lesson remains unresolved, request a targeted audit
 with a concrete scope; existing project facts and write authority stay intact.

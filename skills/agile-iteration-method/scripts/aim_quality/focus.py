@@ -135,7 +135,14 @@ def _project_skills(root, docs, report, roles_to_check, known=()):
             report["projectSkills"].append({"id": skill["id"], "path": path})
 
 
-def _recall(text, phase, report):
+def _recall(root, paths, text, phase, report):
+    from .reflection import project_history
+    history = project_history(root, text, automatic=True, paths=paths)
+    report["warnings"].extend(history["warnings"])
+    if "pointer" in history:
+        report["projectFinding"] = history["pointer"]
+    if not text.strip():
+        return
     try:
         import sqlite3
         from . import learning
@@ -151,6 +158,7 @@ def _recall(text, phase, report):
     for lesson in result["lessons"]:
         updated = datetime.fromisoformat(lesson["updatedAt"].replace("Z", "+00:00"))
         report["lessons"].append({
+            "fromCurrentProject": learning.from_project(lesson, root),
             "id": lesson["id"], "check": lesson["check"], "context": lesson["context"],
             "notApplicable": lesson.get("notApplicable", ""),
             "updatedAt": lesson["updatedAt"],
@@ -196,8 +204,8 @@ def _advice(root, paths, text, phase, checks, roles):
     elif not report["warnings"]:
         # A standalone roles profile is legitimate. An unreadable scope is unknown.
         _project_skills(root, [], report, roles)
-    if text.strip():
-        _recall(text, phase, report)
+    if text.strip() or paths:
+        _recall(root, paths, text, phase, report)
     for key in ("localities", "tests", "risks", "rules"):
         unique = list(dict.fromkeys(report[key]))
         if len(unique) > 8:

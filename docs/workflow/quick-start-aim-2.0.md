@@ -168,8 +168,8 @@ a Sprint is an optional timebox.
 
 Learning happens during planning, review and diagnosis. AIM recalls relevant
 shared advice and shares new verified reusable corrections with existing proof.
-No manual reflection command or routine report is needed. The old `reflect`
-and `reflect-all` names are retired compatibility aliases for read-only views.
+No manual reflection command or routine report is needed.
+Ask “What did we miss here?” or use `/aim reflect` for a read-only review of this project.
 See [shared learning](reflection.md).
 
 ## When AIM Itself Was Updated

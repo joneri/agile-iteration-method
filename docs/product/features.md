@@ -178,9 +178,9 @@ See [repo awareness](../workflow/repo-awareness.md).
 
 - Ordinary delivery recalls relevant shared advice and contributes new verified
   reusable corrections or independently confirmed failures with existing proof;
-  unverified remedies stay proposed. No reflection command or routine report.
-- The old `reflect` and `reflect-all` names are retired compatibility aliases
-  for bounded read-only registry views; they are not a normal learning step.
+  unverified remedies stay proposed. No reflection command or routine report is required.
+- Ask “What did we miss here?” or use `/aim reflect` to see past project
+  findings and one check to improve. This optional view is read-only.
 - A named stale fact, contradiction or missing lesson can trigger the smallest
   authorized source audit. Profiles and other maintained project facts retain
   their own sources and reviewed write paths.

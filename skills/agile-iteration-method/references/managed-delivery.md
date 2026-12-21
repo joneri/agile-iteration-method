@@ -210,8 +210,9 @@ the trusted installation for AIM_DIR and use
 Reuse the result across handoffs. Broaden to `learning recall` for an unresolved
 symptom when useful. Share a new verified reusable lesson with existing proof.
 Routine learning needs no `reflect` command, repository sweep or new report.
-The old commands are retired compatibility aliases with read-only registry views;
-never recommend them as a normal next step. A concrete knowledge
+Follow a matching `projectFinding` through [project reflection](reflection.md).
+On a missed outcome, compare the passing check to the actual failure and
+preserve the improved local check during correction. A concrete knowledge
 drift or missing-learning question can justify a targeted source audit.
 Keep sensitive/project-specific content at its origin. Advice never changes
 requirements or gates; a hash or declared review is not proof of general benefit.

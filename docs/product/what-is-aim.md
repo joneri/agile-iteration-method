@@ -127,8 +127,8 @@ Relevant shared lessons supply generalized advice during planning, review and
 diagnosis. Verified reusable corrections can contribute new advice with existing
 proof; unverified remedies stay proposed. Recall depends on what was recorded
 and retrieved. This is not guaranteed self-improvement or complete organizational
-memory. Sensitive details remain at their source. The old `reflect` and
-`reflect-all` names are retired read-only compatibility aliases.
+memory. Sensitive details remain at their source.
+Ask “What did we miss here?” or use `/aim reflect` for a read-only review of this project.
 
 ## Assess evidence within its limits
 

@@ -229,10 +229,10 @@ for a short entry, create or update a static memory document in the selected
 durable store, then reference that static source from the profile or external
 memory index.
 
-Ordinary learning uses shared registry hooks during delivery. The retired
-compatibility aliases `/aim reflect` and `/aim reflect-all` follow
-`docs/workflow/reflection.md` as bounded read-only registry views: no repository scan, state mutation,
-promotion or mandatory report. Never recommend these retired aliases as a normal next action.
+Ordinary learning needs no user command. Follow a matching `projectFinding`
+during correction. Questions about past project mistakes and `/aim reflect`
+use the read-only project view in `docs/workflow/reflection.md`.
+Retired `/aim reflect-all` reads shared registry advice only.
 State a supported next action or uncertainty.
 Use a targeted audit only for a named unresolved knowledge gap, within existing
 authority and data boundaries. Do not execute a proposed change through the view.

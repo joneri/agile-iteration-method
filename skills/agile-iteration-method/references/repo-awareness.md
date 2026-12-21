@@ -207,7 +207,7 @@ Use:
 - `/aim forget-repo <category> "<rule-id>"`
 
 Remember and forget perform persistent structured updates. Ordinary delivery
-learning needs no reflection command. Retired compatibility aliases read the shared registry
+learning needs no reflection command. Optional project reflection reads local reviews and lessons
 without source-repo scans, promotion or mandatory reports. The registry does not
 replace maintained profiles or project facts; a named knowledge gap can justify
 the smallest targeted source audit in `reflection.md`.

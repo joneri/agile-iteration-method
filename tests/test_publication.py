@@ -366,8 +366,9 @@ class PublicationContractTests(unittest.TestCase):
             self.assertIn(command, index)
             self.assertIn(command, getting_started)
         for content in (readme, index, getting_started):
-            self.assertIn("retired compatibility aliases", collapsed(content))
-            self.assertNotIn("/aim reflect", content)
+            self.assertIn("What did we miss here?", collapsed(content))
+            self.assertIn("/aim reflect", content)
+            self.assertNotIn("/aim reflect-all", content)
 
     def test_brand_artwork_has_release_dimensions_and_versionless_inventory(self) -> None:
         validate_source(REPO_ROOT)

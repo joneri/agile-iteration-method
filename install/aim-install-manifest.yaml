@@ -152,6 +152,7 @@ aimInstallManifest:
         - scripts/aim_quality/knowledge.py
         - scripts/aim_quality/patterns.py
         - scripts/aim_quality/learning.py
+        - scripts/aim_quality/reflection.py
         - scripts/aim_quality/error_patterns.json
         - scripts/aim_installer/__init__.py
         - scripts/aim_installer/yaml_lite.py
@@ -256,7 +257,7 @@ aimInstallManifest:
     enterpriseMemory: ~/.aim/repo-awareness/<repo-fingerprint>/memory.yaml
     enterpriseMemoryDocs: ~/.aim/repo-awareness/<repo-fingerprint>/docs/
     reflectionRoots: ~/.aim/reflection-roots.yaml
-    reflectionView: shared-registry-read-only
+    reflectionView: project-and-shared-read-only
     reflectionDefaultWrites: forbidden
     reflectionReports: .aim/analysis/
     reflectionDurableWrites: forbidden

@@ -365,11 +365,10 @@ Then point to that static source from the profile or external memory index.
 Reading `.aim/state.json` to resume work is allowed; citing `.aim/reviews`,
 `.aim/increments`, `.aim/decisions`, `.aim/archive`, or other runtime artifacts
 as long-lived repository knowledge is not allowed.
-`/aim reflect` and `/aim reflect-all` use
-`docs/workflow/reflection.md`. Normal learning uses the shared registry within
-delivery and needs neither command. Both are retired compatibility aliases; never
-recommend them as a normal next action. They provide bounded read-only registry views: no automatic repository inventory, promotion, state mutation or mandatory
-report. Use a targeted source audit only for an explicit gap such as named drift,
+Questions about past project mistakes and optional `/aim reflect` use the local
+project view in `docs/workflow/reflection.md`. Only `/aim reflect-all` is retired.
+Both views are read-only. Routine learning requires neither command.
+Use a targeted source audit only for an explicit gap such as named drift,
 contradiction or missed learning, with the smallest authorized source set and a
 clear stopping condition. No implicit parent/home/root scan. Preserve provenance,
 trust and data boundaries; state one supported next action or no supported action.

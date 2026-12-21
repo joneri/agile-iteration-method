@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-21 - AIM release v5.1.0
+
+- Ask “What did we miss here?” or use `/aim reflect` to review recent
+  findings, rework and lessons from the current project. See the reported
+  problem alongside the earlier review where available.
+- During ordinary work, AIM can point to a related finding from a symptom
+  or an affected file. A file match alone is a hint. Check the actual
+  outcome and keep a regression that catches the original fault.
+- Keep review text and feedback local. Shared lessons now indicate whether
+  their current revision came from this checkout. Existing records work
+  without migration. The optional review never changes project state.
+
 ## 2026-12-14 - AIM release v5.0.1
 
 - Check what the recipient can actually use. Direct and Native now ask for a

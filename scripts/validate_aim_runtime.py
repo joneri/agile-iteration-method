@@ -596,7 +596,7 @@ REQUIRED_CALIBRATION_DOC_MARKERS = [
 ]
 
 REQUIRED_REFLECTION_DOC_MARKERS = [
-    "retired compatibility aliases",
+    "Optional project reflection",
     "Normal learning needs no reflection command",
     "same shared registry",
     "read-only views",
@@ -717,7 +717,7 @@ REQUIRED_INSTALL_MANIFEST_MARKERS = [
     "personalHints: ~/.aim/repo-awareness/<repo-fingerprint>/hints.yaml",
     "enterpriseMemory: ~/.aim/repo-awareness/<repo-fingerprint>/memory.yaml",
     "reflectionRoots: ~/.aim/reflection-roots.yaml",
-    "reflectionView: shared-registry-read-only",
+    "reflectionView: project-and-shared-read-only",
     "reflectionDefaultWrites: forbidden",
     "reflectionReports: .aim/analysis/",
     "reflectionDurableWrites: forbidden",

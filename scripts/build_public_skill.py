@@ -108,6 +108,7 @@ UI_PAYLOAD_SOURCES: tuple[Path, ...] = (
     Path("scripts/aim_quality/knowledge.py"),
     Path("scripts/aim_quality/patterns.py"),
     Path("scripts/aim_quality/learning.py"),
+    Path("scripts/aim_quality/reflection.py"),
     Path("scripts/aim_quality/error_patterns.json"),
     Path("scripts/aim_installer/__init__.py"),
     Path("scripts/aim_installer/yaml_lite.py"),

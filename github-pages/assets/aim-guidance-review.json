@@ -1,33 +1,33 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.0.1",
-  "reviewedOn": "2026-12-15",
+  "productVersion": "5.1.0",
+  "reviewedOn": "2026-12-21",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "f2199a2e1e1a9a63e72eb4945578205e5c2359ef9b5273dbba9edcce8212c667"
+      "sha256": "d3735f26eb4515342f62090c039eca3dc0ac83fb84d18cee6cdb6f801ffd1264"
     },
     {
       "path": "school.html",
-      "sha256": "fb96d9cb2ab8c4c43bbc004d65c4de968dc19c75be234d8d2cf5c15db743ef88"
+      "sha256": "bb68f57262fc61024ca6e2f03cb0b0914477ec40412b02c6a29703c441939112"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "3b3be3ab87bb53b679da42ce98109ad768eb74667a7be9f1b6d1209e472de359"
+      "sha256": "5f258a90d15c10f9e23ece5f0f95778ba0e337a7aa7b6bf77fbac8d986674359"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "0ced5559cb0e7af95721c258175b3047590f2a9b8899a3a64e1757d4c0dda8bd"
+      "sha256": "a6375d9fa19251ed29ca732e528dce3e9e21afd54ec44c8d14b14c0a55651951"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
-      "sha256": "861c9dcde7d6c6789e3c932eb0b3f5956827111acc51a3b31996153da993b1ae"
+      "sha256": "7a7248ac026411037b1bc3778edf5f344e4c5efc26819390745cddc186593578"
     },
     {
       "path": "docs/workflow/managed-delivery.md",
-      "sha256": "38a7ddfd0a08c5401471532c1ecbb92a1b07aaf8e3005ae1795e2fd7bcda68b1"
+      "sha256": "c4ea2a6c279a53078d8011526e885938e887f758c0558697e27abdaefb965f7a"
     },
     {
       "path": "docs/workflow/user-stories.md",
@@ -39,11 +39,11 @@
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
-      "sha256": "591e76627c75af2ff8e6c2b409ceb86a1b9656587550034c2d5ce438d748dce2"
+      "sha256": "d2af003322ed41b519bcb7cf2bfc6c7064adfa21d39e8465839f0e991a87671a"
     },
     {
       "path": "docs/workflow/adapter-command-contract.md",
-      "sha256": "a3b881a9189d423f01e8a6a3a226a4b35c26bff421c94388b762613f8ed2211b"
+      "sha256": "83a890bcdf867c3c02e70dadb58b9554491831d93ec846e61977a4c3116f4a8f"
     },
     {
       "path": "docs/workflow/version-and-installation.md",
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/workflow/engineering-delivery.md",
-      "sha256": "595e7152f5044deddc3f095bc7cc9c30d7bf8535407d3a44874ff0f49506e3cc"
+      "sha256": "ecd0754f0491733c50c6ec7fae3b62f017e14efbe9aa2b5ff907c678d37959fb"
     },
     {
       "path": "experiments/aim5-rc4/results-2026-12-13.json",
@@ -93,7 +93,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "A fresh visitor followed the updated homepage entry, replayed the unchanged to-do task and used the guided alternative. A separate first-time student opened lesson 3 directly and saw 19:00 in the editor, 18:00 in the guest picture and then 19:00 in both. The simulated fault is separate from real downloads. Browser checks decode PNGs, compare preview pixels and verify long details, edits and the final handoff. Lesson 6 keeps acceptance with the owner."
+      "summary": "A fresh visitor followed the updated homepage entry, replayed the unchanged to-do task and used the guided alternative. A separate first-time student opened lesson 3 directly and saw 19:00 in the editor, 18:00 in the guest picture and then 19:00 in both. The simulated fault is separate from real downloads. Browser checks decode PNGs, compare preview pixels and verify long details, edits and the final handoff. Lesson 6 keeps acceptance with the owner. The optional project review uses existing findings and rework. Checked the help on desktop and mobile and the project lookup against recorded and isolated cases. Prior evidence for the unchanged first task and exercises remains applicable."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",

@@ -1,4 +1,4 @@
-"""Contract checks for ordinary learning and retired reflection compatibility."""
+"""Contract checks for ordinary learning and optional project reflection."""
 
 from __future__ import annotations
 
@@ -15,11 +15,11 @@ class ReflectionContractTests(unittest.TestCase):
     def contract(self) -> str:
         return " ".join(REFLECTION_DOC.read_text(encoding="utf-8").split())
 
-    def test_retired_views_are_bounded_without_default_scans_or_reports(self) -> None:
+    def test_optional_views_are_bounded_without_default_scans_or_reports(self) -> None:
         content = self.contract()
         for marker in (
             "/aim reflect", "/aim reflect-all", "read-only views", "same shared registry",
-            "retired compatibility aliases", "do not recommend either command as a next step",
+            "Optional project reflection", "previousOpen", "project review", "reflect --text",
             "Neither command scans another repo, publishes a lesson, changes knowledge/state or creates a mandatory report.",
             "at most three cards with applicability/match reasons and five topic suggestions",
             "Do not open a profile, native state, trace history or another repo merely to produce this view.",
@@ -81,7 +81,7 @@ class ReflectionContractTests(unittest.TestCase):
             with self.subTest(marker=marker):
                 self.assertIn(marker, audit)
 
-    def test_all_adapter_routes_retire_commands_and_preserve_read_only_semantics(self) -> None:
+    def test_optional_project_route_and_retired_cross_project_view(self) -> None:
         surfaces = (
             "adapters/portable/agile-iteration-method/SKILL.md",
             "adapters/codex/agile-iteration-method/SKILL.md",
@@ -96,10 +96,9 @@ class ReflectionContractTests(unittest.TestCase):
                 self.assertIn("/aim reflect", content)
                 self.assertIn("/aim reflect-all", content)
                 normalized = " ".join(content.lower().split())
-                self.assertRegex(normalized, r"read-only (?:shared )?registry views")
-                self.assertIn("targeted", normalized)
-                self.assertIn("next action", normalized)
-                self.assertIn("retired", normalized)
+                self.assertIn("read-only project", normalized)
+                self.assertIn("projectfinding", normalized)
+                self.assertIn("retired `/aim reflect-all`", normalized)
                 self.assertNotRegex(content, r"(?m)^- `/aim reflect(?:-all)?`")
                 for obsolete in ("parent fallback", "current-parent discovery roots",
                                  "write temporary candidate reports", "reflection writes only temporary",
@@ -112,8 +111,9 @@ class ReflectionContractTests(unittest.TestCase):
         ):
             with self.subTest(front_door=relative_path):
                 content = (REPO_ROOT / relative_path).read_text()
-                self.assertIn("retired", content)
-                self.assertNotIn("/aim reflect", content)
+                self.assertIn("What did we miss here?", content)
+                self.assertIn("/aim reflect", content)
+                self.assertNotIn("/aim reflect-all", content)
 
     def test_claude_compatibility_routes_are_present_and_non_mutating(self) -> None:
         for filename, command in (
@@ -130,7 +130,7 @@ class ReflectionContractTests(unittest.TestCase):
             normalized = " ".join(content.lower().split())
             self.assertIn("read-only", normalized)
             self.assertIn("registry", normalized)
-            self.assertIn("retired", normalized)
+            self.assertIn("retired" if command.endswith("-all") else "project", normalized)
             self.assertIn("targeted", normalized)
             self.assertIn("next action", normalized)
             self.assertNotIn("parent fallback", normalized)
@@ -141,7 +141,7 @@ class ReflectionContractTests(unittest.TestCase):
             REPO_ROOT / "install/aim-install-manifest.yaml"
         ).read_text(encoding="utf-8")
         self.assertIn("reflectionRoots: ~/.aim/reflection-roots.yaml", content)
-        self.assertIn("reflectionView: shared-registry-read-only", content)
+        self.assertIn("reflectionView: project-and-shared-read-only", content)
         self.assertIn("reflectionDefaultWrites: forbidden", content)
         self.assertIn("reflectionReports: .aim/analysis/", content)
         self.assertIn("reflectionDurableWrites: forbidden", content)
@@ -156,8 +156,8 @@ class ReflectionContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("/aim reflect", skill)
         self.assertIn("/aim reflect-all", skill)
-        self.assertIn("read-only registry views", " ".join(skill.split()))
-        self.assertIn("## Retired command compatibility", reflection)
+        self.assertIn("read-only project review", " ".join(skill.lower().split()))
+        self.assertIn("## Optional project reflection", reflection)
         self.assertIn("## When a targeted knowledge audit is needed", reflection)
         self.assertIn(REFLECTION_DOC.read_text(encoding="utf-8").strip(), reflection)
 

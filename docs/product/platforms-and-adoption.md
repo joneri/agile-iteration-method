@@ -25,8 +25,8 @@ describe your goal with `/aim start "<desired outcome>"`. AIM uses Direct for bo
 repository knowledge and configures missing specialists and available skills
 within that start; `/aim calibrate-repo` remains available for later refreshes.
 You can give these same instructions to your coding agent. The public command
-installs the complete public skill. AIM 5.0.1 is available as a stable release.
-see [GitHub Releases](https://github.com/joneri/agile-iteration-method/releases/tag/v5.0.1)
+installs the complete public skill. AIM 5.1.0 is available as a stable release.
+see [GitHub Releases](https://github.com/joneri/agile-iteration-method/releases/tag/v5.1.0)
 for its versioned assets.
 
 Use the adaptive installer when the repository also needs a reviewed footprint,
@@ -89,8 +89,8 @@ configuration. A new intent start runs needed calibration before agent setup.
 - Review happens before acceptance.
 - Quality goals, early core review, raw observations and runnable user-journey
   verification apply across adapters.
-- Relevant shared advice is recalled during ordinary work; the old reflection
-  aliases are compatibility views.
+- Ordinary work can bring up earlier local findings and shared advice.
+  Ask “What did we miss here?” for an optional project review.
 - Unavailable native delegation falls back to the sequential AIM loop.
 
 ## What May Differ

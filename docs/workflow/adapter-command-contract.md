@@ -156,10 +156,10 @@ when the visible decision and persisted state agree. Complexity alone never
 changes cost profile, model, product priority or agent count. Supported legacy state is normalized read-only;
 unsupported or contradictory state stops without mutation.
 `/aim calibrate-repo`, `/aim remember-repo`, and `/aim forget-repo` follow
-`docs/workflow/repo-awareness-calibration.md`. `/aim reflect` and
-`/aim reflect-all` are retired compatibility aliases in `docs/workflow/reflection.md`.
-Never recommend them as a normal next step. Ordinary learning is part
-of delivery without either command. Their bounded registry views are read-only;
+`docs/workflow/repo-awareness-calibration.md`. Requests to review project mistakes
+and `/aim reflect` use the optional project view in `docs/workflow/reflection.md`.
+The retired `/aim reflect-all` provides shared registry advice only.
+Ordinary learning needs neither command. Both views are read-only and
 an explicit unresolved knowledge question may use the targeted-audit contract.
 Durable changes follow actual existing authority and the reviewed change path.
 

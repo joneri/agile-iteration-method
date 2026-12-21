@@ -92,6 +92,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     commands = parser.add_subparsers(dest="command", required=True)
+    reflection = commands.add_parser("reflect", help="Read project review findings and lessons from this checkout")
+    reflection.add_argument("--text", default="", help="Optional sanitized symptom or technical question")
     selected = commands.add_parser("focus", help="Find relevant checks for an affected file or technical risk")
     selected.add_argument("--file", dest="files", action="append", default=[], help="Affected repository-relative file")
     selected.add_argument("--text", default="", help="Sanitized technical risk for local recall and skill discovery")
@@ -151,7 +153,10 @@ def main() -> int:
     snapshot.add_argument("files", nargs="+")
     args = parser.parse_args()
     try:
-        if args.command == "focus":
+        if args.command == "reflect":
+            from aim_quality.reflection import reflect
+            result = reflect(args.repo, args.text)
+        elif args.command == "focus":
             result = focus(args.repo, args.files, args.text, args.phase)
         elif args.command == "cold-start":
             result = {"brief": BLIND_BRIEF}

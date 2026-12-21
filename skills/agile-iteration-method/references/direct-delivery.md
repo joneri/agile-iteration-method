@@ -120,6 +120,12 @@ unproved. If the fault passes, improve the test and retry. For small trusted
 offline tests see the [optional helper](engineering-delivery.md#test-one-isolated-fault).
 It isolates files and runs commands with your permissions.
 
+When the user reports a wrong result after passing tests, look up the symptom,
+check any `projectFinding` in [project reflection](reflection.md) and explain
+which effect escaped detection. Preserve the improved check in this project.
+Apply [shared local learning](engineering-delivery.md#shared-local-learning)
+within the sharing mandate without waiting for a reflection request.
+
 Run affected old and new tests together on final code plus required checks.
 Give the user the entry, retained test path, command, observed results and gaps.
 Distinguish a confirmed defect, an unavailable or inapplicable check and an
