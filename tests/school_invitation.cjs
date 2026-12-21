@@ -100,6 +100,17 @@ async function visit(browser, mobile) {
   await activate(next);
   assert.equal(await page.locator('#guest-time').innerText(), '19:00');
   assert.equal(await page.locator('#picture-result').innerText(), 'Pass');
+  assert.equal(await next.innerText(), 'Move it to the park.');
+  await activate(next);
+  assert.equal(await page.locator('#guest-place').innerText(), 'Home');
+  assert.equal(await page.locator('#place-result').innerText(), 'Fail');
+  assert.equal(await page.locator('#picture-result').innerText(), 'Pass');
+  await page.waitForFunction(() => document.querySelector('#place-result').textContent === 'Pass');
+  assert.equal(await page.locator('#guest-place').innerText(), 'The park');
+  assert.equal(await page.locator('#guest-time').innerText(), '19:00');
+  await activate(next);
+  assert.equal(await next.innerText(), '/aim reflect');
+  assert.equal(await page.locator('#place-result').textContent(), '');
   assert.equal(visitorsDownloads.length, 4, 'Practice must never download a faulty card');
   const end = page.locator('#lesson-6');
   assert.match(await end.innerText(), /Zoë.*Lindström/);

@@ -190,15 +190,16 @@
             <p class="lesson-goal">Lily’s party has moved from 18:00 to 19:00. Check the picture her friends will receive.</p>
             <div class="exercise" id="final-state-check">
               <h3>What will Lily’s guests see?</h3>
-              <p class="simulation-label">Practise with two messages. This example leaves your own card alone. Nothing gets sent or downloaded.</p>
+              <p class="simulation-label">Try the conversation from the film. This example leaves your own card alone. Nothing gets sent or downloaded.</p>
               <div id="trials" hidden>
                 <div class="comparison">
-                  <div><h4>In the editor</h4><div class="mini-card"><span>Lily’s birthday</span><strong id="editor-time">19:00</strong></div></div>
-                  <div><h4>Guest’s picture</h4><div class="mini-card pending" id="guest-card"><span>Invitation</span><strong id="guest-time">—</strong></div></div>
+                  <div><h4>In the editor</h4><div class="mini-card"><span>Lily’s birthday</span><strong id="editor-time">19:00</strong><div id="editor-place">Home</div></div></div>
+                  <div><h4>Guest’s picture</h4><div class="mini-card pending" id="guest-card"><span>Invitation</span><strong id="guest-time">—</strong><div id="guest-place"></div></div></div>
                 </div>
                 <div id="trial-checks" hidden>
                   <p>Old check · Editor says 19:00 <strong id="editor-result"></strong></p>
                   <p>New check · Picture says 19:00 <strong id="picture-result"></strong></p>
+                  <p hidden id="place-check">Picture says “The park” <strong id="place-result"></strong></p>
                 </div>
                 <p id="observation" role="status">Ask AIM to review past reports.</p>
                 <div class="actions">
@@ -206,7 +207,7 @@
                   <button type="button" id="reset-trial" class="reset-button" hidden>Start over</button>
                 </div>
               </div>
-              <noscript><p>You type <code>/aim reflect</code>. AIM finds that the editor says 19:00 but the invitation still says 18:00. Guests will arrive an hour early. You reply “Fix it.” AIM fixes the invitation and adds a test. Now both times say 19:00.</p></noscript>
+              <noscript><p>You type <code>/aim reflect</code>. AIM finds that the editor says 19:00 but the invitation still says 18:00. Guests will arrive an hour early. You reply “Fix it.” AIM fixes the invitation and adds a test. Now both times say 19:00.</p><p>The next day, you say “Move it to the park.” AIM remembers to check the picture and catches the old location, Home. It fixes the picture and verifies both the place and the time.</p></noscript>
             </div>
             <h3 id="reflect">Try it in your project</h3>
             <div class="school-command">
@@ -217,7 +218,7 @@
             </div>
             <p>You can also ask <strong>“What did we miss here?”</strong> AIM reviews recent mistakes and suggests a change if it finds enough evidence. The review leaves your files unchanged.</p>
             <p>If you like the suggestion, reply <strong>“Fix it.”</strong> Your agent can make the change and check that it works.</p>
-            <p id="trial-takeaway">AIM can save the lesson and use it again automatically. Next time Lily changes the venue, the agent knows to check the address on the invitation too.</p>
+            <p id="trial-takeaway">After a verified fix, AIM can save the lesson and apply it to similar work. You can ask for the next change in your own words.</p>
             <details class="agent-application">
               <summary>With your agent · Check the real download</summary>
               <p>This optional step needs the app from <a href="#lesson-2">lesson 2</a>. If you’re practising here, continue to <a href="#lesson-4">lesson 4</a>.</p>

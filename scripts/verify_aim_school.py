@@ -238,6 +238,23 @@ for (let index = 1; index <= 6; index++) {
     await observe('19:00', '19:00', 'match');
     if (!(await checks.isVisible()) || await checks.locator('#picture-result').innerText() !== 'Pass')
       throw Error('The same check must pass after the correction');
+    if (await action.innerText() !== 'Move it to the park.')
+      throw Error('The next request must be a plain venue change');
+    await advance();
+    await observe('19:00', '19:00', 'remembered');
+    if (await lesson.locator('#editor-place').innerText() !== 'The park' ||
+        await lesson.locator('#guest-place').innerText() !== 'Home' ||
+        await checks.locator('#place-result').innerText() !== 'Fail' ||
+        await checks.locator('#picture-result').innerText() !== 'Pass')
+      throw Error('A stale venue must fail even while both times pass');
+    await lesson.locator('#final-state-check').screenshot({path: expected.output + '/caught-place.png'});
+    await page.waitForFunction(() => document.querySelector('#place-result').textContent === 'Pass');
+    await observe('19:00', '19:00', 'Home');
+    if (await lesson.locator('#guest-place').innerText() !== 'The park' ||
+        await action.innerText() !== 'Try again')
+      throw Error('AIM must check and fix the invitation without a second prompt');
+    await assertNoOverflow();
+    await lesson.locator('#final-state-check').screenshot({path: expected.output + '/park.png'});
     await advance();
     await checkStart();
     if (await checks.isVisible()) throw Error('Stale check results after replay');
@@ -305,7 +322,8 @@ try {
   if (await plain.locator('[data-answer]:visible, #trial-action:visible, [data-download]:visible, #try-name:visible, [data-school-copy]:visible').count())
     throw Error('Nonfunctional JavaScript buttons are visible without JavaScript');
   const lesson = plain.locator('#lesson-3');
-  if (!await lesson.innerText().then(text => text.includes('19:00') && text.includes('18:00') && text.includes('hour early')))
+  if (!await lesson.innerText().then(text => text.includes('19:00') && text.includes('18:00') && text.includes('hour early') &&
+      text.includes('Move it to the park.') && text.includes('Home')))
     throw Error('No-JavaScript learner cannot understand both outcomes');
   await plain.locator('#lesson-6 .lesson-next a').click();
   await plain.locator('#course-finish').getByRole('heading', {level:2}).waitFor();

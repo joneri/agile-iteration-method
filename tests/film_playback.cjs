@@ -147,17 +147,19 @@ async function checkReflection(browser, home) {
     const video = document.querySelector('#aim-reflect');
     return video.currentTime > 0.5 && video.readyState >= 2 && video.videoWidth === 1280;
   });
-  assert.equal(await clip.evaluate(video => Math.round(video.duration)), 16);
-  // Check the confirmation after the learner asks for the fix.
-  await clip.evaluate(video => {
-    video.textTracks[0].mode = 'hidden';
-    video.currentTime = 13;
-  });
-  await page.waitForFunction(() => {
-    const video = document.querySelector('#aim-reflect');
-    return !video.seeking && video.readyState >= 2 && video.currentTime >= 13 &&
-      video.textTracks[0].activeCues?.[0]?.startTime === 11;
-  });
+  assert.equal(await clip.evaluate(video => Math.round(video.duration)), 28);
+  // Decode the requested fix, then the remembered check and its outcome.
+  for (const [time, cue] of [[13, 11], [21, 18], [26, 23]]) {
+    await clip.evaluate((video, time) => {
+      video.textTracks[0].mode = 'hidden';
+      video.currentTime = time;
+    }, time);
+    await page.waitForFunction(([time, cue]) => {
+      const video = document.querySelector('#aim-reflect');
+      return !video.seeking && video.readyState >= 2 && video.currentTime >= time &&
+        video.textTracks[0].activeCues?.[0]?.startTime === cue;
+    }, [time, cue]);
+  }
   await page.locator('#play-aimedit').tap();
   await page.waitForFunction(() => document.querySelector('#aim-reflect').paused);
   await page.route('**/aim-reflect.mp4*', route => route.fulfill({status: 404}));
@@ -166,6 +168,7 @@ async function checkReflection(browser, home) {
   await page.locator('#reflect-status:not(:empty)').waitFor();
   await page.getByText('Read the film description', {exact: true}).tap();
   await page.getByText(/Fixed! Guests see 19:00/).waitFor();
+  await page.getByText(/I remembered the bug/).waitFor();
   await page.locator('#project-learning a[href="school.html#lesson-3"]').tap();
   await page.waitForURL('**/school.html#lesson-3');
   console.log('PASS reflection playback, audio handoff and unavailable video');

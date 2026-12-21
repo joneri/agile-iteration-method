@@ -5,11 +5,11 @@
   "pages": [
     {
       "path": "index.html",
-      "sha256": "c088ceefe252f146e49276ab69b2cbe15d22e91febccd00e22ca9d8d56998d6d"
+      "sha256": "f12fede1a327312a501a6d28b3370db8a5619c1143f6d565eb0ffd8ddb3e8dfc"
     },
     {
       "path": "school.html",
-      "sha256": "25019b360f3a01b13b578a792ae6619aabdf6cda44f5bddc21fa4a4e7aba9a3d"
+      "sha256": "848361f8b3a6bdf9f65ec8df34e6f571093b8eda0a72a899942bbddb02455b7d"
     }
   ],
   "sources": [
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The example shows the user asking for a project review with /aim reflect, then asking for a fix with a separate reply. The review uses past reports and leaves the invitation unchanged. The practice exercise reveals a passing editor check at 19:00 and a failing invitation check at 18:00. After the fix, both checks pass at 19:00. The practice example stays separate from the visitor’s download. The project prompt and the plain-language alternative follow the reflection guide. Lesson 6 leaves acceptance to the owner."
+      "summary": "The example shows the user asking for a project review with /aim reflect, then asking for a fix with a separate reply. The review uses past reports and leaves the invitation unchanged. The practice exercise reveals a passing editor check at 19:00 and a failing invitation check at 18:00. After the fix, both checks pass at 19:00. The next request changes the venue. The example shows how the agent can reuse a saved lesson without another command. The venue check detects Home while the time still passes, then verifies The park at 19:00. The practice example stays separate from the visitor’s download. The project prompt and the plain-language alternative follow the reflection guide. Lesson 6 leaves acceptance to the owner."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",

@@ -134,31 +134,60 @@ const action = trials.querySelector("#trial-action");
 const reset = trials.querySelector("#reset-trial");
 const guest = trials.querySelector("#guest-card");
 const steps = [
-  ["19:00", "—", "/aim reflect", "Ask AIM to review past reports."],
-  ["19:00", "18:00", "Fix it.", "AIM found a missed check in past reports. The editor says 19:00, but the invitation still says 18:00. Guests will arrive an hour early."],
-  ["19:00", "19:00", "Try again", "AIM fixed the invitation and added a test. Both times now match. The test would catch the old mistake."],
+  {
+    label: "/aim reflect",
+    message: "Ask AIM to review past reports.",
+  },
+  {
+    time: "18:00", label: "Fix it.",
+    message: "AIM found a missed check in past reports. The editor says 19:00, but the invitation still says 18:00. Guests will arrive an hour early.",
+  },
+  {
+    time: "19:00", label: "Move it to the park.",
+    message: "Both times now match. AIM saved the lesson “Check what guests receive.” The next day, Lily wants to move the party.",
+  },
+  {
+    time: "19:00", venue: "The park", label: "Checking…", automatic: true,
+    message: "AIM remembered the time mix-up and checked the invitation. It still says Home!",
+  },
+  {
+    time: "19:00", venue: "The park", guestVenue: "The park", label: "Try again",
+    message: "AIM caught “Home” and fixed it. Guests now see the park at 19:00. AIM checked both details without a reminder.",
+  },
 ];
 let step = 0;
+let correction;
 function showTrial(index) {
+  clearTimeout(correction);
   step = index;
-  const [editorTime, guestTime, label, explanation] = steps[index];
-  trials.querySelector("#editor-time").textContent = editorTime;
-  guest.classList.toggle("pending", guestTime === "—");
-  guest.querySelector("span").textContent = guestTime === "—" ? "Invitation" : "Lily’s birthday";
-  guest.querySelector("strong").textContent = guestTime;
+  const { time, venue, guestVenue, label, message, automatic } = steps[index];
+  const editorTime = trials.querySelector("#editor-time").textContent;
+  trials.querySelector("#editor-place").textContent = venue ?? "Home";
+  guest.classList.toggle("pending", !time);
+  guest.querySelector("span").textContent = time ? "Lily’s birthday" : "Invitation";
+  guest.querySelector("strong").textContent = time ?? "—";
+  trials.querySelector("#guest-place").textContent = time ? guestVenue ?? "Home" : "";
   const checks = trials.querySelector("#trial-checks");
-  checks.hidden = guestTime === "—";
-  for (const field of ["editor", "picture"]) {
-    const value = trials.querySelector(field === "editor" ? "#editor-time" : "#guest-time").textContent;
+  checks.hidden = !time;
+  checks.querySelector("#place-check").hidden = !venue;
+  for (const [field, actual, expected] of [
+    ["editor", editorTime, "19:00"],
+    ["picture", time, "19:00"],
+    ["place", trials.querySelector("#guest-place").textContent, venue],
+  ]) {
     const result = checks.querySelector(`#${field}-result`);
-    result.textContent = checks.hidden ? "" : value === "19:00" ? "Pass" : "Fail";
+    result.textContent = !time || !expected ? "" : actual === expected ? "Pass" : "Fail";
     result.classList.toggle("failed", result.textContent === "Fail");
   }
-  trials.querySelector("#observation").textContent = explanation;
+  trials.querySelector("#observation").textContent = message;
   action.textContent = label;
+  action.setAttribute("aria-disabled", String(Boolean(automatic)));
   reset.hidden = index === 0 || index === steps.length - 1;
+  if (automatic) correction = setTimeout(() => showTrial(index + 1), 3500);
 }
-action.addEventListener("click", () => showTrial((step + 1) % steps.length));
+action.addEventListener("click", () => {
+  if (!steps[step].automatic) showTrial((step + 1) % steps.length);
+});
 reset.addEventListener("click", () => {
   showTrial(0);
   action.focus();
