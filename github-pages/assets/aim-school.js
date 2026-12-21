@@ -105,7 +105,7 @@ const checkFeedback = {
     correct: "Yes. You already asked for an accurate picture. The agent can fix it within the agreed limits.",
   },
   review: {
-    repeat: "Maya’s short name fits easily. A reviewer following the same clicks might never discover a missing surname.",
+    repeat: "Lily’s short name fits easily. A reviewer following the same clicks might never discover a missing surname.",
     challenge: "Yes. A fresh visitor might try a long name or accented letters. Ask what they actually saw in the file.",
   },
   acceptance: {
@@ -134,10 +134,9 @@ const action = trials.querySelector("#trial-action");
 const reset = trials.querySelector("#reset-trial");
 const guest = trials.querySelector("#guest-card");
 const steps = [
-  ["18:00", "—", "Change time to 19:00", "First, change the party time to 19:00 in the editor."],
-  ["19:00", "—", "Make the guest’s picture", "The editor says 19:00. Make a picture to see what the guests will read."],
-  ["19:00", "18:00", "Try the fix", "The editor check passes, but the picture check fails. Guests see 18:00. They’ll arrive an hour early!"],
-  ["19:00", "19:00", "Try again", "Now the times match and both checks pass. The app makes a fresh picture after the edit."],
+  ["19:00", "—", "/aim reflect", "Ask AIM to review past reports."],
+  ["19:00", "18:00", "Fix it.", "AIM found a missed check in past reports. The editor says 19:00, but the invitation still says 18:00. Guests will arrive an hour early."],
+  ["19:00", "19:00", "Try again", "AIM fixed the invitation and added a test. Both times now match. The test would catch the old mistake."],
 ];
 let step = 0;
 function showTrial(index) {
@@ -145,7 +144,7 @@ function showTrial(index) {
   const [editorTime, guestTime, label, explanation] = steps[index];
   trials.querySelector("#editor-time").textContent = editorTime;
   guest.classList.toggle("pending", guestTime === "—");
-  guest.querySelector("span").textContent = guestTime === "—" ? "Waiting for picture" : "Maya’s birthday";
+  guest.querySelector("span").textContent = guestTime === "—" ? "Invitation" : "Lily’s birthday";
   guest.querySelector("strong").textContent = guestTime;
   const checks = trials.querySelector("#trial-checks");
   checks.hidden = guestTime === "—";

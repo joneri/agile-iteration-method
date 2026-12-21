@@ -150,8 +150,8 @@ await learning.screenshot({path: expected.output + '/project-learning.png'});
 await learning.getByRole('link', {name: /AIM School/}).click();
 await page.waitForURL('**/school.html#lesson-3');
 const question = page.locator('#reflect-prompt');
-if (!(await question.isVisible()) || (await question.innerText()) !== 'What did we miss here?')
-  throw Error('Project learning must lead straight to the plain-language question');
+if (!(await question.isVisible()) || (await question.innerText()) !== '/aim reflect')
+  throw Error('Project learning must lead straight to the reflection command');
 await page.goto(expected.url);
 await page.getByRole('heading', {name: /birthday invitation/i}).waitFor();
 await page.getByRole('link', {name: 'Prepare your project →', exact: true}).click();
@@ -219,12 +219,16 @@ for (let index = 1; index <= 6; index++) {
       await action.focus();
       await page.keyboard.press('Enter');
     };
-    await observe('18:00', '—', '19:00');
-    await advance();
-    await observe('19:00', '—', 'picture');
-    if (await checks.isVisible()) throw Error('A missing picture cannot pass');
+    const checkStart = async () => {
+      await observe('19:00', '—', 'reports');
+      if (await action.innerText() !== '/aim reflect' || await checks.isVisible())
+        throw Error('The review must start without stale findings');
+    };
+    await checkStart();
     await advance();
     await observe('19:00', '18:00', 'hour early');
+    if (await action.innerText() !== 'Fix it.')
+      throw Error('Let the learner ask for the fix in plain language');
     if (!(await checks.isVisible()) || await checks.locator('#editor-result').innerText() !== 'Pass' ||
         await checks.locator('#picture-result').innerText() !== 'Fail')
       throw Error('The new check must catch the stale picture while the old check passes');
@@ -235,18 +239,18 @@ for (let index = 1; index <= 6; index++) {
     if (!(await checks.isVisible()) || await checks.locator('#picture-result').innerText() !== 'Pass')
       throw Error('The same check must pass after the correction');
     await advance();
-    await observe('18:00', '—', '19:00');
+    await checkStart();
     if (await checks.isVisible()) throw Error('Stale check results after replay');
     await advance();
     await lesson.locator('#reset-trial').click();
-    await observe('18:00', '—', '19:00');
+    await checkStart();
   }
   await lesson.screenshot({path: expected.output + '/lesson-' + index + '.png'});
   await lesson.locator('.lesson-next a').click();
 }
 await page.locator('#course-finish').getByRole('heading', {level: 2}).waitFor();
 await page.getByRole('link', {name: 'Try the time change again', exact: true}).click();
-await page.getByRole('button', {name: 'Change time to 19:00', exact: true}).click();
+await page.getByRole('button', {name: '/aim reflect', exact: true}).click();
 await page.goto(expected.url + '#school-install');
 await page.locator('#school-install').waitFor({state: 'visible'});
 // This deep link must reveal both the enclosing setup and terminal details.

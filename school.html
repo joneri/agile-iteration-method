@@ -40,7 +40,7 @@
         <div class="maker-tools">
           <form id="card-form" autocomplete="off" hidden>
             <div class="card-fields">
-              <label>Name on card<input name="person" value="Maya" aria-describedby="card-error" required pattern=".*\S.*"></label>
+              <label>Name on card<input name="person" value="Lily" aria-describedby="card-error" required pattern=".*\S.*"></label>
               <label>Location<input name="place" value="Rose Garden" aria-describedby="card-error" required pattern=".*\S.*"></label>
               <label>Party date<input name="date" value="Sat, 18 July" aria-describedby="card-error" required pattern=".*\S.*"></label>
               <label>Start time<input name="time" type="time" value="18:00" required></label>
@@ -123,7 +123,7 @@
             <p class="eyebrow">Lesson 1 of 6</p>
             <h2 id="lesson-1-title">Ask for the result you want.</h2>
             <p class="lesson-goal">Imagine a friend opens your invitation on their phone. What should they be able to read?</p>
-            <p>It’s Maya’s birthday. You want a picture you can send to her friends. Your coding agent is going to build a little app like the <a href="#maker">invitation maker above</a>.</p>
+            <p>It’s Lily’s birthday. You want a picture you can send to her friends. Your coding agent is going to build a little app like the <a href="#maker">invitation maker above</a>.</p>
             <div class="knowledge-check" data-check="outcome">
               <h3>Which request tells the agent when the work is done?</h3>
               <div class="choices" data-exercise-actions hidden>
@@ -186,43 +186,42 @@
           </section>
           <section class="lesson" id="lesson-3" data-lesson aria-labelledby="lesson-3-title">
             <p class="eyebrow">Lesson 3 of 6</p>
-            <h2 id="lesson-3-title">What time will guests arrive?</h2>
-            <p class="lesson-goal">Maya’s party has moved from 18:00 to 19:00. Check the picture her friends will receive.</p>
+            <h2 id="lesson-3-title">Try <code>/aim reflect</code></h2>
+            <p class="lesson-goal">Lily’s party has moved from 18:00 to 19:00. Check the picture her friends will receive.</p>
             <div class="exercise" id="final-state-check">
-              <h3>Can a test pass when the time is wrong?</h3>
-              <p class="simulation-label">This practice card is separate from yours. Nothing will be downloaded or sent.</p>
+              <h3>What will Lily’s guests see?</h3>
+              <p class="simulation-label">Practise with two messages. This example leaves your own card alone. Nothing gets sent or downloaded.</p>
               <div id="trials" hidden>
                 <div class="comparison">
-                  <div><h4>In the editor</h4><div class="mini-card"><span>Maya’s birthday</span><strong id="editor-time">18:00</strong></div></div>
-                  <div><h4>Guest’s picture</h4><div class="mini-card pending" id="guest-card"><span>Waiting for picture</span><strong id="guest-time">—</strong></div></div>
+                  <div><h4>In the editor</h4><div class="mini-card"><span>Lily’s birthday</span><strong id="editor-time">19:00</strong></div></div>
+                  <div><h4>Guest’s picture</h4><div class="mini-card pending" id="guest-card"><span>Invitation</span><strong id="guest-time">—</strong></div></div>
                 </div>
                 <div id="trial-checks" hidden>
                   <p>Old check · Editor says 19:00 <strong id="editor-result"></strong></p>
                   <p>New check · Picture says 19:00 <strong id="picture-result"></strong></p>
                 </div>
-                <p id="observation" role="status">First, change the party time to 19:00 in the editor.</p>
+                <p id="observation" role="status">Ask AIM to review past reports.</p>
                 <div class="actions">
-                  <button type="button" id="trial-action" class="button">Change time to 19:00</button>
+                  <button type="button" id="trial-action" class="button">/aim reflect</button>
                   <button type="button" id="reset-trial" class="reset-button" hidden>Start over</button>
                 </div>
               </div>
-              <noscript><p>The editor check passes at 19:00. Checking the picture catches the mistake. It still says 18:00, so guests arrive an hour early. After the fix, both checks pass.</p></noscript>
+              <noscript><p>You type <code>/aim reflect</code>. AIM finds that the editor says 19:00 but the invitation still says 18:00. Guests will arrive an hour early. You reply “Fix it.” AIM fixes the invitation and adds a test. Now both times say 19:00.</p></noscript>
             </div>
-            <p id="trial-takeaway"><strong>Keep the check that caught the bug.</strong> Next time Maya changes the venue, the same idea applies. Read the address in the new picture.</p>
-            <h3 id="reflect">How AIM learns from a mistake</h3>
-            <p>Tell your agent what you saw. AIM can save a lesson from a verified fix and bring it up automatically when similar work comes along. You don’t need to learn a command.</p>
+            <h3 id="reflect">Try it in your project</h3>
             <div class="school-command">
-              <p class="command-label">Optional · Ask in your project’s agent chat</p>
-              <pre><code id="reflect-prompt">What did we miss here?</code></pre>
-              <button type="button" class="copy-button" data-school-copy="reflect-prompt" data-copy-target="agent" hidden>Copy question</button>
+              <p class="command-label">In your project chat</p>
+              <pre><code id="reflect-prompt">/aim reflect</code></pre>
+              <button type="button" class="copy-button" data-school-copy="reflect-prompt" data-copy-target="agent" hidden>Copy command</button>
               <span class="school-copy-status" role="status"></span>
             </div>
-            <p>You can also type <code>/aim reflect</code>. AIM looks through this project’s recent reviews, corrections and lessons. It can suggest a check or tell you what evidence is missing. The review leaves your files unchanged.</p>
-            <p>For Maya’s invitation, a useful answer would be “The test only checked the editor. Open the second download and read the time.” To put that lesson to work, say <strong>“Add that check and show me it catches the old bug.”</strong></p>
+            <p>You can also ask <strong>“What did we miss here?”</strong> AIM reviews recent mistakes and suggests a change if it finds enough evidence. The review leaves your files unchanged.</p>
+            <p>If you like the suggestion, reply <strong>“Fix it.”</strong> Your agent can make the change and check that it works.</p>
+            <p id="trial-takeaway">AIM can save the lesson and use it again automatically. Next time Lily changes the venue, the agent knows to check the address on the invitation too.</p>
             <details class="agent-application">
               <summary>With your agent · Check the real download</summary>
               <p>This optional step needs the app from <a href="#lesson-2">lesson 2</a>. If you’re practising here, continue to <a href="#lesson-4">lesson 4</a>.</p>
-              <p>Open the app your agent built. Make a card for Maya at 18:00 and download it. In the same tab, change just the time to 19:00 and download again. Open the newest file. The first file should still say 18:00 and the new one should say 19:00.</p>
+              <p>Open the app your agent built. Make a card for Lily at 18:00 and download it. In the same tab, change just the time to 19:00 and download again. Open the newest file. The first file should still say 18:00 and the new one should say 19:00.</p>
               <div class="school-command">
                 <p class="command-label">In your agent’s chat · Checks the actual file</p>
                 <pre><code id="lesson-3-prompt">Check the local invitation maker with two real PNG downloads in one tab. Use 18:00, then edit only the time to 19:00. Open both pictures. Report the visible times in each and compare with the preview. If the second shows the old time, reproduce that failure in an isolated regression test before correcting it within our agreement. Show the failing and passing results. If it already works, keep the check and say what passed.</code></pre>
@@ -266,7 +265,7 @@
             <p class="eyebrow">Lesson 5 of 6</p>
             <h2 id="lesson-5-title">Give someone else a turn.</h2>
             <p class="lesson-goal">A first-time visitor can find problems the author never thought to test.</p>
-            <p>The author tested the invitation maker with “Maya”. A new visitor wants to make a card for “Alexandra Fernández Lindström”. Will the whole name fit?</p>
+            <p>The author tested the invitation maker with “Lily”. A new visitor wants to make a card for “Alexandra Fernández Lindström”. Will the whole name fit?</p>
             <div class="name-review" hidden>
               <button type="button" class="reset-button" id="try-name" aria-expanded="false" aria-controls="review-example">Try the longer name</button>
               <figure id="review-example" hidden>
@@ -277,7 +276,7 @@
             <div class="knowledge-check" data-check="review">
               <h3>What would you ask a fresh reviewer to do?</h3>
               <div class="choices" data-exercise-actions hidden>
-                <button type="button" data-answer="repeat">Follow the author’s exact clicks and make another card for Maya.</button>
+                <button type="button" data-answer="repeat">Follow the author’s exact clicks and make another card for Lily.</button>
                 <button type="button" data-answer="challenge">Make a birthday invitation for someone of your choice. Open the downloaded picture and tell me what you see.</button>
               </div>
               <p class="exercise-feedback" data-feedback role="status"></p>

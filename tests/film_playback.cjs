@@ -136,39 +136,39 @@ async function checkSlowStartup(browser, home) {
   await page.close();
 }
 
-async function checkScissors(browser, home) {
+async function checkReflection(browser, home) {
   const page = await browser.newPage(devices['iPhone 12 Mini']);
   page.setDefaultTimeout(10000);
   await page.goto(new URL('#project-learning', home).href);
-  const clip = page.locator('#lily-scissors');
+  const clip = page.locator('#aim-reflect');
   assert.ok(await clip.evaluate(video => video.paused));
-  await page.locator('#play-scissors').tap();
+  await page.locator('#play-reflect').tap();
   await page.waitForFunction(() => {
-    const video = document.querySelector('#lily-scissors');
+    const video = document.querySelector('#aim-reflect');
     return video.currentTime > 0.5 && video.readyState >= 2 && video.videoWidth === 1280;
   });
-  assert.equal(await clip.evaluate(video => Math.round(video.duration)), 27);
-  // Decode the closing shot of Lily after the cup example.
+  assert.equal(await clip.evaluate(video => Math.round(video.duration)), 16);
+  // Check the confirmation after the learner asks for the fix.
   await clip.evaluate(video => {
     video.textTracks[0].mode = 'hidden';
-    video.currentTime = 25;
+    video.currentTime = 13;
   });
   await page.waitForFunction(() => {
-    const video = document.querySelector('#lily-scissors');
-    return !video.seeking && video.readyState >= 2 && video.currentTime >= 25 &&
-      video.textTracks[0].activeCues?.[0]?.startTime === 24;
+    const video = document.querySelector('#aim-reflect');
+    return !video.seeking && video.readyState >= 2 && video.currentTime >= 13 &&
+      video.textTracks[0].activeCues?.[0]?.startTime === 11;
   });
   await page.locator('#play-aimedit').tap();
-  await page.waitForFunction(() => document.querySelector('#lily-scissors').paused);
-  await page.route('**/lily-scissors.mp4*', route => route.fulfill({status: 404}));
+  await page.waitForFunction(() => document.querySelector('#aim-reflect').paused);
+  await page.route('**/aim-reflect.mp4*', route => route.fulfill({status: 404}));
   await page.reload();
-  await page.locator('#play-scissors').tap();
-  await page.locator('#scissors-status:not(:empty)').waitFor();
+  await page.locator('#play-reflect').tap();
+  await page.locator('#reflect-status:not(:empty)').waitFor();
   await page.getByText('Read the film description', {exact: true}).tap();
-  await page.getByText(/17,162/).waitFor();
+  await page.getByText(/Fixed! Guests see 19:00/).waitFor();
   await page.locator('#project-learning a[href="school.html#lesson-3"]').tap();
   await page.waitForURL('**/school.html#lesson-3');
-  console.log('PASS scissors playback, audio handoff and unavailable video');
+  console.log('PASS reflection playback, audio handoff and unavailable video');
   await page.close();
 }
 
@@ -176,7 +176,7 @@ async function main() {
   const home = new URL(process.argv[2]);
   const browser = await webkit.launch({ executablePath: process.env.WEBKIT_EXECUTABLE_PATH });
   try {
-    await checkScissors(browser, home);
+    await checkReflection(browser, home);
     for (const scenario of [
       'normal', 'media requests denied', 'original unavailable', 'both unavailable',
       'HTML response', 'play rejected', 'startup stalled'

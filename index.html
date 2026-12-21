@@ -44,7 +44,7 @@
   <link rel="preload" href="github-pages/assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="github-pages/assets/aim5-site.css">
   <link rel="stylesheet" href="github-pages/assets/melo.css">
-  <script src="github-pages/assets/aim5-site.js?v=9fcf913c3814" defer></script>
+  <script src="github-pages/assets/aim5-site.js?v=5b7e767ee9ce" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -187,34 +187,36 @@ checkout and its no-write preview before apply.</code></pre>
     <section class="tint" id="repo-aware" aria-labelledby="repo-title">
       <div class="container block split" id="project-learning">
         <div>
-          <p class="eyebrow">How AIM learns</p>
-          <h2 id="repo-title">The test passed. Her thumb missed the ring.</h2>
+          <p class="eyebrow">Learn from past mistakes</p>
+          <h2 id="repo-title">Try <code>/aim reflect</code></h2>
           <div class="cinema">
-            <video id="lily-scissors" controls playsinline preload="none" width="1280" height="720" aria-label="How AIM helped fix Lily’s grip, 27 seconds" poster="github-pages/assets/film/lily-scissors.jpg">
-              <source src="github-pages/assets/film/lily-scissors.mp4?v=3" type="video/mp4">
-              <track kind="captions" label="English" srclang="en" src="github-pages/assets/film/lily-scissors.en.vtt?v=3">
-              <a href="github-pages/assets/film/lily-scissors.mp4?v=3">Watch Lily’s scissors</a>
+            <video id="aim-reflect" controls playsinline preload="none" width="1280" height="720" aria-label="From /aim reflect to “Fix it.”, 16 seconds" poster="github-pages/assets/film/aim-reflect.jpg">
+              <source src="github-pages/assets/film/aim-reflect.mp4" type="video/mp4">
+              <track kind="captions" label="English" srclang="en" src="github-pages/assets/film/aim-reflect.en.vtt">
+              <a href="github-pages/assets/film/aim-reflect.mp4">Watch the /aim reflect example</a>
             </video>
-            <button type="button" id="play-scissors" class="play" aria-label="Play “How AIM helped fix Lily’s grip”, 27 seconds" hidden>
-              <img src="github-pages/assets/film/lily-scissors.jpg" alt="" width="1280" height="720" loading="lazy">
-              <span class="play-action"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3q0-2 2-1l12 7q1.5 1 0 2L6 18q-2 1-2-1Z"/></svg>Watch · 27s</span>
+            <button type="button" id="play-reflect" class="play" aria-label="Play the /aim reflect example, 16 seconds" hidden>
+              <img src="github-pages/assets/film/aim-reflect.jpg" alt="" width="1280" height="720" loading="lazy">
+              <span class="play-action"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3q0-2 2-1l12 7q1.5 1 0 2L6 18q-2 1-2-1Z"/></svg>Watch · 16s</span>
             </button>
           </div>
-          <div id="scissors-status" role="status"></div>
-          <p>AIM helped us spot what the test missed. Lily’s fingers could touch both rings while one ring went through her palm. We adjusted her wrist and fingers. Every TinJi build now checks both grip and clearance.</p>
+          <div id="reflect-status" role="status"></div>
+          <p>AIM looks through your project’s past mistakes and suggests what to change. Like the suggestion? Just reply <strong>“Fix it.”</strong></p>
           <a class="text-link" href="school.html#lesson-3">Try it in AIM School →</a>
         </div>
         <div class="answers">
-          <details open><summary>How can my project learn from a mistake?</summary>
-            <p>Tell your agent what went wrong. AIM can save a lesson locally after a verified fix and bring it up automatically the next time you work on something similar.</p>
-            <p>Curious what it found? Ask <strong>“What did we miss here?”</strong> or use <code>/aim reflect</code>. AIM reviews recent project history and can suggest a better check or explain what evidence is missing. Your files stay unchanged.</p>
+          <details open><summary>What do I type?</summary>
+            <p>In your project chat, type <code>/aim reflect</code> or ask <strong>“What did we miss here?”</strong> AIM reviews past reports and corrections. Your files stay unchanged until you ask for a fix.</p>
+            <p>After verifying a fix, AIM can save the lesson locally and bring it up automatically on similar work.</p>
           </details>
           <details><summary>Read the film description</summary>
-            <p>Lily holds up a chain of paper dolls. We ask AIM, “What did we miss here?” AIM points out that the test checks her wrist. A diagram shows a 16 mm gap between her thumb and its ring.</p>
-            <p>AIM suggests checking each finger against its ring. The old grip fails. Our first fix brings both fingers into contact, but a close-up shows one ring going through Lily’s palm.</p>
-            <p>We move her wrist and adjust her thumb and middle finger. Each reaches its own ring and the metal stays clear of her palm. We deliberately put the palm back through the ring. The grip test still passes, and the new clearance test stops the build.</p>
-            <p>AIM saves the lesson for future work. We use it to check cup grips too. The film ends with Lily holding up the paper dolls. TinJi checks 17,162 poses at 120 checks per second. All 91 cuts pass.</p>
-            <p>The film has music and sound effects, with no speech.</p>
+            <p>In this example, Lily from TinJi smiles on a birthday invitation beside a chat.</p>
+            <p><strong>You</strong> · <code>/aim reflect</code></p>
+            <p><strong>AIM</strong> · I checked past reports. You set 19:00, but the invite says 18:00.</p>
+            <p><strong>You</strong> · Fix it.</p>
+            <p>The time on Lily’s invitation changes to 19:00. Confetti falls.</p>
+            <p><strong>AIM</strong> · Fixed! Guests see 19:00. I added a test to catch this next time.</p>
+            <p>The film has music, typing sounds and chimes, with no speech.</p>
           </details>
           <details><summary>Find the right code and tests</summary><p>Localities map parts of your repository to risks, dependencies, skills and tests. Both routes can use that map. If it’s missing, the agent looks at the current code and checks what actually runs.</p><a class="text-link" href="school.html#existing-repo">Start in an existing project →</a></details>
           <details><summary>Pick up an interrupted review</summary><p>Use <code>/aim continue</code> for recorded work. If the code changed during review, Native identifies the affected attempt, retains earlier findings and refreshes the checks that depend on the change. A pending owner decision stays yours.</p></details>

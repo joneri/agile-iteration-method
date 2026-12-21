@@ -329,7 +329,7 @@ function setupClip(videoId, buttonId, statusId) {
 const clips = [
   film,
   setupClip("aimedit-trailer", "play-aimedit", "trailer-status"),
-  setupClip("lily-scissors", "play-scissors", "scissors-status"),
+  setupClip("aim-reflect", "play-reflect", "reflect-status"),
 ];
 clips.forEach(current => current.addEventListener("play", () => {
   clips.forEach(other => { if (other !== current && !other.paused) other.pause(); });

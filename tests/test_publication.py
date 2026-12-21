@@ -114,15 +114,16 @@ class PublicationContractTests(unittest.TestCase):
             self.assertIn('kind="captions" label="English" srclang="en"', section)
             self.assertNotIn("autoplay", section)
             description = section.split("Read the film description", 1)[1].split("</details>", 1)[0]
-            for detail in ("AIM", "wrist", "16 mm", "palm", "clearance", "17,162", "91 cuts"):
-                self.assertIn(detail, description)
-            self.assertNotIn("One issue remains", description)
-            self.assertIn("27 seconds", section)
+            dialogue = ("/aim reflect", "19:00", "18:00", "Fix it.", "19:00", "test")
+            for turn in dialogue:
+                self.assertIn(turn, description)
+                description = description.split(turn, 1)[1]
+            self.assertIn("Lily", section)
+            self.assertIn("16 seconds", section)
             self.assertIn('href="school.html#lesson-3"', section)
             for extension in ("mp4", "jpg", "en.vtt"):
-                path = f"github-pages/assets/film/lily-scissors.{extension}"
-                url = path if extension == "jpg" else path + "?v=3"
-                self.assertIn(f'"{url}"', section)
+                path = f"github-pages/assets/film/aim-reflect.{extension}"
+                self.assertIn(f'"{path}"', section)
                 self.assertEqual((output / path).read_bytes(), (REPO_ROOT / path).read_bytes())
 
     def test_launch_film_requires_accessible_non_autoplay_playback(self) -> None:
