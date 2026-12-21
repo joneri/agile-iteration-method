@@ -47,8 +47,9 @@ def check(repo, delivery_id, scope_sha256, protocol_sha256, checkpoint,
     require("approval" in delivery, "Gate A/B approval is missing.")
     plan = delivery.get("qualityPlan")
     require(isinstance(plan, dict), "The evaluation delivery has no quality plan.")
-    stories.validate_quality_plan(plan, delivery.get("qualityGoals", []), delivery["stories"],
-                                  require_current_contract=True)
+    # Admission checks the approved snapshot, independent of the caller's directory.
+    stories.validate_plan(plan, delivery.get("qualityGoals", []), delivery["stories"],
+                          require_current_contract=True, execution_plan=delivery.get("executionPlan"))
     require(plan["reviewPolicy"]["mode"] == "independent",
             "This material evaluation requires independent review.")
     identity = dict(repo=str(repo), deliveryId=delivery_id, scopeSha256=scope_sha256,

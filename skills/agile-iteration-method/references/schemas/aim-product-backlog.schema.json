@@ -1899,6 +1899,54 @@
         "primaryResult": {
           "$ref": "#/$defs/primaryResult"
         },
+        "projectChecks": {
+          "additionalProperties": false,
+          "description": "Derived from aim.checks.json for opted-in plans. The runtime checks rule IDs, literal scopes and required observations.",
+          "properties": {
+            "outside": {
+              "type": "object"
+            },
+            "rules": {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "rules",
+            "outside"
+          ],
+          "type": "object"
+        },
+        "projectExclusions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "change": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "path",
+              "change",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "rationale": {
           "maxLength": 2000,
           "minLength": 1,

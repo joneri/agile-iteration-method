@@ -134,7 +134,7 @@ def _handoff(delivery, graph, action, template):
     # Keep the writer's target identity. Never pass on its edit, skill or spawn instructions.
     result = {k: copy.deepcopy(writer[k]) for k in (
         "deliveryId", "scopeSha256", "activityId", "goal", "storyIds", "stories", "checks",
-        "sharedRequirements", "originalRequest", "requestContext", "stage", "actionKey"
+        "sharedRequirements", "projectChecks", "projectExclusions", "originalRequest", "requestContext", "stage", "actionKey"
     ) if k in writer}
     result.update(role="reviewer", attempt=receipt["attempt"], writerSession=receipt["session"],
                   checkpointSha256=template["checkpointSha256"],

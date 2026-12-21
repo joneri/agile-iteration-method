@@ -80,6 +80,8 @@ To keep a project rule for later runs, try `/aim remember-repo habits "Keep user
 
 On either path, AIM can use affected files and a technical question to find relevant project skills, tests and bounded shared advice. A focused search returns at most one prior lesson to check against the current product. [How AIM chooses checks](docs/workflow/engineering-delivery.md#choose-checks-for-the-current-risk)
 
+Projects with standing obligations can opt into [required project checks](docs/workflow/project-checks.md). Native verifies their coverage before freezing a plan. Direct surfaces them alongside existing checks.
+
 AIM can bring up earlier project findings when a similar risk returns. Ask “What did we miss here?” or use `/aim reflect` for a read-only review of this project. No manual reflection step is needed.
 
 Use `/aim continue` to resume work or `/aim help` for the next useful action.

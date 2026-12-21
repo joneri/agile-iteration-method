@@ -62,7 +62,7 @@ def _project(raw, observation):
     return result
 
 
-def validate_plan(plan, goals, stories, *, require_current_contract=False):
+def validate_plan(plan, goals, stories, *, require_current_contract=False, execution_plan=None):
     fields = {"checks", "numericGoals", "rationale", "sharedRequirements"}
     if isinstance(plan, dict) and "primaryResult" in plan:
         fields.add("primaryResult")
@@ -70,6 +70,10 @@ def validate_plan(plan, goals, stories, *, require_current_contract=False):
         fields.add("caseCoverage")
     if isinstance(plan, dict) and "reviewPolicy" in plan:
         fields.add("reviewPolicy")
+    if isinstance(plan, dict) and "projectChecks" in plan:
+        fields.add("projectChecks")
+        if "projectExclusions" in plan:
+            fields.add("projectExclusions")
     _fields(plan, fields, "Quality plan")
     current = require_current_contract or "caseCoverage" in plan
     _require(not current or "primaryResult" in plan,
@@ -217,6 +221,10 @@ def validate_plan(plan, goals, stories, *, require_current_contract=False):
                  "Workload families must cover every performance check and only performance checks.")
         _require(performance <= linked_cases["resultValidity"],
                  "Every timed workload family also requires result validity on that same check.")
+
+    if "projectChecks" in plan:
+        from .project_checks import validate, write_paths
+        validate(plan, plan["projectChecks"], write_paths(execution_plan))
 
 
 def assess_checks(repo, plan, refs, bindings, *, read_reference=None,

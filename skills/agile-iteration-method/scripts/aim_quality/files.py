@@ -10,6 +10,16 @@ import stat
 from pathlib import Path
 
 MAX_BYTES = 1_000_000
+PROJECT_CHECKS = "aim.checks.json"
+
+
+def has_project_checks(root: Path) -> bool:
+    """Probe without following links or opening a file in projects without rules."""
+    try:
+        (root / PROJECT_CHECKS).lstat()
+    except FileNotFoundError:
+        return False
+    return True
 
 
 def _read_regular(stream, maximum: int | None, expected=None) -> bytes:

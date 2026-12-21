@@ -1426,6 +1426,31 @@
           "maxLength": 2000,
           "pattern": "\\S"
         },
+        "projectChecks": {
+          "type": "object",
+          "description": "Derived from aim.checks.json for opted-in plans. The runtime checks rule IDs, literal scopes and required observations.",
+          "properties": {
+            "rules": {"type": "array", "items": {"type": "object"}},
+            "outside": {"type": "object"}
+          },
+          "required": ["rules", "outside"],
+          "additionalProperties": false
+        },
+        "projectExclusions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type": "string"},
+              "path": {"type": "string"},
+              "change": {"type": "string"},
+              "reason": {"type": "string"}
+            },
+            "required": ["id", "path", "change", "reason"],
+            "additionalProperties": false
+          }
+        },
         "sharedRequirements": {
           "type": "array",
           "items": {

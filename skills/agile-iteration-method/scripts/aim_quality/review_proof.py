@@ -75,6 +75,10 @@ def requirements(delivery, repo=None, *, stage="delivery"):
         "planEvidence":delivery['planEvidence'],
         "sharedRequirements":delivery.get('qualityPlan',{}).get('sharedRequirements',[])})
     plan = delivery.get("qualityPlan", {})
+    if plan.get("projectChecks", {}).get("rules"):
+        result["projectChecks"] = copy.deepcopy(plan["projectChecks"]["rules"])
+        if stage == "delivery" and "projectExclusions" in plan:
+            result["projectExclusions"] = copy.deepcopy(plan["projectExclusions"])
     entry = plan.get("reviewPolicy", {}).get("coldStart")
     # This observation concerns the integrated user journey. Individual
     # writers and preparatory reads may only have a subset of its inputs.

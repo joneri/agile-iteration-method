@@ -229,13 +229,20 @@ def check_review(root: Path, document: dict, changed_paths: list[str], *,
     entry = requirements.get("coldStart") if isinstance(requirements, dict) else None
     if entry is not None and "outcomeAssessment" not in document:
         raise ValueError("coldStart needs an outcomeAssessment")
+    exclusions = requirements.get("projectExclusions") if isinstance(requirements, dict) else None
+    if exclusions and "outcomeAssessment" not in document:
+        raise ValueError("Project exclusions require an independent outcomeAssessment")
     if "outcomeAssessment" in document:
         outcome = document["outcomeAssessment"]
-        if not isinstance(outcome, dict) or set(outcome) - {"coldStart"} != {"status", "summary"}:
+        optional = {"coldStart", "projectExclusions"} if exclusions else {"coldStart"}
+        if not isinstance(outcome, dict) or set(outcome) - optional != {"status", "summary"}:
             raise ValueError("outcomeAssessment requires status and summary")
         if outcome["status"] not in ("met", "gap", "unproven"):
             raise ValueError("outcomeAssessment status must be met, gap or unproven")
         _text(outcome["summary"], "Original product outcome assessment")
+        if exclusions and outcome["status"] == "met":
+            from .project_checks import review_exclusions
+            review_exclusions(exclusions, outcome.get("projectExclusions"), sources, mode)
         if "coldStart" in outcome:
             trial = assess_cold_start(entry, implementers, outcome["coldStart"])
             if outcome["status"] == "met" and not trial["eligible"]:

@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
-from aim_quality.files import read_evidence, MAX_BYTES as EVIDENCE_MAX_BYTES
+from aim_quality.files import PROJECT_CHECKS, has_project_checks, read_evidence, MAX_BYTES as EVIDENCE_MAX_BYTES
 from aim_quality.goals import validate_goals, assess as assess_goals, _sha
 from aim_quality.delivery import validate_plan, assess_checks, stages
 from aim_quality.delivery_policy import (DEFAULT_POLICY, normalize_policy, parse_owner_decision,
@@ -49,10 +49,26 @@ class StoryError(ValueError):
     """A requirements or delivery operation could not be applied safely."""
 
 
-def validate_quality_plan(*args, **kwargs):
+def validate_quality_plan(plan, goals, stories, *, require_current_contract=False,
+                          repo=None, execution_plan=None, cache=None):
+    """New plans discover project obligations. History uses only the frozen scope."""
     try:
-        validate_plan(*args, **kwargs)
-    except ValueError as exc:
+        if require_current_contract and isinstance(plan, dict):
+            require("projectChecks" not in plan, "projectChecks is derived by AIM at planning.")
+            root = Path(repo) if repo is not None else Path.cwd()
+            if has_project_checks(root):
+                from aim_quality.project_checks import select, write_paths
+                before = _evidence_stamp(root, PROJECT_CHECKS)
+                payload = read_evidence(root, PROJECT_CHECKS)
+                if cache is not None:
+                    cache[PROJECT_CHECKS] = (before, hashlib.sha256(payload).hexdigest())
+                plan = dict(plan, projectChecks=select(payload, write_paths(execution_plan)))
+            else:
+                require("projectExclusions" not in plan, "No declared checks for project exclusions.")
+        validate_plan(plan, goals, stories, require_current_contract=require_current_contract,
+                      execution_plan=execution_plan)
+        return plan.get("projectChecks")
+    except (ValueError, OSError) as exc:
         raise StoryError(str(exc)) from exc
 
 
@@ -693,7 +709,8 @@ def validate_document(document):
         validate_core_history(delivery)
         validate_goals(delivery.get("qualityGoals", []))
         if "qualityPlan" in delivery:
-            validate_quality_plan(delivery["qualityPlan"], delivery.get("qualityGoals", []), delivery["stories"])
+            validate_quality_plan(delivery["qualityPlan"], delivery.get("qualityGoals", []), delivery["stories"],
+                                  execution_plan=delivery.get("executionPlan"))
         require(delivery["scopeSha256"] == digest(_scope(delivery)), "Delivery scope fingerprint is invalid.")
         unique([item["id"] for item in delivery["stories"]], "selected Stories")
         unique([item["id"] for item in delivery["epics"]], "selected Epics")
@@ -1403,8 +1420,14 @@ def _change(repo, document, command, request, *, cache=None):
         unique(request["storyIds"], "selected Stories")
         selected = [_by_id(document, "stories", item) for item in request["storyIds"]]
         require(all(item["status"] == "ready" for item in selected), "Only refined ready Stories can be selected.")
-        validate_quality_plan(request["qualityPlan"], request.get("qualityGoals", []), selected,
-                              require_current_contract=True)
+        if "executionPlan" in request:
+            try:
+                validate_execution_plan(request["executionPlan"], selected, repo)
+            except ValueError as exc:
+                raise StoryError(str(exc)) from exc
+        snapshot = validate_quality_plan(request["qualityPlan"], request.get("qualityGoals", []), selected,
+                                         require_current_contract=True, repo=repo, cache=cache,
+                                         execution_plan=request.get("executionPlan"))
         selected_epics = [_by_id(document, "epics", identifier) for identifier in dict.fromkeys(item["epicId"] for item in selected)]
         selected_intents = [_by_id(document, "intents", identifier) for identifier in dict.fromkeys(item["intentId"] for item in selected_epics)]
         require(all(item["status"] == "open" for item in selected_epics), "Selected Epics must be open.")
@@ -1415,6 +1438,8 @@ def _change(repo, document, command, request, *, cache=None):
                     "intents": [_intent_snapshot(item) for item in selected_intents],
                     "epics": [_epic_snapshot(item) for item in selected_epics]}
         delivery["qualityPlan"] = copy.deepcopy(request["qualityPlan"])
+        if snapshot is not None:
+            delivery["qualityPlan"]["projectChecks"] = snapshot
         # New scopes activate the product assessment. Historical scopes retain
         # their exact policy and hashes; callers cannot opt a new scope out.
         delivery["qualityPlan"]["reviewPolicy"]["outcomeAssessment"] = True
@@ -1422,10 +1447,6 @@ def _change(repo, document, command, request, *, cache=None):
         if "qualityGoals" in request:
             delivery["qualityGoals"] = copy.deepcopy(request["qualityGoals"])
         if "executionPlan" in request:
-            try:
-                validate_execution_plan(request["executionPlan"], delivery["stories"], repo)
-            except ValueError as exc:
-                raise StoryError(str(exc)) from exc
             delivery["executionPlan"] = copy.deepcopy(request["executionPlan"])
         protocol=request.get('protocol','4.9')
         require(protocol in {'4.9','legacy'}, 'Unknown delivery protocol.')
@@ -1522,6 +1543,12 @@ def _change(repo, document, command, request, *, cache=None):
         _one_input(request, "bindings", "sourcePaths")
         delivery["productBindings"] = (_source_bindings(repo, request["sourcePaths"], cache=cache) if "sourcePaths" in request
                                        else _refs(repo, request["bindings"], product=True, cache=cache))
+        if "projectChecks" in delivery.get("qualityPlan", {}):
+            from aim_quality.project_checks import check_sources
+            try:
+                check_sources(delivery["qualityPlan"]["projectChecks"], delivery["productBindings"])
+            except ValueError as exc:
+                raise StoryError(str(exc)) from exc
         delivery["status"] = "review"
     elif command == "validate":
         require(status == "review", "Validation requires Reviewer completion.")
