@@ -114,13 +114,14 @@ class PublicationContractTests(unittest.TestCase):
             self.assertIn('kind="captions" label="English" srclang="en"', section)
             self.assertNotIn("autoplay", section)
             description = section.split("Read the film description", 1)[1].split("</details>", 1)[0]
-            for detail in ("AIM", "wrist", "16 mm", "build stops", "91 cuts", "palm"):
+            for detail in ("AIM", "wrist", "16 mm", "palm", "clearance", "17,162", "91 cuts"):
                 self.assertIn(detail, description)
+            self.assertNotIn("One issue remains", description)
             self.assertIn("27 seconds", section)
             self.assertIn('href="school.html#lesson-3"', section)
             for extension in ("mp4", "jpg", "en.vtt"):
                 path = f"github-pages/assets/film/lily-scissors.{extension}"
-                url = path if extension == "jpg" else path + "?v=2"
+                url = path if extension == "jpg" else path + "?v=3"
                 self.assertIn(f'"{url}"', section)
                 self.assertEqual((output / path).read_bytes(), (REPO_ROOT / path).read_bytes())
 

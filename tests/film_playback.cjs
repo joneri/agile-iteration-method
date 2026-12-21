@@ -148,11 +148,15 @@ async function checkScissors(browser, home) {
     return video.currentTime > 0.5 && video.readyState >= 2 && video.videoWidth === 1280;
   });
   assert.equal(await clip.evaluate(video => Math.round(video.duration)), 27);
-  // Seek past the original ending to the cup grip that reuses the lesson.
-  await clip.evaluate(video => { video.currentTime = 25; });
+  // Decode the closing shot of Lily after the cup example.
+  await clip.evaluate(video => {
+    video.textTracks[0].mode = 'hidden';
+    video.currentTime = 25;
+  });
   await page.waitForFunction(() => {
     const video = document.querySelector('#lily-scissors');
-    return !video.seeking && video.readyState >= 2 && video.currentTime >= 25;
+    return !video.seeking && video.readyState >= 2 && video.currentTime >= 25 &&
+      video.textTracks[0].activeCues?.[0]?.startTime === 24;
   });
   await page.locator('#play-aimedit').tap();
   await page.waitForFunction(() => document.querySelector('#lily-scissors').paused);
@@ -161,7 +165,7 @@ async function checkScissors(browser, home) {
   await page.locator('#play-scissors').tap();
   await page.locator('#scissors-status:not(:empty)').waitFor();
   await page.getByText('Read the film description', {exact: true}).tap();
-  await page.getByText(/the build stops/).waitFor();
+  await page.getByText(/17,162/).waitFor();
   await page.locator('#project-learning a[href="school.html#lesson-3"]').tap();
   await page.waitForURL('**/school.html#lesson-3');
   console.log('PASS scissors playback, audio handoff and unavailable video');
