@@ -58,7 +58,7 @@ async function check(browser, home, scenario) {
       };
     });
   }
-  const button = page.locator('.play-action');
+  const button = page.locator('#film .play-action');
   assert.equal(downloads.length, 0);
   await button.tap();
   if (direct) {
@@ -117,7 +117,7 @@ async function checkSlowStartup(browser, home) {
   await page.route('**/aim-5*.mp4', () => {});
   await page.goto(new URL('#film', home).href);
   const film = page.locator('#launch-film');
-  await page.locator('.play-action').tap();
+  await page.locator('#film .play-action').tap();
   await film.evaluate(video => video.pause());
   await page.clock.fastForward(25000);
   assert.ok(await film.evaluate(video => video.paused && !video.hasAttribute('src')));
@@ -127,7 +127,7 @@ async function checkSlowStartup(browser, home) {
   await page.clock.fastForward(15500);
   await page.getByText('Try again', { exact: true }).waitFor({ timeout: 2000 });
   await page.unrouteAll();
-  await page.locator('.play-action').tap();
+  await page.locator('#film .play-action').tap();
   await page.waitForFunction(() => {
     const video = document.querySelector('#launch-film');
     return !video.paused && video.currentTime > 60.2 && !video.hasAttribute('src');
@@ -136,10 +136,37 @@ async function checkSlowStartup(browser, home) {
   await page.close();
 }
 
+async function checkScissors(browser, home) {
+  const page = await browser.newPage(devices['iPhone 12 Mini']);
+  page.setDefaultTimeout(10000);
+  await page.goto(new URL('#project-learning', home).href);
+  const clip = page.locator('#lily-scissors');
+  assert.ok(await clip.evaluate(video => video.paused));
+  await page.locator('#play-scissors').tap();
+  await page.waitForFunction(() => {
+    const video = document.querySelector('#lily-scissors');
+    return video.currentTime > 0.5 && video.readyState >= 2 && video.videoWidth === 1280;
+  });
+  assert.equal(await clip.evaluate(video => Math.round(video.duration)), 18);
+  await page.locator('#play-aimedit').tap();
+  await page.waitForFunction(() => document.querySelector('#lily-scissors').paused);
+  await page.route('**/lily-scissors.mp4', route => route.fulfill({status: 404}));
+  await page.reload();
+  await page.locator('#play-scissors').tap();
+  await page.locator('#scissors-status:not(:empty)').waitFor();
+  await page.getByText('Read the film description', {exact: true}).tap();
+  await page.getByText(/goes through her palm/).waitFor();
+  await page.locator('#project-learning a[href="school.html#lesson-3"]').tap();
+  await page.waitForURL('**/school.html#lesson-3');
+  console.log('PASS scissors playback, audio handoff and unavailable video');
+  await page.close();
+}
+
 async function main() {
   const home = new URL(process.argv[2]);
   const browser = await webkit.launch({ executablePath: process.env.WEBKIT_EXECUTABLE_PATH });
   try {
+    await checkScissors(browser, home);
     for (const scenario of [
       'normal', 'media requests denied', 'original unavailable', 'both unavailable',
       'HTML response', 'play rejected', 'startup stalled'

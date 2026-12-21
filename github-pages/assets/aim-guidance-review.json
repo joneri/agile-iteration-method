@@ -5,7 +5,7 @@
   "pages": [
     {
       "path": "index.html",
-      "sha256": "444b48f91a61c8a259b3de44135f7fc1d6ae5a46e90e5bcc4c7e4555ec881fe5"
+      "sha256": "7d15cb464fe614f18649c5802928bd31c597441af0c378d00801bb19e43e922d"
     },
     {
       "path": "school.html",
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The homepage uses the scissors example to show how a wrist check missed a gap. The hero link leads to project learning and the invitation exercise in lesson 3. On desktop and mobile, the editor check passed at 19:00 while the guest picture at 18:00 failed. After the fix both passed, and replay cleared the results. A separate mobile review tried an early reset and denied clipboard access. The plain-language question copied exactly. Checked the read-only project lookup and its evidence limits against the reflection guide and project tests. Learning can occur during ordinary work. Applying a suggested change is a separate action. The exercise stays separate from the visitor’s own download and lesson 6 leaves acceptance to the owner. Prior evidence for the unchanged first task and PNG download remains applicable."
+      "summary": "The film and text show the 16 mm gap from Lily’s thumb to its assigned ring. The contact check in TinJi 9f5a746 tests each finger against its ring. The filmed hand still intersects the ring at the palm. Checking for that intersection is a proposed next step. The hero link leads to project learning and the invitation exercise in lesson 3. On desktop and mobile, the editor check passed at 19:00 while the guest picture at 18:00 failed. After the fix both passed, and replay cleared the results. A separate mobile review tried an early reset and denied clipboard access. The plain-language question copied exactly. Checked the read-only project lookup and its evidence limits against the reflection guide and project tests. Learning can occur during ordinary work. Applying a suggested change is a separate action. The exercise stays separate from the visitor’s own download and lesson 6 leaves acceptance to the owner. Prior evidence for the unchanged first task and PNG download remains applicable."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",

@@ -60,7 +60,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
 .play:hover .play-action{background:var(--blue)}
 #play-aimedit .play-action{top:50%;left:76%;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 0 0 1px #ffffff80,0 4px 16px #06142d55}
 .duration{bottom:6%;right:4%;padding:3px 9px;background:var(--ink);border-radius:5px;font:600 13px/1.45 var(--mono)}
-#film-status:not(:empty),#trailer-status:not(:empty){margin-top:14px;font-size:15px}
+#film-status:not(:empty),#trailer-status:not(:empty),#scissors-status:not(:empty){margin-top:14px;font-size:15px}
 .chapters{display:flex;gap:5px;margin-top:21px}
 .chapters button{position:relative;flex:1;text-align:left;padding-top:10px;font-weight:650;line-height:1.45;font-size:15px}
 .chapters button::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:#c9d8e9}
@@ -103,6 +103,7 @@ summary::after{content:"+";font:500 24px/1 var(--mono);color:var(--blue)}
 details[open]>summary::after{content:"−"}
 details pre{padding:18px;background:var(--ice);border-radius:8px;margin-top:12px;font-size:15px}
 details a{overflow-wrap:anywhere}
+#project-learning .cinema{margin-block:22px}
 .answers details:first-child{padding-top:0}
 .ui-heading{align-items:center;margin-bottom:35px}
 .ui-heading a{display:inline-block;margin-top:10px}

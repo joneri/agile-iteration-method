@@ -104,6 +104,22 @@ class PublicationContractTests(unittest.TestCase):
                 self.assertIn(f'"{path}"', section)
                 self.assertEqual((output / path).read_bytes(), (REPO_ROOT / path).read_bytes())
 
+    def test_project_learning_film_ships_with_captions_and_description(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "site"
+            build_artifact(REPO_ROOT, output)
+            page = (output / "index.html").read_text()
+            section = page.split('id="project-learning"', 1)[1].split("</section>", 1)[0]
+            self.assertIn('controls playsinline preload="none"', section)
+            self.assertIn('kind="captions" label="English" srclang="en"', section)
+            self.assertNotIn("autoplay", section)
+            self.assertIn("through her palm", section)
+            self.assertIn('href="school.html#lesson-3"', section)
+            for extension in ("mp4", "jpg", "en.vtt"):
+                path = f"github-pages/assets/film/lily-scissors.{extension}"
+                self.assertIn(f'"{path}"', section)
+                self.assertEqual((output / path).read_bytes(), (REPO_ROOT / path).read_bytes())
+
     def test_launch_film_requires_accessible_non_autoplay_playback(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             copied = self._copy_repo(temporary)

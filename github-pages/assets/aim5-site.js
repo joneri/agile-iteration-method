@@ -296,24 +296,41 @@ film.addEventListener("timeupdate", () => {
   });
 });
 
-// Keep the native player available without JavaScript and after the first play request.
-const trailer = document.getElementById("aimedit-trailer");
-const playTrailer = document.getElementById("play-aimedit");
-trailer.controls = false;
-playTrailer.hidden = false;
-playTrailer.addEventListener("click", () => {
-  playTrailer.hidden = true;
-  trailer.controls = true;
-  trailer.focus({preventScroll: true});
-  trailer.play().catch(error => {
-    if (error.name === "AbortError") return;
-    document.getElementById("trailer-status").textContent = error.name === "NotAllowedError"
-      ? "Press Play in the video controls to start the trailer."
-      : "The trailer could not load. Refresh the page to try again.";
+// Keep native controls available without JavaScript and after the first play request.
+function setupClip(videoId, buttonId, statusId) {
+  const video = document.getElementById(videoId);
+  const button = document.getElementById(buttonId);
+  const status = document.getElementById(statusId);
+  video.controls = false;
+  button.hidden = false;
+  function showLoadError() {
+    status.textContent = "The video could not load. Read the film description or refresh the page to try again.";
+  }
+  // With a nested source, a failed download can leave play() pending.
+  video.querySelector("source").addEventListener("error", showLoadError);
+  video.addEventListener("error", showLoadError);
+  button.addEventListener("click", () => {
+    button.hidden = true;
+    video.controls = true;
+    video.focus({preventScroll: true});
+    video.play().catch(error => {
+      if (error.name === "AbortError") return;
+      if (error.name === "NotAllowedError") {
+        status.textContent = "Press Play in the video controls to start the video.";
+      } else {
+        showLoadError();
+      }
+    });
   });
-});
-trailer.addEventListener("play", () => {
-  film.pause();
-  document.getElementById("trailer-status").textContent = "";
-});
-film.addEventListener("play", () => trailer.pause());
+  video.addEventListener("play", () => { status.textContent = ""; });
+  return video;
+}
+
+const clips = [
+  film,
+  setupClip("aimedit-trailer", "play-aimedit", "trailer-status"),
+  setupClip("lily-scissors", "play-scissors", "scissors-status"),
+];
+clips.forEach(current => current.addEventListener("play", () => {
+  clips.forEach(other => { if (other !== current && !other.paused) other.pause(); });
+}));
