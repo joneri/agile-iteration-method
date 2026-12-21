@@ -5,7 +5,7 @@
   "pages": [
     {
       "path": "index.html",
-      "sha256": "7d15cb464fe614f18649c5802928bd31c597441af0c378d00801bb19e43e922d"
+      "sha256": "e2fd461186914ebac8514ddd92abbc8e13e1ec3e1b0c9b376da8d2526846d6ea"
     },
     {
       "path": "school.html",
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The film and text show the 16 mm gap from Lily’s thumb to its assigned ring. The contact check in TinJi 9f5a746 tests each finger against its ring. The filmed hand still intersects the ring at the palm. Checking for that intersection is a proposed next step. The hero link leads to project learning and the invitation exercise in lesson 3. On desktop and mobile, the editor check passed at 19:00 while the guest picture at 18:00 failed. After the fix both passed, and replay cleared the results. A separate mobile review tried an early reset and denied clipboard access. The plain-language question copied exactly. Checked the read-only project lookup and its evidence limits against the reflection guide and project tests. Learning can occur during ordinary work. Applying a suggested change is a separate action. The exercise stays separate from the visitor’s own download and lesson 6 leaves acceptance to the owner. Prior evidence for the unchanged first task and PNG download remains applicable."
+      "summary": "The film shows why the wrist test passed and how AIM helped replace it. Replayed the contact test against both recorded grips. In isolated TinJi 9f5a746, moving only the scissors for one tick stopped verification at 17 s. With the original scene all 91 cuts and cup contact passed. Confirmed the local lesson in project reflection. The page identifies the remaining palm intersection separately. The hero link leads to project learning and the invitation exercise in lesson 3. On desktop and mobile, the editor check passed at 19:00 while the guest picture at 18:00 failed. After the fix both passed, and replay cleared the results. A separate mobile review tried an early reset and denied clipboard access. The plain-language question copied exactly. Checked the read-only project lookup and its evidence limits against the reflection guide and project tests. Learning can occur during ordinary work. Applying a suggested change is a separate action. The exercise stays separate from the visitor’s own download and lesson 6 leaves acceptance to the owner. Prior evidence for the unchanged first task and PNG download remains applicable."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
