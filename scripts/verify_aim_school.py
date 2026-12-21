@@ -143,6 +143,15 @@ return {phase: expected.phase, browser: await page.context().browser().version()
 JOURNEY = r"""
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
+await page.goto(new URL('index.html#project-learning', expected.url).href);
+const learning = page.locator('#project-learning');
+await assertNoOverflow();
+await learning.screenshot({path: expected.output + '/project-learning.png'});
+await learning.getByRole('link', {name: /AIM School/}).click();
+await page.waitForURL('**/school.html#lesson-3');
+const question = page.locator('#reflect-prompt');
+if (!(await question.isVisible()) || (await question.innerText()) !== 'What did we miss here?')
+  throw Error('Project learning must lead straight to the plain-language question');
 await page.goto(expected.url);
 await page.getByRole('heading', {name: /birthday invitation/i}).waitFor();
 await page.getByRole('link', {name: 'Prepare your project →', exact: true}).click();
@@ -197,6 +206,7 @@ for (let index = 1; index <= 6; index++) {
     if (feedback[index][0] === feedback[index][1]) throw Error('Different choices received identical feedback');
   } else {
     const action = lesson.locator('#trial-action');
+    const checks = lesson.locator('#trial-checks');
     const observe = async (editor, guest, explanation) => {
       const shown = await lesson.locator('#editor-time').innerText();
       const received = await lesson.locator('#guest-time').innerText();
@@ -212,13 +222,21 @@ for (let index = 1; index <= 6; index++) {
     await observe('18:00', '—', '19:00');
     await advance();
     await observe('19:00', '—', 'picture');
+    if (await checks.isVisible()) throw Error('A missing picture cannot pass');
     await advance();
     await observe('19:00', '18:00', 'hour early');
+    if (!(await checks.isVisible()) || await checks.locator('#editor-result').innerText() !== 'Pass' ||
+        await checks.locator('#picture-result').innerText() !== 'Fail')
+      throw Error('The new check must catch the stale picture while the old check passes');
+    await assertNoOverflow();
     await lesson.locator('#final-state-check').screenshot({path: expected.output + '/wrong-time.png'});
     await advance();
     await observe('19:00', '19:00', 'match');
+    if (!(await checks.isVisible()) || await checks.locator('#picture-result').innerText() !== 'Pass')
+      throw Error('The same check must pass after the correction');
     await advance();
     await observe('18:00', '—', '19:00');
+    if (await checks.isVisible()) throw Error('Stale check results after replay');
     await advance();
     await lesson.locator('#reset-trial').click();
     await observe('18:00', '—', '19:00');

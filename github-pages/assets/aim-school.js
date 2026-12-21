@@ -136,8 +136,8 @@ const guest = trials.querySelector("#guest-card");
 const steps = [
   ["18:00", "—", "Change time to 19:00", "First, change the party time to 19:00 in the editor."],
   ["19:00", "—", "Make the guest’s picture", "The editor says 19:00. Make a picture to see what the guests will read."],
-  ["19:00", "18:00", "Try the fix", "Guests see 18:00. They’ll arrive an hour early! The app used a copy from before the edit."],
-  ["19:00", "19:00", "Try again", "Now the times match. The fixed app makes a new picture using the latest details. Guests see 19:00."],
+  ["19:00", "18:00", "Try the fix", "The editor check passes, but the picture check fails. Guests see 18:00. They’ll arrive an hour early!"],
+  ["19:00", "19:00", "Try again", "Now the times match and both checks pass. The app makes a fresh picture after the edit."],
 ];
 let step = 0;
 function showTrial(index) {
@@ -147,6 +147,14 @@ function showTrial(index) {
   guest.classList.toggle("pending", guestTime === "—");
   guest.querySelector("span").textContent = guestTime === "—" ? "Waiting for picture" : "Maya’s birthday";
   guest.querySelector("strong").textContent = guestTime;
+  const checks = trials.querySelector("#trial-checks");
+  checks.hidden = guestTime === "—";
+  for (const field of ["editor", "picture"]) {
+    const value = trials.querySelector(field === "editor" ? "#editor-time" : "#guest-time").textContent;
+    const result = checks.querySelector(`#${field}-result`);
+    result.textContent = checks.hidden ? "" : value === "19:00" ? "Pass" : "Fail";
+    result.classList.toggle("failed", result.textContent === "Fail");
+  }
   trials.querySelector("#observation").textContent = explanation;
   action.textContent = label;
   reset.hidden = index === 0 || index === steps.length - 1;

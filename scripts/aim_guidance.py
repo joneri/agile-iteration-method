@@ -33,6 +33,7 @@ GUIDANCE_SOURCES = (
     "docs/features/aim-enigma-evaluation.md",
     "docs/features/aim-5-sokoban.md",
     "docs/workflow/engineering-delivery.md",
+    "docs/workflow/reflection.md",
     "experiments/aim5-rc4/results-2026-12-13.json",
 )
 GUIDANCE_TOPICS = (

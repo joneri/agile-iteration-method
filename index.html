@@ -62,7 +62,7 @@
         <div class="hero-copy">
           <p class="eyebrow">Agile Iteration Method</p>
           <h1>You set the goal.<br><em>AIM adapts.</em></h1>
-          <p class="lead">Tell your coding agent what you want to build. AIM 5 figures out how much planning, testing and independent review the job needs.</p>
+          <p class="lead">Tell your coding agent what you want to build. AIM 5 adapts the planning, testing and review to the job. It also <a href="#project-learning">learns from mistakes</a>.</p>
           <div class="actions"><a class="button" href="#start">Get started <span aria-hidden="true">↓</span></a><a class="text-link" href="school.html">Try the new AIM School <span aria-hidden="true">→</span></a></div>
           <p class="platforms">For Codex, Claude Code and GitHub Copilot</p>
         </div>
@@ -185,15 +185,20 @@ checkout and its no-write preview before apply.</code></pre>
       <p class="takeaway">Describe the outcome in your own words. AIM checks existing commitments before choosing a route. <a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/product/what-is-aim.md">Explore the method ↗</a></p>
     </section>
     <section class="tint" id="repo-aware" aria-labelledby="repo-title">
-      <div class="container block split">
+      <div class="container block split" id="project-learning">
         <div>
-          <p class="eyebrow">Inside your project</p>
-          <h2 id="repo-title">What changes when the project grows?</h2>
-          <p>Your goal stays attached to the work. AIM can draw on the project’s own tools, keep decisions across sessions and show you which checks still apply.</p>
-          <a class="text-link" href="school.html#existing-repo">Start in an existing project →</a>
+          <p class="eyebrow">How AIM learns</p>
+          <h2 id="repo-title">The test passed. Her thumb missed the ring.</h2>
+          <p>In a game, a character was supposed to hold a pair of scissors. The test checked how close her wrist was. It passed even when her thumb was over a centimetre from the nearest ring.</p>
+          <p>The new test checks that her thumb and middle finger each touch a separate ring. Move the scissors away for just 1/120 of a second and the build stops.</p>
+          <a class="text-link" href="school.html#lesson-3">Try it in AIM School →</a>
         </div>
         <div class="answers">
-          <details open><summary>Find the right code and tests</summary><p>Localities map parts of your repository to risks, dependencies, skills and tests. Both routes can use that map. If it’s missing, the agent looks at the current code and checks what actually runs.</p></details>
+          <details open><summary>How can my project learn from a mistake?</summary>
+            <p>Tell your agent what went wrong. AIM can save a lesson locally after a verified fix and bring it up automatically the next time you work on something similar.</p>
+            <p>Curious what it found? Ask <strong>“What did we miss here?”</strong> or use <code>/aim reflect</code>. AIM reviews recent project history and can suggest a better check or explain what evidence is missing. Your files stay unchanged.</p>
+          </details>
+          <details><summary>Find the right code and tests</summary><p>Localities map parts of your repository to risks, dependencies, skills and tests. Both routes can use that map. If it’s missing, the agent looks at the current code and checks what actually runs.</p><a class="text-link" href="school.html#existing-repo">Start in an existing project →</a></details>
           <details><summary>Pick up an interrupted review</summary><p>Use <code>/aim continue</code> for recorded work. If the code changed during review, Native identifies the affected attempt, retains earlier findings and refreshes the checks that depend on the change. A pending owner decision stays yours.</p></details>
           <details><summary>Keep control over the decisions</summary><p>For managed work, Strict asks for approval of the plan. Auto can proceed within your mandate. You choose the limits, including which models and resources are available, and keep final acceptance unless you explicitly delegate it. You decide when to close an Epic.</p></details>
           <details id="discuss"><summary>Explore an idea before building</summary><p>Start with <code>/aim discuss</code> to reason about the project without editing it. Ask what could break or which user journey would show the biggest improvement. Use <code>/aim start</code> when you’re ready to build.</p></details>

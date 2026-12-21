@@ -189,12 +189,16 @@
             <h2 id="lesson-3-title">What time will guests arrive?</h2>
             <p class="lesson-goal">Maya’s party has moved from 18:00 to 19:00. Check the picture her friends will receive.</p>
             <div class="exercise" id="final-state-check">
-              <h3>Try a faulty invitation maker</h3>
+              <h3>Can a test pass when the time is wrong?</h3>
               <p class="simulation-label">This practice card is separate from yours. Nothing will be downloaded or sent.</p>
               <div id="trials" hidden>
                 <div class="comparison">
                   <div><h4>In the editor</h4><div class="mini-card"><span>Maya’s birthday</span><strong id="editor-time">18:00</strong></div></div>
                   <div><h4>Guest’s picture</h4><div class="mini-card pending" id="guest-card"><span>Waiting for picture</span><strong id="guest-time">—</strong></div></div>
+                </div>
+                <div id="trial-checks" hidden>
+                  <p>Old check · Editor says 19:00 <strong id="editor-result"></strong></p>
+                  <p>New check · Picture says 19:00 <strong id="picture-result"></strong></p>
                 </div>
                 <p id="observation" role="status">First, change the party time to 19:00 in the editor.</p>
                 <div class="actions">
@@ -202,9 +206,19 @@
                   <button type="button" id="reset-trial" class="reset-button" hidden>Start over</button>
                 </div>
               </div>
-              <noscript><p>The editor shows 19:00. The picture still shows 18:00, so guests arrive an hour early. After the fix, a new picture shows 19:00 too.</p></noscript>
+              <noscript><p>The editor check passes at 19:00. Checking the picture catches the mistake. It still says 18:00, so guests arrive an hour early. After the fix, both checks pass.</p></noscript>
             </div>
-            <p id="trial-takeaway"><strong>Test what leaves the app.</strong> A preview can change while the download still uses an old copy. The same mistake can put the wrong price on an invoice or the wrong address on a shipping label.</p>
+            <p id="trial-takeaway"><strong>Keep the check that caught the bug.</strong> Next time Maya changes the venue, the same idea applies. Read the address in the new picture.</p>
+            <h3 id="reflect">How AIM learns from a mistake</h3>
+            <p>Tell your agent what you saw. AIM can save a lesson from a verified fix and bring it up automatically when similar work comes along. You don’t need to learn a command.</p>
+            <div class="school-command">
+              <p class="command-label">Optional · Ask in your project’s agent chat</p>
+              <pre><code id="reflect-prompt">What did we miss here?</code></pre>
+              <button type="button" class="copy-button" data-school-copy="reflect-prompt" data-copy-target="agent" hidden>Copy question</button>
+              <span class="school-copy-status" role="status"></span>
+            </div>
+            <p>You can also type <code>/aim reflect</code>. AIM looks through this project’s recent reviews, corrections and lessons. It can suggest a check or tell you what evidence is missing. The review leaves your files unchanged.</p>
+            <p>For Maya’s invitation, a useful answer would be “The test only checked the editor. Open the second download and read the time.” To put that lesson to work, say <strong>“Add that check and show me it catches the old bug.”</strong></p>
             <details class="agent-application">
               <summary>With your agent · Check the real download</summary>
               <p>This optional step needs the app from <a href="#lesson-2">lesson 2</a>. If you’re practising here, continue to <a href="#lesson-4">lesson 4</a>.</p>

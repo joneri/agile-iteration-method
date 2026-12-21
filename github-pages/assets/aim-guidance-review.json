@@ -5,11 +5,11 @@
   "pages": [
     {
       "path": "index.html",
-      "sha256": "d3735f26eb4515342f62090c039eca3dc0ac83fb84d18cee6cdb6f801ffd1264"
+      "sha256": "444b48f91a61c8a259b3de44135f7fc1d6ae5a46e90e5bcc4c7e4555ec881fe5"
     },
     {
       "path": "school.html",
-      "sha256": "bb68f57262fc61024ca6e2f03cb0b0914477ec40412b02c6a29703c441939112"
+      "sha256": "c5f517b5b785bdfa26fb46cd5185dcaf75cf6b08d4e945bccd64064d5c6da0f4"
     }
   ],
   "sources": [
@@ -66,6 +66,10 @@
       "sha256": "ecd0754f0491733c50c6ec7fae3b62f017e14efbe9aa2b5ff907c678d37959fb"
     },
     {
+      "path": "docs/workflow/reflection.md",
+      "sha256": "466698b66122151d72dce3bfc8b121ee217155bb7d865885806e40d850ca6ffc"
+    },
+    {
       "path": "experiments/aim5-rc4/results-2026-12-13.json",
       "sha256": "ba27d75178ca1ee665247016558176e6faba66a98408ffa58bc9d9325a9ad483"
     }
@@ -93,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "A fresh visitor followed the updated homepage entry, replayed the unchanged to-do task and used the guided alternative. A separate first-time student opened lesson 3 directly and saw 19:00 in the editor, 18:00 in the guest picture and then 19:00 in both. The simulated fault is separate from real downloads. Browser checks decode PNGs, compare preview pixels and verify long details, edits and the final handoff. Lesson 6 keeps acceptance with the owner. The optional project review uses existing findings and rework. Checked the help on desktop and mobile and the project lookup against recorded and isolated cases. Prior evidence for the unchanged first task and exercises remains applicable."
+      "summary": "The homepage uses the scissors example to show how a wrist check missed a gap. The hero link leads to project learning and the invitation exercise in lesson 3. On desktop and mobile, the editor check passed at 19:00 while the guest picture at 18:00 failed. After the fix both passed, and replay cleared the results. A separate mobile review tried an early reset and denied clipboard access. The plain-language question copied exactly. Checked the read-only project lookup and its evidence limits against the reflection guide and project tests. Learning can occur during ordinary work. Applying a suggested change is a separate action. The exercise stays separate from the visitor’s own download and lesson 6 leaves acceptance to the owner. Prior evidence for the unchanged first task and PNG download remains applicable."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",

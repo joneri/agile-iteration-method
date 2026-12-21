@@ -104,6 +104,7 @@ html { scroll-behavior: auto; }
   user-select: text;
 }
 .school-command code { font-size: inherit; color: inherit; background: transparent; }
+.school-command + p { margin-top: 16px; }
 .school-command pre::selection, .school-command code::selection {
   color: var(--ink);
   background: var(--gold);
@@ -167,6 +168,10 @@ html { scroll-behavior: auto; }
 .mini-card strong { color: #ffda65; font: 700 clamp(38px, 5vw, 64px)/1.1 var(--display); }
 .mini-card.pending { border: 2px dashed #91a8c2; background: white; color: var(--muted); }
 .pending strong { color: var(--muted); }
+#trial-checks { margin-top: 18px; }
+#trial-checks p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+#trial-checks strong { color: #12603e; }
+#trial-checks .failed { color: #a52a26; }
 #observation { font-weight: 600; margin-block: 22px; color: var(--ink); }
 #review-example { display: flex; align-items: center; gap: 24px; margin: 16px 0; }
 #review-example canvas { width: min(48%, 300px); }
