@@ -1,4 +1,4 @@
-AIM 5.2.0 · 15 december 2026
+AIM 5.3.0 · 22 december 2026
 
 AIM är död. Länge leve AIM!
 
@@ -13,9 +13,9 @@ resultatet.
 Jag gjorde en kort film om resan, en skateboard och ett pussel som lärde
 oss hur lätt ett godkänt test kan missa det väsentliga.
 
-Jag kan jobba med två delar av ett projekt parallellt och prova dem
-var för sig. När en bugg slinker igenom använder jag /aim reflect för
-att se vad vi missade och bestämma vad vi ska testa nästa gång.
+Jag kan be om en hel funktion på en gång. AIM kan jobba parallellt med
+oberoende delar och kontrollera att de fungerar ihop. När en bugg slinker
+igenom använder jag /aim reflect för att se vad vi missade.
 
 Se filmen och prova AIM 5
 https://joneri.github.io/agile-iteration-method/

@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.2.0",
-  "reviewedOn": "2026-12-15",
+  "productVersion": "5.3.0",
+  "reviewedOn": "2026-12-22",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "ede120f97e752eb75e7c95406c418ce73b81997e9234730a8edddd2faa85b95c"
+      "sha256": "90cac99ea6be4899a6971a7abfd18b5a8bdadb3b7161289b9cdf3835cfa1a78d"
     },
     {
       "path": "school.html",
-      "sha256": "4f672e013feb87f65a529dd75401bb0fb8852abc868e372877b07cb9c188b58d"
+      "sha256": "c92e3e345cb7ef37c68c8a4dd7968511e746cb5742e65a27c839ece71135a770"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "8cdc1547094d5d9403260a9b05741b966b28e50e9de0a40a60d1b20e9c0baedc"
+      "sha256": "6bd2586cf2d5ab44d9e2d98550b67906ca8d9da334510355bf40e1495216be07"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -35,7 +35,7 @@
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "fae3bced55656bb44b203afa7998663a0859ded4dec34292b81dd6504f9bea2d"
+      "sha256": "199f91fab739010ff8f520cfa860bac2e76d2020812c47563e9428f2abf351a9"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
@@ -77,7 +77,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "The original homepage to-do prompt still starts in an empty folder. The homepage introduction and guided project link both open the new School invitation maker. Visitors can make an invitation and try all six lessons with just a browser. The optional build track requires a separate practice folder, a coding agent, prerequisite checks and a readable AIM 5 installation. The setup prompts distinguish chat from terminal. Existing projects keep their commitments. The discussion is read-only and the build request supplies the entire task."
+      "summary": "The original homepage to-do prompt still starts in an empty folder. The homepage introduction and guided project link both open the new School invitation maker. Visitors can make an invitation and try all six lessons with just a browser. The optional build track requires a separate practice folder, a coding agent, prerequisite checks and a readable AIM installation. The setup explains how to update earlier versions for automatic scheduling in 5.3. The setup prompts distinguish chat from terminal. Existing projects keep their commitments. The discussion is read-only and the build request supplies the entire task."
     },
     "deliveryModes": {
       "conclusion": "updated",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "Each independent delivery has its own checks, reviewer and decision. Graph shows explicit dependencies. A blocked Story leaves independent work free to proceed. Lessons 2 and 5 distinguish questioning the plan, self-review, a separate reviewer and a fresh visitor. The visitor tries the normal entry point first. A single combined result can also have several writers and one final decision. The school invitation stays bounded and its explicit one-author request is respected."
+      "summary": "The homepage and School use the same party planner. Guest search and menu labels can run together when the host and budget permit. The print check depends on a confirmed address. One combined delivery has one decision after the integrated check. Separate deliveries can be reviewed independently. The optional planning exercise follows the original six lessons, which retain the one-author request and the separate review in lesson 5."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
@@ -101,7 +101,7 @@
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "The 22 December news compares three new builds of an unreleased candidate with frozen 13 December results. Compared the published build values with the trial records and checked the medians, ranges and critical counts. All three builds used Direct. The report separates token usage from price and the strict scoring rule from the historical film, where Jonas chose his overall winner. The October Enigma assessment remains separate."
+      "summary": "The 22 December news compares three new builds of the AIM 5.3 candidate before release with frozen 13 December results. Compared the published build values with the trial records and checked the medians, ranges and critical counts. All three builds used Direct. The report separates token usage from price and the strict scoring rule from the historical film, where Jonas chose his overall winner. The October Enigma assessment remains separate."
     }
   },
   "firstUse": {

@@ -433,6 +433,19 @@ class PublicationContractTests(unittest.TestCase):
             reference = median(t[metric] for t in old["builds"])
             self.assertIn(f"{1 - current / reference:.0%}</strong> {label}", home)
         self.assertIn("No Stories ran in parallel", report)
+        self.assertIn("AIM 5.3 candidate", report)
+        self.assertNotIn("unreleased", home)
+
+    def test_parallel_stories_example_connects_home_to_school_after_solo_exercise(self):
+        home = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        school = (REPO_ROOT / "school.html").read_text(encoding="utf-8")
+        self.assertIn('href="school.html#parallel-stories"', home)
+        self.assertIn('id="parallel-stories"', school.split('id="course-finish"', 1)[1])
+        example = school.split('id="parallel-stories"', 1)[1].split("</details>", 1)[0]
+        for point in ("guest search", "vegetarian", "four invitations", "one decision",
+                      "separate deliveries", "one agent", "AIM 5.3"):
+            self.assertIn(point, example)
+        self.assertIn("AIM 5.0–5.2", school.split('id="install"', 1)[1].split("</section>", 1)[0])
 
     def test_homepage_explains_how_to_review_one_parallel_delivery(self) -> None:
         home = (REPO_ROOT / "index.html").read_text(encoding="utf-8")

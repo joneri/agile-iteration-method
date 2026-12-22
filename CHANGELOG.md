@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-22 - AIM release v5.3.0
+
+- Give AIM one goal. It can identify independent Stories and start them
+  together when that helps and the host and budget permit it. As work
+  finishes, the agent checks which dependencies have cleared and starts
+  the next useful part. Small requests can stay with one author.
+- Keep compatible edits in one checkout. When builds need isolation, AIM
+  can use Git worktrees and integrate authorized changes into the intended
+  local branch after checking the combined result. Conflicts pause the
+  affected work. Interrupted integrations can resume without discarding edits.
+- Review a combined delivery once or keep separate decisions for independent
+  deliveries. Try the party planner exercise at the end of AIM School.
+
 ## 2026-12-15 - AIM release v5.2.0
 
 - Work on independent Stories in parallel sessions in the same project.
