@@ -19,23 +19,23 @@
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "3f510bf0232b1330e2c6d176fafe6bcd7380ada1cc4fff4181b9448b0abbcea5"
+      "sha256": "4964a08c176ac0c489ea51fb7930e3896ac48e04bd6467a0116699085f1d1cf7"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
-      "sha256": "b3f51d153a14de4224dd9a24756369118c63d743f0d7657afee9ac5f88b5b2a3"
+      "sha256": "d492add889e443bd747a1245698ac3c1e98744d8d8b07f4a1b1e444069e2cbab"
     },
     {
       "path": "docs/workflow/managed-delivery.md",
-      "sha256": "9d5d23838ab0b6c581f11c73a456673b26be5ca3c9f53d3aa3e6ad4dd0ea17a5"
+      "sha256": "8088e71b66b371af200ffb11cf484e1108acb1dffe6cb6bde2cbaf57c7b43d1b"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "0fe24e0e6a6e76d5b639bcf06c429acc26cd587230ca26d885f662749caa1d79"
+      "sha256": "31b310b88b6e0ce3fdb6709abd78de1b5044990ec5361ae3aeca5adb111e96d9"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "9b5019d887ddaecf71b987a294406aecd3ee7b3cb537d9f07bda9900afe630c1"
+      "sha256": "fae3bced55656bb44b203afa7998663a0859ded4dec34292b81dd6504f9bea2d"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "Each independent delivery has its own checks, reviewer and decision. Graph shows explicit dependencies. A blocked Story leaves independent work free to proceed. Lessons 2 and 5 distinguish questioning the plan, self-review, a separate reviewer and a fresh visitor. The visitor tries the normal entry point first."
+      "summary": "Each independent delivery has its own checks, reviewer and decision. Graph shows explicit dependencies. A blocked Story leaves independent work free to proceed. Lessons 2 and 5 distinguish questioning the plan, self-review, a separate reviewer and a fresh visitor. The visitor tries the normal entry point first. A single combined result can also have several writers and one final decision. The school invitation stays bounded and its explicit one-author request is respected."
     },
     "delegatedDecisions": {
       "conclusion": "updated",

@@ -35,6 +35,10 @@ class GraphPackageTests(unittest.TestCase):
                     process = subprocess.run([sys.executable, "-S", str(package / "scripts/aim_stories.py"),
                         "--repo", str(repo), "graph"], cwd=base, capture_output=True, text=True)
                     self.assertEqual(process.returncode, 0, process.stderr + process.stdout)
+                    projection = subprocess.run([sys.executable, "-S", str(package / "scripts/aim_orchestrate.py"),
+                        "schedule", "--repo", str(repo), "--slots", "3"], cwd=base, capture_output=True, text=True)
+                    self.assertEqual(projection.returncode, 0, projection.stderr)
+                    self.assertFalse(json.loads(projection.stdout)["committed"])
                     graph = json.loads(process.stdout)
                     self.assertEqual(graph["recommendedIds"], ["contract"])
                     self.assertEqual(graph["scopeSha256"], graph["activities"][0]["assignment"]["scopeSha256"])

@@ -126,6 +126,8 @@ def select(repo, managed=False):
     repo = Path(repo).resolve(strict=True)
     if not repo.is_dir():
         raise ValueError("Select the project root directory.")
+    from aim_quality.workspaces import authoritative
+    authoritative(repo)
     records = existing_records(repo)
     if records.intersection({"product-backlog.json", "delivery-observations.json"}):
         from aim_stories import load
@@ -173,6 +175,7 @@ def select(repo, managed=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path, help="Target project root")
+    parser.add_argument("--plan-input", type=Path, help="Inspected Story boundaries and actual execution policy")
     parser.add_argument("--managed", action="store_true", help="Request a managed plan for new work")
     parser.add_argument("--file", action="append", default=[], help="Known project-relative path, repeatable")
     parser.add_argument("--text", default="", help="Short sanitized technical risk for optional local recall")
@@ -180,6 +183,22 @@ def main():
     try:
         result = select(args.repo, args.managed)
         if result["route"] in ("direct", "native"):
+            if args.plan_input:
+                from aim_quality.orchestration import auto_plan
+                inputs = json.loads(args.plan_input.read_text())
+                plan = auto_plan(inputs["outcomes"], inputs["coordinator"], inputs["policy"], inputs["stories"])
+                if sum(task['kind'] == 'write' for task in plan['activities']) > 1:
+                    if result["route"] == "direct":
+                        result = select(args.repo, managed=True)
+                        result["reason"] = "Independent Stories can progress together."
+                    result["executionPlan"] = plan
+                elif result["route"] == "native":
+                    result["executionPlan"] = plan
+            result["coordination"] = (
+                "Identify independently testable results, shared writes, prerequisites and real capacity. "
+                "For useful overlap, supply --plan-input before editing. Preserve existing plans. "
+                "For approved Native work, use aim_orchestrate.py schedule --slots with free capacity "
+                "and launch authorized ready workers concurrently. Refill after each result.")
             if "item" not in result:
                 from aim_quality.focus import delivery_advice
                 result["advice"] = delivery_advice(args.repo.resolve(), args.file, args.text,

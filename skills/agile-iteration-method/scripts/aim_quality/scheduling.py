@@ -1,0 +1,144 @@
+# GENERATED FILE. DO NOT EDIT DIRECTLY. Generated from canonical Agile Iteration Method sources. Regenerate with: python3 scripts/build_public_skill.py
+# Source: scripts/aim_quality/scheduling.py
+"""Propose simultaneous Native work using the real activity transition in memory.
+
+Free slots are supplied by the host after its own resource checks. The ledger
+continues to enforce each delivery's worker ceiling, claims and shared budgets.
+A projection neither authenticates a worker nor reserves a slot.
+"""
+from __future__ import annotations
+
+import copy
+from graphlib import TopologicalSorter
+from pathlib import Path
+
+from .deferral import execution_active
+from .graph import project_graph
+from .orchestration_runtime import native_graph
+from .review_proof import is_review_task
+
+
+def _depths(tasks):
+    """Prefer work that unlocks the longest remaining chain, with stable ties."""
+    edges = {task['id']: task['dependsOn'] for task in tasks}
+    depth = dict.fromkeys(edges, 0)
+    for key in reversed(list(TopologicalSorter(edges).static_order())):
+        for parent in edges[key]:
+            depth[parent] = max(depth[parent], depth[key] + 1)
+    return depth
+
+
+def _choices(selections):
+    if selections is not None and not isinstance(selections, list):
+        raise ValueError('Supply model selections as a list.')
+    choices = {}
+    for item in selections or []:
+        if (not isinstance(item, dict) or set(item) != {'deliveryId', 'activityId', 'modelSelection'}
+                or not isinstance(item['modelSelection'], dict)):
+            raise ValueError('Each selection needs deliveryId, activityId and modelSelection.')
+        key = (item['deliveryId'], item['activityId'])
+        if not all(isinstance(k, str) and k for k in key) or key in choices:
+            raise ValueError('Supply one selection per named activity.')
+        choices[key] = item['modelSelection']
+    return choices
+
+
+def schedule(repo, *, slots, delivery_ids=None, selections=None):
+    """Compute a greedy next wave. Recompute after starts, completions or host changes."""
+    # Lazy import keeps this usable from the Story CLI without a circular import.
+    from aim_stories import (_change, _verification_cache, _finish_verification,
+                             _ref, load, validate_document, verify_evidence)
+
+    if type(slots) is not int or slots < 0:
+        raise ValueError('slots must be the nonnegative number of additional available workers.')
+    repo = Path(repo).resolve()
+    document, token = load(repo, check_evidence=False)
+    choices = _choices(selections)
+    deliveries = {d['id']: d for d in document['deliveries']}
+    if delivery_ids is not None:
+        if (not isinstance(delivery_ids, (list, tuple))
+                or any(not isinstance(k, str) or k not in deliveries for k in delivery_ids)
+                or len(delivery_ids) != len(set(delivery_ids))):
+            raise ValueError('Select distinct existing delivery IDs.')
+        deliveries = {k: deliveries[k] for k in delivery_ids}
+
+    ready, waiting, running, candidates = [], [], [], []
+    busy = {r['session'] for d in document['deliveries'] if execution_active(document, d)
+            for r in {a['activityId']: a for a in d.get('activityReceipts', [])}.values()
+            if r['status'] == 'running'}
+    cache = _verification_cache(document)
+    for key, delivery in deliveries.items():
+        if not execution_active(document, delivery) or not native_graph(delivery):
+            continue
+        if delivery['status'] != 'in_progress':
+            waiting.append(dict(deliveryId=key, status=delivery['status'],
+                                reason='Only approved work in progress can start activities.'))
+            continue
+        try:
+            graph = project_graph(repo, document, token, key,
+                                  check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
+        except (OSError, ValueError) as exc:
+            waiting.append(dict(deliveryId=key, reason=str(exc)))
+            continue
+        depths = _depths(graph['activities'])
+        for task in graph['activities']:
+            if task['status'] == 'completed':
+                continue
+            assignment = task['assignment']
+            row = {k: assignment[k] for k in ('deliveryId', 'activityId', 'storyIds', 'paths',
+                                               'dependsOn', 'coordinatorSession', 'actionKey')}
+            row.update(kind=task['kind'], role=task['role'], scopeSha256=delivery['scopeSha256'])
+            if task['id'] in graph['runningIds']:
+                running.append(dict(row, session=task['session'], attempt=task['attempt'],
+                                    stage=assignment.get('stage'), status=task['status'], reason=task['reason']))
+                continue
+            if (task['id'] not in graph['readyIds'] + graph['retryIds']
+                    or task.get('proofOnlyStale')):
+                waiting.append(dict(row, reason=task.get('nativeBlocker') or task['reason']))
+                continue
+            row['retry'] = task['id'] in graph['retryIds']
+            row['requiresIndependentReviewer'] = is_review_task(task)
+            row['delegationAllowed'] = delivery['executionPlan']['delegationAllowed']
+            candidates.append((depths[task['id']], row))
+
+    # Each accepted simulation changes subsequent projections. Independent
+    # dispatch checks against the original ledger could spend the last grant
+    # twice, or assign the same path to different active deliveries.
+    preview = document
+    for _, row in sorted(candidates, key=lambda pair: -pair[0]):
+        key, activity = row['deliveryId'], row['activityId']
+        actor = row['coordinatorSession']
+        if len(ready) >= slots:
+            waiting.append(dict(row, reason='No free host slots remain in this wave.'))
+            continue
+        if not row['delegationAllowed'] and actor in busy:
+            waiting.append(dict(row, reason='The assigned coordinator already has active work.'))
+            continue
+        # A child's simulated session must never qualify for the coordinator's
+        # model-pool exemption, even if the actual actor is called preview-0.
+        session = actor
+        if row['delegationAllowed']:
+            session = f'preview-{len(ready)}'
+            if session == actor:
+                session += '-child'
+        request = dict(deliveryId=key, activityId=activity, coordinatorSession=actor,
+                       status='running', session=session, actionKey=row['actionKey'])
+        if (key, activity) in choices:
+            request['modelSelection'] = choices[key, activity]
+        try:
+            candidate = copy.deepcopy(preview)
+            _change(repo, candidate, 'activity', request, cache=cache)
+            validate_document(candidate)
+            verify_evidence(repo, candidate, cache=cache, live_id=key)
+        except (OSError, ValueError) as exc:
+            waiting.append(dict(row, reason=str(exc)))
+            continue
+        preview = candidate
+        if not row['delegationAllowed']:
+            busy.add(actor)
+        ready.append(row)
+    _finish_verification(repo, cache)
+    return dict(storeSha256=token, ready=ready, waiting=waiting, running=running,
+                slots=slots, authorityGranted=False, committed=False,
+                nextStep='Check the actual assignment, session, model and cost. Record each activity '
+                         'start with the latest digest before dispatch. Recompute after each change.')

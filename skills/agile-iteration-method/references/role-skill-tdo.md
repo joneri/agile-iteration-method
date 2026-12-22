@@ -35,6 +35,10 @@ In Native, bind reviewPolicy.coldStart to the delivery journey ID.
   Match each assignment, checkout path, review, proof and decision to its delivery.
   Coordinate overlapping writes and keep unrelated progress moving. Preserve
   shared Intent costs and every owner's actual authority.
+- Detect independent Stories in a single goal. Compile their write scopes,
+  consumed paths and prerequisites with `aim_orchestrate.py plan`. Use
+  `schedule` after each change and start ready workers concurrently when
+  authorized. Recheck the merged journey before independent review.
 - Deliver all committed Stories across sessions. Choose sequential or parallel
   work within existing resources and mandate, verify parts early and integrate
   promptly. Own integrated review, validation and evidence; a full role cycle

@@ -112,6 +112,12 @@ Respect the existing write footprint/host capabilities: deliberately absent file
 in protected or portable-only use are not missing setup. Use runtime-reference
 checks/fallbacks; later calibration/configuration commands remain available.
 
+Identify independent results within one request and across deliveries. Apply
+[Schedule the next useful work](native-orchestration.md#schedule-the-next-useful-work).
+After activation use `aim_orchestrate.py schedule` with actual free capacity.
+Launch eligible workers concurrently using native tools and refill on each result.
+Integrate isolated changes in the target before binding product evidence.
+
 Use trusted `aim_stories.py` for `.aim/product-backlog.json`.
 Each delivery's main coordinator records its transitions. Delegates write
 only assigned product and evidence. If the user wants independent results,

@@ -297,6 +297,12 @@ may be lowered.
 
 ## Parallel Stories
 
+One result can involve several people working at once. For example, “Build
+a ticket counter with age discounts, zones and saved receipts.” AIM can
+build the three price rules together and then test the receipt against all
+three. You can review the combined result once. See
+[how AIM selects independent work](native-orchestration.md#schedule-the-next-useful-work).
+
 “Keep working on the reminders and start CSV export too. Let me try them
 separately.” Treat these as separate deliveries in the same product backlog.
 Use the normal `plan` for the new ready Story while the first one runs. Preserve

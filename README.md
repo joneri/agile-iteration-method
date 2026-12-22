@@ -90,7 +90,13 @@ Use `/aim continue` to resume work or `/aim help` for the next useful action.
 
 For managed work, **Ship** completes the agreed outcome before final acceptance. Ask to try each working part and decide what comes next for **Loop**. Both include independent review and verification. Strict/Auto controls approvals separately.
 
-You can ask for [independent Stories in parallel](docs/workflow/user-stories.md#parallel-stories).
+For larger requests AIM looks for work that can run together. For example,
+it can build fare rules and discounts in parallel, then check that a saved
+ticket charges the right price. You review the complete result once. AIM
+uses available workers only when the work, host and budget allow it.
+[How AIM coordinates independent work](docs/workflow/native-orchestration.md#schedule-the-next-useful-work)
+
+You can also ask for [independent Stories in parallel](docs/workflow/user-stories.md#parallel-stories).
 For example, “Keep working on calendar reminders and start CSV export too.
 I want to try each separately.” Each can pause, pass review and get your
 approval in either order. AIM coordinates overlapping edits.

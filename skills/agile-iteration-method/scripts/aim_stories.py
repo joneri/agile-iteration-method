@@ -1261,6 +1261,8 @@ def quality_result(repo, document, *, cache=None, delivery_id=None):
 
 def load(repo, *, check_evidence=True, cache=None, live_id=None):
     repo = Path(repo).resolve()
+    from aim_quality.workspaces import authoritative
+    authoritative(repo)
     require(not (repo / ".aim").is_symlink(), ".aim must not be a symbolic link.")
     path = repo / FILE
     require(not path.is_symlink(), "Product backlog must not be a symbolic link.")
@@ -1502,6 +1504,9 @@ def _change(repo, document, command, request, *, cache=None):
     if command in {'core-checkpoint','core-review','expand-core'}:
         from aim_quality.core_review import change
         delivery=_by_id(document,'deliveries',request.get('deliveryId'))
+        if command == 'core-checkpoint':
+            from aim_quality.workspaces import bind_integration
+            request = bind_integration(repo, delivery, request)
         change(repo,delivery,command,request,
             bind_sources=lambda paths:_source_bindings(repo,paths,cache=cache),
             bind_evidence=lambda refs:_refs(repo,refs,cache=cache),
@@ -1529,6 +1534,9 @@ def _change(repo, document, command, request, *, cache=None):
             if request.get("status") == "running" and not observation_update(request):
                 check_activity(document, delivery, request,
                                check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
+            if request.get("status") == "completed":
+                from aim_quality.workspaces import bind_integration
+                request = bind_integration(repo, delivery, request)
             change_activity(repo, delivery, request,
                             bind_sources=lambda paths: _source_bindings(repo, paths, cache=cache),
                             bind_evidence=lambda refs: _refs(repo, refs, cache=cache), at=now(),
@@ -1738,6 +1746,8 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False):
     """Apply one CAS mutation under a process lock, atomically replacing one file."""
     repo = Path(repo).resolve()
     require(repo.is_dir(), "Repository directory does not exist.")
+    from aim_quality.workspaces import authoritative
+    authoritative(repo)
     aim = repo / ".aim"
     require(not aim.is_symlink(), ".aim must not be a symbolic link.")
     aim.mkdir(exist_ok=True)

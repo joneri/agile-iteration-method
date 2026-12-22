@@ -17,6 +17,11 @@ decisions. If the project has an existing Story ledger, use the trusted
 `aim_stories.py --repo . approvals --footer` at delivery. Append its optional
 message once at the bottom. It never blocks other work.
 
+Before editing a larger request, inspect independent outcomes, shared writes,
+producers and consumers. If authorized parallel work is worthwhile, follow
+[Native scheduling](native-orchestration.md#schedule-the-next-useful-work)
+and route with `--plan-input`. Keep coupled or small work simple.
+
 When the user wants independent Stories progressing together with separate
 reviews and decisions, follow the managed route for those Stories. Retain any
 Direct work and its checks. Coordinate shared edits before writing.

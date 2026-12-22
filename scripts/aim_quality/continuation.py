@@ -146,7 +146,7 @@ def _handoff(delivery, graph, action, template):
 
 
 def prepare(repo,document,store_hash,selection,*,graph,quality=None):
-    fields(selection,(),('deliveryId','nextRequest'))
+    fields(selection,(),('deliveryId','nextRequest','activityId'))
     ds=document['deliveries'];identifier=selection.get('deliveryId')
     active = active_deliveries(document)
     if 'deliveryId' in selection:
@@ -154,6 +154,10 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
         need(d is not None, 'Unknown continuation delivery.')
     else:
         d = active[0] if len(active) == 1 else None
+    if 'activityId' in selection:
+        need(set(selection) == {'deliveryId','activityId'} and d is not None and d['status']=='in_progress'
+             and d.get('orchestrationActivation') and not is_deferred(document,d),
+             'Choose a running Native activity in its active delivery.')
     action=None;template={};reason='';pending=False;g=None
     if d is not None:
         identifier=d['id'];template={'deliveryId':identifier};phase=d['status']
@@ -194,7 +198,12 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
             reason='Bind the actual approved coordinator and dispatchers with their capability evidence before dispatch; activation grants no new owner authority or allowance.'
         elif phase=='in_progress':
             g=graph(d['id'])
-            action, template, reason = _work_action(d, g)
+            if 'activityId' in selection:
+                need(selection['activityId'] in g['runningIds'], 'Selected activity is not running.')
+                selected = next(a for a in g['activities'] if a['id'] == selection['activityId'])
+                action, template, reason = _running_action(d, selected)
+            else:
+                action, template, reason = _work_action(d, g)
         elif phase=='review':action='validate';reason='Consume the actual integrated independent review and current proof.'
         elif phase=='validation':action='acceptance';reason='Bind validation and all criterion evidence before asking the actual owner.'
         elif phase=='acceptance':action='accept';pending=True;reason='Record only the actual owner decision bound to this acceptance scope.'

@@ -549,3 +549,96 @@ def assess_campaign(campaign):
         "acceptanceInferred": False,
         "authorityGranted": False,
     }
+
+
+def auto_plan(outcomes, coordinator, policy, stories):
+    """Compile inspected Story boundaries into the existing Native plan format."""
+    from graphlib import CycleError, TopologicalSorter
+    from .delegation import _overlap
+    from .orchestration_runtime import prepare_plan
+
+    graph = construct_default_graph('cohesive_delivery', outcomes, coordinator, policy)
+    goals = {o['id']: o['paths'] for o in outcomes}
+    _need(isinstance(stories, list) and stories, 'Inspect the Stories before planning.')
+    entries = {}
+    for item in stories:
+        _fields(item, ('id', 'outcomeId', 'paths'), ('dependsOn', 'reads', 'resources'), 'Story')
+        sid, goal = item['id'], item['outcomeId']
+        _id(sid, 'Story ID')
+        _need(sid not in entries and goal in goals, 'Duplicate Story or unknown original Intent.')
+        for path in _text_list(item['paths'], 'Write paths'):
+            _scope(path)
+            _need(any(path == p or path.startswith(p + '/') for p in goals[goal]),
+                  'Story writes exceed the original outcome.')
+        for path in _text_list(item.get('reads', []), 'Consumed paths', minimum=0):
+            _scope(path)
+        _id_list(item.get('dependsOn', []), 'Prerequisites', minimum=0)
+        _text_list(item.get('resources', []), 'Exclusive resources', minimum=0)
+        entries[sid] = item
+    links = {sid: [s['outcomeId']] for sid, s in entries.items()}
+    _need(set(goals) == {s['outcomeId'] for s in stories}, 'Cover every original outcome.')
+    deps = {sid: set(s.get('dependsOn', [])) for sid, s in entries.items()}
+    _need(all(d <= entries.keys() for d in deps.values()), 'Unknown Story dependency.')
+    list(TopologicalSorter(deps).static_order())  # Reject even when ownership later collapses.
+
+    def intersects(paths, others):
+        return any(_overlap(a.casefold(), b.casefold()) for a in paths for b in others)
+
+    # Concurrent updates to the same output invalidate earlier proof even when
+    # serialized. Keep the connected component under one writer instead.
+    groups = []
+    for sid, story in entries.items():
+        group = [sid]
+        for prior in groups[:]:
+            if any(intersects(story['paths'], entries[p]['paths']) for p in prior):
+                groups.remove(prior)
+                group = prior + group
+        groups.append(group)
+    for sid, item in entries.items():
+        deps[sid].update(p for p, s in entries.items() if intersects(s['paths'], item.get('reads', [])))
+    # A valid dependency chain can circle back into a co-owned component.
+    # Fold only that cycle, preserving parallel work everywhere else.
+    while True:
+        owner = {s: i for i, group in enumerate(groups) for s in group}
+        edges = {i: set() for i in range(len(groups))}
+        for sid, parents in deps.items():
+            edges[owner[sid]].update(owner[p] for p in parents if owner[p] != owner[sid])
+        try:
+            order = list(TopologicalSorter(edges).static_order())
+            break
+        except CycleError as error:
+            cycle = set(error.args[1])
+            merged = [s for s in entries if owner[s] in cycle]
+            groups = [merged if i == min(cycle) else g for i,g in enumerate(groups)
+                      if i not in cycle or i == min(cycle)]
+    # Shared fixtures serialize in a topological order, never by arbitrary ID.
+    last = {}
+    for i in order:
+        for token in {r for sid in groups[i] for r in entries[sid].get('resources', [])}:
+            if token in last:
+                edges[i].add(last[token])
+            last[token] = i
+    count = {goal: len({owner[s] for s in entries if goal in links[s]}) for goal in goals}
+    # A DAG has one possible linear order iff every consecutive pair is an edge.
+    serial = all(a in edges[b] for a,b in zip(order, order[1:]))
+    if (serial or not policy['delegationAllowed'] or policy['maxWorkers'] == 1
+            or max(count.values()) > policy['checkpointAttemptBudget']):
+        graph['nodes'][0]['paths'] = list(dict.fromkeys(p for s in stories for p in s['paths']))
+        return prepare_plan(graph, links)
+
+    ids = ['work-' + str(i+1) for i in edges]
+    writers = []
+    for i, group in enumerate(groups):
+        paths = list(dict.fromkeys(p for sid in group for p in entries[sid]['paths']))
+        intents = list(dict.fromkeys(entries[s]['outcomeId'] for s in group))
+        writers.append(_node(ids[i], 'write', 'dev', paths, [ids[n] for n in sorted(edges[i])],
+                             intents, ['Frozen criteria for ' + ', '.join(group)],
+                             ['Scoped change and its dependencies'], ['Exercise the assigned outcome in use.']))
+    review = graph['nodes'][-1]
+    review['dependsOn'] = ids
+    graph['nodes'] = writers + [review]
+    graph['origin']['template'] = 'independent_branches'
+    plan = prepare_plan(graph, links)
+    for activity, group in zip(plan['activities'], groups):
+        activity['storyIds'] = group
+    return plan

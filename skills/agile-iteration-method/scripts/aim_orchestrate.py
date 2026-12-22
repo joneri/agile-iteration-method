@@ -13,13 +13,30 @@ from aim_quality.orchestration_runtime import prepare_plan, summary
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("default", "validate", "assess", "plan", "status", "checkpoint", "activate", "observe", "decide"))
+    parser.add_argument("operation", choices=("schedule", "prepare", "integrate", "cleanup", "workspaces", "default", "validate", "assess", "plan", "status", "checkpoint", "activate", "observe", "decide"))
     parser.add_argument("--input", type=Path, help="JSON file; stdin when omitted")
     parser.add_argument("--repo", type=Path)
     parser.add_argument("--expected-sha256")
     parser.add_argument("--outcome")
+    parser.add_argument("--slots", type=int, help="Currently available, authorized worker slots")
+    parser.add_argument("--delivery-id", action="append", help="Select delivery, repeatable")
+    parser.add_argument("--check", nargs=argparse.REMAINDER, help="Explicit trusted integration command and arguments")
     args = parser.parse_args()
     try:
+        if args.operation in {"schedule", "prepare", "integrate", "cleanup", "workspaces"}:
+            if args.repo is None:
+                raise ValueError("--repo is required for ledger operations.")
+            if args.operation == "schedule":
+                from aim_quality.scheduling import schedule
+                result = schedule(args.repo, slots=args.slots, delivery_ids=args.delivery_id,
+                                  selections=json.loads(args.input.read_text()) if args.input else None)
+            else:
+                from aim_quality.workspaces import operate
+                request = {} if args.operation == "workspaces" else json.loads(
+                    args.input.read_text() if args.input else sys.stdin.read())
+                result = operate(args.repo, args.operation, request, args.expected_sha256, args.check)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
         if args.operation in {"status", "checkpoint"}:
             from aim_stories import load
             if args.repo is None:
@@ -50,7 +67,11 @@ def main():
         elif args.operation == "assess":
             result = assess_campaign(data)
         elif args.operation == "plan":
-            result = prepare_plan(data["graph"], data["storyOutcomes"])
+            if "graph" in data:
+                result = prepare_plan(data["graph"], data["storyOutcomes"])
+            else:
+                from aim_quality.orchestration import auto_plan
+                result = auto_plan(data["outcomes"], data["coordinator"], data["policy"], data["stories"])
         else:
             from aim_stories import execute, compact_result
             if args.repo is None:

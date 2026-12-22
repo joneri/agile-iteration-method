@@ -151,6 +151,9 @@ aimInstallManifest:
         - scripts/aim_quality/continuation.py
         - scripts/aim_quality/progress.py
         - scripts/aim_quality/approvals.py
+        - scripts/aim_quality/scheduling.py
+        - scripts/aim_quality/isolation.py
+        - scripts/aim_quality/workspaces.py
         - scripts/aim_quality/knowledge.py
         - scripts/aim_quality/patterns.py
         - scripts/aim_quality/learning.py

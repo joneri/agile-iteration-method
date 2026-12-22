@@ -22,6 +22,11 @@ For `/aim start "<desired outcome>"` or the same request in ordinary language,
 run the trusted `scripts/aim_route.py --repo <target>` before setup or product
 edits. Include known paths with `--file` and an optional sanitized risk with
 `--text`. Apply relevant checks from `advice` and verify hints in the project.
+Identify independent Stories even in one request. When worthwhile, use
+`--plan-input` as described in `native-orchestration.md`. After activation
+run `aim_orchestrate.py schedule` with actual free slots. Spawn authorized
+ready subagents concurrently, refill on completion and integrate each
+isolated change automatically through the checked local target.
 Pass `--managed` for coordinated ownership,
 recorded decisions, recurring feedback on increments or explicit Native,
 Stories, board tracking, Strict/Auto gates, Loop or graph work.

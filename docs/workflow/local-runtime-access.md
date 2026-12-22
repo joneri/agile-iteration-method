@@ -7,6 +7,17 @@ API key or external AIM service. Start the UI only when requested or needed for
 the user's authorized work. Installation/update downloads are separate from
 ordinary local runtime operation.
 
+### Optional local integration
+
+For authorized isolated work the coordinator can use local Git to create
+detached checkouts in the target Git directory, run an explicitly selected
+test command on a candidate checkout, fast-forward the intended local branch
+and remove clean integrated workers. This requires permission for local commits
+and ordinary project test execution. No checkout is a security sandbox. The
+helper disables Git hooks for its internal operations, leaves user-configured
+hooks unchanged, and never pushes. Use the shared checkout if hooks are mandatory.
+See [checkout selection](native-orchestration.md#choose-the-checkout-and-integrate).
+
 ### Local communication endpoints
 
 - The optional UI launcher starts `http://127.0.0.1:<port>/` on an available

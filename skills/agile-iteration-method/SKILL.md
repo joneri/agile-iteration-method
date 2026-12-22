@@ -18,16 +18,16 @@ Source: adapters/portable/agile-iteration-method/SKILL.md
 
 ## Build or change software
 
-For any build or change, including `/aim start`, **run this first** from
-the project root. Substitute this skill's directory for AIM_DIR. Read the
-returned route's guide before editing.
+For builds and changes including `/aim start`, **run this first** at the
+project root. AIM_DIR is this skill's directory. Read the returned guide.
 
 ```sh
 python3 "AIM_DIR/scripts/aim_route.py" --repo .
 ```
 
-Pass known paths with `--file` and an optional sanitized risk with `--text`.
-Verify and use applicable `advice` in the project.
+Pass paths with `--file`, sanitized risk with `--text`. Verify and use `advice`.
+Detect independent Stories even in one request. For useful overlap use
+`--plan-input` per `references/native-orchestration.md`.
 Add `--managed` for coordinated ownership, recorded
 decisions, recurring feedback on increments, or explicit Native, Stories,
 Board, Strict/Auto gates, Loop or graph. Resolve errors before edits.
@@ -38,9 +38,9 @@ Use plain language. Skip role and mode headers.
   Verify the first save separately before any further write. Act in the
   original view before reload. Check the revision and effect. Format as you
   write. Run the test and give its path, command and result.
-- **native** — follow `references/managed-delivery.md`. Match each request to
-  its approved delivery before edits. Run independent Stories in parallel
-  with separate deliveries. Coordinate overlapping edits.
+- **native** — follow `references/managed-delivery.md`. Match approved deliveries.
+  Use `schedule` and spawn authorized ready subagents concurrently. Refill
+  on completion. Integrate isolated work before review.
 - **observation** — use `scripts/aim_observations.py status --repo <target>`
   for the returned delivery and Story. Follow the exception workflow in
   `references/user-stories.md`. A real owner decision uses `decision-context`

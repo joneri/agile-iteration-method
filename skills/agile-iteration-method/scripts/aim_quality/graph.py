@@ -188,6 +188,21 @@ def _conflict(first, second):
         _overlap(a, b) for a in first["paths"] for b in second["paths"])
 
 
+def _native_conflict(delivery, task, occupied, path_key):
+    delivery_id = delivery["id"]
+    # A stale projection cannot stop an actual host session. Only the recorded
+    # outcome releases its Story, even if another writer requests different files.
+    for other in occupied:
+        if task["kind"] == other["kind"] == "write":
+            shared = set(task["storyIds"]).intersection(other["storyIds"])
+            # Historical custom graphs could explicitly split a Story into
+            # disjoint activities. Preserve that frozen allocation only.
+            if shared and ('workflow' in delivery or task['id'] == other['id']):
+                return (f'{delivery_id} ({other["id"]}) has a running writer for {min(shared)}. '
+                        'Reconcile that attempt before starting another writer.')
+    return _collision(task, [(delivery_id, other) for other in occupied], path_key, dispatch=True)
+
+
 def _claims(delivery):
     """Only actual running assignments and current product snapshots own paths."""
     tasks = {a["id"]: a for a in delivery.get("executionPlan", {}).get("activities", [])}
@@ -348,7 +363,7 @@ def _project_native(repo, document, delivery, result, check_reference):
         native = nodes[item["id"]]
         relevant = [by_outcome[key] for key in native["outcomeIds"] if key in by_outcome]
         decisions = [c["decisions"][-1] for c in relevant if c["decisions"]]
-        action = decisions[-1]["actionKey"] if decisions else "next-bounded-action"
+        action = decisions[-1]["actionKey"] if decisions else item["id"]
         assignment = item["assignment"]
         if assignment is not None:
             for campaign in relevant:
@@ -526,10 +541,14 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
                           if approved and a["status"] in {"failed", "stale"}
                           and not a['reassessmentRequired']
                           and all(nodes[dep]["status"] == "completed" for dep in a["dependsOn"])]
-    # A stale running receipt may still own files. It continues to consume a
-    # slot until explicitly restarted or failed; projected staleness is no lease.
+    # Current Native writers must record their actual outcome before a retry.
     running = [identifier for identifier, r in receipts.items() if r["status"] == "running"]
     result["runningIds"] = running
+    if 'orchestration' in plan:
+        # Keep the projected stale status for continuation's reconcile step,
+        # but never recommend a replacement for a still-running writer.
+        result["retryIds"] = [key for key in result["retryIds"]
+                              if key not in running or tasks[key]["kind"] != "write"]
     capacity = plan["maxWorkers"] if plan["delegationAllowed"] else 1
     result["blockers"] = [{"activityId": a["id"], "status": a["status"], "reason": a["reason"]}
                           for a in result["activities"] if a["status"] in {"failed", "blocked", "stale"}]
@@ -540,6 +559,9 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
     for key in ("readyIds", "retryIds"):
         for identifier in result[key][:]:
             reason = _collision(tasks[identifier], claims, path_key, dispatch=True)
+            if not reason and 'orchestration' in plan:
+                reason = _native_conflict(delivery, tasks[identifier],
+                                          [tasks[other] for other in running], path_key)
             if reason:
                 result[key].remove(identifier)
                 item = nodes[identifier]
@@ -553,6 +575,9 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
     # proof that the original reviewer can repair afterwards.
     for identifier in sorted(candidates, key=lambda identifier: bool(nodes[identifier].get('proofOnlyStale'))):
         occupied = set(running + chosen) - {identifier}
+        if 'orchestration' in plan and _native_conflict(delivery, tasks[identifier],
+                                                       [tasks[other] for other in chosen], path_key):
+            continue
         if len(occupied) < capacity and not any(_conflict(tasks[identifier], tasks[other]) for other in occupied):
             chosen.append(identifier)
     result["recommendedIds"] = chosen
@@ -632,6 +657,10 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         plan = delivery["executionPlan"]
         _require(len(running) < (plan["maxWorkers"] if plan["delegationAllowed"] else 1), "Activity worker capacity is exhausted.")
         tasks = {a["id"]: a for a in plan["activities"]}
+        if 'orchestration' in plan:
+            occupied = [tasks[key] for key, receipt in latest.items() if receipt['status'] == 'running']
+            conflict = _native_conflict(delivery, task, occupied, _path_key(repo))
+            _require(not conflict, conflict)
         _require(not any(_conflict(task, tasks[other]) for other in running), "Activity ownership overlaps running work.")
         retry = _retry_context(delivery, task['id'])
         if (retry['required'] and 'orchestration' not in delivery['executionPlan']) or 'reassessment' in request:
