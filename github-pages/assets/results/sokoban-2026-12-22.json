@@ -1,0 +1,157 @@
+{
+  "builder": "gpt-6-luna",
+  "judge": "gpt-6.3-astra",
+  "effort": "high",
+  "groups": [
+    {
+      "method": "AIM candidate",
+      "date": "2026-12-22",
+      "builds": [
+        {
+          "run": 23,
+          "product": 83,
+          "code": 71,
+          "seconds": 819.781485125,
+          "tokens": 2351275,
+          "criticalDefect": false
+        },
+        {
+          "run": 24,
+          "product": 82,
+          "code": 76,
+          "seconds": 1288.5632811239998,
+          "tokens": 6545068,
+          "criticalDefect": true
+        },
+        {
+          "run": 25,
+          "product": 83,
+          "code": 65,
+          "seconds": 771.122752708,
+          "tokens": 2464357,
+          "criticalDefect": false
+        }
+      ]
+    },
+    {
+      "method": "AIM 5 RC4",
+      "date": "2026-12-13",
+      "builds": [
+        {
+          "run": 20,
+          "product": 83,
+          "code": 68,
+          "seconds": 1345.3993501250002,
+          "tokens": 6007617,
+          "criticalDefect": true
+        },
+        {
+          "run": 21,
+          "product": 80,
+          "code": 71,
+          "seconds": 1699.1586871249995,
+          "tokens": 8187551,
+          "criticalDefect": true
+        },
+        {
+          "run": 22,
+          "product": 82,
+          "code": 70,
+          "seconds": 880.5708270000005,
+          "tokens": 3841010,
+          "criticalDefect": true
+        }
+      ]
+    },
+    {
+      "method": "Codex alone",
+      "date": "2026-12-13",
+      "builds": [
+        {
+          "run": 4,
+          "product": 76,
+          "code": 48,
+          "seconds": 591.7686573330002,
+          "tokens": 1081764,
+          "criticalDefect": true
+        },
+        {
+          "run": 8,
+          "product": 76,
+          "code": 47,
+          "seconds": 949.4831104589994,
+          "tokens": 2708334,
+          "criticalDefect": true
+        },
+        {
+          "run": 9,
+          "product": 78,
+          "code": 49,
+          "seconds": 779.7845547500019,
+          "tokens": 1653471,
+          "criticalDefect": true
+        }
+      ]
+    },
+    {
+      "method": "Superpowers 7.1.0",
+      "date": "2026-12-13",
+      "builds": [
+        {
+          "run": 1,
+          "product": 80,
+          "code": 69,
+          "seconds": 1611.648702499,
+          "tokens": 7380763,
+          "criticalDefect": true
+        },
+        {
+          "run": 6,
+          "product": 86,
+          "code": 76,
+          "seconds": 1667.519501416,
+          "tokens": 10168604,
+          "criticalDefect": false
+        },
+        {
+          "run": 12,
+          "product": 79,
+          "code": 72,
+          "seconds": 1901.900720249996,
+          "tokens": 7388859,
+          "criticalDefect": true
+        }
+      ]
+    },
+    {
+      "method": "Pocock",
+      "date": "2026-12-13",
+      "builds": [
+        {
+          "run": 2,
+          "product": 85,
+          "code": 75,
+          "seconds": 1512.595508708,
+          "tokens": 8145853,
+          "criticalDefect": false
+        },
+        {
+          "run": 5,
+          "product": 71,
+          "code": 66,
+          "seconds": 2309.0563556670013,
+          "tokens": 16251054,
+          "criticalDefect": true
+        },
+        {
+          "run": 11,
+          "product": 84,
+          "code": 62,
+          "seconds": 1973.9782725840014,
+          "tokens": 11139181,
+          "criticalDefect": true
+        }
+      ]
+    }
+  ]
+}

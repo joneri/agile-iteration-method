@@ -397,6 +397,43 @@ class PublicationContractTests(unittest.TestCase):
             self.assertIn("/aim reflect", content)
             self.assertNotIn("/aim reflect-all", content)
 
+    def test_sokoban_report_uses_published_trial_values_and_keeps_the_film_historical(self):
+        from statistics import median
+
+        with tempfile.TemporaryDirectory() as temporary:
+            site = Path(temporary) / "site"
+            build_artifact(REPO_ROOT, site)
+            home = (site / "index.html").read_text()
+            path = "github-pages/assets/results/sokoban-2026-12-22.json"
+            self.assertIn('href="#sokoban-report"', home.split('id="film"', 1)[0])
+            report, film = home.split('id="sokoban-report"', 1)[1].split('id="film-results"', 1)
+            self.assertIn(f'href="{path}"', report)
+            self.assertIn("13 December 2026", film)
+            data = json.loads((site / path).read_text())
+
+        groups = data["groups"]
+        self.assertEqual([g["date"] for g in groups], ["2026-12-22"] + ["2026-12-13"] * 4)
+        for group in groups:
+            trials = group["builds"]
+            self.assertEqual(len(trials), 3)
+            for trial in trials:
+                self.assertEqual(set(trial), {"run", "product", "code", "seconds", "tokens", "criticalDefect"})
+            row = report.split(f'<th scope="row">{group["method"]}</th>', 1)[1].split("</tr>", 1)[0]
+            for metric, unit, fmt in (("product", 1, "g"), ("code", 1, "g"),
+                                      ("seconds", 60, ".2f"), ("tokens", 1_000_000, ".2f")):
+                values = sorted(t[metric] / unit for t in trials)
+                low, mid, high = [format(v, fmt) for v in values]
+                self.assertIn(f"<td>{mid}<small>{low}–{high}</small></td>", row)
+            self.assertIn(f'<td>{sum(t["criticalDefect"] for t in trials)}/3</td>', row)
+
+        new, old = groups[:2]
+        self.assertEqual(old["method"], "AIM 5 RC4")
+        for metric, label in (("seconds", "less build time"), ("tokens", "fewer build tokens")):
+            current = median(t[metric] for t in new["builds"])
+            reference = median(t[metric] for t in old["builds"])
+            self.assertIn(f"{1 - current / reference:.0%}</strong> {label}", home)
+        self.assertIn("No Stories ran in parallel", report)
+
     def test_homepage_explains_how_to_review_one_parallel_delivery(self) -> None:
         home = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
         ui = home.split('id="ui"', 1)[1].split("</section>", 1)[0]

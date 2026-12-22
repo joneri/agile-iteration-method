@@ -57,6 +57,16 @@
     </div>
   </nav>
   <main id="main">
+    <aside class="benchmark-news" aria-label="Latest benchmark">
+      <div class="container">
+        <p class="eyebrow">Sokoban <time datetime="2026-12-22">22 Dec 2026</time></p>
+        <div>
+          <p class="benchmark-headline"><strong>39%</strong> less build time. <strong>59%</strong> fewer build tokens.</p>
+          <p>Our unreleased AIM candidate scored 83/100 for product and 71/100 for code, both up one point from AIM 5 RC4. Critical defects affected one of three builds, down from all three.</p>
+        </div>
+        <a class="text-link" href="#sokoban-report">Read the report <span aria-hidden="true">↓</span></a>
+      </div>
+    </aside>
     <header class="hero-intro">
       <div class="container hero-grid">
         <div class="hero-copy">
@@ -338,14 +348,53 @@ checkout and its no-write preview before apply.</code></pre>
     </section>
     <section class="results" id="evidence" data-evidence-version="4.4.0-rc.11" aria-labelledby="results-heading">
       <div class="container block">
-        <p class="eyebrow">The test from the AIM 5 film</p>
-        <h2 id="results-heading">Three methods. Nine builds.</h2>
-        <p class="lead">Luna built a puzzle editor, then added replay. Astra 6.3 reviewed the results blind. AIM tied Superpowers on combined quality and finished fastest.</p>
+        <article id="sokoban-report" aria-labelledby="results-heading">
+          <p class="eyebrow">Sokoban · 22 December 2026</p>
+          <h2 id="results-heading">The Sokoban retest</h2>
+          <p class="lead">We asked a coding agent to build a six-level puzzle game and an editor. Only after it finished did we ask it to add recording and replay. Median build time fell from 22 minutes 25 seconds with AIM 5 RC4 to 13 minutes 40 seconds with a local, unreleased AIM candidate.</p>
+          <p class="benchmark-note" id="benchmark-scope">We ran three new builds with the candidate. All other results come from 13 December 2026. Each median has its range below. The last column counts builds with a critical defect. <span class="swipe-note">Scroll the table sideways for time, tokens and defects.</span></p>
+          <div class="results-table-wrap" role="region" aria-label="Sokoban benchmark comparison" tabindex="0">
+            <table class="benchmark-table" aria-label="Three builds per method" aria-describedby="benchmark-scope">
+              <thead><tr><th scope="col">Method</th><th scope="col">Product /100</th><th scope="col">Code /100</th><th scope="col">Time (min)</th><th scope="col">Build tokens (M)</th><th scope="col">Critical</th></tr></thead>
+              <tbody>
+                <tr class="candidate"><th scope="row">AIM candidate</th><td>83<small>82–83</small></td><td>71<small>65–76</small></td><td>13.66<small>12.85–21.48</small></td><td>2.46<small>2.35–6.55</small></td><td>1/3</td></tr>
+                <tr><th scope="row">AIM 5 RC4</th><td>82<small>80–83</small></td><td>70<small>68–71</small></td><td>22.42<small>14.68–28.32</small></td><td>6.01<small>3.84–8.19</small></td><td>3/3</td></tr>
+                <tr><th scope="row">Codex alone</th><td>76<small>76–78</small></td><td>48<small>47–49</small></td><td>13.00<small>9.86–15.82</small></td><td>1.65<small>1.08–2.71</small></td><td>3/3</td></tr>
+                <tr><th scope="row">Superpowers 7.1.0</th><td>80<small>79–86</small></td><td>72<small>69–76</small></td><td>27.79<small>26.86–31.70</small></td><td>7.39<small>7.38–10.17</small></td><td>2/3</td></tr>
+                <tr><th scope="row">Pocock</th><td>84<small>71–85</small></td><td>66<small>62–75</small></td><td>32.90<small>25.21–38.48</small></td><td>11.14<small>8.15–16.25</small></td><td>2/3</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Pocock led on product. Superpowers led on code. The candidate came within one point of each. To win outright, a method had to lead on both scores, with every requirement assessed and no critical defects. No method met that standard.</p>
+          <p>All three new builds used AIM’s Direct workflow, with one developer each. Two also used separate reviewers. No Stories ran in parallel, so this test cannot tell us whether parallel development saves time.</p>
+          <details>
+            <summary>How did a game pass its tests and still claim a false win?</summary>
+            <p>Build 24 scored 76/100 for code. Its unit tests and browser suite passed. A blind reviewer still found a way to make the game claim a win on the wrong board.</p>
+            <ol>
+              <li>Save a puzzle that takes one push to solve. Solve it and open the replay.</li>
+              <li>Press Tab five times, then Enter. Keyboard focus reaches the editor behind the replay.</li>
+              <li>Move the goal one square farther away and save. The replay stays open.</li>
+              <li>Press Play. The replay claims victory in one move. Try that move on the saved board and the box stops one square short.</li>
+            </ol>
+            <p>Reopening the replay produces the correct warning. A test that always reopens the replay misses the bug.</p>
+          </details>
+          <details>
+            <summary>How we ran and scored the test</summary>
+            <p>We kept all three new attempts. Each started in an isolated project with the same six levels and 45 minutes for the game and editor. We froze that version before revealing the 15-minute replay task in the same session.</p>
+            <p>GPT-6 Luna built the games. For each build, a new GPT-6.3 Astra session reviewed both versions blind in Chromium, using desktop and mobile touch controls. Both models used high reasoning effort, as in the historical comparisons. Reviewers assessed all 37 requirements per build. Across 111 checks, 76 passed, 34 passed in part and one failed.</p>
+            <p>The reductions of 39% in time and 59% in build tokens use unrounded medians against the AIM 5 RC4 builds in the film. Build tokens include delegated agents and cached input. We counted the final blind reviews separately. Token counts do not measure price. Three builds of one task cannot establish a general speed advantage.</p>
+            <p><a href="https://github.com/joneri/agile-iteration-method/blob/main/experiments/luna-sokoban/brief.md">Game brief</a> · <a href="https://github.com/joneri/agile-iteration-method/blob/main/experiments/luna-sokoban/follow-up.md">Replay task</a> · <a href="https://github.com/joneri/agile-iteration-method/blob/main/experiments/luna-sokoban/rubric.json">Scoring criteria</a> · <a href="https://github.com/joneri/agile-iteration-method/blob/main/experiments/aim5-rc4/results-2026-12-13.json">Historical results</a></p>
+          </details>
+          <a class="text-link" href="github-pages/assets/results/sokoban-2026-12-22.json">See all 15 builds and their scores (JSON) <span aria-hidden="true">→</span></a>
+        </article>
+        <p class="eyebrow" id="film-results">In the AIM 5 film · 13 December 2026</p>
+        <h2>Three methods. Nine builds.</h2>
+        <p class="lead">Luna built a puzzle editor, then added replay. Astra 6.3 reviewed the results blind. AIM 5 RC4 tied Superpowers on combined quality and finished fastest among the three methods in the film.</p>
         <div class="results-table-wrap" role="region" aria-label="Sokoban results" tabindex="0">
-          <table><caption>Median of three builds per method · Sokoban · December 2026</caption>
+          <table><caption>Median of three builds per method · Sokoban · 13 December 2026</caption>
             <thead><tr><th scope="col">Method</th><th scope="col">Product /100</th><th scope="col">Code /100</th><th scope="col">Combined /200</th><th scope="col">Build time</th><th scope="col">Tokens</th></tr></thead>
             <tbody>
-              <tr class="winner"><th scope="row">AIM 5</th><td>82</td><td>70</td><td>152</td><td>22.4 min</td><td>6.01 M</td></tr>
+              <tr class="winner"><th scope="row">AIM 5 RC4</th><td>82</td><td>70</td><td>152</td><td>22.4 min</td><td>6.01 M</td></tr>
               <tr><th scope="row">Superpowers</th><td>80</td><td>72</td><td>152</td><td>27.8 min</td><td>7.39 M</td></tr>
               <tr><th scope="row">Pocock</th><td>84</td><td>66</td><td>150</td><td>32.9 min</td><td>11.14 M</td></tr>
             </tbody>
