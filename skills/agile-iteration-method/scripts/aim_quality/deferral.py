@@ -39,6 +39,15 @@ def execution_active(document, delivery):
     return delivery['status'] not in {'accepted', 'cancelled'} and not is_deferred(document, delivery)
 
 
+def active_deliveries(document):
+    return [d for d in document['deliveries'] if execution_active(document, d)]
+
+
+def delivery_choices(deliveries):
+    return [dict(deliveryId=d['id'], status=d['status'], title=d['title'],
+                 storyIds=[s['id'] for s in d['stories']]) for d in deliveries]
+
+
 def deferred_outcomes(document):
     deferred = {i['id'] for d in document['deliveries'] if is_deferred(document, d)
                 for i in d['intents']}
@@ -138,8 +147,6 @@ def apply(document, request, *, bind_request, bind_authority, bind_candidate, ch
             candidate = bind_candidate(d['productBindings'],request['candidateCommit'])
     else:
         need(is_deferred(document,d), 'Resume requires an explicitly deferred delivery.')
-        need(not any(execution_active(document,x) for x in document['deliveries']),
-             'Finish current execution before resuming the owner-waiting delivery.')
         need('candidateCommit' not in request, 'Resume cannot substitute candidate bytes.')
     record = dict(version=1,action=request['action'],deliveryId=d['id'],context=c,
         contextSha256=digest(c),requestSha256=digest(request),reason=request['reason'],

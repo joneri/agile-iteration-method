@@ -63,8 +63,9 @@ Negative core findings require correction and re-review; a later final pass does
 not substitute for that sequence. Historical core snapshots remain checkable
 while final proof concerns the current product.
 
-A quiescent candidate awaiting its owner can leave execution focus for a genuinely
-separately authorized request. Its pending decision, requirements, receipts and
+Independent Stories can run in parallel with separate reviews and owner
+decisions. Pausing one leaves the others free to progress. A candidate
+awaiting its owner can also be explicitly deferred. Its pending decision, requirements, receipts and
 resources remain intact. This is no acceptance or resource renewal; current
 readiness must be re-established before resuming the old candidate. The runtime
 cannot determine whether two natural-language requests are semantically independent.

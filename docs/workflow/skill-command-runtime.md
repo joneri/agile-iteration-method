@@ -311,8 +311,8 @@ Several planned `INC-*` candidates may belong to the same Epic. Preserve every
 candidate, its scope, and its order; never merge or split the Roadmap merely to
 avoid an Epic identity collision. The preview groups candidates by Epic (first
 candidate priority orders Epics) and preserves their order within each Epic.
-Planning ahead does not authorize parallel work or detailed implementation of
-future Increments: refine and deliver one coherent Done Increment at a time.
+This legacy Roadmap mandate covers one coherent Done Increment at a time.
+Independent Story deliveries in the product backlog follow `user-stories.md`.
 
 Start and register each Epic only once. After Gate E, if the approved snapshot
 has another candidate in that Epic, recommend `continue`, checkpoint

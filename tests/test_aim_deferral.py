@@ -118,9 +118,13 @@ class DeferralTests(unittest.TestCase):
         request=self.focus();request['authority']=None
         self.reject(request,'human authority')
 
-    def test_resume_requires_no_current_execution_and_fresh_current_candidate(self):
+    def test_resume_alongside_active_work_still_requires_fresh_candidate(self):
         self.ready_for_acceptance();self.mutate('execution-focus',self.focus())
+        self.new_scope()
+        sibling = copy.deepcopy(self.document['deliveries'][-1])
         request=self.focus('resume');self.mutate('execution-focus',request)
+        self.assertEqual(self.document['deliveries'][-1], sibling)
+        self.assertEqual([e['action'] for e in self.document['deliveryDeferrals']], ['defer','resume'])
         self.assertEqual(self.document['deliveries'][0]['status'],'acceptance')
         self.mutate('execution-focus',self.focus())
         (self.repo/'app.py').write_text('Current candidate differs.\n')

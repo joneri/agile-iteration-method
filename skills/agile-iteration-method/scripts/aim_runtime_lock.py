@@ -7,10 +7,26 @@ from functools import wraps
 import os
 from pathlib import Path
 import stat
+import errno
+import time
+
+
+def _acquire(try_lock, timeout):
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            try_lock()
+            return
+        except OSError as exc:
+            if not timeout or exc.errno not in (errno.EAGAIN, errno.EACCES, errno.EDEADLK):
+                raise
+            if time.monotonic() >= deadline:
+                raise ValueError("Ledger writer still busy. Reload and retry the same operation.") from exc
+            time.sleep(0.025)
 
 
 @contextmanager
-def runtime_lock(state_path: Path):
+def runtime_lock(state_path: Path, *, timeout=0):
     path = state_path.with_name(".runtime.lock")
     if path.is_symlink():
         raise ValueError("Runtime lock must not be a symbolic link.")
@@ -24,7 +40,7 @@ def runtime_lock(state_path: Path):
                 handle.write(b"\0")
                 handle.flush()
             handle.seek(0)
-            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            _acquire(lambda: msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1), timeout)
             try:
                 yield
             finally:
@@ -32,7 +48,7 @@ def runtime_lock(state_path: Path):
                 msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
         else:
             import fcntl
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _acquire(lambda: fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB), timeout)
             try:
                 yield
             finally:

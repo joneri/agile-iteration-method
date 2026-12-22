@@ -19,31 +19,31 @@
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "a6375d9fa19251ed29ca732e528dce3e9e21afd54ec44c8d14b14c0a55651951"
+      "sha256": "3f510bf0232b1330e2c6d176fafe6bcd7380ada1cc4fff4181b9448b0abbcea5"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
-      "sha256": "7a7248ac026411037b1bc3778edf5f344e4c5efc26819390745cddc186593578"
+      "sha256": "b3f51d153a14de4224dd9a24756369118c63d743f0d7657afee9ac5f88b5b2a3"
     },
     {
       "path": "docs/workflow/managed-delivery.md",
-      "sha256": "c4ea2a6c279a53078d8011526e885938e887f758c0558697e27abdaefb965f7a"
+      "sha256": "9d5d23838ab0b6c581f11c73a456673b26be5ca3c9f53d3aa3e6ad4dd0ea17a5"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "a972a87c90a303a290fa57e163fa0c4b2d749527d430f1c99cf2915e02eb1276"
+      "sha256": "0fe24e0e6a6e76d5b639bcf06c429acc26cd587230ca26d885f662749caa1d79"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "fa3f53fa423371c282d4fa8ada8d34ec70dfca6a4d3bf7329376d458717f9ead"
+      "sha256": "9b5019d887ddaecf71b987a294406aecd3ee7b3cb537d9f07bda9900afe630c1"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
-      "sha256": "d2af003322ed41b519bcb7cf2bfc6c7064adfa21d39e8465839f0e991a87671a"
+      "sha256": "350dafb44c801d53db18e5bf5664182c79df99b4cc8431f98de7e58712d1fa92"
     },
     {
       "path": "docs/workflow/adapter-command-contract.md",
-      "sha256": "83a890bcdf867c3c02e70dadb58b9554491831d93ec846e61977a4c3116f4a8f"
+      "sha256": "72e71d4b9c5c25f8f31738a3b73751171f12b4c7b739b6c4c1ee9ed7dcd1db2c"
     },
     {
       "path": "docs/workflow/version-and-installation.md",
@@ -81,7 +81,7 @@
     },
     "deliveryModes": {
       "conclusion": "updated",
-      "summary": "School uses one invitation maker throughout. Direct covers a bounded change with one author. Native coordinates shared ownership, a board or recorded decisions. Lesson 4 distinguishes Ship and Loop feedback timing from Strict and Auto approval authority. Browser exercises grant no authority over real projects."
+      "summary": "School uses one invitation maker throughout. Direct covers a bounded change with one author. Native coordinates shared ownership, a board or recorded decisions. Lesson 4 distinguishes Ship and Loop feedback timing from Strict and Auto approval authority. Browser exercises grant no authority over real projects. The homepage and course each follow one outcome. These examples still apply when other Stories run in parallel with their own approvals."
     },
     "orchestration": {
       "conclusion": "updated",

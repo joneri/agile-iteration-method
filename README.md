@@ -90,6 +90,17 @@ Use `/aim continue` to resume work or `/aim help` for the next useful action.
 
 For managed work, **Ship** completes the agreed outcome before final acceptance. Ask to try each working part and decide what comes next for **Loop**. Both include independent review and verification. Strict/Auto controls approvals separately.
 
+You can ask for [independent Stories in parallel](docs/workflow/user-stories.md#parallel-stories).
+For example, “Keep working on calendar reminders and start CSV export too.
+I want to try each separately.” Each can pause, pass review and get your
+approval in either order. AIM coordinates overlapping edits.
+
+When AIM asks about a verified result, try it and choose **accept**, **request
+changes** or **review later**. Acceptance records the version that met your
+criteria and moves its Stories to Done. Publishing and installing still need
+their own authority. Find outstanding results with `/aim approvals` or open
+**For your review** on the `/aim ui` Board. You can keep working on other Stories.
+
 For work split across owners, [Native orchestration](docs/workflow/native-orchestration.md) records responsibilities, dependencies and progress across restarts. Existing approved plans retain their behavior.
 
 Learn the short start and six practical lessons with [Professor AIM in AIM School](https://joneri.github.io/agile-iteration-method/school.html). Agent-owner decisions require explicit human delegation; existing work keeps its frozen policy. See [delivery and owner contracts](docs/workflow/user-stories.md).

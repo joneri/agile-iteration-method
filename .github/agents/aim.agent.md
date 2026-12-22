@@ -197,6 +197,7 @@ If instructions conflict, escalate.
 - `/aim start "PORTFOLIO" mode:auto` - approve one immutable Backlog snapshot and run its Epics sequentially
 - `/aim continue` - continue based on current gate
 - `/aim status` - show current state
+- `/aim approvals` - list pending human results separately from requested plans using the trusted Story helper. Follow the individual decision path in `docs/workflow/user-stories.md`. Ask the current delivery question and show any reminder once at the bottom.
 - `/aim graph` - inspect native delivery dependencies and bounded assignments read-only
 - `/aim help` - show the thin front door: start, continue, validate, and the next command
 - `/aim validate` - run or explain AIM runtime integrity checks

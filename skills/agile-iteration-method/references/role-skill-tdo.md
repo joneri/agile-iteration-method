@@ -31,6 +31,10 @@ In Native, bind reviewPolicy.coldStart to the delivery journey ID.
   decision. Keep Strict/Auto separate. In Graph engineering, name the owner,
   dependencies, delivery coordinator and independent review; preserve actual
   human delegation and scoped owner decisions through `deliveryPolicy`.
+- Run independently requested Stories as separate deliveries when desired.
+  Match each assignment, checkout path, review, proof and decision to its delivery.
+  Coordinate overlapping writes and keep unrelated progress moving. Preserve
+  shared Intent costs and every owner's actual authority.
 - Deliver all committed Stories across sessions. Choose sequential or parallel
   work within existing resources and mandate, verify parts early and integrate
   promptly. Own integrated review, validation and evidence; a full role cycle

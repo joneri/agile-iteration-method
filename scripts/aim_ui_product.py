@@ -179,7 +179,7 @@ def project_product_context(repo, story_board, generated_at):
         "version": 1, "configured": configured, "valid": valid,
         "issues": list(story_board.get("issues", [])), "source": SOURCE,
         "storeSha256": story_board.get("storeSha256") if valid else None,
-        "counts": None, "activeDeliveryId": None, "currentRole": None,
+        "counts": None, "activeDeliveryId": None, "activeDeliveryIds": [], "currentRole": None,
         "roles": [{"id": role, "responsibility": responsibility, "current": False}
                   for role, responsibility in ROLE_RESPONSIBILITIES],
         "activity": {"status": "unrecorded", "message": (
@@ -195,7 +195,10 @@ def project_product_context(repo, story_board, generated_at):
         epics = [epic for epic in story_board["epics"] if not epic.get("observationId")]
         stories = [story for story in story_board["stories"] if not story.get("observationId")]
         deliveries = story_board["deliveries"]
-        active = next((item for item in deliveries if item["status"] not in {"accepted", "cancelled"}), None)
+        current = [d for d in deliveries if d["status"] not in {"accepted", "cancelled"}
+                   and not d.get("executionDeferred")]
+        result["activeDeliveryIds"] = [d["id"] for d in current]
+        active = current[0] if len(current) == 1 else None
         if active is not None:
             phase = active.get("blockedFrom") if active["status"] == "blocked" else active["status"]
             result["activeDeliveryId"] = active["id"]

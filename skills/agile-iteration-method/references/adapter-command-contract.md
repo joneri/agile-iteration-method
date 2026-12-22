@@ -137,6 +137,7 @@ its existing mandate. A session preference cannot amend that approved scope.
 | `/aim start "PORTFOLIO" mode:auto` | preview the ordered AIM UI Backlog and request one bounded Portfolio mandate | after explicit mandate approval, may create `.aim/portfolio-run.json` and sequentially coordinate included canonical Epic workspaces |
 | `/aim continue` | continue the identified Direct change or resume the selected managed checkpoint | uses the product and checks for Direct, or advances the selected managed runtime under its policy |
 | `/aim status` | report the trusted package product release from `VERSION` or manifest `productVersion`, separately from the selected runtime contract (`aimVersion` in legacy state); show native Story/delivery status, policy and next action, or the explicitly selected legacy checkpoint | read-only |
+| `/aim approvals [delivery]` | Use trusted `scripts/aim_stories.py approvals`. List pending human results and separately requested plans. Match one named delivery through the [approval route](user-stories.md#approvals). | Read-only. Only a subsequent actual scoped answer can authorize its ordinary decision operation. |
 | `/aim graph` | use the trusted Story helper's `graph` command; name the selected delivery/source, draw only recorded edges, expose stale/observed evidence and conflicting labels, and separate recommendations from facts; follow AIM Graph reporting in `adaptive-execution.md`; preserve the existing mandate and gates | read-only |
 | `/aim validate` | run or explain Structural, Behavioral, Product coherence, and Release readiness checks | read-only |
 | `/aim help` | show the thin front door and the next useful command | read-only |
@@ -431,7 +432,8 @@ multi-Epic Strict contract exists; ordinary single-Epic Strict is unaffected.
 A Roadmap may contain multiple distinct `INC-*` candidates with the same
 `epicId`. Preserve their identities, scope, and ordering. A repeated Epic ID is
 not a duplicate candidate and does not require merging the Roadmap or splitting
-the Epic. Only one Increment is refined and implemented at a time.
+the Epic. This legacy Roadmap scheduler refines and implements one Increment
+at a time. The Story backlog supports independent parallel deliveries.
 
 The mandate preview groups candidates by Epic, ordering Epics by their first
 candidate and keeping the priority/created-at/id order inside each group. The

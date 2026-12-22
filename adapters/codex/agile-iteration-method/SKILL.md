@@ -206,7 +206,7 @@ Then perform only the context loading needed for that state:
 1. Detect the repository root.
 2. Use the selected managed checkpoint when starting or resuming ledger work.
 3. For Story work read `.aim/product-backlog.json`; for targeted legacy work read its exact `.aim/state.json`. Discuss follows its question-specific rule.
-4. Resume the requested existing checkpoint without replacing it; new intent can add requirements without authorizing a second active delivery.
+4. Match the request to its Story or legacy checkpoint. For separately requested outcomes, run independent Stories in parallel as separate deliveries. Keep each scope, evidence, cost and decision distinct. Coordinate overlapping edits. Never require retirement or deferral to free a slot.
 5. Use `aim.profile.yaml` as the primary shared repo-awareness source when relevant.
 6. Apply compatible Personal AIM hints from `~/.aim/repo-awareness/<repo-fingerprint>/hints.yaml` when relevant.
 7. Use profile facts to choose locality, validation commands, short authoritative docs, risk zones, freshness triggers, and context to avoid before reading broader docs.
@@ -272,6 +272,7 @@ Treat these as AIM intents when the current adapter supports them or when the us
 - `/aim start "PORTFOLIO" mode:auto`
 - `/aim continue`
 - `/aim status`
+- `/aim approvals [delivery]` uses trusted `scripts/aim_stories.py approvals` and the approvals section of `references/user-stories.md`. Select one result read-only. On delivery, present the current `deliveryQuestion` with test steps and ask the actual owner. End with at most one `deliveryReminder` for other results. Independent work continues.
 - `/aim graph`
 - `/aim validate`
 - `/aim help`

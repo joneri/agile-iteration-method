@@ -92,7 +92,7 @@ function renderGraphInspector(graph, node, container) {
 
 function selectedExecutionGraph(board) {
   const source = board.storyBoard;
-  const graphs = [source?.executionGraph, ...(source?.observationGraphs || []), source?.nativeExecutionGraph].filter(Boolean);
+  const graphs = [source?.executionGraph, ...(source?.nativeExecutionGraphs || []), ...(source?.observationGraphs || []), source?.nativeExecutionGraph].filter(Boolean);
   return graphs.find((graph) => graph.deliveryId === state.graphDeliverySelection) || source?.executionGraph;
 }
 
@@ -185,14 +185,14 @@ function renderCurrentGraph(board, _model, content) {
 function renderActivityGraph(board, model, content) {
   const graph = selectedExecutionGraph(board);
   const graphs = [...new Map([board.storyBoard?.executionGraph,
-    ...(board.storyBoard?.observationGraphs || []), board.storyBoard?.nativeExecutionGraph]
+    ...(board.storyBoard?.nativeExecutionGraphs || []), ...(board.storyBoard?.observationGraphs || []), board.storyBoard?.nativeExecutionGraph]
     .filter(Boolean).map((item) => [item.deliveryId, item])).values()];
   if (graphs.length > 1) {
     const label = el("label", "", "Inspect delivery graph");
     label.htmlFor = "graph-delivery-select";
     const select = el("select", ""); select.id = "graph-delivery-select";
     graphs.forEach((item) => {
-      const option = el("option", "", `${item.deliveryId} · ${item.source === "observation" ? "observed" : "native history"}`);
+      const option = el("option", "", `${item.deliveryId} · ${item.source === "observation" ? "observed" : item.phase || "native history"}`);
       option.value = item.deliveryId; select.append(option);
     });
     select.value = graph.deliveryId;

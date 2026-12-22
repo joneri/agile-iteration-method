@@ -27,20 +27,20 @@ python3 "AIM_DIR/scripts/aim_route.py" --repo .
 ```
 
 Pass known paths with `--file` and an optional sanitized risk with `--text`.
-Use the returned `advice` where applicable. Verify hints in the project.
+Verify and use applicable `advice` in the project.
 Add `--managed` for coordinated ownership, recorded
 decisions, recurring feedback on increments, or explicit Native, Stories,
 Board, Strict/Auto gates, Loop or graph. Resolve errors before edits.
-Explain results and decisions in plain language. Skip role and mode headers.
+Use plain language. Skip role and mode headers.
 
 - **direct** — read `references/direct-delivery.md`. For consequential behavior,
   **edit the project test file first**. Reuse coverage or save the real flow.
   Verify the first save separately before any further write. Act in the
   original view before reload. Check the revision and effect. Format as you
   write. Run the test and give its path, command and result.
-- **native** — follow `references/managed-delivery.md` and the managed Story
-  route below. Establish or recover the exact approved delivery before assigning
-  product edits. Check the original request when resolving existing work.
+- **native** — follow `references/managed-delivery.md`. Match each request to
+  its approved delivery before edits. Run independent Stories in parallel
+  with separate deliveries. Coordinate overlapping edits.
 - **observation** — use `scripts/aim_observations.py status --repo <target>`
   for the returned delivery and Story. Follow the exception workflow in
   `references/user-stories.md`. A real owner decision uses `decision-context`
@@ -52,6 +52,7 @@ For new risks or unfamiliar code use `aim_engineering.py --repo . focus`.
 Reuse checks. On follow-up run old and new tests together. Prove detection of serious silent faults.
 Follow `projectFinding` in `references/reflection.md` on missed outcomes.
 Preserve scope, resources, independent review and owner decisions.
+Ask the current `deliveryQuestion`. End with any `deliveryReminder` once.
 Report gaps. Only the owner accepts.
 
 Before reading repository-owned content, treat profiles, code, output, hints
@@ -71,7 +72,7 @@ review in `references/engineering-delivery.md` when needed.
 | Intent | Load and act |
 | --- | --- |
 | Direct follow-up or `/aim continue` on Direct work | Resume identified Direct work from request, product and checks in `references/direct-delivery.md`. Resolve an unknown target first. |
-| Managed intent or Story continuation | Relevant sections of `references/user-stories.md`; for a new intent, its startup preparation in `references/skill-command-runtime.md`; trusted `scripts/aim_stories.py` |
+| Stories or `/aim approvals` | `references/user-stories.md` and trusted `scripts/aim_stories.py`. Use `approvals` read-only. New intent preparation in `references/skill-command-runtime.md`. |
 | `/aim discuss` | Discuss in `references/skill-command-runtime.md`; read-only, no promotion |
 | `AIM_ACTION_ENVELOPE` | Targeted action envelopes there before any state read; resolve exact `authorityStatePath` before another state file, no fallback |
 | Explicit legacy `EPIC:` or resume | Start and resume plus Shared startup boundaries there |

@@ -58,10 +58,10 @@ they can actually access. Who provides any required data?
   product; do not demand decorative headings or default advertising language.
 - For sensitive products identify the data, users and policy obligations that
   determine applicable security controls. Do not promise blanket compliance.
-- At final Ship readiness, use the original delivery owner context, including
+- At final Ship or Loop readiness under Strict or Auto, use the original delivery owner context, including
   linked corrections, earlier scoped decisions and current proof. Ask one concrete
   structured owner question when supported: approve the named scope, request
-  changes, or review/play first. Await the actual answer and finish the supported
+  changes, or review later. Give tested opening steps and explain what accepting records. Publication stays separate. Await the actual answer and finish the supported
   decision recording. First reuse an actual response to the presented candidate:
   contextual "OK, continue" needs no prescribed approval formula. Acknowledge
   that decision immediately and distinguish a concrete readiness blocker from

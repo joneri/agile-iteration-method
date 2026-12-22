@@ -41,6 +41,11 @@ implements, reviews and verifies before final owner acceptance. Choose **Loop**
 when you want useful Done Increments and recurring feedback to shape the next
 step. Strict/Auto controls gate decisions independently of delivery style.
 
+Want two different Stories at once? Say “Keep working on reminders and start
+CSV export too. I want to try each separately.” You can pause one, review the
+other and approve them in either order. AIM coordinates changes to shared files.
+For a single result, ask as usual.
+
 Use **Graph engineering** to put your agent in charge of coordinating the work:
 name the product owner, delivery responsibilities, dependencies and evidence.
 The receiving agent keeps coordination unless you explicitly authorize a separate
@@ -138,6 +143,7 @@ state transitions through the platform's native skill route.
 | --- | --- | --- | --- |
 | `/aim help` | You are unsure what to do now. | Detects the current onboarding or runtime state and recommends one action. | Follow the named command or resolve the named blocker. |
 | `/aim status` | You want a concise progress report. | Shows the AIM release from the trusted package's `VERSION` or `manifest.json` `productVersion`, separately from `.aim/state.json` `aimVersion`, then the active Epic, increment, role, mode, cost profile, gate, and expected next step. | Continue automatically or make the decision the status identifies. |
+| `/aim approvals` | You want to see results waiting for you. | Shows what to try, which criteria to check and any saved result that needs rechecking. Lists requested plans separately. | Choose one with `/aim approvals <delivery>` or open **For your review** on the `/aim ui` Board. Accept it, request changes or review later. |
 | `/aim graph` | You want to know what can start and what blocks the delivery. | Shows the selected recorded execution view and attempts, current proof and bounded next assignments; lifecycle checkpoints for native deliveries without an execution plan. Names source limits and separates recorded dependencies from recommendations. | Continue through the existing AIM mandate. AIM UI’s Graph tab is a complementary Story dependency view with criteria, evidence and external inputs. |
 | `/aim config` | You need to understand effective AIM policy. | Shows repository awareness, role configuration, validation preferences, ownership, and adapter fallback behavior. | Adjust configuration only when the reported policy is wrong or incomplete. |
 

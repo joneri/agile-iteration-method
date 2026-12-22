@@ -560,6 +560,20 @@ main { padding: clamp(22px, 4vw, 58px); }
 .copy-fallback { position: fixed; left: 12px; bottom: 12px; z-index: 20; width: min(720px, calc(100vw - 24px)); min-height: 140px; }
 .delivery-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
 .story-workspace { margin-top: 26px; }
+.story-approvals { max-width: 920px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin: 12px 0 18px; color: var(--navy); overflow-wrap: anywhere; font-size: .88rem; line-height: 1.5; }
+.story-approvals summary { cursor: pointer; padding: 13px 18px; font-weight: 750; }
+.story-approvals summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: -3px; }
+#approval-counts { color: #075d83; }
+.approval-meaning { margin: 0 18px 16px; color: var(--muted); }
+.approval-item { border-top: 1px solid var(--line); padding: 0 18px; }
+.approval-item summary { padding-inline: 0; }
+.approval-item p { margin: 0 0 10px; }
+.approval-kind { display: inline-block; margin-left: 12px; font-size: .76rem; font-weight: 650; color: #075d83; }
+.approval-try { background: var(--blueprint); padding: 10px 12px; border-radius: 6px; }
+.approval-checks { padding-left: 20px; }
+.approval-item .evidence-links { margin-bottom: 14px; }
+.approval-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 18px; }
+.approval-actions .action-feedback { margin: 0; font-weight: 500; }
 .story-heading { display: flex; justify-content: space-between; align-items: start; gap: 24px; }
 .story-heading h1 { margin: 0; font: 850 clamp(2rem, 4vw, 3.3rem)/1 var(--display); }
 .story-heading p:not(.eyebrow) { margin: 12px 0 0; color: var(--muted); }

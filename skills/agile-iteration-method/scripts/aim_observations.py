@@ -62,7 +62,9 @@ def reference(repo, ref, verify=True):
 
 def validate_entry(repo, entry, verify=True):
     fields(entry, ('id', 'deliveryId', 'title', 'goal', 'reportedState', 'decisionBoundary',
-                   'epic', 'stories', 'activities', 'sources'), ('replacesDeliveryIds', 'deliveryPolicy'))
+                   'epic', 'stories', 'activities', 'sources'), ('replacesDeliveryIds', 'deliveryPolicy', 'howToTest'))
+    if 'howToTest' in entry:
+        text(entry['howToTest'], 1200)
     from aim_quality.delivery_policy import normalize_policy, DEFAULT_POLICY
     policy = normalize_policy(entry.get('deliveryPolicy', DEFAULT_POLICY))
     if policy['owner']['kind'] == 'agent':
@@ -338,11 +340,15 @@ def record_decision(repo, request, expected_sha256=None):
         context = _correction_context(repo, entry['deliveryId'], request['storyIds'])
         require(request.get('correctionContextSha256') == context.get('correctionContextSha256'),
                 'Correction context changed or was not reviewed; reload the original decision context.')
-        if context and request['decision'] == 'approved':
+        if request['decision'] == 'approved':
             from aim_stories import project_story_board
-            selected = [s for s in project_story_board(repo)['stories'] if s['id'] in request['storyIds']]
-            require(all((s.get('waitingForOwner') or s['status'] == 'done') and not s.get('sourceStale')
-                        and all(c['ready'] for c in s.get('corrections', [])) for s in selected), 'Resubmit and verify the complete original scope before final acceptance.')
+            from aim_quality.approvals import observed_pending
+            snapshots = project_story_board(repo)['observations']['entries']
+            selected = [s for snapshot in snapshots if snapshot['id'] == entry['id']
+                        for s in snapshot['stories'] if s['id'] in request['storyIds']]
+            require(len(selected) == len(request['storyIds']) and
+                    all(observed_pending(s, entry['activities']) for s in selected),
+                    'Resubmit and verify the complete original scope before final acceptance.')
         data.setdefault('decisions', []).append(dict(request=copy.deepcopy(request), snapshotId=entry['id'],
             requestSha256=digest(request), recordedAt=datetime.now(timezone.utc).isoformat()))
         data['revision'] += 1
@@ -448,6 +454,8 @@ def project(repo, native):
                     for a in e['activities'] if a['status'] in {'blocked', 'failed'}], activities=[{**a, 'status': 'stale' if stale else a['status'],
                     'kind': 'observation', 'evidence': e['sources']} for a in e['activities']],
                 edges=[{'from': dep, 'to': a['id']} for a in e['activities'] for dep in a['dependsOn']])
+            if 'howToTest' in e:
+                graph['howToTest'] = e['howToTest']
             for story in stories:
                 story['sourceNote'] = label + '. ' + e['decisionBoundary']
                 story['sourceStale'] = stale
@@ -477,7 +485,12 @@ def main():
     try:
         if args.command == 'import':
             require(args.input is not None, 'Import requires a normalized request file.')
-            result=import_entry(args.repo, json.loads(args.input.read_text()), args.expected_sha256)
+            request = json.loads(args.input.read_text())
+            result = import_entry(args.repo, request, args.expected_sha256)
+            entry = request['entry']
+            if entry['reportedState'] == 'awaiting_owner' and result['currentId'] == entry['id']:
+                from aim_quality.approvals import observation_receipt
+                observation_receipt(args.repo, entry, result)
         elif args.command in {'decision-context', 'decision'}:
             require(args.input is not None, 'Decision operation requires an input file.')
             raw=args.input.read_bytes()

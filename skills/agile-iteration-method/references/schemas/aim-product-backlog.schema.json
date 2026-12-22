@@ -635,6 +635,11 @@
           "pattern": "\\S",
           "type": "string"
         },
+        "howToTest": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "type": "string"
+        },
         "id": {
           "maxLength": 100,
           "pattern": "^DI-[A-Z0-9]+(?:-[A-Z0-9]+)*$",
@@ -663,6 +668,9 @@
             "type": "object"
           },
           "type": "array"
+        },
+        "planApprovalRequested": {
+          "type": "boolean"
         },
         "planEvidence": {
           "items": {
@@ -773,6 +781,11 @@
                   "acceptance",
                   "in_progress"
                 ]
+              },
+              "howToTest": {
+                "maxLength": 1200,
+                "minLength": 1,
+                "type": "string"
               },
               "productBindings": {
                 "items": {

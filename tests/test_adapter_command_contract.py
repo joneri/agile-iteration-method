@@ -119,7 +119,7 @@ class AdapterCommandContractTests(unittest.TestCase):
     def test_complete_adapter_command_contract_is_healthy(self) -> None:
         completed = self._validate(REPO_ROOT)
         self.assertEqual(completed.returncode, 0, completed.stdout)
-        self.assertIn("canonical command intents: 19", completed.stdout)
+        self.assertIn("canonical command intents: 20", completed.stdout)
 
     def test_discuss_is_a_first_class_read_only_cross_adapter_command(self) -> None:
         surfaces = (

@@ -528,7 +528,12 @@ Rework never changes the frozen scope, owner mandate, attempt counters or resour
 allowance. An exhausted campaign still needs its real scoped owner decision before
 another work start. A late old worker result cannot finish the new round. Resolve
 actual running workers before rework; a stale graph label does not mean a worker
-has stopped. One delivery retains execution focus. A quiescent older owner-waiting
+has stopped. [Independent Stories](user-stories.md#parallel-stories) can have
+separate active deliveries. Scope each start, handoff and continuation by
+delivery ID even when activity names match. Bound owners decide only for their
+own scope. Shared Intent campaigns retain cumulative history. Select the
+delivery graph for its decision context. Unspent scoped attempts expire with
+their delivery. Deferral is optional. A quiescent older owner-waiting
 delivery can use explicit `execution-focus` deferral to preserve its pending decision
 while genuinely authorized independent work proceeds. It remains unaccepted with
 unchanged scope, proof and resources; unfinished dependencies remain blocked and

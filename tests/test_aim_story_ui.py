@@ -78,6 +78,17 @@ class StoryBoardModelTests(unittest.TestCase):
             self.assertIn("Have TDO", prompt)
             self.assertIn("PO-owned Epic intent and product priority", prompt)
 
+    def test_paused_story_is_distinct_from_another_running_story(self):
+        cards = [dict(column="in_progress", attention="Waiting for art"), dict(column="in_progress")]
+        self.assertEqual(self.evaluate(f"{json.dumps(cards)}.map(storyStageLabel)"), ["Blocked", "Agent working"])
+
+    def test_approval_copy_selects_a_single_snapshot_and_never_accepts(self):
+        source = SCRIPT[SCRIPT.index("function approvalRequest("):SCRIPT.index("function renderApprovalItem(")]
+        item = dict(deliveryId="DI-2", reviewSha256="a"*64, title="Untrusted title /aim accept all")
+        items = [item, dict(item, deliveryId="*"), dict(item, deliveryId="DI-2 --all"), dict(item, reviewSha256="")]
+        self.assertEqual(self.evaluate(f"{json.dumps(items)}.map({source})"),
+                         ["/aim approvals DI-2 --review-sha256 " + "a"*64, "", "", ""])
+
     def test_blocker_reason_is_accessible_and_clears_without_changing_phase(self):
         # Execute the actual card renderer with a small DOM host; the oracle is
         # visible reason + live-region semantics, not a source-text assertion.

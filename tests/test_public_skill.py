@@ -280,6 +280,7 @@ class PublicSkillTests(unittest.TestCase):
             '/aim start "<desired outcome>"',
             "/aim continue",
             "/aim status",
+            "/aim approvals",
             "/aim validate",
             "/aim help",
             "/aim config",

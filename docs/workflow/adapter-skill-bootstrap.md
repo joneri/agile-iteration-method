@@ -47,6 +47,7 @@ Every AIM skill must resolve:
 - `/aim start`
 - `/aim continue`
 - `/aim status`
+- `/aim approvals`
 - `/aim graph`
 - `/aim validate`
 - `/aim help`

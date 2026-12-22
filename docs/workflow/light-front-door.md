@@ -87,7 +87,7 @@ config`, `/aim validate`, and the workflow docs.
 
 ## Edge cases
 
-- Resume the requested active Story ledger or legacy checkpoint; preserve its identity. New intents can add requirements without starting a second active delivery.
+- Match the requested Story or legacy checkpoint. Independent Stories can run in parallel with their own deliveries and decisions. Coordinate overlapping edits and continue other authorized work.
 - PO owns Epics and product priority. TDO owns Stories, criteria and a coherent increment that may span Epics; see `user-stories.md`.
 - If the repo is missing AIM files, install before starting.
 - If work is high risk, use `Deep` even if the user entered through the lightweight path.

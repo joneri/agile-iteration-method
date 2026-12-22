@@ -11,6 +11,9 @@ import copy
 import hashlib
 import json
 import re
+import stat
+import unicodedata
+from functools import lru_cache
 from pathlib import Path
 from .binding_relocation import effective_bindings, validate_records as validate_relocations
 
@@ -19,7 +22,7 @@ from .files import read_evidence
 from .skills import BASE_SKILLS, role_skill_issues
 from . import model_pool
 from .review_proof import effective_evidence, validate_records as validate_review_proofs, read_handoff, is_review_task
-from .deferral import execution_active, is_deferred
+from .deferral import active_deliveries, is_deferred
 
 ROLES = set(BASE_SKILLS)
 STATES = ("pending", "ready", "running", "completed", "failed", "stale", "blocked")
@@ -185,6 +188,84 @@ def _conflict(first, second):
         _overlap(a, b) for a in first["paths"] for b in second["paths"])
 
 
+def _claims(delivery):
+    """Only actual running assignments and current product snapshots own paths."""
+    tasks = {a["id"]: a for a in delivery.get("executionPlan", {}).get("activities", [])}
+    latest = {r["activityId"]: r for r in delivery.get("activityReceipts", [])}
+    protected = {ref["path"] for ref in delivery.get("productBindings", [])}
+    for identifier, receipt in latest.items():
+        if receipt["status"] == "running":
+            # A pause or stale projection cannot stop a worker on the host.
+            yield tasks[identifier]
+        elif (receipt["status"] == "completed" and
+              receipt.get("reworkRevision", 0) == delivery.get("activityReworkRevision", 0)):
+            protected.update(ref["path"] for ref in effective_bindings(delivery, receipt))
+    if protected:
+        yield dict(kind="read", paths=sorted(protected), id="current product")
+
+
+def _other_claims(active, delivery):
+    return [(other["id"], claim) for other in active if other["id"] != delivery["id"]
+            for claim in _claims(other)]
+
+
+def _path_key(repo):
+    """Compare actual checkout aliases without folding distinct Linux names."""
+    root = Path(repo)
+    try:
+        insensitive = (root / ".aim").samefile(root / ".AIM")
+    except OSError:
+        insensitive = False
+
+    @lru_cache(maxsize=4096)
+    def key(path):
+        name = unicodedata.normalize("NFC", path).casefold() if insensitive else path
+        current = root
+        for part in Path(path).parts:
+            current = current / part
+            try:
+                info = current.lstat()
+            except OSError:
+                return name, None, False
+            if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 1024:
+                return name, None, True
+        return name, (info.st_dev, info.st_ino), False
+    return key
+
+
+def _collision(task, claims, key=None, *, dispatch=False):
+    if dispatch:
+        for requested in task["paths"]:
+            if key(requested)[2]:
+                return f"Ownership path {requested} traverses a link. Use the actual project path before dispatch."
+    for identifier, claim in claims:
+        if "write" not in {task["kind"], claim["kind"]}:
+            continue
+        for path in claim["paths"]:
+            for requested in task["paths"]:
+                if key is None:
+                    overlap = _overlap(requested, path)
+                else:
+                    a, first, _ = key(requested)
+                    b, second, _ = key(path)
+                    overlap = _overlap(a, b) or (first is not None and first == second)
+                if overlap:
+                    return (f'{identifier} ({claim["id"]}) holds {path}. Coordinate or isolate the overlapping '
+                            f'change to {requested}, or sequence that activity. Independent work can continue.')
+    return None
+
+
+def validate_parallel_work(document, *, repo=None):
+    active = active_deliveries(document)
+    if len(active) > 1:
+        key = _path_key(repo) if repo is not None else None
+        for delivery in active:
+            claims = _other_claims(active, delivery)
+            for task in _claims(delivery):
+                reason = _collision(task, claims, key)
+                _require(not reason, reason)
+
+
 def _fresh(repo, refs, cache, check_reference=None):
     for ref in refs:
         path = ref["path"]
@@ -273,7 +354,7 @@ def _project_native(repo, document, delivery, result, check_reference):
             for campaign in relevant:
                 key = campaign["outcomeId"]
                 if key not in assessments:
-                    assessments[key] = assessment(campaign, check_native_ref, owner_priority=priority)
+                    assessments[key] = assessment(campaign, check_native_ref, owner_priority=priority, document=document)
             assignment.update(
                 nativeContract=dict(origin=copy.deepcopy(contract["origin"]),
                                     **{k: copy.deepcopy(native[k]) for k in
@@ -300,7 +381,8 @@ def _project_native(repo, document, delivery, result, check_reference):
 def project_graph(repo, document, store_hash, delivery_id=None, *, check_reference=None,
                   include_assignments=True):
     """Project all nodes without writes, command execution, launches or acceptance."""
-    active = [d for d in document["deliveries"] if execution_active(document,d)]
+    active = active_deliveries(document)
+    _require(delivery_id or len(active) <= 1, "Select a deliveryId to inspect one of the active graphs.")
     delivery = (next((d for d in document["deliveries"] if d["id"] == delivery_id), None)
                 if delivery_id else active[0] if active else
                 next((d for d in reversed(document["deliveries"]) if is_deferred(document,d)), None) or
@@ -453,6 +535,18 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
                           for a in result["activities"] if a["status"] in {"failed", "blocked", "stale"}]
     if 'orchestration' in plan:
         _project_native(repo, document, delivery, result, check_reference)
+    claims = _other_claims(active, delivery)
+    path_key = _path_key(repo)
+    for key in ("readyIds", "retryIds"):
+        for identifier in result[key][:]:
+            reason = _collision(tasks[identifier], claims, path_key, dispatch=True)
+            if reason:
+                result[key].remove(identifier)
+                item = nodes[identifier]
+                item.update(status="blocked", reason=reason, ownershipConflict=reason)
+                if "nativeStartAllowed" in item:
+                    item.update(nativeStartAllowed=False, nativeBlocker=reason)
+                result["blockers"].append(dict(activityId=identifier, status="blocked", reason=reason))
     chosen = []
     candidates = result["retryIds"] + result["readyIds"]
     # Finish eligible sibling work before spending a new review attempt on
@@ -499,7 +593,7 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
     task = next((a for a in delivery["executionPlan"]["activities"] if a["id"] == request["activityId"]), None)
     _require(task is not None, "Unknown activity ID.")
     graph = project_graph(repo, document if document is not None else {"deliveries": [delivery]}, None,
-                          check_reference=check_reference, include_assignments=False)
+                          delivery["id"], check_reference=check_reference, include_assignments=False)
     state = next(a for a in graph["activities"] if a["id"] == task["id"])
     records = delivery.setdefault("activityReceipts", [])
     latest = {r["activityId"]: r for r in records}
@@ -527,6 +621,7 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         previous['updatedAt'] = at
         return
     if request["status"] == "running":
+        _require("ownershipConflict" not in state, state.get("ownershipConflict"))
         validate_execution_plan(delivery["executionPlan"], delivery["stories"], repo)
         _require(not any(k in request for k in ("attempt", "sourcePaths", "evidence", "reason", "modelObservation")), "Starting an activity creates its attempt; do not supply outcome fields.")
         _require(previous is None or state["status"] in {"failed", "stale"}, "Activity already has a current attempt.")

@@ -190,7 +190,20 @@ def _check_receipt_dependencies(delivery, receipt, check_reference, checked=None
             _check_receipt_dependencies(delivery, current, check_reference, checked)
 
 
-def assessment(campaign, check_reference=None, *, owner_priority=None):
+def _checkpoint_grant(campaign):
+    if 'checkpointBudget' in campaign:
+        return next((d for d in reversed(campaign['decisions']) if 'additionalAttempts' in d), None)
+    return None
+
+
+def _pending_owner_action(campaign):
+    if 'nextActionKey' in campaign:
+        return next((d for d in reversed(campaign['decisions'])
+                     if d['decision'] in {'continue_bounded', 'change_baseline'}), None)
+    return None
+
+
+def assessment(campaign, check_reference=None, *, owner_priority=None, document=None):
     result = assess_campaign(campaign['campaign'])
     latest = latest_observation(campaign, kinds={'baseline', 'integrated_progress'})
     result['currentEvidenceFresh'] = None
@@ -222,6 +235,15 @@ def assessment(campaign, check_reference=None, *, owner_priority=None):
             if result['budgetExhausted']:
                 result['recommendation'].update(action='request_owner_choice', targetOutcomeId=campaign['outcomeId'],
                     why='The explicitly granted additional attempts are exhausted; retained progress cannot renew resources.')
+    scoped_grant = _checkpoint_grant(campaign) or _pending_owner_action(campaign)
+    if document and scoped_grant and 'authority' in scoped_grant and any(
+            d['scopeSha256'] == scoped_grant['authority']['scopeSha256']
+            and d['status'] in {'accepted', 'cancelled'} for d in document['deliveries']):
+        # Unspent scoped attempts retire with their delivery. The actual usage
+        # and cumulative delegated limit remain in the original campaign.
+        result['budgetExhausted'] = True
+        result['recommendation'].update(action='request_owner_choice', targetOutcomeId=campaign['outcomeId'],
+            why='The previous grant ended with its delivery. Another delivery needs its own resource decision.')
     if campaign.get('ownerChoicePending'):
         result['recommendation'].update(action='request_owner_choice', targetOutcomeId=campaign['outcomeId'],
             why='The recorded actual owner choice remains pending; preserve it before resuming this work.')
@@ -373,6 +395,19 @@ def pending_priority(document, check_reference):
     return pending
 
 
+def _check_execution_authority(campaign, delivery):
+    """An Intent shares its history. A scoped extension belongs to its recipient."""
+    if 'checkpointBudget' in campaign:
+        grant = _checkpoint_grant(campaign)
+        _need(grant is not None and grant.get('deliveryId') == delivery['id']
+              and grant['authority']['scopeSha256'] == delivery['scopeSha256'],
+              'Additional attempts belong to a different delivery. Preserve its scoped resource decision.')
+    choice = _pending_owner_action(campaign)
+    if choice and 'authority' in choice:
+        _need(choice['authority']['scopeSha256'] == delivery['scopeSha256'],
+              'The pending owner action belongs to a different delivery.')
+
+
 def check_activity(document, delivery, request, *, check_reference):
     _need(execution_active(document,delivery), "Deferred or historical delivery cannot dispatch new work.")
     graph = native_graph(delivery)
@@ -391,12 +426,13 @@ def check_activity(document, delivery, request, *, check_reference):
         _fresh_observations(c, check_reference)
         if is_review_task(node):
             continue  # Read-only independent proof/recovery remains reachable at a work boundary.
+        _check_execution_authority(c, delivery)
         _need('nextActionKey' not in c or c['nextActionKey'] == request['actionKey'],
               'The actual next action must match the recorded diagnostic/owner decision.')
         last_decision = c['decisions'][-1] if c['decisions'] else None
         _need(last_decision is None or last_decision['decision'] not in {'request_owner_choice', 'independent_work'},
               'Native campaign changed next action: ' + (last_decision['decision'] if last_decision else '') + '; preserve that decision before further work here.')
-        result = assessment(c, check_reference, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
+        result = assessment(c, check_reference, document=document, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
         action = result['recommendation']['action']
         _need(action not in {'request_owner_choice', 'work_owner_priority_first', 'work_independent_ready'},
               'Native campaign changed next action: ' + action + '; use the indicated original goal or scoped owner decision.')
@@ -536,7 +572,9 @@ def change_orchestration(document, delivery, request, *, bind_evidence, bind_sou
     _need(action == 'decide', 'Unknown Native orchestration action.')
     _fields(request, common + ('outcomeId', 'contextSha256', 'decision', 'actionKey', 'reason', 'evidence'),
             ('authority', 'priority', 'targetOutcomeId', 'additionalAttempts'), 'Decision request')
-    result = assessment(c, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
+    result = assessment(c, document=document, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
+    if not result['budgetExhausted'] and request['decision'] in {'continue_bounded', 'change_baseline'}:
+        _check_execution_authority(c, delivery)
     _need(request['contextSha256'] == result['contextSha256'], 'Campaign changed; use current assessment context.')
     _need(request['decision'] in graph['coordinator']['permittedDecisions'], 'Decision exceeds frozen coordinator authority.')
     _text(request['reason'], 'Decision reason', 2000)
@@ -621,10 +659,13 @@ def summary(document, delivery=None):
     for c in campaigns(document):
         if relevant is not None and c['outcomeId'] not in relevant:
             continue
-        item = assessment(c, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
-        current = delivery or next((d for d in document['deliveries']
+        item = assessment(c, document=document, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
+        matches = [delivery] if delivery else [d for d in document['deliveries']
             if execution_active(document,d) and native_graph(d)
-            and c['outcomeId'] in {o['id'] for o in native_graph(d)['outcomes']}), None)
+            and c['outcomeId'] in {o['id'] for o in native_graph(d)['outcomes']}]
+        current = matches[0] if len(matches) == 1 else None
+        if len(matches) > 1:
+            item['deliveryIds'] = [d['id'] for d in matches]
         baseline = latest_observation(c, checkpoint=True)
         item['latestUsableSourceCheckpoint'] = (dict(kind=baseline['sourceCheckpoint']['kind'],
             sourcePaths=[r['path'] for r in baseline['sourceBindings']],

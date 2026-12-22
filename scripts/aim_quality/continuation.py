@@ -6,7 +6,7 @@ answer, expands resources or proves semantic independence of new work.
 from __future__ import annotations
 import copy
 import re
-from .deferral import execution_active, is_deferred, context as focus_context, projection
+from .deferral import active_deliveries, delivery_choices, is_deferred, context as focus_context, projection
 from .review_proof import digest
 from .source_request import read_context
 
@@ -148,8 +148,12 @@ def _handoff(delivery, graph, action, template):
 def prepare(repo,document,store_hash,selection,*,graph,quality=None):
     fields(selection,(),('deliveryId','nextRequest'))
     ds=document['deliveries'];identifier=selection.get('deliveryId')
-    d=next((d for d in ds if d['id']==identifier),None) if identifier else next((d for d in ds if execution_active(document,d)),None)
-    need(not identifier or d is not None,'Unknown continuation delivery.')
+    active = active_deliveries(document)
+    if 'deliveryId' in selection:
+        d = next((d for d in ds if d['id'] == identifier), None)
+        need(d is not None, 'Unknown continuation delivery.')
+    else:
+        d = active[0] if len(active) == 1 else None
     action=None;template={};reason='';pending=False;g=None
     if d is not None:
         identifier=d['id'];template={'deliveryId':identifier};phase=d['status']
@@ -196,6 +200,9 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
         elif phase=='acceptance':action='accept';pending=True;reason='Record only the actual owner decision bound to this acceptance scope.'
         elif phase=='blocked':action='unblock';reason='Preserve the recorded blocker and apply its genuine resolution.'
         else:reason='Historical delivery; select current authorized work.'
+    elif active:
+        reason = ('Match the request to a Story and select its deliveryId, or plan a separate authorized Story. '
+                  'Independent deliveries can continue together.')
     else:
         action='plan' if any(s['status']=='ready' for s in document['stories']) else 'refine'
         reason='Prepare the next genuinely authorized outcome with its original request; no approval or allowance is inferred.'
@@ -213,6 +220,8 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
         reason=reason,ownerDecisionPending=pending,originalRequest=_original_request(repo,d,g),
         pendingOwnerDeliveries=[dict(deliveryId=x['id'],acceptanceSha256=x.get('acceptanceSha256'),executionDeferred=is_deferred(document,x))
             for x in ds if x['status']=='acceptance'],deferredDeliveries=projection(document))
+    if len(active) > 1:
+        c['activeDeliveries'] = delivery_choices(active)
     if quality_assessment is not None:
         c['qualityAssessment']=quality_assessment
         c['qualityPlan']=copy.deepcopy(d.get('qualityPlan'))

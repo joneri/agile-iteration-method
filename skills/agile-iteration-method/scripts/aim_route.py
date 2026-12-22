@@ -136,8 +136,16 @@ def select(repo, managed=False):
             raise ValueError("Product backlog disappeared during routing. Retry from the project root.")
         current = unfinished(document)
         if current:
-            return dict(route="native", reason="Existing product work", item=current,
-                        next="Resolve the requested outcome against the existing ledger before editing.")
+            from aim_quality.deferral import active_deliveries, delivery_choices
+            active = active_deliveries(document)
+            route = dict(route="native", reason="Existing product work", item=current,
+                         next="Match the request to its deliveryId or plan an independent Story alongside existing work.")
+            pending = [d for d in document["deliveries"] if d["status"] == "acceptance"]
+            if pending:
+                route["pendingOwnerDeliveryIds"] = [d["id"] for d in pending]
+            if len(active) > 1 or (not active and len(pending) > 1):
+                route.update(item=None, activeDeliveries=delivery_choices(active))
+            return route
         if "delivery-observations.json" in records:
             observed = observation_route(repo, document)
             if observed:

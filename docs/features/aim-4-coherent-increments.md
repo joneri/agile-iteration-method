@@ -24,9 +24,10 @@ Personality and expressive writing remain appropriate when they serve the produc
 
 ## Runtime and verification boundaries
 
-The existing product ledger already freezes selected requirements and plan
-evidence, permits only one active delivery and requires complete criterion
-evidence before user acceptance. These protections are retained. UI handoffs
+The AIM 4 ledger froze selected requirements and plan evidence, permitted
+one active delivery and required complete criterion evidence before user
+acceptance. The current [Story contract](../workflow/user-stories.md#parallel-stories)
+supports independent deliveries with these checks per selection. UI handoffs
 now assign Story formulation to TDO and Epic intent and product priority to PO.
 The helpers do not authenticate role identity, judge aesthetic quality or meter
 total agent expenditure. Fingerprints establish freshness, not product quality.

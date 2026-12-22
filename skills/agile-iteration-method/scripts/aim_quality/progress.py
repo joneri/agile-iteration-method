@@ -152,7 +152,7 @@ def project(document, *, next_action=None):
                 (graph['outcomes'] if graph is not None else delivery.get('intents', [])))
     native_progress, per_campaign, consequences = [], [], []
     for campaign in campaigns(document):
-        result = assessment(campaign, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
+        result = assessment(campaign, document=document, owner_priority=document.get('orchestration', {}).get('ownerPriority', []))
         proven = _native_progress(campaign)
         if proven is not None:
             native_progress.append(proven)

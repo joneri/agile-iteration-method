@@ -144,7 +144,16 @@ renderLegacyCleanup({legacyCleanup:{legacyDetected:false}});
         request["storyIds"] = ["US-3"]
         self.assertEqual(self.evaluate(f"productHandoffPrompt({board}, {json.dumps(request)})"), "")
 
-    def test_active_delivery_disables_planning_and_keeps_scope_in_handoff(self):
+    def test_planning_alongside_an_active_delivery_excludes_only_reserved_stories(self):
+        board = self.board()
+        board["storyBoard"]["deliveries"] = [dict(self.delivery(), stories=[{"id": "US-1"}])]
+        board["productContext"]["activeDeliveryId"] = "DEL-1"
+        literal = json.dumps(board)
+        self.assertEqual(self.evaluate(f"readyProductStories(productViewModel({literal})).map(s => s.id)"), ["US-2"])
+        prompt = self.evaluate(f"productHandoffPrompt({literal}, {{kind:'plan',storyIds:['US-2'],goal:'Independent'}})")
+        self.assertIn("US-2", prompt)
+
+    def test_reserved_stories_excluded_and_scope_in_handoff(self):
         board = self.board()
         board["storyBoard"]["deliveries"] = [self.delivery()]
         board["productContext"]["activeDeliveryId"] = "DEL-1"

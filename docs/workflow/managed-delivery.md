@@ -113,7 +113,13 @@ in protected or portable-only use are not missing setup. Use runtime-reference
 checks/fallbacks; later calibration/configuration commands remain available.
 
 Use trusted `aim_stories.py` for `.aim/product-backlog.json`.
-Only the main AIM thread mutates runtime; delegates write assigned product/evidence.
+Each delivery's main coordinator records its transitions. Delegates write
+only assigned product and evidence. If the user wants independent results,
+plan and run separate Stories in parallel. Match each thread to its deliveryId
+and pass it in both preview and continuation selection. Keep approvals and
+proof separate. Never retire, defer or merge work to free a slot. Coordinate
+only conflicting edits. After a concurrent save refresh and recheck the same
+target before retrying. See Parallel Stories in `user-stories.md`.
 Normally use `continuation-context --compact`, then `continue --receipt` with its
 context digest, current CAS, stable `operationId` and one action's actual input.
 An identical replay confirms the original operation without another commit,
@@ -256,9 +262,14 @@ read assessments, never diagnostic reads or clearing known gaps. Preserve bound
 proof/receipts/resources; see `user-stories.md`. Declared provenance and
 checks cannot certify semantics, honest review or arbitrary host behavior.
 With complete proof, `validate` plus `acceptance` prepares one owner decision.
-At final Ship readiness, present one original-context owner decision with linked
-corrections and current proof; use a structured host question when available and
-await a real answer. Record the actual owner's decision in the canonical runtime before reporting it
+For Ship and Loop under Strict or Auto, present the verified result's
+`deliveryQuestion` to its human owner with the tested entry, linked corrections
+and limits. Explain that acceptance records this version as meeting the agreed
+criteria and moves its Stories to Done. Publication and installation stay
+separate. Ask once whether to accept this result, request changes or review
+later. Use a structured question when available. Await a real answer for that
+decision and keep independent work moving. End with any `deliveryReminder`
+once, for other results only. Follow Approvals in `user-stories.md`. Record the actual owner's decision in the canonical runtime before reporting it
 as recorded: native Stories use `aim_stories.py accept` (or supported rework);
 authorized exception observations use `aim_observations.py decision-context`
 then `decision` from `user-stories.md`. The decision receipt and board

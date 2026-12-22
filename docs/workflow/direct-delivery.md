@@ -4,6 +4,16 @@ One author delivers the outcome in the product and its tests. Keep reserved
 approvals and active commitments. Move coordinated ownership or recorded
 decisions to Native before that work. Skip Story setup, role reports and gates.
 
+Finish an objective bounded change with the observed result, how to try it and
+any limits. Direct adds no formal final acceptance. Preserve real reserved
+decisions. If the project has an existing Story ledger, use the trusted
+`aim_stories.py --repo . approvals --footer` at delivery. Append its optional
+message once at the bottom. It never blocks other work.
+
+When the user wants independent Stories progressing together with separate
+reviews and decisions, follow the managed route for those Stories. Retain any
+Direct work and its checks. Coordinate shared edits before writing.
+
 Use the applicable checks in the start response's `advice`. Confirm suggested
 tests cover the intended effect and run them. If a target becomes known
 later, or a new technical risk appears, use the same targeted lookup

@@ -51,6 +51,9 @@ def prepare(document, request, make_plan):
     if "ownerPriority" in candidate.get("orchestration", {}):
         before = candidate["orchestration"]["ownerPriority"]
         retired = {i["id"] for i in delivery["intents"]}
+        retired.difference_update(i["id"] for d in candidate["deliveries"]
+                                  if d["id"] != delivery["id"] and d["status"] not in {"accepted", "cancelled"}
+                                  for i in d["intents"])
         after = [i for i in before if i not in retired]
         context["ownerPriorityBefore"] = copy.deepcopy(before)
         context["ownerPriorityAfter"] = after
@@ -99,7 +102,12 @@ def validate_record(document, delivery):
             "Disposition priority history is incomplete.")
     if "ownerPriorityBefore" in context:
         before = context["ownerPriorityBefore"]
-        retired = {i["id"] for i in original["intents"]}
+        # A frozen decision may retain shared priorities. Later sibling closure
+        # cannot change which priorities were still in use at disposition.
+        after = context["ownerPriorityAfter"]
+        require(isinstance(after, list) and all(isinstance(i, str) for i in after),
+                "Disposition priority history is invalid.")
+        retired = {i["id"] for i in original["intents"]} - set(after)
         require(isinstance(before, list) and all(isinstance(i, str) for i in before)
                 and len(before) == len(set(before))
                 and context["ownerPriorityAfter"] == [i for i in before if i not in retired],

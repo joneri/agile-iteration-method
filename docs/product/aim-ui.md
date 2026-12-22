@@ -66,6 +66,19 @@ The native activity DAG and receipts remain supporting execution data governed b
 [AIM Graph's execution contract](../workflow/adaptive-execution.md#aim-graph).
 They are not the primary UI graph.
 
+## For your review
+
+The Board groups pending human decisions by delivery. Open **For your review**
+to see what to try, the criteria and evidence. A deferred result needs a fresh
+check first. Plans appear separately when approval was requested. The panel
+disappears when nothing is waiting.
+
+Choose **Copy review request** for one result and paste it in AIM chat. The
+request opens the same selection as `/aim approvals` and rechecks the reviewed
+version. Copying it makes no decision. Accepting records that the selected
+result meets your criteria, marks its Stories Done and leaves other work
+alone. Installation and publication are separate decisions.
+
 ## Decisions move cards automatically
 
 The native acceptance operation updates native Stories in the same commit.
@@ -74,12 +87,14 @@ human or frozen delegated-owner authority and current named requirements. The
 board polls that journal and moves affected cards; no separate Done import is
 required. Requested changes return affected cards to In progress while other
 Stories retain their state. A historical decision never steals the current view.
-See the [owner decision contract](../workflow/user-stories.md#automatic-owner-decisions-in-exception-observations).
+See the [owner decision contract](../workflow/user-stories.md#recording-owner-decisions-in-exception-observations).
 
 ## Current work and retained history
 
 The main board combines actual current work with accepted **Done** cards across
-Epics. Completed deliveries stay in Done when another delivery becomes current.
+Epics. Independent Stories can be in progress or waiting for you together.
+Blocking one leaves other Stories in their own stage. Accepting one moves
+only its Stories to Done. Completed deliveries stay in Done.
 Use **History** for replaced, rejected and earlier unfinished attempts; their
 recorded In progress/Review stages do not describe work happening now.
 Recorded native stages and source artifacts remain intact, including rejected

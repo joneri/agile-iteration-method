@@ -32,6 +32,7 @@ CANONICAL_COMMANDS = (
     "/aim start",
     "/aim continue",
     "/aim status",
+    "/aim approvals",
     "/aim graph",
     "/aim ui",
     "/aim to-backlog",

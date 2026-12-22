@@ -27,7 +27,7 @@ function productViewModel(board) {
 }
 
 function readyProductStories(model) {
-  if (!model.available || model.context.activeDeliveryId) return [];
+  if (!model.available) return [];
   const reserved = new Set(model.deliveries.filter((item) => !["accepted", "cancelled"].includes(item.status))
     .flatMap((item) => item.stories.map((story) => story.id)));
   return model.stories.filter((story) => !story.observationId && story.status === "ready" && !reserved.has(story.id))
@@ -346,15 +346,15 @@ function renderCurrentPortfolio(model, content) {
   const ready = readyProductStories(model);
   const readyIds = new Set(ready.map((story) => story.id));
   const candidates = model.stories.filter((story) => story.status === "ready").slice().sort((a, b) => a.priority - b.priority);
-  if (model.context.activeDeliveryId) {
-    const active = model.deliveries.find((item) => item.id === model.context.activeDeliveryId);
-    planning.append(el("p", "attention", `Increment ${model.context.activeDeliveryId} is active. ${active?.status === "planned"
-      ? "Review or cancel this unapproved proposal in AIM chat before planning another."
-      : "Complete its commitment before planning another increment. Blocking or rework preserves its approved scope."}`));
-    const inspect = el("button", "secondary-action", "Inspect active increment");
-    inspect.type = "button";
-    inspect.addEventListener("click", () => navigateProductDelivery(model.context.activeDeliveryId));
-    planning.append(inspect);
+  const active = model.deliveries.filter((item) => !item.executionDeferred && !["accepted", "cancelled"].includes(item.status));
+  if (active.length) {
+    planning.append(el("p", "", "You can plan another independent Story and accept each result separately."));
+    for (const item of active) {
+      const inspect = el("button", "secondary-action", "Inspect " + item.id + " · " + item.status);
+      inspect.type = "button";
+      inspect.addEventListener("click", () => navigateProductDelivery(item.id));
+      planning.append(inspect);
+    }
   }
   const selections = el("fieldset", "product-selection");
   selections.append(el("legend", "", "Ready User Stories"));
@@ -386,7 +386,6 @@ function renderCurrentPortfolio(model, content) {
   goal.maxLength = 2000;
   goal.placeholder = "What useful improvement would this selection deliver?";
   goal.value = state.productPlanGoal;
-  goal.disabled = Boolean(model.context.activeDeliveryId);
   planning.append(goalLabel, goal);
   const updatePrompt = productPromptControls(planning,
     () => productHandoffPrompt(state.board, { kind: "plan", storyIds: state.productSelection, goal: state.productPlanGoal }),

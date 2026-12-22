@@ -67,11 +67,11 @@ function renderRuntimeStatus(node, item) {
     : "";
 }
 
-async function copyText(text, feedback) {
+async function copyText(text, feedback, confirmation = "Copied. Review the intent in AIM chat before sending it.") {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    feedback.textContent = "Copied. Review the intent in AIM chat before sending it.";
+    feedback.textContent = confirmation;
   } catch (_error) {
     const fallback = el("textarea", "copy-fallback");
     fallback.value = text;
@@ -723,6 +723,8 @@ function storyViewModel(board, filter = "all", history = false) {
 function storyStageLabel(story) {
   if (story.historicalBlocked) return "Superseded · blocked";
   if (story.historical) return story.status === "done" ? "Done" : `Recorded: ${["acceptance", "validation"].includes(story.column) ? "Review" : statusLabel(story.column)}`;
+  if (story.attention && !story.observationId) return "Blocked";
+  if (story.reviewLabel) return story.reviewLabel;
   if (story.waitingForOwner || story.status === "acceptance") return "Waiting for you";
   if (story.ownerDecisionState === "changes_requested") return "Changes requested";
   return ({backlog:"Needs refinement", ready:"Ready to start", in_progress:"Agent working",review:"Under review",done:"Done"})[story.column] || "Backlog";
@@ -817,7 +819,7 @@ function renderStoryCard(story, epic, index, existingCard) {
   const feedback = el("p", "action-feedback");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
-  if (story.ownerHandoff && story.status !== "done") {
+  if (story.ownerHandoff && !story.ownerHandoff.delegated && story.status !== "done") {
     const handoff = story.ownerHandoff;
     const label = story.corrects?.length
       ? (handoff.ready ? "Copy correction owner decision request" : "Copy correction delivery review")
@@ -829,6 +831,7 @@ function renderStoryCard(story, epic, index, existingCard) {
     actions.append(decision);
   }
   (story.originalOwnerHandoffs || []).forEach(handoff => {
+    if (handoff.delegated) return;
     const decision = el("button", "story-action", `${handoff.ready ? "Copy original owner decision request" : "Copy original delivery review"} · ${handoff.deliveryId}`);
     decision.type = "button";
     decision.dataset.storyControl = "original-owner-context";
@@ -850,7 +853,93 @@ function renderStoryCard(story, epic, index, existingCard) {
   return card;
 }
 
+function approvalRequest(item) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(item.deliveryId) || !/^[a-f0-9]{64}$/.test(item.reviewSha256)) return "";
+  return "/aim approvals " + item.deliveryId + " --review-sha256 " + item.reviewSha256;
+}
+
+function renderApprovalItem(item) {
+  const row = el("details", "approval-item");
+  row.dataset.approvalId = item.deliveryId;
+  const heading = el("summary", "", item.title);
+  const kind = item.deferred ? "Deferred · recheck first" :
+    item.operation === "approve" ? "Plan approval" : "Final acceptance";
+  heading.append(el("span", "approval-kind", " · " + kind));
+  row.append(heading);
+  if (item.goal !== item.title) row.append(el("p", "approval-goal", item.goal));
+  if (item.deliveryQuestion) row.append(el("p", "approval-try", item.deliveryQuestion.howToTest));
+  const criteria = el("ul", "approval-checks");
+  for (const story of item.stories) {
+    const check = el("li", "");
+    check.append(el("strong", "", story.title));
+    const details = story.criteria.filter(text => text !== story.title);
+    if (details.length) check.append(document.createTextNode(" · " + details.join(" ")));
+    criteria.append(check);
+  }
+  row.append(criteria);
+  if (item.corrects?.length) row.append(el("p", "", "This correction leaves the original decision separate."));
+  if (item.corrections?.length) row.append(el("p", "", "Linked corrections · " +
+    item.corrections.map(c => c.storyId).join(", ")));
+  for (const previous of item.priorDecisions || []) {
+    row.append(el("p", "", previous.storyId + " · " + (previous.note || previous.state)));
+  }
+  if (item.evidence.length) {
+    const links = el("nav", "evidence-links");
+    links.setAttribute("aria-label", "Evidence for " + item.title);
+    for (const [index, path] of item.evidence.entries()) {
+      const name = path.split("/").pop();
+      const link = el("a", "", name.length > 42 ? "Evidence " + (index + 1) : name);
+      link.href = "/api/evidence?path=" + encodeURIComponent(path);
+      link.title = path;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      links.append(link);
+    }
+    row.append(links);
+  }
+  const note = item.deferred ? "AIM will recheck this saved result before asking for a decision." :
+    item.operation === "approve" ? "Plan approval authorizes the proposed work. You can assess the finished result later." :
+    "In chat you can accept this result, request changes or review later.";
+  row.append(el("p", "", note));
+  const actions = el("div", "approval-actions");
+  const copy = el("button", "story-action", "Copy review request");
+  copy.type = "button";
+  copy.setAttribute("aria-label", "Copy review request for " + item.title);
+  const feedback = el("span", "action-feedback", "Paste in AIM chat. Copying makes no decision.");
+  feedback.setAttribute("role", "status");
+  copy.addEventListener("click", () => copyText(approvalRequest(item), feedback, "Copied. Paste in AIM chat to review this result."));
+  actions.append(copy, feedback);
+  row.append(actions);
+  return row;
+}
+
+function renderApprovals(board) {
+  const panel = $("story-approvals");
+  if (!panel) return;
+  const {deliveries = [], plans = []} = board.storyBoard?.approvals || {};
+  panel.hidden = state.storyHistory || !(deliveries.length + plans.length);
+  const signature = JSON.stringify([deliveries, plans]);
+  if (signature === panel.approvalSignature) return;
+  panel.approvalSignature = signature;
+  const content = $("approval-items");
+  const expanded = new Set(Array.from(content.querySelectorAll("details[open]"), row => row.dataset.approvalId));
+  content.replaceChildren();
+  const counts = ["For your review"];
+  if (deliveries.length) {
+    counts.push(deliveries.length + (deliveries.length === 1 ? " delivery" : " deliveries"));
+    content.append(el("p", "approval-meaning", "Acceptance records which version met your criteria and marks its Stories done. It does not publish or install anything. Other work can continue."));
+  }
+  if (plans.length) counts.push(plans.length + (plans.length === 1 ? " plan" : " plans"));
+  $("approval-counts").textContent = counts.join(" · ");
+  for (const item of [...deliveries, ...plans]) {
+    const row = renderApprovalItem(item);
+    row.open = expanded.has(item.deliveryId);
+    content.append(row);
+  }
+}
+
 function renderStories(board) {
+  renderApprovals(board);
   const feedback = $("story-progress-feedback");
   if (feedback) {
     const open = Boolean(feedback.querySelector("details")?.open);

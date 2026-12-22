@@ -789,6 +789,11 @@
           },
           "minItems": 1
         },
+        "howToTest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
         "acceptanceSha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
@@ -862,6 +867,11 @@
                 },
                 "minItems": 1
               },
+              "howToTest": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
               "acceptanceSha256": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{64}$"
@@ -915,6 +925,9 @@
             "additionalProperties": false
           },
           "minItems": 0
+        },
+        "planApprovalRequested": {
+          "type": "boolean"
         },
         "planEvidence": {
           "type": "array",

@@ -120,6 +120,7 @@ Recognize and execute the equivalent intent for:
 - `/aim start "PORTFOLIO" mode:auto`
 - `/aim continue`
 - `/aim status`
+- `/aim approvals [delivery]` uses trusted `scripts/aim_stories.py approvals` and the approvals section of `docs/workflow/user-stories.md`. Select one result read-only. On delivery, present the current `deliveryQuestion` with test steps and ask the actual owner. End with at most one `deliveryReminder` for other results. Independent work continues.
 - `/aim graph`
 - `/aim validate`
 - `/aim help`
