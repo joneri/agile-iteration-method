@@ -366,19 +366,6 @@ checkout and its no-write preview before apply.</code></pre>
               </tbody>
             </table>
           </div>
-          <p>Pocock led on product. Superpowers led on code. The candidate came within one point of each. To win outright, a method had to lead on both scores, with every requirement assessed and no critical defects. No method met that standard.</p>
-          <p>All three new builds used AIM’s Direct workflow, with one developer each. Two also used separate reviewers. No Stories ran in parallel, so this test cannot tell us whether parallel development saves time.</p>
-          <details>
-            <summary>How did a game pass its tests and still claim a false win?</summary>
-            <p>Build 24 scored 76/100 for code. Its unit tests and browser suite passed. A blind reviewer still found a way to make the game claim a win on the wrong board.</p>
-            <ol>
-              <li>Save a puzzle that takes one push to solve. Solve it and open the replay.</li>
-              <li>Press Tab five times, then Enter. Keyboard focus reaches the editor behind the replay.</li>
-              <li>Move the goal one square farther away and save. The replay stays open.</li>
-              <li>Press Play. The replay claims victory in one move. Try that move on the saved board and the box stops one square short.</li>
-            </ol>
-            <p>Reopening the replay produces the correct warning. A test that always reopens the replay misses the bug.</p>
-          </details>
           <details>
             <summary>How we ran and scored the test</summary>
             <p>We kept all three new attempts. Each started in an isolated project with the same six levels and 45 minutes for the game and editor. We froze that version before revealing the 15-minute replay task in the same session.</p>

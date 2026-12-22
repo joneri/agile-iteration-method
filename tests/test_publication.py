@@ -432,7 +432,9 @@ class PublicationContractTests(unittest.TestCase):
             current = median(t[metric] for t in new["builds"])
             reference = median(t[metric] for t in old["builds"])
             self.assertIn(f"{1 - current / reference:.0%}</strong> {label}", home)
-        self.assertIn("No Stories ran in parallel", report)
+        self.assertIn("Three builds of one task cannot establish a general speed advantage.", report)
+        self.assertIn("How we ran and scored the test", report)
+        self.assertNotIn("How did a game pass its tests and still claim a false win?", report)
         self.assertIn("AIM 5.3 candidate", report)
         self.assertNotIn("unreleased", home)
 
