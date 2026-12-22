@@ -397,6 +397,17 @@ class PublicationContractTests(unittest.TestCase):
             self.assertIn("/aim reflect", content)
             self.assertNotIn("/aim reflect-all", content)
 
+    def test_homepage_explains_how_to_review_one_parallel_delivery(self) -> None:
+        home = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        ui = home.split('id="ui"', 1)[1].split("</section>", 1)[0]
+        for step in ("parallel", "/aim ui", "For your review", "Copy review request",
+                     "Codex", "Claude Code", "GitHub Copilot", "/aim approvals"):
+            self.assertIn(step, ui)
+        board = (REPO_ROOT / "aim-ui/app.js").read_text(encoding="utf-8")
+        for label in ("For your review", "Copy review request"):
+            self.assertIn(label, board)
+        self.assertIn("/aim approvals", (REPO_ROOT / "school.html").read_text(encoding="utf-8"))
+
     def test_brand_artwork_has_release_dimensions_and_versionless_inventory(self) -> None:
         validate_source(REPO_ROOT)
         inventory = (
@@ -484,7 +495,7 @@ class PublicationContractTests(unittest.TestCase):
         reference = evidence["referenceVersion"]
         for before, after, expected in (
             ('data-product-capture="example"', 'data-product-capture="live"', "example caption"),
-            ('Actual AIM UI 4.7.5 · Board with synthetic example data, captured 29 October 2026. Five columns show the current recorded Story state.', 'Actual AIM UI 4.1.0 · Live project.', "example caption"),
+            ('AIM UI 5.2.0 · Party planner example. Guest search and menu labels are in progress while the invitation is ready for review.', 'Actual AIM UI 4.1.0 · Live project.', "example caption"),
             (f'data-evidence-version="{evaluated}"', 'data-evidence-version="unassessed"', "tested AIM version"),
             (reference, "unattributed-reference", "tested AIM version"),
             ('href="#start"', 'href="#missing"', "broken section link"),

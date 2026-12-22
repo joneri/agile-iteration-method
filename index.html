@@ -35,7 +35,7 @@
     "image": "https://joneri.github.io/agile-iteration-method/github-pages/assets/images/aim-5-preview.png",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Any",
-    "softwareVersion": "5.1.0",
+    "softwareVersion": "5.2.0",
     "author": { "@type": "Person", "name": "Jonas Eriksson" },
     "license": "https://creativecommons.org/licenses/by/4.0/",
     "codeRepository": "https://github.com/joneri/agile-iteration-method"
@@ -62,7 +62,7 @@
         <div class="hero-copy">
           <p class="eyebrow">Agile Iteration Method</p>
           <h1>You set the goal.<br><em>AIM adapts.</em></h1>
-          <p class="lead">Tell your coding agent what you want to build. AIM 5 adapts the planning, testing and review to the job. It also <a href="#project-learning">learns from mistakes</a>.</p>
+          <p class="lead">Tell your coding agent what you want to build. AIM 5 adapts the planning, testing and review to the job. <a href="#project-learning">See how Reflect helps you learn from past mistakes</a>.</p>
           <div class="actions"><a class="button" href="#start">Get started <span aria-hidden="true">↓</span></a><a class="text-link" href="school.html">Try the new AIM School <span aria-hidden="true">→</span></a></div>
           <p class="platforms">For Codex, Claude Code and GitHub Copilot</p>
         </div>
@@ -178,7 +178,7 @@ checkout and its no-write preview before apply.</code></pre>
         </article>
         <article>
           <h3>Work that needs coordination</h3>
-          <p><strong>Native</strong> keeps track of shared work, dependencies and decisions. A separate reviewer can challenge the first working version and follow it through to delivery.</p>
+          <p><strong>Native</strong> coordinates work across sessions. One agent can build a guest list while another works on the invitations. Each Story has its own checks, and a separate reviewer can try the result.</p>
           <p>Ask for the whole result with <strong>Ship</strong>, the managed default. Choose <strong>Loop</strong> to try each working part and decide what comes next.</p>
         </article>
       </div>
@@ -201,12 +201,12 @@ checkout and its no-write preview before apply.</code></pre>
             </button>
           </div>
           <div id="reflect-status" role="status"></div>
-          <p>AIM finds a mistake in your project’s history. You say <strong>“Fix it.”</strong> The next day, you move Lily’s party to the park. AIM remembers to check the invitation without a reminder.</p>
+          <p>You changed the party time to 19:00. Why did Lily’s guests still see 18:00? Reflect finds the gap in the earlier checks. You say <strong>“Fix it.”</strong> The next day, when you move the party to the park, AIM checks the invitation your guests will receive.</p>
           <a class="text-link" href="school.html#lesson-3">Try it in AIM School →</a>
         </div>
         <div class="answers">
           <details open><summary>What do I type?</summary>
-            <p>In your project chat, type <code>/aim reflect</code> or ask <strong>“What did we miss here?”</strong> AIM reviews past reports and corrections. Your files stay unchanged until you ask for a fix.</p>
+            <p>In your project chat, type <code>/aim reflect</code> or ask <strong>“What did we miss here?”</strong> AIM looks through this project’s past reviews and corrections for problems that slipped through. Reflect leaves your files unchanged.</p>
             <p>After verifying a fix, AIM can save the lesson locally and bring it up automatically on similar work.</p>
           </details>
           <details><summary>Read the film description</summary>
@@ -231,20 +231,29 @@ checkout and its no-write preview before apply.</code></pre>
     </section>
     <section class="container block" id="ui" aria-labelledby="ui-heading">
       <div class="split ui-heading">
-        <div><p class="eyebrow">AIM UI</p><h2 id="ui-heading">Follow the work.</h2></div>
-        <div id="graph-engineering"><p>Open <code>/aim ui</code> in a managed project. The board shows each Story and its checks. Graph shows what can start, where work is blocked and who owns the next decision.</p><a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/product/aim-ui.md">Read the AIM UI guide ↗</a></div>
+        <div>
+          <p class="eyebrow">AIM UI</p>
+          <h2 id="ui-heading">Follow the work.</h2>
+          <p>Open <code>/aim ui</code> to see which Stories are running in parallel across AIM sessions in your project. The Board shows what’s in progress and what’s ready to try. Graph shows which Stories depend on each other.</p>
+        </div>
+        <div id="graph-engineering">
+          <h3>Review a delivery</h3>
+          <p>On the Board, open <strong>For your review</strong>, choose a delivery and select <strong>Copy review request</strong>. Paste it into your project chat in Codex, Claude Code or GitHub Copilot. You can also type <code>/aim approvals</code> directly in chat.</p>
+          <p>Try the result, then accept it, ask for changes or come back later. Independent work keeps moving.</p>
+          <a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/product/aim-ui.md">Read the AIM UI guide ↗</a>
+        </div>
       </div>
       <div class="captures">
         <figure class="product-overview" data-product-capture="example">
           <div class="board-viewport" tabindex="0" role="region" aria-label="Desktop Kanban screenshot">
-            <a href="github-pages/assets/images/aim-ui-story-board.png" aria-label="Open the desktop AIM Kanban board at full size"><img src="github-pages/assets/images/aim-ui-story-board.png" alt="Actual AIM UI Board with synthetic order-recovery example data: Retain a draft is in Backlog; Recover an order and Explain order state are Ready. The five columns are Backlog, Ready, In progress, Review and Done." width="1280" height="1243" loading="lazy"></a>
+            <a href="github-pages/assets/images/aim-ui-story-board.png" aria-label="Open the AIM UI Board at full size"><img src="github-pages/assets/images/aim-ui-story-board.png" alt="Two Stories in progress, guest search and vegetarian labels. The invitation is waiting for you in Review." width="1280" height="1053" loading="lazy"></a>
           </div>
-          <figcaption>Actual AIM UI 4.7.5 · Board with synthetic example data, captured 29 October 2026. Five columns show the current recorded Story state. <a href="github-pages/assets/images/aim-ui-story-board.png">open the full-size image</a>.</figcaption>
+          <figcaption>AIM UI 5.2.0 · Party planner example. Guest search and menu labels are in progress while the invitation is ready for review. <a href="github-pages/assets/images/aim-ui-story-board.png">Open the Board at full size.</a></figcaption>
         </figure>
-          <figure data-product-capture="example">
-            <a href="github-pages/assets/images/aim-ui-story-dependencies.png"><img src="github-pages/assets/images/aim-ui-story-dependencies.png" alt="Actual AIM UI Graph with three example Stories: Recover an order is a prerequisite of Retain a draft. The selected draft Story inspector shows its user need and an unresolved external input: the owner supplies recovery email wording." width="1280" height="848" loading="lazy"></a>
-            <figcaption>Actual AIM UI 4.7.5 · Story dependencies and an unresolved owner input, captured 29 October 2026. Synthetic example data from the same isolated verification run as the Board, at a later checkpoint. This is a static snapshot. <a href="github-pages/assets/images/aim-ui-story-dependencies.png">Open the full-size image.</a></figcaption>
-          </figure>
+        <figure data-product-capture="example">
+          <a href="github-pages/assets/images/aim-ui-story-dependencies.png"><img src="github-pages/assets/images/aim-ui-story-dependencies.png" alt="The Story for printing four invitations per page depends on showing the venue. Guest search and menu labels have no dependencies." width="1280" height="970" loading="lazy"></a>
+          <figcaption>AIM UI 5.2.0 · In the same example, printing four invitations per page depends on getting the venue right. <a href="github-pages/assets/images/aim-ui-story-dependencies.png">Open Graph at full size.</a></figcaption>
+        </figure>
       </div>
     </section>
     <section class="tint" id="built-with-aim" aria-labelledby="built-heading">
@@ -383,7 +392,7 @@ python3 scripts/aim_install.py --dry-run</code></pre><p>Review the plan before u
   </main>
   <footer class="site-footer" id="press">
     <div class="container footer-inner">
-      <div><strong>Agile Iteration Method</strong> by Jonas Eriksson<br><a href="https://github.com/joneri/agile-iteration-method/releases/tag/v5.1.0">AIM 5.1.0 is available now.</a> <span class="brand-version">Latest</span></div>
+      <div><strong>Agile Iteration Method</strong> by Jonas Eriksson<br><a href="https://github.com/joneri/agile-iteration-method/releases/tag/v5.2.0">AIM 5.2.0 is available now.</a> <span class="brand-version">Latest</span></div>
       <div><a href="https://github.com/joneri/agile-iteration-method/tree/main/docs/product">Documentation</a> · <a href="https://github.com/joneri/agile-iteration-method">GitHub</a> · <a href="school.html">AIM School</a></div>
       <details class="resources"><summary>Press resources</summary>
         <p><a href="github-pages/assets/press/aim-5-press-kit.zip" download>Press kit (ZIP)</a> · <a href="github-pages/assets/press/aim-5-press-kit.txt" download>Press text</a> · <a href="github-pages/assets/images/aim-5-logo.png" download>AIM 5 logo</a></p>

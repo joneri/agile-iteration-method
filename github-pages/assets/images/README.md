@@ -59,22 +59,19 @@ publication. No vector master is included.
 
 ## Current AIM UI product captures
 
-- `aim-ui-story-board.png`: unedited `ready.png` (1280 × 1243). Five columns,
-  three synthetic order-recovery Stories: Backlog1, Ready2. The Recover an
-  order card is expanded to show its criteria.
-- `aim-ui-story-dependencies.png`: unedited `dependencies.png` (1280 × 848).
-  Three Story nodes and one explicit prerequisite, Recover an order → Retain
-  a draft. The selected draft inspector includes an unresolved owner input.
+- `aim-ui-story-board.png` (1280 × 1053) shows two Stories in progress,
+  one delivery awaiting review and one dependent Story in the backlog.
+- `aim-ui-story-dependencies.png` (1280 × 970) shows the same project in
+  Graph with the print Story selected. It needs the invitation to show
+  the venue. Guest search and menu labels are independent.
 
-Captured 29 October 2026 from actual AIM UI 4.7.5 by the existing
-`python3 scripts/verify_aim_graph.py --output output/playwright/current-graph-audit`
-journey, using an isolated synthetic fixture and a real browser. The entry
-verifies the current Story board and Graph, persisted lifecycle, owner waiting,
-reload, mobile and reduced motion. These two images are different checkpoints
-of the same run; they do not claim real customer work or owner acceptance.
-No generated interface, retouching or private workspace data is used. The
-website labels the examples and actual capture version/date explicitly. The
-4.7.6 documentation correction does not change the captured UI behavior.
+Captured 15 December 2026 from AIM UI 5.2.0 in Chromium. Both are unedited
+screenshots from a disposable party planner project with synthetic data.
+The fixture uses the Story CLI and the lifecycle helpers in
+`tests/test_aim_parallel_stories.py` and `tests/test_aim_approvals.py`.
+Two implementation activities are running while a third delivery waits
+for its owner. Both views show the same saved state. The browser opened
+Graph and selected the print Story after capturing the Board.
 
 ### Historical captures retained for existing URLs
 

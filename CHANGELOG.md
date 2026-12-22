@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-15 - AIM release v5.2.0
+
+- Work on independent Stories in parallel sessions in the same project.
+  Pause, review and finish each delivery in its own time. AIM coordinates
+  overlapping edits and keeps each delivery’s evidence and decisions separate.
+- At handoff, see where to try the result and decide whether to accept it,
+  request changes or review later. Acceptance records which version met the
+  agreed criteria. Publishing and installing require separate authorization.
+- Use `/aim approvals` or **For your review** in AIM UI to choose one result.
+  Requested plans appear separately. Deferred work needs a fresh check.
+  Changed evidence invalidates an old review request.
+- Keep existing project history and in-flight work. A failed check on a
+  correction prevents acceptance of the affected result while independent
+  work can continue.
+
 ## 2026-12-21 - AIM release v5.1.0
 
 - Ask “What did we miss here?” or use `/aim reflect` to review recent

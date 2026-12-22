@@ -128,7 +128,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "5.1.0",
+  "productVersion": "5.2.0",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -351,7 +351,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "c0eacacd7e27bbf341d21e7e0e2997a363840a210d8e358d4babaebd765b5bfd"
+      "sourceSha256": "e791457c25b99d69f3d5ca028f6a7f6d88f7e2d85af5162a92a8c5f3aecf59b0"
     },
     {
       "output": "references/version-and-installation.md",
@@ -696,12 +696,12 @@
     {
       "output": "aim-ui/app.js",
       "source": "aim-ui/app.js",
-      "sourceSha256": "7ca298038312e23fa40257dce02a1f980edba017718d33b500fe858072e39279"
+      "sourceSha256": "9b412f3f125d9a79dbff7cdba5f89ad3d14ec1aaa4e6e0fa1c643f3a192f5ee7"
     },
     {
       "output": "aim-ui/product-views.js",
       "source": "aim-ui/product-views.js",
-      "sourceSha256": "20703fe2cacd27dd276410cc5081c83d9f3afbbf3cc936e2bb8fd247261f4407"
+      "sourceSha256": "42c762f1886e09da66b3072904ec99c6497e29d32dd88e0b92adf7218c6ea6ab"
     },
     {
       "output": "aim-ui/graph-views.js",

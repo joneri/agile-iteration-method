@@ -480,7 +480,7 @@ function renderProductWorkspace(board) {
     if (current.stale) content.append(el("p", "attention", "Source changed since import. Refresh this observation before relying on its reported state."));
     content.append(productEvidenceLinks(current.graph.activities[0].evidence.map((ref) => ({...ref, label:"Source"})), current.id));
     const summary = el("ul", "product-criteria");
-    current.stories.forEach((story) => summary.append(el("li", "", `${story.id} · ${story.title} · ${story.acceptanceCriteria.length} criteria`)));
+    current.stories.forEach((story) => summary.append(el("li", "", `${story.id} · ${story.title} · ${story.acceptanceCriteria.length} ${story.acceptanceCriteria.length === 1 ? "criterion" : "criteria"}`)));
     content.append(summary);
   }
   if (observations?.issues?.length) observations.issues.forEach((issue) => content.append(el("p", "attention", issue)));

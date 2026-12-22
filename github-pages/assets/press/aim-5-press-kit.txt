@@ -1,6 +1,6 @@
 Agile Iteration Method (AIM)
-Release version: 5.1.0
-21 December 2026
+Release version: 5.2.0
+15 December 2026
 Created by Jonas Eriksson
 
 You set the goal. AIM adapts.
@@ -13,10 +13,12 @@ A bounded change can go to one author with four perspectives on the outcome,
 the design, the implementation and potential defects. For shared work, Native
 coordinates ownership, dependencies and independent review. An interrupted
 review can resume with previous findings and resource limits intact.
+Teams can follow parallel sessions on the AIM UI board and review each
+delivery separately in their coding agent.
 
 Both routes can draw on the project's code, tests, skills and local lessons.
 When a similar problem comes up, AIM can point to earlier review findings
-and feedback in the same project. Ask “What did we miss here?” to see what
+and feedback in the same project. Use /aim reflect to see what
 happened and which check could catch the problem next time.
 
 In AIM School, readers make a birthday invitation and learn how a preview
@@ -33,7 +35,7 @@ AIM School
 https://joneri.github.io/agile-iteration-method/school.html
 
 Release
-https://github.com/joneri/agile-iteration-method/releases/tag/v5.1.0
+https://github.com/joneri/agile-iteration-method/releases/tag/v5.2.0
 
 Sokoban results and test design
 https://github.com/joneri/agile-iteration-method/blob/main/docs/features/aim-5-sokoban.md

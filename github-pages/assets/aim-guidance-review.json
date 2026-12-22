@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.1.0",
-  "reviewedOn": "2026-12-21",
+  "productVersion": "5.2.0",
+  "reviewedOn": "2026-12-15",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "f12fede1a327312a501a6d28b3370db8a5619c1143f6d565eb0ffd8ddb3e8dfc"
+      "sha256": "70194d57f8110b6baac5fd60d5802ebbb127bcfc995e8f948e63873b917a3039"
     },
     {
       "path": "school.html",
-      "sha256": "848361f8b3a6bdf9f65ec8df34e6f571093b8eda0a72a899942bbddb02455b7d"
+      "sha256": "4f672e013feb87f65a529dd75401bb0fb8852abc868e372877b07cb9c188b58d"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "5f258a90d15c10f9e23ece5f0f95778ba0e337a7aa7b6bf77fbac8d986674359"
+      "sha256": "8cdc1547094d5d9403260a9b05741b966b28e50e9de0a40a60d1b20e9c0baedc"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -81,15 +81,15 @@
     },
     "deliveryModes": {
       "conclusion": "updated",
-      "summary": "School uses one invitation maker throughout. Direct covers a bounded change with one author. Native coordinates shared ownership, a board or recorded decisions. Lesson 4 distinguishes Ship and Loop feedback timing from Strict and Auto approval authority. Browser exercises grant no authority over real projects. The homepage and course each follow one outcome. These examples still apply when other Stories run in parallel with their own approvals."
+      "summary": "The homepage shows how Native coordinates independent Stories across sessions. The Board and Graph illustrate parallel work, an invitation awaiting review and one dependent printing Story. In School, Direct can handle a focused change. Lesson 4 distinguishes Ship and Loop feedback timing from Strict and Auto approval authority. Browser exercises grant no authority over projects."
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "Lesson 2 asks for a challenge to the plan against the request before coding. Lesson 5 distinguishes self-review, a separate reviewer and a fresh visitor. It gives the visitor the ordinary entry and task first. Continuing review checks the requirements and corrections. Recovery preserves interrupted work and existing commitments."
+      "summary": "Each independent delivery has its own checks, reviewer and decision. Graph shows explicit dependencies. A blocked Story leaves independent work free to proceed. Lessons 2 and 5 distinguish questioning the plan, self-review, a separate reviewer and a fresh visitor. The visitor tries the normal entry point first."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
-      "summary": "Correcting the time on a picture is in scope. Guest accounts and a paid mail service need a new decision. The owner retains changes to scope and resources, paid services, publication and acceptance. Auto uses existing authority. Native Epic closure remains a separate human decision."
+      "summary": "The Board shows pending deliveries. Copy review request selects one result for review in a project chat. The agent can also open /aim approvals directly. The owner can accept, request changes or wait. Auto remains bounded by the mandate. A delegated decision requires explicit scope. Approval does not authorize publication or installation."
     },
     "resourceUse": {
       "conclusion": "updated",
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The example shows the user asking for a project review with /aim reflect, then asking for a fix with a separate reply. The review uses past reports and leaves the invitation unchanged. The practice exercise reveals a passing editor check at 19:00 and a failing invitation check at 18:00. After the fix, both checks pass at 19:00. The next request changes the venue. The example shows how the agent can reuse a saved lesson without another command. The venue check detects Home while the time still passes, then verifies The park at 19:00. The practice example stays separate from the visitor’s download. The project prompt and the plain-language alternative follow the reflection guide. Lesson 6 leaves acceptance to the owner."
+      "summary": "The homepage and lesson 3 explain /aim reflect using the invitation file a guest sees. An earlier review missed the exported time. Reflection reads project history and the user requests a fix separately. The venue change reuses the lesson. In lesson 6 the owner tests the corrected version before deciding. The support section explains finding one pending delivery while other Stories continue."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",

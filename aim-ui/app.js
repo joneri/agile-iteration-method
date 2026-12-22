@@ -777,7 +777,7 @@ function renderStoryCard(story, epic, index, existingCard) {
   const criteria = el("details", "story-criteria");
   criteria.open = wasOpen;
   const count = story.acceptanceCriteria.length;
-  const summary = el("summary", "", `Story details · ${count} criteria`);
+  const summary = el("summary", "", `Story details · ${count} ${count === 1 ? "criterion" : "criteria"}`);
   summary.dataset.storyControl = "criteria";
   criteria.append(summary, needs);
   if (story.historyReason) criteria.append(el("p", "", story.historyReason));
