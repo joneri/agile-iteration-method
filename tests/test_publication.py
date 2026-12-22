@@ -614,7 +614,8 @@ class PublicationContractTests(unittest.TestCase):
     def test_release_prerelease_flags_with_stubbed_github_cli(self) -> None:
         workflow = (REPO_ROOT / ".github/workflows/release.yml").read_text()
         block = workflow.split("      - name: Publish GitHub Release", 1)[1].split("run: |", 1)[1]
-        block = textwrap.dedent(block)
+        # Only run this step's script, excluding the next workflow job.
+        block = textwrap.dedent(block.split("\n  skills-catalog:", 1)[0])
         stub = '''gh() {
           printf '%s\n' "$*" >> "$AIM_RELEASE_TEST_LOG"
           if [[ "$1 $2" == "release view" ]]; then return "$AIM_RELEASE_TEST_EXISTS"; fi
@@ -624,11 +625,16 @@ class PublicationContractTests(unittest.TestCase):
             for existing in (0, 1):
                 with self.subTest(version=version, existing=existing), tempfile.TemporaryDirectory() as temporary:
                     log = Path(temporary) / "commands.txt"
-                    env = dict(os.environ, AIM_RELEASE_TEST_LOG=str(log), AIM_RELEASE_TEST_EXISTS=str(existing))
+                    output = Path(temporary) / "step-output.txt"
+                    output.touch()
+                    env = dict(os.environ, AIM_RELEASE_TEST_LOG=str(log), AIM_RELEASE_TEST_EXISTS=str(existing),
+                               GITHUB_OUTPUT=str(output), GITHUB_RUN_ATTEMPT="2")
                     result = subprocess.run(["bash", "-c", stub + block.replace("${{ steps.version.outputs.version }}", version)],
                                             env=env, capture_output=True, text=True)
                     self.assertEqual(result.returncode, 0, result.stderr)
                     commands = log.read_text().splitlines()
+                    # A nonzero exit from gh release view means we created a new release.
+                    self.assertEqual(output.read_text().strip(), "created_in=2" if existing else "")
                     mutations = [line for line in commands if line.startswith(("release create", "release edit"))]
                     if "-" in version:
                         self.assertTrue(mutations)

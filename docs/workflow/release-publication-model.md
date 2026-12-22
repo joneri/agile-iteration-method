@@ -73,6 +73,32 @@ through the official CLI makes it eligible for skills.sh discovery. Anonymous
 aggregate install telemetry may be indexed asynchronously and must never be
 artificially inflated.
 
+### Verify the skills.sh listing after publication
+
+After a stable GitHub Release is published, `release.yml` calls
+`skills-catalog.yml` with read-only access. The public installer follows the
+default branch, so the workflow checks that its version and complete skill
+directory match the release tag. It skips prereleases and superseded versions.
+
+If the catalog package is missing or stale, only the attempt that created the
+release can perform one isolated installation from the public repository.
+It uses the official CLI with its normal reporting and respects telemetry
+opt-outs. No project data, GitHub token or global installation is needed.
+The installer result must match the checked package. The normal readiness
+tests continue to disable telemetry.
+
+The catalog is asynchronous. AIM compares every downloaded file with the
+release and the wording of the visible and expanded presentation with
+`SKILL.md`. It retries reads for about six minutes. A stale or unavailable
+listing fails the catalog check after publication. The GitHub release and
+Pages deployment remain independent of the listing.
+
+To recheck, run **Verify AIM on skills.sh** in Actions or run
+`python3 scripts/sync_skills_catalog.py` from the matching checkout. Both
+are read-only. If the catalog still differs, inspect the
+[listing](https://www.skills.sh/joneri/agile-iteration-method/agile-iteration-method)
+and the catalog download before diagnosing indexing or a change in page markup.
+
 ## Public guidance review
 
 Every AIM release includes a review of the homepage and AIM School. The record

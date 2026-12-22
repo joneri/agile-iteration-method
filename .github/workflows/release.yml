@@ -28,6 +28,9 @@ jobs:
   publish:
     needs: release-gate
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      created_in: ${{ steps.release.outputs.created_in }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -83,6 +86,7 @@ jobs:
           cp site/release-manifest.json "release-assets/aim-release-manifest-${version}.json"
 
       - name: Publish GitHub Release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -106,4 +110,15 @@ jobs:
             gh release upload "${version}" release-assets/* --clobber
           else
             gh release create "${version}" release-assets/* "$@"
+            echo "created_in=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           fi
+
+  skills-catalog:
+    needs: publish
+    if: github.repository == 'joneri/agile-iteration-method' && !contains(needs.publish.outputs.version, '-')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/skills-catalog.yml
+    with:
+      release_tag: ${{ needs.publish.outputs.version }}
+      created_in: ${{ needs.publish.outputs.created_in }}
