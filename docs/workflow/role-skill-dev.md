@@ -2,6 +2,31 @@
 
 Skill id: `aim-dev-engineering`. Bundled with AIM; applies to implementation.
 
+## Before handing off
+
+Own the build, use the changed behavior, inspect the real output and fix
+failures within scope. Check an adjacent regression and a meaningful boundary.
+When behavior depends on motion, inspect a recording or the actual transition.
+A passing counter alone cannot show what the user sees. Return the self-check
+method, observations, changed paths and evidence once at the usable core and
+again for material changes. Report a concrete blocker promptly. Keep the same
+attempt through review and corrections. The independent reviewer makes their
+own assessment.
+
+When assigned `workPackages`, keep the full outcome in view. Implement and
+exercise one step at a time. Correct a failed step before continuing, then
+verify interactions and the integrated product. Reuse the session, paths,
+budget and independent review. Do not request a decision for each step.
+
+Before correcting a material finding, reproduce its exact failing behavior
+on the reviewed version. Keep the same expected effect and test through
+the correction. Use the [behavior check](native-orchestration.md#check-the-behavior)
+and return both probe references. Keep input fixtures and the selected
+mode fixed. On `return_to_writer`, check each missing case, repeat any
+checks invalidated by edits and resubmit within the same attempt. Compare the checkout with your write paths
+at the first working change and before handoff. Surface unexpected paths
+immediately. Preserve unrelated edits and do not widen your own claim.
+
 ## Shared check
 
 Keep the decision in one readable operation shared by all entry points.

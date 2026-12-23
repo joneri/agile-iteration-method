@@ -372,9 +372,43 @@ save a restorable copy of every file. Independent work can continue throughout.
   unfinished Story IDs with `aim_observations.py decision-context` and
   `decision` on the observation store. Preserve prior decisions, including
   decisions on other Stories. A correction never accepts its original.
-  For deferred results, use the existing authorized `execution-focus` route,
-  recheck the candidate and only then ask about the current version. Changed
-  results require `resume_rework`. Choosing later needs no mutation.
+  For a deferred result, distinguish a decision on the reviewed Git revision
+  from a request for changes. Use [historical acceptance](#accept-a-reviewed-git-revision)
+  for the former. Use ordinary `execution-focus` to resume a current result,
+  or `resume_rework` for requested changes. Choosing later needs no mutation.
+
+### Accept a reviewed Git revision
+
+When the owner wants to accept a deferred release, use its saved full commit
+or an explicitly identified full commit if no pin was saved. Never infer a
+revision from HEAD. The Board displays the pin and checkout drift. Pass
+through both arguments from **Copy review request**. Selection alone records
+no decision.
+
+```sh
+python3 AIM_DIR/scripts/aim_stories.py --repo . approvals --delivery-id DI-ID \
+  --review-sha256 REVIEW_DIGEST --candidate-commit FULL_COMMIT
+```
+
+Check the selected Stories, evidence, full commit and checkout difference.
+Reuse an actual owner answer only for that exact result. Preserve it with
+`request-record`. For an explicit acceptance, run `accept-revision --receipt`
+with `--expected-sha256` set to the returned `storeSha256`. Supply this input
+with the selected commit, immutable request reference and `revisionScopeSha256`.
+
+```json
+{"deliveryId":"DI-ID","candidateCommit":"FULL_COMMIT",
+ "authority":{"kind":"user","path":".aim/request-HASH.json","sha256":"HASH",
+              "scopeSha256":"REVISION_SCOPE_DIGEST"}}
+```
+
+The helper validates every bound source against Git, checks the review,
+quality, corrections and decision evidence, then records the end of deferral
+and acceptance in one ledger revision. It leaves the working tree and other
+deliveries intact. The receipt identifies the accepted commit. Later edits
+receive no approval. On an uncertain response inspect the recorded decision
+before retrying. A missing object, stale selection or changed proof requires
+a fresh check. Never switch the checkout to force ordinary acceptance.
 
 ## Ledger and trusted helper
 

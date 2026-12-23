@@ -247,7 +247,13 @@ def validate_graph(graph):
     dag_nodes = []
     for node in graph["nodes"]:
         _fields(node, ("id", "kind", "role", "paths", "dependsOn", "outcomeIds",
-                       "inputs", "outputs", "proofExpectations"), label="Graph node")
+                       "inputs", "outputs", "proofExpectations"), ("behaviorCases","together","sizing"), label="Graph node")
+        if 'together' in node or 'sizing' in node:
+            from .sizing import validate_layout
+            validate_layout(node)
+        if 'behaviorCases' in node:
+            from .behavior import cases
+            _need(node['kind'] == 'write' and cases(node), 'Behavior cases belong to a writer.')
         _id(node["id"], "Node ID")
         _need(isinstance(node["kind"], str) and node["kind"] in {"read", "write", "review"},
               "Node kind must be read, write or review.")
@@ -560,9 +566,10 @@ def auto_plan(outcomes, coordinator, policy, stories):
     graph = construct_default_graph('cohesive_delivery', outcomes, coordinator, policy)
     goals = {o['id']: o['paths'] for o in outcomes}
     _need(isinstance(stories, list) and stories, 'Inspect the Stories before planning.')
-    entries = {}
+    entries, checks = {}, {}
     for item in stories:
-        _fields(item, ('id', 'outcomeId', 'paths'), ('dependsOn', 'reads', 'resources'), 'Story')
+        _fields(item, ('id', 'outcomeId', 'paths'),
+                ('dependsOn', 'reads', 'resources', 'verification', 'behaviorAxes', 'behaviorCases', 'together', 'sizing'), 'Story')
         sid, goal = item['id'], item['outcomeId']
         _id(sid, 'Story ID')
         _need(sid not in entries and goal in goals, 'Duplicate Story or unknown original Intent.')
@@ -574,7 +581,19 @@ def auto_plan(outcomes, coordinator, policy, stories):
             _scope(path)
         _id_list(item.get('dependsOn', []), 'Prerequisites', minimum=0)
         _text_list(item.get('resources', []), 'Exclusive resources', minimum=0)
+        # The smallest behavior that can be proved separately, before the
+        # final integrated review. File ownership alone cannot establish it.
+        if 'verification' in item:
+            labels = _text_list(item['verification'], 'Independently observable behavior')
+            checks[sid] = {('case', ' '.join(label.split()).casefold()) for label in labels}
+        else:
+            checks[sid] = set()
         entries[sid] = item
+    # One unknown sibling leaves the separation of that Intent unproven.
+    uncertain = {s['outcomeId'] for s in stories if 'verification' not in s}
+    for sid, item in entries.items():
+        if item['outcomeId'] in uncertain:
+            checks[sid].add(('unseparated', item['outcomeId']))
     links = {sid: [s['outcomeId']] for sid, s in entries.items()}
     _need(set(goals) == {s['outcomeId'] for s in stories}, 'Cover every original outcome.')
     deps = {sid: set(s.get('dependsOn', [])) for sid, s in entries.items()}
@@ -590,7 +609,8 @@ def auto_plan(outcomes, coordinator, policy, stories):
     for sid, story in entries.items():
         group = [sid]
         for prior in groups[:]:
-            if any(intersects(story['paths'], entries[p]['paths']) for p in prior):
+            if any(checks[sid] & checks[p] or intersects(story['paths'], entries[p]['paths'])
+                   for p in prior):
                 groups.remove(prior)
                 group = prior + group
         groups.append(group)
@@ -618,12 +638,39 @@ def auto_plan(outcomes, coordinator, policy, stories):
             if token in last:
                 edges[i].add(last[token])
             last[token] = i
+    def proofs(group):
+        cases = dict.fromkeys(case for sid in group for case in entries[sid].get('verification', []))
+        return ['Exercise the changed behavior in use, inspect the output and correct regressions.'] + list(cases)
+
+    def bind_cases(node, group):
+        from .behavior import cases
+        from .sizing import matched_layout
+        required, links = [], []
+        for sid in group:
+            labels = cases(entries[sid])
+            if not labels and len(entries[sid].get('verification', [])) > 1:
+                labels = [label.strip() for label in entries[sid]['verification']]
+            required.extend(sid + ' / ' + label for label in labels)
+            related = entries[sid].get('together', [])
+            if 'together' in entries[sid]:
+                from .sizing import _groups
+                _groups(dict(behaviorCases=labels,together=related))
+                links.extend([[sid + ' / ' + k for k in linked] for linked in related])
+            if 'sizing' in entries[sid] and len(group)==1:
+                node['sizing'] = matched_layout(entries[sid]['sizing'], labels, related)
+        if required:
+            node['behaviorCases'] = required
+        if links:
+            node['together'] = links
+
     count = {goal: len({owner[s] for s in entries if goal in links[s]}) for goal in goals}
     # A DAG has one possible linear order iff every consecutive pair is an edge.
     serial = all(a in edges[b] for a,b in zip(order, order[1:]))
     if (serial or not policy['delegationAllowed'] or policy['maxWorkers'] == 1
             or max(count.values()) > policy['checkpointAttemptBudget']):
         graph['nodes'][0]['paths'] = list(dict.fromkeys(p for s in stories for p in s['paths']))
+        graph['nodes'][0]['proofExpectations'] = proofs(entries)
+        bind_cases(graph['nodes'][0], entries)
         return prepare_plan(graph, links)
 
     ids = ['work-' + str(i+1) for i in edges]
@@ -633,7 +680,8 @@ def auto_plan(outcomes, coordinator, policy, stories):
         intents = list(dict.fromkeys(entries[s]['outcomeId'] for s in group))
         writers.append(_node(ids[i], 'write', 'dev', paths, [ids[n] for n in sorted(edges[i])],
                              intents, ['Frozen criteria for ' + ', '.join(group)],
-                             ['Scoped change and its dependencies'], ['Exercise the assigned outcome in use.']))
+                             ['Scoped change and its dependencies'], proofs(group)))
+        bind_cases(writers[-1], group)
     review = graph['nodes'][-1]
     review['dependsOn'] = ids
     graph['nodes'] = writers + [review]

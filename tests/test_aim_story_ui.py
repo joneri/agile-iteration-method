@@ -89,6 +89,15 @@ class StoryBoardModelTests(unittest.TestCase):
         self.assertEqual(self.evaluate(f"{json.dumps(items)}.map({source})"),
                          ["/aim approvals DI-2 --review-sha256 " + "a"*64, "", "", ""])
 
+    def test_copy_historical_revision_is_scoped_and_read_only(self):
+        source = SCRIPT[SCRIPT.index("function approvalRequest("):SCRIPT.index("function renderApprovalItem(")]
+        item = dict(deliveryId="DI-2", reviewSha256="a"*64, deferred=True)
+        values = ["b"*40, "c"*64, "HEAD", "b"*40+" --all"]
+        items = [dict(item, revision=dict(commit=value)) for value in values]
+        prefix = "/aim approvals DI-2 --review-sha256 " + "a"*64 + " --candidate-commit "
+        self.assertEqual(self.evaluate(f"{json.dumps(items)}.map({source})"),
+                         [prefix + values[0], prefix + values[1], "", ""])
+
     def test_blocker_reason_is_accessible_and_clears_without_changing_phase(self):
         # Execute the actual card renderer with a small DOM host; the oracle is
         # visible reason + live-region semantics, not a source-text assertion.

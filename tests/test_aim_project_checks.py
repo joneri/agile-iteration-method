@@ -106,11 +106,16 @@ class NativeProjectChecks(unittest.TestCase):
         self.active()
         frozen = self.document["deliveries"][0]["qualityPlan"]["projectChecks"]
         self.assertEqual(frozen, dict(rules=[], outside={"QC-PLAYBACK": ["scenes"]}))
+        original = (self.repo / "aim.checks.json").read_bytes()
         (self.repo / "aim.checks.json").unlink()
+        self.reject("core-checkpoint", dict(deliveryId="DI-1", activityId="implement", attempt=1,
+                    sourcePaths=["app.py"], evidence=[self.evidence]), "aim.checks.json")
+        (self.repo / "aim.checks.json").write_bytes(original)
         self.checkpoint()
         self.review()
         self.go("expand", {})
         self.go("finish", dict(sourcePaths=["app.py"], evidence=[self.evidence]))
+        (self.repo / "aim.checks.json").unlink()
         self.go("start-review", dict(session="independent-reviewer", actionKey="review"))
         self.mutate("activity", dict(deliveryId="DI-1", activityId="integrate-review",
             session="independent-reviewer", attempt=1, status="completed",

@@ -1,4 +1,4 @@
-# Agile Iteration Method (AIM) 5.3.0
+# Agile Iteration Method (AIM) 5.4.0
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 
@@ -95,6 +95,11 @@ it can build fare rules and discounts in parallel, then check that a saved
 ticket charges the right price. You review the complete result once. AIM
 uses available workers only when the work, host and budget allow it.
 [How AIM coordinates independent work](docs/workflow/native-orchestration.md#schedule-the-next-useful-work)
+
+Use one model throughout or [let AIM choose for each role](docs/workflow/model-pools.md#choose-a-model-for-the-work).
+[Track usage](docs/workflow/model-pools.md#compare-usage-by-role) and [set aside credits for review](docs/workflow/model-pools.md#share-one-credit-budget).
+Writers can [test smaller steps](docs/workflow/model-pools.md#compare-checkpoints-for-one-writer) before a fresh reviewer
+[checks the behavior](docs/workflow/native-orchestration.md#check-the-behavior) on screen and in exported files.
 
 You can also ask for [independent Stories in parallel](docs/workflow/user-stories.md#parallel-stories).
 For example, “Keep working on calendar reminders and start CSV export too.

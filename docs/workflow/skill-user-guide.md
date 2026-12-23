@@ -2,6 +2,14 @@
 
 Read for installation, onboarding or the full command overview.
 
+## Choose who does the work
+
+Try “Keep my current model and reasoning level for every role, including
+a separate reviewer.” Or say “Choose from the models I approved. Include
+coordination, retries and review in 100 credits. Keep 30 for review and
+5 for the final report. Tell me if usage is unavailable.” The host must
+support the settings and spending controls. [How the budget works](model-pools.md#share-one-credit-budget).
+
 ## Why AIM
 
 Describe the outcome and the decisions you want to keep. AIM checks existing

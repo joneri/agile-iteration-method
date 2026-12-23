@@ -368,10 +368,17 @@ def _project_native(repo, document, delivery, result, check_reference):
                 key = campaign["outcomeId"]
                 if key not in assessments:
                     assessments[key] = assessment(campaign, check_native_ref, owner_priority=priority, document=document)
+            if item['id'] in running:
+                from .sizing import assignment_packages
+                receipt = next(r for r in reversed(delivery['activityReceipts']) if r['activityId']==item['id'])
+                packages = assignment_packages(delivery, receipt)
+                if packages:
+                    assignment['workPackages'] = packages
             assignment.update(
                 nativeContract=dict(origin=copy.deepcopy(contract["origin"]),
                                     **{k: copy.deepcopy(native[k]) for k in
-                                       ("outcomeIds", "inputs", "outputs", "proofExpectations")}),
+                                       ("outcomeIds", "inputs", "outputs", "proofExpectations", "behaviorCases", "together")
+                                       if k in native}),
                 coordinatorSession=actor, ownerPriority=copy.deepcopy(priority),
                 actionKey=active_actions.get(item["id"], action),
                 campaigns=[copy.deepcopy(assessments[c["outcomeId"]]) for c in relevant],
@@ -605,10 +612,14 @@ def _lifecycle(result, delivery):
     return result
 
 
-def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at, check_reference=None, document=None, read_reference=None):
+def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at, check_reference=None,
+                    document=None, read_reference=None, confirmed_stop=False):
     _fields(request, ("deliveryId", "activityId", "status", "session"),
             ("attempt", "sourcePaths", "evidence", "reason", "reassessment", "coordinatorSession", "actionKey", "dispatchId", "modelSelection", "modelObservation"))
-    _require(delivery["status"] == "in_progress" and delivery.get("approval", {}).get("scopeSha256") == delivery["scopeSha256"],
+    stopping = (confirmed_stop and request['status']=='failed' and delivery['status']=='blocked'
+                and delivery.get('blockedFrom')=='in_progress')
+    _require((delivery["status"] == "in_progress" or stopping)
+             and delivery.get("approval", {}).get("scopeSha256") == delivery["scopeSha256"],
              "Activity changes require an approved delivery in progress.")
     _require("executionPlan" in delivery, "Delivery has no approved execution plan.")
     _text(request["session"], "Actual session", 128)
@@ -650,6 +661,9 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         _require(previous is None or state["status"] in {"failed", "stale"}, "Activity already has a current attempt.")
         _require(all(next(a for a in graph["activities"] if a["id"] == dep)["status"] == "completed" for dep in task["dependsOn"]),
                  "Activity prerequisites are not currently completed.")
+        if is_review_task(task):
+            from .behavior import require_review_inputs
+            require_review_inputs(repo, delivery, task)
         running = [identifier for identifier, record in latest.items()
                    if record["status"] == "running" and identifier != task["id"]]
         plan = delivery["executionPlan"]
@@ -698,9 +712,7 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         else:
             observed = previous.get('modelObservation', model_pool.unknown_observation())
         if request['status'] == 'completed':
-            _require(not any(model_pool.observation_mismatch(previous['modelSelection'], o)
-                             for o in [*previous.get('modelObservationHistory',[]),
-                                       *([previous['modelObservation']] if 'modelObservation' in previous else []), observed]),
+            _require(not model_pool.attempt_mismatch(previous, [observed]),
                      'Known child model mismatch or rejected launch cannot be successful completion; retain it on a failed attempt.')
         model_pool.record_observation(previous, observed)
     else:
@@ -718,6 +730,9 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         _source_scope(task, request.get("sourcePaths"))
         bindings = bind_sources(request["sourcePaths"])
         evidence = bind_evidence(request.get("evidence"))
+        if task['kind'] == 'write':
+            from .behavior import require_writer
+            require_writer(repo, delivery, task['id'], bindings, evidence, completion=True)
         if is_review_task(task):
             _require(len(evidence) == 1, "Review completion binds only its immutable review-handoff.")
             def read(ref):
@@ -735,3 +750,8 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         _text(request.get("reason"), "Activity failure reason", 2000)
         previous["reason"] = request["reason"]
     previous.update(status=request["status"], updatedAt=at)
+    if request["status"] == "completed" and task["kind"] == "write":
+        from .behavior import require_review_inputs
+        for review in delivery['executionPlan']['activities']:
+            if is_review_task(review) and task['id'] in review['dependsOn']:
+                require_review_inputs(repo, delivery, review, finishing=task['id'])

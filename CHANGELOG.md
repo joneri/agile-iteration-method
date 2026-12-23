@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-23 - AIM release v5.4.0
+
+- Choose a model and reasoning level for the whole job, or let AIM pick
+  from approved, available options for coordination, development and review.
+  Comparable results inform later choices. A recommendation cannot switch a
+  running session or authorize a new one.
+- Share a credit budget across roles. Account for work still in progress,
+  protect the review reserve and reuse headroom as estimates change.
+  Missing costs stay unknown. Provider billing limits remain separate.
+- Give writers smaller tasks with observable checks. Keep tightly coupled
+  behavior together until it works. Writers verify their own changes before
+  independent review. Track findings against the exact revision tested.
+- Follow progress with compact updates, reconcile interrupted work and
+  try the interactive budget exercise in lesson 4 of AIM School.
+
 ## 2026-12-22 - AIM release v5.3.0
 
 - Give AIM one goal. It can identify independent Stories and start them

@@ -33,7 +33,7 @@ def fields(value, required, optional=()):
 
 def start_digest(receipt):
     keys = ("activityId", "session", "attempt", "at", "scopeSha256", "dependencies",
-            "reworkRevision", "coordinatorSession", "dispatchId", "modelSelection")
+            "reworkRevision", "coordinatorSession", "dispatchId", "modelSelection", "writeBaseline")
     return digest({k: receipt[k] for k in keys if k in receipt})
 
 

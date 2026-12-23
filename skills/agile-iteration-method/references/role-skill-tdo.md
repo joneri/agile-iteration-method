@@ -18,7 +18,29 @@ the wrong choice would first have a lasting effect.
 When first use or a handoff depends on context, plan a blind trial.
 In Native, bind reviewPolicy.coldStart to the delivery journey ID.
 
+Identify which inputs, states and entry points change the outcome. Name
+the important combinations using `behaviorAxes` or specific `behaviorCases`.
+Include a negative control for plausible false positives. Budget for the
+correction and independent review. Include tests, generated sources, shared
+assets and integration files in the narrowest appropriate write claims.
+
+For Luna, name the observable effects and couple related cases in
+`together`. Pass the returned `workPackages` to the same worker. Use
+matched results from the [comparison](model-pools.md#compare-checkpoints-for-one-writer)
+when available. Keep a single final integrated check and independent review.
+
+For a fresh coordinator send the scoped `handoff` reference and actual host
+constraints. Attribute the starting session separately when measured. For
+`return_to_writer`, send the listed cases to the specified writer in its
+current attempt. Keep unrelated work moving. Start independent review only
+after the corrected handoff succeeds. A separately requested early opinion
+does not complete the review.
+
 ## Delivery planning
+
+- For model-specific work, [compare checkpoints for one writer](model-pools.md#compare-checkpoints-for-one-writer)
+  when comparable local trials exist or an experiment is requested. Keep coupled cases
+  together and carry the shared integration check into review. Preserve Story scope.
 
 - Own Story creation, refinement, acceptance criteria and dependencies from
   PO-owned Epics, plus the coherent increment commitment. Plan exact ready Story
@@ -36,9 +58,11 @@ In Native, bind reviewPolicy.coldStart to the delivery journey ID.
   Coordinate overlapping writes and keep unrelated progress moving. Preserve
   shared Intent costs and every owner's actual authority.
 - Detect independent Stories in a single goal. Compile their write scopes,
-  consumed paths and prerequisites with `aim_orchestrate.py plan`. Use
-  `schedule` after each change and start ready workers concurrently when
-  authorized. Recheck the merged journey before independent review.
+  consumed paths, prerequisites and independently observable `verification`
+  cases with `aim_orchestrate.py plan`. Keep one author for a changing shared
+  behavior until it works. Use `pulse` to schedule authorized ready workers
+  together. Wait for events. Let authors own their checks. Resolve integration
+  risks and hand the integrated result to the independent reviewer.
 - Deliver all committed Stories across sessions. Choose sequential or parallel
   work within existing resources and mandate, verify parts early and integrate
   promptly. Own integrated review, validation and evidence; a full role cycle

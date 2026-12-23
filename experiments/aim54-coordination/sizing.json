@@ -1,0 +1,10 @@
+{
+  "model":"gpt-6-luna", "reasoningEffort":"high", "role":"development",
+  "task":"replay fixture v1 at the same starting revision",
+  "controls":"same instructions, independent reviewer and rubric v1",
+  "resources":"one writer, 15 minutes, identical host and budget",
+  "unit":"credits", "asOf":"example tariff v1", "costBasis":"estimated",
+  "behaviorCases":["save","edit","replay","reload"],
+  "together":[["edit","replay"]], "checkpointCounts":[1,3],
+  "integrationCheck":"Edit the level while replay is open. Verify the replay uses the saved revision."
+}

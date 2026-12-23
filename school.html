@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="github-pages/assets/aim-school.css">
   <script defer src="github-pages/assets/aim-school.js"></script>
 </head>
-<body class="school-page" data-aim-version="5.3.0">
+<body class="school-page" data-aim-version="5.4.0">
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="site-nav" aria-label="Main navigation">
     <div class="container nav-inner">
@@ -67,7 +67,7 @@
         <h2 id="course-start-title">You’re in charge of the result.</h2>
         <p>AIM helps you work with an AI coding agent. You decide what guests should receive. The agent plans, builds and tests the invitation maker. You try the result before you accept it.</p>
         <p><strong>Practise here.</strong> Follow the <a href="#lesson-1">six lessons</a> using the examples on this page. Want to build your own app too? Prepare a separate project, then open “With your agent” in each lesson.</p>
-        <p class="edition-note">For AIM 5.3.0 · Guidance checked <time datetime="2026-12-22">22 December 2026</time></p>
+        <p class="edition-note">For AIM 5.4.0 · Guidance checked <time datetime="2026-12-23">23 December 2026</time></p>
       </div>
     </section>
     <section class="container setup-section" aria-labelledby="quick-title" data-preparation>
@@ -83,7 +83,7 @@
             <section id="new-project" aria-labelledby="new-project-title" data-preparation-panel>
               <h3 id="new-project-title">Start in an empty folder</h3>
               <ol><li>Create a folder called <code>invitation-maker</code> on your computer.</li><li>Open that folder as the project in your coding tool. Start its agent chat.</li><li>Use the installation prompt alongside this guide. Wait for the agent to confirm that AIM is available.</li></ol>
-              <p><strong>Ready means:</strong> your agent can read AIM and confirm its installed version. Use AIM 5.3 or later to follow all the examples. If you have an older version, see the update guidance below. Then use lesson 1’s discussion prompt to describe the project before asking it to build.</p>
+              <p><strong>Ready means:</strong> your agent can read AIM and confirm its installed version. Use AIM 5.4 or later to follow all the examples. If you have an older version, see the update guidance below. Then use lesson 1’s discussion prompt to describe the project before asking it to build.</p>
             </section>
             <section id="existing-repo" aria-labelledby="existing-repo-title" data-preparation-panel>
               <h3 id="existing-repo-title">Keep your app separate from this exercise</h3>
@@ -99,7 +99,7 @@
             <p>Paste this into the <strong>agent chat</strong> in your project. It checks prerequisites first. Wait for confirmation; installation alone does not start product work.</p>
             <div class="school-command"><p class="command-label">In your agent’s chat · Setup only</p><pre><code id="school-install-chat">Check for the agile-iteration-method skill first. Verify Python 3 and Node.js/npm with npx in your environment. Ask before installing system software. If the skill is missing, install agile-iteration-method from joneri/agile-iteration-method using the official skills CLI for this agent and project. Confirm the installed AIM package version from its VERSION file or manifest.json productVersion, and whether you can read the skill. Tell me if I should restart the session. Stop before changing product code.</code></pre><button type="button" class="copy-button" data-school-copy="school-install-chat" data-copy-target="agent" hidden>Copy installation prompt</button><span class="school-copy-status" role="status"></span></div>
             <details><summary>Install from a terminal instead</summary><p>Use your project terminal, not the agent chat. The installer needs Node.js/npm with npx; AIM’s tools also need Python 3. Choose your agent and project scope when prompted, then reopen the agent session if needed.</p><div class="school-command"><p class="command-label">In your project terminal</p><pre><code id="school-install">npx skills add joneri/agile-iteration-method --skill agile-iteration-method</code></pre><button type="button" class="copy-button" data-school-copy="school-install" data-copy-target="terminal" hidden>Copy terminal command</button><span class="school-copy-status" role="status"></span></div></details>
-            <details><summary>Already installed, or upgrading?</summary><p>Ask your agent which installed version it can read. If you have AIM 4 or AIM 5.0–5.2, update to use automatic Story scheduling. Check the version again after updating. For a portable skill, use <code>npx skills update agile-iteration-method --yes</code> and reopen the agent. For an adaptive setup, use <code>/aim upgrade</code>. Existing commitments keep their approvals. <a href="index.html#get-started">More setup options</a></p></details>
+            <details><summary>Already installed, or upgrading?</summary><p>Ask your agent which installed version it can read. If you have AIM 4 or AIM 5.0–5.2, update to use automatic Story scheduling. If you have AIM 5.3, update for model selection and shared credit budgets. Check the version again after updating. For a portable skill, use <code>npx skills update agile-iteration-method --yes</code> and reopen the agent. For an adaptive setup, use <code>/aim upgrade</code>. Existing commitments keep their approvals. <a href="index.html#get-started">More setup options</a></p></details>
           </div>
         </div>
         <p class="hint" data-preparation-scroll-hint hidden><strong>Next:</strong> <a href="#lesson-1">start lesson 1</a>. If setup is unavailable, you can still complete every exercise on this page.</p>
@@ -247,6 +247,20 @@
               <p class="exercise-feedback" data-feedback role="status"></p>
               <noscript><p>Correcting the time is part of the original request. Accounts and paid email need your approval.</p></noscript>
             </div>
+            <section id="budget-lab" aria-labelledby="budget-title">
+              <p class="eyebrow">AIM 5.4 · Practice budget</p>
+              <h3 id="budget-title">Can we afford one more test?</h3>
+              <p>You have 100 credits. Coordination used 10. You set aside 30 for an independent reviewer and 5 for late charges. Fixing the time cost 20. That leaves 35 for other work.</p>
+              <div id="budget-controls" hidden>
+                <label for="edit-cost">Change the cost of the fix <strong><span id="spent-edit">20</span> credits</strong></label>
+                <input type="range" id="edit-cost" min="0" max="55" value="20" aria-describedby="budget-answer">
+                <div class="credit-strip" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <div class="credit-key"><span>Spent <b id="spent-total">30</b></span><span>Free <b id="budget-left">35</b></span><span>Review <b>30</b></span><span>Buffer <b>5</b></span></div>
+                <p id="budget-answer" role="status"></p>
+              </div>
+              <p>Try saying “Choose from my approved models. Keep 30 credits for a separate reviewer to check the exported invitation.” Prefer one model? Name it and the reasoning level for every role, including coordination and review.</p>
+              <p>This example spends no credits. In a project, AIM needs usage data, prices and estimates for unfinished work. It checks what can start. Only your provider can enforce a billing limit.</p>
+            </section>
             <p>Say up front what the agent may change, what it may spend and when to ask you. You can change the agreement later.</p>
             <details class="agent-application">
               <summary>With your agent · Set the boundaries</summary>
@@ -339,7 +353,7 @@
             <h3 id="parallel-stories">One request, several Stories</h3>
             <p>Imagine turning your invitation maker into a party planner. You want guest search, vegetarian labels on the menu and a sheet of four invitations to print. The venue might change. Which parts can start today?</p>
             <details>
-              <summary>Check your plan with AIM 5.3</summary>
+              <summary>Check your plan with AIM 5.3 and later</summary>
               <p>Work on guest search and vegetarian labels can start together. The final sheet of four invitations needs the confirmed address. Once you have it, change the venue, print a sheet and read all four copies. Try the search and check the menu in that same version.</p>
               <p>The lessons above asked for one agent to build the invitation maker. For a larger request, AIM can start independent Stories in parallel when your coding tool and budget allow. If only one agent is available, it can do them in order.</p>
               <p>Want the whole planner together? Ask for one delivery and make one decision after trying it. If you want to use guest search sooner, ask for separate deliveries. You can accept search while printing waits. Follow the work with <code>/aim ui</code>.</p>

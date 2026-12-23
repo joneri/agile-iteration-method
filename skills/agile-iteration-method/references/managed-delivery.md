@@ -13,6 +13,17 @@ to the trusted AIM installation.
 
 ## Ship, Loop and Graph engineering
 
+For new Native work prefer `stage`, then `pulse` and `event` in
+[native orchestration](native-orchestration.md#coordinate-on-events).
+These run the existing plan, activity and review checks. Start with the
+smallest context that carries the actual request, constraints and decisions.
+After assignment wait for host events. Prefer the longest interruptible
+wait within remaining budgets. See [behavior checks and write scope](native-orchestration.md#check-the-behavior)
+before planning variants or correcting a review finding. Let developers exercise and correct
+their result. Avoid parallel inspections of unfinished work and repeated
+status requests. Preserve early and final independent review. Use role
+usage from the host when available. Do not spend a model turn to poll it.
+
 The agent receiving the user's AIM assignment is the default orchestrator and
 retains coordination while delegating bounded Dev, Reviewer or specialist work.
 Real subagents, "let the orchestrator formulate the assignment", Native graphs,
@@ -23,6 +34,16 @@ create a coordinating layer as a workaround. A separate coordinator requires an
 explicit user mandate or authorized handoff, bound to actual receiving and
 coordinating sessions, scope and human instruction in existing plan/activation
 evidence. Ordinary bounded subtask delegation needs no extra confirmation.
+
+When the user delegates model choice, use `choose` with role `coordination`
+before activation. Apply the available host settings under the existing mandate.
+For one shared limit use [the shared budget](model-pools.md#share-one-credit-budget)
+with live counters, review reserve and final reporting. Refresh it before
+each start. A lower estimate can free room for another independent task.
+
+Use the active session with `pulse --session`. Treat `relayOnly` as a passive
+return route. Count the original request thread, all retries and final review
+in usage. Follow [explicit settings or delegated choice](model-pools.md#choose-a-model-for-the-work).
 
 After handoff, the former layer is a relay by default: forward actual user
 instructions, factual status and genuine escalations. Preserve explicitly

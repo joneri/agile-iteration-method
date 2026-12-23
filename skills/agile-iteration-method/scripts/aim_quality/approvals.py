@@ -37,6 +37,8 @@ def _item(identifier, delivery, stories, operation, scope, evidence, *, snapshot
                 stories=[dict(id=s['id'], title=s['title'],
                               criteria=[c['text'] for c in s['acceptanceCriteria']]) for s in stories],
                 evidence=list(dict.fromkeys(ref['path'] for ref in evidence)))
+    if operation == 'execution-focus' and 'revision' in delivery:
+        item['revision'] = delivery['revision']
     links = [link for s in stories for link in s.get('corrects', [])]
     if links:
         item['corrects'] = links
@@ -83,8 +85,7 @@ def project(repo, board):
         handoff = handoffs[identifier]
         deferred = delivery.get('executionDeferred')
         if deferred:
-            # A historical, verified candidate still needs its owner. Only a
-            # successful explicit resume can assert current readiness again.
+            # Snapshot acceptance and ordinary live resumption have distinct scopes.
             if not (board['valid'] or board.get('immutableEvidenceValid')):
                 continue
         elif not handoff['ready']:
@@ -183,3 +184,47 @@ def receipt_reminder(repo, command, request, result, read_board):
             result['deliveryReminder'] = reminder
     except (OSError, ValueError, KeyError, TypeError, RecursionError):
         return
+
+
+def revision_summary(repo, delivery, event):
+    """Describe checkout drift without running Git on every board refresh."""
+    from pathlib import Path
+    from .files import fingerprint
+    try:
+        same = all(fingerprint(Path(repo), ref['path']) == ref for ref in delivery['productBindings'])
+    except (OSError, ValueError):
+        same = False
+    return dict(commit=(event['candidate'] or {}).get('commit'), checkout='matches' if same else 'changed')
+
+
+def revision_scope(delivery, event, commit):
+    """Bind the owner to one deferral and one full commit, even for identical trees."""
+    import re
+    if (not event or event['action'] != 'defer' or not human_decision(delivery, 'accept')
+            or not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', commit)):
+        raise ValueError('Select one deferred human decision and an exact Git commit.')
+    if event['candidate'] and event['candidate']['commit'] != commit:
+        raise ValueError('Selected commit differs from the pinned review.')
+    return dict(operation='accept-revision', deliveryId=delivery['id'], candidateCommit=commit,
+                acceptanceSha256=delivery['acceptanceSha256'], deferralSha256=digest(event))
+
+
+def revision_record(scope, source):
+    return dict(version=1, scope=scope, scopeSha256=digest(scope), originalRequest=source,
+                meaning='Accepted only the reviewed Git revision. Later changes remain outside this decision.')
+
+
+def verify_revision_record(document, delivery, record):
+    """The resume and acceptance must share one immutable decision."""
+    if not isinstance(record, dict) or not isinstance(record.get('scope'), dict):
+        raise ValueError('Invalid historical decision record.')
+    events = [e for e in document.get('deliveryDeferrals', []) if e['deliveryId'] == delivery['id']]
+    if len(events) < 2 or events[-1]['action'] != 'resume':
+        raise ValueError('Missing historical acceptance event.')
+    last = events[-1]
+    scope = revision_scope(delivery, events[-2], record['scope'].get('candidateCommit'))
+    if (record != revision_record(scope, last['context']['originalRequest'])
+            or any(last['authority'][k] != record['originalRequest'][k] for k in ('path','sha256'))
+            or last['context']['candidateSha256'] != events[-2]['context']['candidateSha256']):
+        raise ValueError('Historical decision differs from its recorded revision or scope.')
+    return scope['candidateCommit']

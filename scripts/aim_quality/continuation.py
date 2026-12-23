@@ -78,7 +78,8 @@ def _running_action(delivery, activity):
     current = stage(delivery, receipt) if activity["kind"] == "write" else "assigned_work"
     if current in {"usable_core", "correct_core"}:
         return ("core-checkpoint", target,
-                "Publish the usable core and actual observations, with a response to any prior gap.")
+                "Publish the usable core and observations. Reproduce open material findings on the "
+                "reviewed source first. Include failing and passing probe refs with the response.")
     if current in {"independent_core_review", "ready_to_expand"}:
         target["checkpointSha256"] = digest(checkpoints(delivery, receipt)[-1])
         if current == "independent_core_review":
@@ -186,7 +187,7 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
             c=focus_context(document,d,resume,selection['nextRequest'])
             template.update(action=resume,originalRequest=selection['nextRequest'],contextSha256=digest(c))
             reason=('Resume only through fresh readiness.' if current else
-                    'The historical product differs from the current workspace; resume atomically into rework, preserving the pending decision and resource history.')
+                    'The checkout changed. For the reviewed Git revision use approvals --candidate-commit. Use resume_rework for requested changes only.')
         elif phase=='acceptance' and 'nextRequest' in selection:
             action='execution-focus';c=focus_context(document,d,'defer',selection['nextRequest'])
             template.update(action='defer',originalRequest=selection['nextRequest'],contextSha256=digest(c))

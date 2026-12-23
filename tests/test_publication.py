@@ -397,6 +397,18 @@ class PublicationContractTests(unittest.TestCase):
             self.assertIn("/aim reflect", content)
             self.assertNotIn("/aim reflect-all", content)
 
+    def test_model_choice_leads_to_a_no_spend_school_exercise(self):
+        home = (REPO_ROOT / "index.html").read_text()
+        school = (REPO_ROOT / "school.html").read_text()
+        self.assertIn('href="#model-choice"', home)
+        section = home.split('id="model-choice"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("separate session", section)
+        self.assertIn('href="school.html#budget-lab"', section)
+        lab = school.split('id="lesson-4"', 1)[1].split('id="lesson-5"', 1)[0]
+        self.assertIn('id="budget-lab"', lab)
+        self.assertIn("This example spends no credits", lab)
+        self.assertIn('id="budget-answer" role="status"', lab)
+
     def test_sokoban_report_uses_published_trial_values_and_keeps_the_film_historical(self):
         from statistics import median
 

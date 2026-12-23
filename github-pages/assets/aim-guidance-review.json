@@ -1,41 +1,41 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.3.0",
-  "reviewedOn": "2026-12-22",
+  "productVersion": "5.4.0",
+  "reviewedOn": "2026-12-23",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "58171887b56a11d6fc824e8c038e775be7d4449eaf38e57a1775f7b769171fab"
+      "sha256": "bc0ae06def4009743da649e9c38c6c9c3b4a79d1380ecbf91e3a59619964e512"
     },
     {
       "path": "school.html",
-      "sha256": "c92e3e345cb7ef37c68c8a4dd7968511e746cb5742e65a27c839ece71135a770"
+      "sha256": "f636a56e2848f262ae856670bba7c2566477b1ab721615908dfbb266075a1ec9"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "6bd2586cf2d5ab44d9e2d98550b67906ca8d9da334510355bf40e1495216be07"
+      "sha256": "9a717f1628143f923ba9882726a2e8cc562a9e14dc8e7b81840040da8ab12f92"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "4964a08c176ac0c489ea51fb7930e3896ac48e04bd6467a0116699085f1d1cf7"
+      "sha256": "eb979f111a6df56c4b6bd339e378a5194a67c6f01ceb5a5841fd3894c448d8c2"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
-      "sha256": "d492add889e443bd747a1245698ac3c1e98744d8d8b07f4a1b1e444069e2cbab"
+      "sha256": "1523cc1704abfa4212193649feba65de521b3c3e4623bab30955ea7a4410f75f"
     },
     {
       "path": "docs/workflow/managed-delivery.md",
-      "sha256": "8088e71b66b371af200ffb11cf484e1108acb1dffe6cb6bde2cbaf57c7b43d1b"
+      "sha256": "207fb31b641ebaebea77175e192ba58649d2178f0a1289619cd32dbed7e580df"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "31b310b88b6e0ce3fdb6709abd78de1b5044990ec5361ae3aeca5adb111e96d9"
+      "sha256": "165f557341b7c55c3470a49073f1d8ddc6f90f40d77cea5788a7694518b32b81"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "199f91fab739010ff8f520cfa860bac2e76d2020812c47563e9428f2abf351a9"
+      "sha256": "0688118d3e13a1ac8b8d053962dc5fc78e78a21b4783eace1ef055a2a4525fb3"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
@@ -77,7 +77,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "The original homepage to-do prompt still starts in an empty folder. The homepage introduction and guided project link both open the new School invitation maker. Visitors can make an invitation and try all six lessons with just a browser. The optional build track requires a separate practice folder, a coding agent, prerequisite checks and a readable AIM installation. The setup explains how to update earlier versions for automatic scheduling in 5.3. The setup prompts distinguish chat from terminal. Existing projects keep their commitments. The discussion is read-only and the build request supplies the entire task."
+      "summary": "The original homepage to-do prompt still starts in an empty folder. The homepage introduction and guided project link both open the new School invitation maker. Visitors can make an invitation and try all six lessons with just a browser. The optional build track requires a separate practice folder, a coding agent, prerequisite checks and a readable AIM installation. The setup explains how to update earlier versions for automatic scheduling in 5.3 and model selection and credit allocation in 5.4. The setup prompts distinguish chat from terminal. Existing projects keep their commitments. The discussion is read-only and the build request supplies the entire task."
     },
     "deliveryModes": {
       "conclusion": "updated",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The homepage and School use the same party planner. Guest search and menu labels can run together when the host and budget permit. The print check depends on a confirmed address. One combined delivery has one decision after the integrated check. Separate deliveries can be reviewed independently. The optional planning exercise follows the original six lessons, which retain the one-author request and the separate review in lesson 5."
+      "summary": "The homepage and lesson 4 show the difference between choosing a single model and using approved models by task. Coordination has a separate choice and review needs an independent session. The party planner still illustrates scheduling by dependencies. The final sheet needs the address. Guest search and menu labels can start together."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
@@ -93,7 +93,7 @@
     },
     "resourceUse": {
       "conclusion": "updated",
-      "summary": "The standalone build prompt asks for agreement on scope, checks and resources before implementation. Lesson 4 keeps retries within cumulative limits and distinguishes time, attempts and spending from unknown usage. Lesson 5 permits one conditional separate reviewer start using the current model and reasoning level within the existing limit, with no extra paid tools."
+      "summary": "The practice slider starts with 100 credits and subtracts 10 for coordination, 30 protected for review, 5 for the buffer and variable costs for the fix. It never starts a real task. Actual decisions also need price, counters and unfinished work estimates. Provider billing limits are separate. Existing lesson prompts retain their cumulative limits, including the single conditional reviewer start."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
@@ -101,7 +101,7 @@
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
-      "summary": "The 22 December news compares three new builds of the AIM 5.3 candidate before release with frozen 13 December results. Compared the published build values with the trial records and checked the medians, ranges and critical counts. All three builds used Direct. The report separates token usage from price and the strict scoring rule from the historical film, where Jonas chose his overall winner. The October Enigma assessment remains separate."
+      "summary": "The 5.4 announcement explains model choice within host support and the approved pool. Comparable observations guide future choices. The 22 December report remains a 5.3 comparison against frozen 13 December results. Each median, range and critical count refers to three builds. All three candidate builds used Direct. Token counts and prices remain separate. The original film and October Enigma assessment retain their historical context."
     }
   },
   "firstUse": {

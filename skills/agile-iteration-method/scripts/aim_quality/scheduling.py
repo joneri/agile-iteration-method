@@ -9,6 +9,8 @@ A projection neither authenticates a worker nor reserves a slot.
 from __future__ import annotations
 
 import copy
+import os
+from uuid import UUID
 from graphlib import TopologicalSorter
 from pathlib import Path
 
@@ -43,7 +45,17 @@ def _choices(selections):
     return choices
 
 
-def schedule(repo, *, slots, delivery_ids=None, selections=None):
+def host_caller(caller, coordinator):
+    """Use the host identity for Codex thread IDs. Preserve symbolic legacy adapters."""
+    try:
+        UUID(coordinator)
+        UUID(os.environ.get('CODEX_THREAD_ID'))
+    except (ValueError, TypeError, AttributeError):
+        return caller
+    return os.environ['CODEX_THREAD_ID']
+
+
+def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, routing=None, meter=None):
     """Compute a greedy next wave. Recompute after starts, completions or host changes."""
     # Lazy import keeps this usable from the Story CLI without a circular import.
     from aim_stories import (_change, _verification_cache, _finish_verification,
@@ -53,7 +65,10 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None):
         raise ValueError('slots must be the nonnegative number of additional available workers.')
     repo = Path(repo).resolve()
     document, token = load(repo, check_evidence=False)
+    if caller is not None and not caller.strip():
+        raise ValueError('Supply the actual calling session.')
     choices = _choices(selections)
+    relay = []
     deliveries = {d['id']: d for d in document['deliveries']}
     if delivery_ids is not None:
         if (not isinstance(delivery_ids, (list, tuple))
@@ -70,10 +85,16 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None):
     for key, delivery in deliveries.items():
         if not execution_active(document, delivery) or not native_graph(delivery):
             continue
+        activation = delivery.get('orchestrationActivation', {})
+        actual = host_caller(caller, activation.get('coordinatorSession'))
+        if actual is not None and activation and actual != activation['coordinatorSession']:
+            relay.append(key)
+            continue
         if delivery['status'] != 'in_progress':
             waiting.append(dict(deliveryId=key, status=delivery['status'],
                                 reason='Only approved work in progress can start activities.'))
-            continue
+            if delivery['status'] != 'blocked':
+                continue
         try:
             graph = project_graph(repo, document, token, key,
                                   check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
@@ -92,6 +113,8 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None):
                 running.append(dict(row, session=task['session'], attempt=task['attempt'],
                                     stage=assignment.get('stage'), status=task['status'], reason=task['reason']))
                 continue
+            if delivery['status'] != 'in_progress':
+                continue
             if (task['id'] not in graph['readyIds'] + graph['retryIds']
                     or task.get('proofOnlyStale')):
                 waiting.append(dict(row, reason=task.get('nativeBlocker') or task['reason']))
@@ -104,6 +127,7 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None):
     # Each accepted simulation changes subsequent projections. Independent
     # dispatch checks against the original ledger could spend the last grant
     # twice, or assign the same path to different active deliveries.
+    planned = planned_review = 0
     preview = document
     for _, row in sorted(candidates, key=lambda pair: -pair[0]):
         key, activity = row['deliveryId'], row['activityId']
@@ -126,6 +150,18 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None):
         if (key, activity) in choices:
             request['modelSelection'] = choices[key, activity]
         try:
+            if routing is not None:
+                from .routing import for_activity
+                current = next(d for d in preview['deliveries'] if d['id']==key)
+                decision = for_activity(routing, current, row)
+                request['modelSelection'] = row['modelSelection'] = decision.pop('modelSelection')
+                row['modelAdvice'] = decision
+            if meter and 'allocation' in meter:
+                from .usage import allocate_start
+                from fractions import Fraction
+                role = 'review' if row['requiresIndependentReviewer'] else 'development'
+                estimate = request.get('modelSelection',{}).get('estimatedCost')
+                budget = allocate_start(meter,role,estimate,planned=planned,planned_review=planned_review)
             candidate = copy.deepcopy(preview)
             _change(repo, candidate, 'activity', request, cache=cache)
             validate_document(candidate)
@@ -133,12 +169,22 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None):
         except (OSError, ValueError) as exc:
             waiting.append(dict(row, reason=str(exc)))
             continue
+        from .sizing import assignment_packages
+        projected = next(d for d in candidate['deliveries'] if d['id']==key)
+        packages = assignment_packages(projected, projected['activityReceipts'][-1])
+        if packages:
+            row['workPackages'] = packages
+        if meter and 'allocation' in meter:
+            planned += Fraction(budget['estimate'])
+            if role=='review':
+                planned_review += Fraction(budget['estimate'])
         preview = candidate
         if not row['delegationAllowed']:
             busy.add(actor)
         ready.append(row)
     _finish_verification(repo, cache)
-    return dict(storeSha256=token, ready=ready, waiting=waiting, running=running,
+    return dict(storeSha256=token, **(dict(relayOnly=relay) if relay else {}), ready=ready, waiting=waiting, running=running,
                 slots=slots, authorityGranted=False, committed=False,
-                nextStep='Check the actual assignment, session, model and cost. Record each activity '
+                nextStep='Relay only. No polling or dispatch.' if relay and not ready and not running else
+                         'Check the actual assignment, session, model and cost. Record each activity '
                          'start with the latest digest before dispatch. Recompute after each change.')

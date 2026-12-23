@@ -564,6 +564,8 @@ main { padding: clamp(22px, 4vw, 58px); }
 .approval-item p { margin: 0 0 10px; }
 .approval-kind { display: inline-block; margin-left: 12px; font-size: .76rem; font-weight: 650; color: #075d83; }
 .approval-try { background: var(--blueprint); padding: 10px 12px; border-radius: 6px; }
+.approval-try code { overflow-wrap: anywhere; }
+.approval-revision { display: block; width: min(100%, 68ch); margin-top: 8px; padding: 8px; font-family: monospace; }
 .approval-checks { padding-left: 20px; }
 .approval-item .evidence-links { margin-bottom: 14px; }
 .approval-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 18px; }

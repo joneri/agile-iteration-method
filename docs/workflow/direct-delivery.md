@@ -4,6 +4,11 @@ One author delivers the outcome in the product and its tests. Keep reserved
 approvals and active commitments. Move coordinated ownership or recorded
 decisions to Native before that work. Skip Story setup, role reports and gates.
 
+Keep an explicit user model and effort for the whole assignment. Verify the
+actual host settings. If the user delegates choice, use optional
+[model advice](model-pools.md#choose-a-model-for-the-work) before dispatch.
+Direct keeps one author. Apply any `unresolvedChecks` to the real product.
+
 Finish an objective bounded change with the observed result, how to try it and
 any limits. Direct adds no formal final acceptance. Preserve real reserved
 decisions. If the project has an existing Story ledger, use the trusted
@@ -11,7 +16,9 @@ decisions. If the project has an existing Story ledger, use the trusted
 message once at the bottom. It never blocks other work.
 
 Before editing a larger request, inspect independent outcomes, shared writes,
-producers and consumers. If authorized parallel work is worthwhile, follow
+producers and consumers. Keep one author if the changing behavior can only be
+demonstrated together. Exercise the result and inspect the actual output,
+including visible transitions where material. If authorized parallel work is worthwhile, follow
 [Native scheduling](native-orchestration.md#schedule-the-next-useful-work)
 and route with `--plan-input`. Keep coupled or small work simple.
 
@@ -34,6 +41,20 @@ check in the product. Confirm advice against current code, especially after
 90 days. Skip routine lookups and repeated queries. See
 [shared checks](engineering-delivery.md#choose-checks-for-the-current-risk)
 for review, missing profiles and reusable lessons.
+
+## Check interacting modes and corrections
+
+Identify combinations that could fail independently, such as editing versus
+reopening an invitation and printing versus sending it. Reuse meaningful
+project checks. For combinations or a material correction use the same
+[coverage and probe commands](native-orchestration.md#check-the-behavior)
+without creating a Story. Capture the actual failure before touching the
+implementation. Match the user action, fixture, expected result and product
+across both runs. Supply `inputPaths` for shared projects and `conditions`
+for external state. Manual observations remain declarations for assessment.
+A later pass alone leaves detection unproven. Retain the
+regression in the project test runner. Compare the starting checkout and
+actual writes before handing off. Use `scope` for a dirty or shared checkout.
 
 ## Start with the first consequential effect
 

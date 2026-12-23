@@ -45,7 +45,7 @@ COLUMNS = (("backlog", "Backlog"), ("ready", "Ready"),
            ("done", "Done"))
 PHASES = {"planned", "in_progress", "review", "validation", "acceptance", "accepted", "cancelled", "blocked"}
 COMMANDS = ("import", "refine", "plan", "approve", "review", "validate", "acceptance",
-            "accept", "measure", "rework", "cancel", "replace", "block", "unblock", "close-epic", "activity", "orchestrate", "reconcile", "relocate-bindings", "repair-review", "model-budget", "execution-focus", "core-checkpoint", "core-review", "expand-core", "continue")
+            "accept", "accept-revision", "measure", "rework", "cancel", "replace", "block", "unblock", "close-epic", "activity", "orchestrate", "reconcile", "relocate-bindings", "repair-review", "model-budget", "execution-focus", "core-checkpoint", "core-review", "expand-core", "continue")
 
 
 class StoryError(ValueError):
@@ -220,6 +220,8 @@ class _EvidenceCache(dict):
         self.raw_references = {}
         self.raw_paths = set()
         self.owner_decisions = {}
+        self.revision_sources = None
+        self.revision_commit = None
 
 
 def _coverage_paths(request):
@@ -378,6 +380,13 @@ def _ref(repo, reference, *, product=False, cache=None):
     require(isinstance(reference["sha256"], str)
             and re.fullmatch(r"[0-9a-f]{64}", reference["sha256"]) is not None,
             "Evidence requires a SHA-256 fingerprint.")
+    if product and cache is not None and cache.revision_sources is not None and not path.startswith('.aim/'):
+        if path not in cache.revision_sources:
+            _orchestration_checkpoint(repo, [reference], cache.revision_commit, regular_files=True)
+            cache.revision_sources[path] = reference['sha256']
+        require(cache.revision_sources.get(path) == reference['sha256'],
+                f'Unverified or changed Git source: {path}.')
+        return copy.deepcopy(reference)
     # All cached paths are checked again at the end of this verification.
     # Repeating path traversal for each criterion defeats the bounded read set.
     if cache is not None and path in cache:
@@ -450,22 +459,54 @@ def _authority(repo, value, scope, *, cache=None, delivery=None, operation=None)
     return copy.deepcopy(value)
 
 
-def _orchestration_checkpoint(repo, sources, source_commit=None):
+def _checkpoint_git(repo, *args):
+    import subprocess
+    try:
+        result = subprocess.run(['git', '--no-replace-objects', '-C', str(repo), *args],
+                                env=dict(os.environ, GIT_NO_LAZY_FETCH='1'), capture_output=True, timeout=10)
+    except subprocess.TimeoutExpired as exc:
+        raise StoryError('Source checkpoint Git operation timed out; the ledger was not changed.') from exc
+    require(result.returncode == 0, 'Source checkpoint Git commit or selected blob is unavailable.')
+    return result.stdout
+
+
+def _revision_entry(repo, commit, relative):
+    path = Path(relative)
+    require(path.parts and not path.is_absolute() and '..' not in path.parts and
+            path.parts[0] != '.aim' and path.as_posix() == relative and '\\' not in relative,
+            'Use a contained product path in the reviewed Git commit.')
+    entry = _checkpoint_git(repo, '--literal-pathspecs', 'ls-tree', '-z', commit, '--', relative)
+    if not entry:
+        return None
+    mode, _, name = entry.partition(b'\t')
+    require(name == os.fsencode(relative) + b'\0', 'Ambiguous Git path.')
+    return mode
+
+
+def _revision_absent(repo, commit, path):
+    parts = Path(path).parts
+    for i in range(1, len(parts)):
+        entry = _revision_entry(repo, commit, '/'.join(parts[:i]))
+        if entry is None:
+            return True
+        require(entry.startswith(b'040000 tree '), 'Unsafe Git ancestor.')
+    return _revision_entry(repo, commit, path) is None
+
+
+def _orchestration_checkpoint(repo, sources, source_commit=None, *, regular_files=False):
     """Retain only explicit scoped source bytes; no workspace backup or execution."""
     import base64
     if source_commit is not None:
         require(isinstance(source_commit, str) and re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', source_commit), 'sourceCommit must be an exact existing Git commit SHA.')
-        import subprocess
         def git(*args):
-            try:
-                result = subprocess.run(['git', '-C', str(repo), *args], capture_output=True, timeout=10)
-            except subprocess.TimeoutExpired as exc:
-                raise StoryError('Source checkpoint Git operation timed out; the ledger was not changed.') from exc
-            require(result.returncode == 0, 'Source checkpoint Git commit or selected blob is unavailable.')
-            return result.stdout
+            return _checkpoint_git(repo, *args)
         resolved = git('rev-parse', '--verify', source_commit + '^{commit}').decode().strip()
         require(resolved == source_commit, 'Source checkpoint must identify the exact commit.')
         for ref in sources:
+            if regular_files:
+                mode = _revision_entry(repo, source_commit, ref['path'])
+                require(mode and mode.startswith((b'100644 blob ', b'100755 blob ')),
+                        'Reviewed Git source must be an existing regular file.')
             object_id = source_commit + ':' + ref['path']
             try:
                 size = int(git('cat-file', '-s', object_id).decode('ascii').strip())
@@ -839,6 +880,9 @@ def verify_evidence(repo, document, *, cache=None, live_id=None):
                 _verify_disposition(repo, delivery["disposition"], cache=cache)
             continue
         live = execution_active(document, delivery) and live_id in (None, delivery["id"])
+        for receipt in delivery.get('activityReceipts', []):
+            if 'writeBaseline' in receipt:
+                _ref(repo, receipt['writeBaseline'], cache=cache)
         from aim_quality.core_review import verify as verify_core_history
         verify_core_history(repo,delivery,
             bind=lambda ref:_ref(repo,ref,cache=cache),
@@ -876,6 +920,10 @@ def verify_evidence(repo, document, *, cache=None, live_id=None):
                 if delivery[key]["kind"] == "agent":
                     _owner_decision_evidence(repo, delivery[key], delivery,
                                              "approve" if key == "approval" else "accept", cache=cache)
+        decision = delivery.get('acceptance', {})
+        if decision.get('path', '').startswith('.aim/accepted-revision-'):
+            record = json.loads(read_evidence(repo, decision['path']))
+            approvals.verify_revision_record(document, delivery, record)
         for key in ("reviewEvidence", "validationEvidence"):
             if key in delivery:
                 _refs(repo, delivery[key], cache=cache)
@@ -1007,7 +1055,9 @@ def _require_review(repo, delivery, *, cache, document=None):
         assessment = check_review(repo, record, [r["path"] for r in delivery["productBindings"]],
                                   require_independent=policy["mode"] == "independent",
                                   allowed_exceptions=("trivial",) if policy["mode"] == "self" else (),
-                                  read_reference=reviewed_reference)
+                                  read_reference=reviewed_reference,
+                                  check_absent=(lambda root, path: _revision_absent(root, cache.revision_commit, path))
+                                  if cache.revision_commit else None)
     except (ValueError, UnicodeError, RecursionError) as exc:
         raise StoryError(f"Invalid structured review evidence: {exc}") from exc
     require(assessment["eligible"], "Review requirements not met: " + "; ".join(assessment["diagnostics"]))
@@ -1131,14 +1181,25 @@ def review_record(repo, request, expected_sha256=None, *, handoff=False):
 
 
 def save_review_record(repo, record):
-    """Save one immutable review version, reusing identical bytes on retry."""
-    repo = Path(repo).resolve()
-    aim = repo / ".aim"
-    require(aim.is_dir() and not aim.is_symlink(), "Unsafe or missing .aim directory.")
+    return save_artifact(repo, record, 'review')
+
+
+def artifact_bytes(record, kind):
+    require(kind in ('review','model','self-check','probe','writes','accepted-revision'), 'Unsupported immutable artifact kind.')
     payload = (json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
     require(len(payload) <= EVIDENCE_MAX_BYTES, "Review record exceeds the bounded evidence size.")
     sha = hashlib.sha256(payload).hexdigest()
-    relative = f".aim/review-{sha}.json"
+    relative = f".aim/{kind}-{sha}.json"
+    return payload, dict(path=relative, sha256=sha)
+
+
+def save_artifact(repo, record, kind):
+    """Save one immutable version, reusing identical bytes on retry."""
+    repo = Path(repo).resolve()
+    aim = repo / ".aim"
+    require(aim.is_dir() and not aim.is_symlink(), "Unsafe or missing .aim directory.")
+    payload, ref = artifact_bytes(record, kind)
+    relative = ref['path']
     target = repo / relative
     descriptor, temporary = tempfile.mkstemp(prefix=".review-", dir=aim)
     try:
@@ -1150,7 +1211,7 @@ def save_review_record(repo, record):
             os.link(temporary, target)
         except FileExistsError:
             pass  # Never replace an existing version, including a hostile link.
-        return _ref(repo, {"path": relative, "sha256": sha})
+        return _ref(repo, ref)
     finally:
         os.unlink(temporary)
 
@@ -1403,7 +1464,7 @@ def _dispose(repo, document, command, request, *, cache=None):
     document.update(candidate)
 
 
-def _change(repo, document, command, request, *, cache=None):
+def _change(repo, document, command, request, *, cache=None, confirmed_stop=False, capture_writes=False):
     if command in {"import", "refine"}:
         _import(document, request)
         return
@@ -1504,6 +1565,17 @@ def _change(repo, document, command, request, *, cache=None):
     if command in {'core-checkpoint','core-review','expand-core'}:
         from aim_quality.core_review import change
         delivery=_by_id(document,'deliveries',request.get('deliveryId'))
+        if command in ('core-checkpoint','expand-core'):
+            from aim_quality.core_review import writer
+            from aim_quality.model_pool import attempt_mismatch
+            task, receipt = writer(delivery, request.get('activityId'), request.get('attempt'))
+            require(not attempt_mismatch(receipt), 'Rejected launch or model mismatch. Resolve this attempt before continuing.')
+            graph = project_graph(repo, document, None, delivery['id'], include_assignments=False,
+                                  check_reference=lambda ref: _ref(repo,ref,product=True,cache=cache))
+            require(_by_id(graph, 'activities', task['id'])['status'] == 'running',
+                    'Core inputs are stale. Recheck prerequisites before continuing.')
+            from aim_quality.write_scope import check
+            check(repo, document, delivery, request)
         if command == 'core-checkpoint':
             from aim_quality.workspaces import bind_integration
             request = bind_integration(repo, delivery, request)
@@ -1536,13 +1608,18 @@ def _change(repo, document, command, request, *, cache=None):
                                check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
             if request.get("status") == "completed":
                 from aim_quality.workspaces import bind_integration
+                from aim_quality.write_scope import check
+                check(repo, document, delivery, request)
                 request = bind_integration(repo, delivery, request)
-            change_activity(repo, delivery, request,
+            change_activity(repo, delivery, request, confirmed_stop=confirmed_stop,
                             bind_sources=lambda paths: _source_bindings(repo, paths, cache=cache),
                             bind_evidence=lambda refs: _refs(repo, refs, cache=cache), at=now(),
                             check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache), document=document,
                             read_reference=lambda ref: (_ref(repo,ref,product=True,cache=cache),cache.payloads.get(ref['path']))[1])
             if request.get("status") == "running" and not observation_update(request):
+                if capture_writes:
+                    from aim_quality.write_scope import capture
+                    capture(repo, delivery, delivery["activityReceipts"][-1])
                 record_start(document, delivery, request, delivery["activityReceipts"][-1])
         except ValueError as exc:
             raise StoryError(str(exc)) from exc
@@ -1584,6 +1661,8 @@ def _change(repo, document, command, request, *, cache=None):
                         if r["state"] in {"failed", "stale", "mismatch"}]
             require(not failures, "Recorded quality failure requires rework or a blocked decision before validation.")
         delivery["reviewEvidence"] = _refs(repo, request["evidence"], cache=cache)
+        from aim_quality.behavior import require_integrated
+        require_integrated(repo, delivery)
         delivery["status"] = "validation"
         if "acceptance" in request:
             acceptance = request["acceptance"]
@@ -1725,9 +1804,14 @@ def dispatch_check(repo, request, expected_sha256=None):
     verify_evidence(repo, candidate, cache=cache, live_id=request["deliveryId"])
     delivery = _by_id(candidate, "deliveries", request["deliveryId"])
     _finish_verification(repo, cache)
+    from aim_quality.write_scope import capture
+    capture(repo, delivery, delivery['activityReceipts'][-1], preview=True)
     from aim_quality.focus import delivery_advice
     task = _by_id(delivery["executionPlan"], "activities", request["activityId"])
+    from aim_quality.sizing import assignment_packages
+    packages = assignment_packages(delivery, delivery['activityReceipts'][-1])
     return {"eligible": True, "committed": False, "storeSha256": store_hash,
+            **({"workPackages": packages} if packages else {}),
             "deliveryId": delivery["id"], "scopeSha256": delivery["scopeSha256"],
             "advice": delivery_advice(repo, task["paths"], role=task["role"]),
             "prospectiveAttempt": delivery["activityReceipts"][-1],
@@ -1742,7 +1826,60 @@ def _delivery_target(command, request):
     return request.get("deliveryId")
 
 
-def execute(repo, command, request, expected_sha256=None, *, brief_graph=False):
+def _checked_revision(repo, document, identifier, commit):
+    from aim_quality.deferral import latest_event
+    delivery = _by_id(document, 'deliveries', identifier)
+    require(delivery['status'] == 'acceptance', 'Only a pending delivery can be accepted.')
+    scope = approvals.revision_scope(delivery, latest_event(document, identifier), commit)
+    sources = delivery['productBindings']
+    _orchestration_checkpoint(repo, sources, commit, regular_files=True)
+    return scope
+
+
+def _accept_revision(repo, document, request, cache):
+    """Resolve deferral and Gate E together. Never install the reviewed tree."""
+    from aim_quality.deferral import apply, context
+    fields(request, ('deliveryId', 'candidateCommit', 'authority'))
+    identifier = request['deliveryId']
+    scope = _checked_revision(repo, document, identifier, request['candidateCommit'])
+    authority = _authority(repo, request['authority'], digest(scope), cache=cache)
+    require(authority['kind'] == 'user', 'Historical decisions require human authority.')
+    source = {k: authority[k] for k in ('path', 'sha256')}
+    _request_source(repo, source, cache=cache)
+    delivery = _by_id(document, 'deliveries', identifier)
+    # Keep the original focus journal compatible with earlier readers. The
+    # transition and revision record both reference the original owner message.
+    record = approvals.revision_record(scope, source)
+    resume = context(document, delivery, 'resume', source)
+    auth = dict(kind='user', **source)
+    body = dict(deliveryId=identifier, action='resume', originalRequest=source,
+                contextSha256=digest(resume), authority=dict(auth, scopeSha256=digest(resume)),
+                reason='Resolve the owner decision only for reviewed Git revision ' + scope['candidateCommit'])
+    # Stage the focus transition in memory. Publish the derived evidence only
+    # after the original review and validation have passed against Git.
+    apply(document, body, bind_request=lambda r: _request_source(repo, r, cache=cache),
+          bind_authority=lambda a, sha: _authority(repo, a, sha, cache=cache),
+          bind_candidate=None, change=None, at=now())
+    cache.revision_commit = scope['candidateCommit']
+    cache.revision_sources = {r['path']: r['sha256'] for r in delivery['productBindings']}
+    try:
+        from aim_quality.binding_relocation import verify_records
+        from aim_quality.behavior import require_integrated
+        _refs(repo, delivery['productBindings'], product=True, cache=cache)
+        verify_records(delivery, lambda ref: _ref(repo, ref, product=True, cache=cache),
+                       lambda refs: _refs(repo, refs, cache=cache))
+        require_integrated(repo, delivery)
+        _require_review(repo, delivery, cache=cache, document=document)
+        if delivery.get('qualityGoals') or delivery.get('qualityPlan'):
+            _require_quality(repo, delivery, cache=cache)
+    finally:
+        cache.revision_sources = None
+        cache.revision_commit = None
+    ref = save_artifact(repo, record, 'accepted-revision')
+    return dict(deliveryId=identifier, authority=dict(kind='user', **ref, scopeSha256=delivery['acceptanceSha256']))
+
+
+def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, meter=None):
     """Apply one CAS mutation under a process lock, atomically replacing one file."""
     repo = Path(repo).resolve()
     require(repo.is_dir(), "Repository directory does not exist.")
@@ -1755,6 +1892,13 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False):
     with runtime_lock(path, timeout=5):
         document, current_hash = load(repo, check_evidence=False)
         continuation_record=None
+        worker_event = command == 'worker-event'
+        if worker_event:
+            from aim_quality.coordination import journal, resolve
+            old, continuation_record = journal(document, request)
+            if old:
+                verify_evidence(repo, document, live_id=old['deliveryId'])
+                return dict(storeSha256=current_hash, idempotent=True)
         if command=='continue':
             from aim_quality.continuation import replay,resolve
             old=replay(document,request)
@@ -1762,6 +1906,22 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False):
                 verify_evidence(repo, document, live_id=old['deliveryId'])
                 return {**status_result(document,current_hash, delivery_id=old['deliveryId']),'continuation':copy.deepcopy(old),'idempotent':True}
         require(current_hash == expected_sha256, "Stale product backlog digest; reload and recheck the same target and authority before retrying.")
+        catalog = None
+        if command == 'stage-plan':
+            from aim_quality.coordination import stage_plan
+            plan = stage_plan(repo, request)
+            catalog = request.get('catalog')
+            command, request = 'plan', plan
+        if worker_event:
+            command, request = resolve(repo, document, request)
+            if meter is not None:
+                from aim_quality.usage import allocate_start
+                from aim_quality.review_proof import is_review_task
+                delivery = _by_id(document,'deliveries',request['deliveryId'])
+                task = _by_id(delivery['executionPlan'],'activities',request['activityId'])
+                role = 'review' if is_review_task(task) else 'development'
+                allocate_start(meter([delivery]), role, request.get('modelSelection',{}).get('estimatedCost'))
+            continuation_record['action'] = command
         if command=='continue':
             checked=_verification_cache(document)
             command,request,continuation_record=resolve(repo,document,current_hash,request,
@@ -1774,14 +1934,24 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False):
                                (command == 'validate' and 'acceptance' in request))
 
         cache = _verification_cache(document, request, command=command)
-        if command != "execution-focus" and isinstance(request,dict) and request.get("deliveryId") and is_deferred(document,request["deliveryId"]):
+        if command not in ("execution-focus", "accept-revision") and isinstance(request,dict) and request.get("deliveryId") and is_deferred(document,request["deliveryId"]):
             raise StoryError("Delivery is deferred with an outstanding owner decision; use an explicit safe execution-focus resume first.")
-        if command == "accept":
+        if command in ("accept", "accept-revision"):
             verify_evidence(repo, document, cache=cache, live_id=request["deliveryId"])
         # A rejected delivery must be recoverable even if its discarded review
         # artifact changed. Rework removes those bindings, then validates all
         # remaining authority and evidence before committing.
         candidate = copy.deepcopy(document)
+        revision_commit = request['candidateCommit'] if command == 'accept-revision' else None
+        if command == 'accept-revision':
+            request = _accept_revision(repo, candidate, request, cache)
+            command = 'accept'
+        if catalog is not None:
+            _import(candidate, catalog)
+            for collection in ('intents','epics','stories'):
+                original = document[collection]
+                require(candidate[collection][:len(original)] == original, 'Stage cannot change existing backlog items.')
+            validate_document(candidate)
 
         def response_graph(store_hash):
             graph = project_graph(repo, candidate, store_hash, request["deliveryId"],
@@ -1853,7 +2023,14 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False):
                 _finish_verification(repo, cache)
                 return result
         else:
-            _change(repo, candidate, command, request, cache=cache)
+            _change(repo, candidate, command, request, cache=cache, capture_writes=True,
+                    confirmed_stop=worker_event and command=='activity' and request['status']=='failed')
+        if worker_event and command == 'core-review':
+            # Assess and open only the reviewed checkpoint, under one CAS.
+            delivery = _by_id(candidate, 'deliveries', request['deliveryId'])
+            if delivery['coreReviews'][-1]['eligible']:
+                _change(repo, candidate, 'expand-core',
+                        {k:v for k,v in request.items() if k!='report'}, cache=cache)
         if command in {"cancel", "replace"}:
             # The retired delivery's failed/stale reports are history, not
             # active quality consumers. Keep evidence read stamps for the
@@ -1894,6 +2071,8 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False):
             payload = (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
         require(MAX_PRODUCT_BACKLOG_BYTES is None or len(payload) <= MAX_PRODUCT_BACKLOG_BYTES, "Product backlog exceeds the bounded store size.")
         result = status_result(candidate, hashlib.sha256(payload).hexdigest(), quality=quality, delivery_id=selected_delivery_id)
+        if revision_commit is not None:
+            result['acceptedRevision'] = revision_commit
         if continuation_record is not None:
             result.update(continuation=copy.deepcopy(continuation_record),idempotent=False)
         if command == "review":
@@ -2007,6 +2186,20 @@ def _graph_receipt(graph):
     }
 
 
+def delivery_delta(result, request):
+    """Confirm a scoped change without repeating unrelated deliveries or campaigns."""
+    target = request['deliveryId']
+    receipt = compact_result(result, receipt=True, delivery_id=target)
+    delta = {key: receipt[key] for key in ('storeSha256', 'document', 'quality', 'reviewContext',
+                                         'deliveryQuestion', 'deliveryReminder') if key in receipt}
+    delta.update(view='delta', authorityGranted=False,
+                 nextStep=[s for s in receipt['nextStep'] if s.get('deliveryId') == target])
+    if 'activityId' in request:
+        delta['activity'] = next((item for item in receipt.get('executionGraph',{}).get('activities',[])
+                                  if item['id'] == request['activityId']), None)
+    return delta
+
+
 def compact_result(result, *, receipt=False, delivery_id=None):
     """Derive an active view from a confirmed snapshot, without another read.
 
@@ -2039,7 +2232,7 @@ def compact_result(result, *, receipt=False, delivery_id=None):
         confirmed["deliveries"] = deliveries
         return {"view": "receipt", "storeSha256": result["storeSha256"], "document": confirmed,
                 "nextStep": result["nextStep"], "progress":result.get("progress"), **({"quality": result["quality"]} if "quality" in result else {}),
-                **{key: result[key] for key in ("deliveryQuestion", "deliveryReminder") if key in result},
+                **{key: result[key] for key in ("deliveryQuestion", "deliveryReminder", "acceptedRevision") if key in result},
                 **({"reviewContext": result["reviewContext"]} if "reviewContext" in result else {}),
                 **({"continuation":result["continuation"],"idempotent":result["idempotent"]} if "continuation" in result else {}),
                 **({"executionGraph": result["executionGraph"]} if "executionGraph" in result else {}),
@@ -2095,7 +2288,11 @@ def project_story_board(repo):
             active = active_deliveries(document)
             graphs = []
             result["verifiedDeliveryIds"] = []
-            if any(is_deferred(document, d) for d in document["deliveries"]):
+            # A stale sibling must not hide verified historical decisions
+            # after the last deferred delivery has left the queue.
+            if any(is_deferred(document, d) or
+                   d.get('acceptance', {}).get('path', '').startswith('.aim/accepted-revision-')
+                   for d in document['deliveries']):
                 try:
                     verify_evidence(Path(repo).resolve(), document, live_id="")
                     result["immutableEvidenceValid"] = True
@@ -2181,6 +2378,15 @@ def _project_readable_stories(repo, result, document):
                                   "deliveryIds": [item["id"] for item in related], "evidence": evidence,
                                   "reconciliationIds": [r["id"] for r in reconciliations],
                                   "attention": next((item["reason"] for item in related if item["status"] == "blocked"), None)})
+    from aim_quality.deferral import latest_event
+    for delivery in result['deliveries']:
+        if delivery.get('executionDeferred'):
+            event = latest_event(document, delivery['id'])
+            delivery['revision'] = approvals.revision_summary(repo, delivery, event)
+        if (delivery.get('acceptance', {}).get('path', '').startswith('.aim/accepted-revision-')
+                and (result['valid'] or result.get('immutableEvidenceValid'))):
+            record = json.loads(read_evidence(repo, delivery['acceptance']['path']))
+            delivery['acceptedRevision'] = approvals.verify_revision_record(document, delivery, record)
     return _project_observations(repo, result)
 
 
@@ -2221,11 +2427,13 @@ def main(argv=None):
     parser.add_argument("--input", default="-", help="JSON file, or - for stdin")
     parser.add_argument("--expected-sha256", help="Digest returned by the last successful read or write")
     parser.add_argument("--delivery-id", action="append", help="Select one delivery for graph, status or approvals")
+    parser.add_argument("--candidate-commit", help="Exact reviewed Git commit for a deferred approval")
     parser.add_argument("--review-sha256", help="Recheck the selected approval's scope")
     parser.add_argument("--footer", action="store_true", help="Only the optional human acceptance reminder")
     parser.add_argument("--presented", action="append", help="Omit this already presented delivery from the footer")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--compact", action="store_true", help="Active status or mutation receipt including full graph when available")
+    output.add_argument("--delta", action="store_true", help="Scoped delivery receipt. Read pulse for cross-activity scheduling.")
     output.add_argument("--receipt", action="store_true", help="Mutation receipt with activity status and eligibility, omitting full assignments")
     parser.add_argument("--save", action="store_true", help="review-record only: save an immutable version and return its evidence reference")
     args = parser.parse_args(argv)
@@ -2237,16 +2445,28 @@ def main(argv=None):
         require(not args.footer or (args.command == "approvals" and args.delivery_id is None),
                 "--footer is only for the approvals overview.")
         require(args.presented is None or args.footer, "--presented requires --footer.")
+        require(args.candidate_commit is None or (args.command == 'approvals' and args.delivery_id),
+                '--candidate-commit requires one approval selection.')
         require(args.review_sha256 is None or (args.command == "approvals" and args.delivery_id),
                 "--review-sha256 requires one approval selection.")
         require(not args.save or args.command in {"review-record","review-handoff"}, "--save is only supported for review records.")
+        require(not args.delta or args.command in {'approve','activity','orchestrate','measure','review','validate','acceptance'},
+                '--delta needs a delivery mutation.')
         require(not args.receipt or args.command in COMMANDS, "--receipt requires a mutation.")
         if args.command == "approvals":
-            result = project_story_board(args.repo)["approvals"]
+            board = project_story_board(args.repo)
+            result = board["approvals"]
             if args.footer:
                 result = approvals.footer(result, args.presented or [])
             elif args.delivery_id is not None:
                 result = approvals.select(result, args.delivery_id, args.review_sha256)
+                if args.candidate_commit is not None:
+                    document, sha = load(args.repo, check_evidence=False)
+                    require(sha == board['storeSha256'], 'Approval changed during selection.')
+                    scope = _checked_revision(args.repo, document, args.delivery_id, args.candidate_commit)
+                    result['selected']['revision']['commit'] = args.candidate_commit
+                    result.update(storeSha256=sha, revisionScopeSha256=digest(scope),
+                                  operation='accept-revision', revisionScope=scope)
         elif args.command == "quality":
             document, _ = load(args.repo, check_evidence=False)
             result = quality_result(args.repo, document)
@@ -2343,9 +2563,13 @@ def main(argv=None):
             elif args.command == "closure-preview":
                 result = closure_preview(args.repo, request)
             else:
-                result = execute(args.repo, args.command, request, args.expected_sha256, brief_graph=args.receipt)
+                require(not args.delta or args.command != 'orchestrate' or request.get('action') == 'activate',
+                        '--delta supports activation only. Preserve the full campaign response for decisions.')
+                result = execute(args.repo, args.command, request, args.expected_sha256, brief_graph=args.receipt or args.delta)
                 approvals.receipt_reminder(args.repo, args.command, request, result, project_story_board)
-        if args.compact or args.receipt:
+        if args.delta:
+            print(json.dumps(delivery_delta(result, request), ensure_ascii=False, separators=(",", ":")))
+        elif args.compact or args.receipt:
             target = None
             if args.command == "continue":
                 # Older plan receipts predate recording the new delivery ID.
@@ -2359,7 +2583,7 @@ def main(argv=None):
             print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
-        print(json.dumps({"error": str(exc), "committed": False}), file=sys.stderr)
+        print(json.dumps({"error": str(exc), "committed": False, **getattr(exc, "details", {})}), file=sys.stderr)
         return 1
 
 

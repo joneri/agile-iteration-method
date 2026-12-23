@@ -1703,6 +1703,15 @@
     "activityReceipt": {
       "type": "object",
       "properties": {
+        "writeBaseline": {
+          "type": "object",
+          "properties": {
+            "path": {"type": "string", "pattern": "^\\.aim/writes-[0-9a-f]{64}\\.json$"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          },
+          "required": ["path", "sha256"],
+          "additionalProperties": false
+        },
         "activityId": {
           "type": "string",
           "minLength": 1,

@@ -1,10 +1,9 @@
 ---
 name: agile-iteration-method
 description: >
-  Build, test, review or continue software from a user outcome. AIM selects
-  the workflow and relevant project skills. Supports planning, delegated
-  delivery, recorded owner decisions and the local AIM UI on Codex,
-  Claude Code and GitHub Copilot.
+  Build, test, review or continue software. AIM selects workflows and project
+  skills for Codex, Claude Code and GitHub Copilot. Includes planning,
+  delegation, owner decisions and a local UI.
 ---
 
 <!--
@@ -18,20 +17,19 @@ Source: adapters/portable/agile-iteration-method/SKILL.md
 
 ## Build or change software
 
-For builds and changes including `/aim start`, **run this first** at the
-project root. AIM_DIR is this skill's directory. Read the returned guide.
+For changes including `/aim start`, **run this first** at the project root.
+AIM_DIR is this skill's directory.
 
 ```sh
 python3 "AIM_DIR/scripts/aim_route.py" --repo .
 ```
 
 Pass paths with `--file`, sanitized risk with `--text`. Verify and use `advice`.
-Detect independent Stories even in one request. For useful overlap use
-`--plan-input` per `references/native-orchestration.md`.
+For independent Stories use `--plan-input` per `references/native-orchestration.md`.
 Add `--managed` for coordinated ownership, recorded
 decisions, recurring feedback on increments, or explicit Native, Stories,
 Board, Strict/Auto gates, Loop or graph. Resolve errors before edits.
-Use plain language. Skip role and mode headers.
+Skip role and mode headers.
 
 - **direct** — read `references/direct-delivery.md`. For consequential behavior,
   **edit the project test file first**. Reuse coverage or save the real flow.
@@ -39,17 +37,20 @@ Use plain language. Skip role and mode headers.
   original view before reload. Check the revision and effect. Format as you
   write. Run the test and give its path, command and result.
 - **native** — follow `references/managed-delivery.md`. Match approved deliveries.
-  Use `schedule` and spawn authorized ready subagents concurrently. Refill
-  on completion. Integrate isolated work before review.
+  One coordinator uses `pulse --session`. Relay only after `handoff`.
+  Count setup through review. Run authorized work concurrently.
+  Give writers their `workPackages` and missing cases.
+  Refill on events. Integrate before review.
 - **observation** — use `scripts/aim_observations.py status --repo <target>`
-  for the returned delivery and Story. Follow the exception workflow in
-  `references/user-stories.md`. A real owner decision uses `decision-context`
-  then `decision` on that store.
+  for the returned delivery and Story per `references/user-stories.md`.
+  For owner decisions use `decision-context` then `decision` there.
 - **legacy** — inspect the indicated workspace under Start and resume in
   `references/skill-command-runtime.md`. Check the addressed outcome before resuming.
 
+Honor model and effort. Delegated choice or shared budget? See `references/model-pools.md`.
+Check mode combinations and actual writes. Replay material findings before and after fixes.
 For new risks or unfamiliar code use `aim_engineering.py --repo . focus`.
-Reuse checks. On follow-up run old and new tests together. Prove detection of serious silent faults.
+Run old and new tests together. Prove detection of serious silent faults.
 Follow `projectFinding` in `references/reflection.md` on missed outcomes.
 Preserve scope, resources, independent review and owner decisions.
 Ask the current `deliveryQuestion`. End with any `deliveryReminder` once.
@@ -71,7 +72,7 @@ review in `references/engineering-delivery.md` when needed.
 
 | Intent | Load and act |
 | --- | --- |
-| Direct follow-up or `/aim continue` on Direct work | Resume identified Direct work from request, product and checks in `references/direct-delivery.md`. Resolve an unknown target first. |
+| Direct follow-up or `/aim continue` on Direct work | Identify the target and resume via `references/direct-delivery.md`. |
 | Stories or `/aim approvals` | `references/user-stories.md` and trusted `scripts/aim_stories.py`. Use `approvals` read-only. New intent preparation in `references/skill-command-runtime.md`. |
 | `/aim discuss` | Discuss in `references/skill-command-runtime.md`; read-only, no promotion |
 | `AIM_ACTION_ENVELOPE` | Targeted action envelopes there before any state read; resolve exact `authorityStatePath` before another state file, no fallback |

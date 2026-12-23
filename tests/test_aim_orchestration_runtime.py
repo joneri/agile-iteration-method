@@ -428,7 +428,7 @@ class NativeRuntimeTests(unittest.TestCase):
                     execute(case.repo,'activity',dict(deliveryId='DI-1',activityId='implement',status='completed',
                         session='native-coordinator',attempt=r['attempt'],sourcePaths=['app.py'],evidence=[proof]),token)
                 return result
-        manager=DispatchManager(self.repo,'native-coordinator',ledger_path=self.repo/'transport.json',client_factory=lambda:WorkerClient(calls))
+        manager=DispatchManager(self.repo,'native-coordinator',ledger_path=self.repo/'.aim/transport.json',client_factory=lambda:WorkerClient(calls))
         queued=manager.dispatch(self.envelope(),'exact native assignment')
         complete=wait_for(manager,queued['id'],{'completed'})
         self.assertTrue(complete['result']['verified'])

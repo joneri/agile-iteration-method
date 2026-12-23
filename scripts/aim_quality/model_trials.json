@@ -1,0 +1,55 @@
+[
+  {
+    "frozen": "30544bb1fe549773f0875f80b8c9d8a5196fc9ff02d41c7740d12e7dab3c6353",
+    "date": "2026-12-23",
+    "scope": "realtime-contact-motion",
+    "work": "integration",
+    "role": "review",
+    "unit": "credits",
+    "checks": [
+      "rest-counter",
+      "correct-breakable-surface",
+      "turn-release-continuity",
+      "visible-blade-gap"
+    ],
+    "trials": [
+      {
+        "model": "gpt-6-luna",
+        "reasoningEffort": "xhigh",
+        "evidence": "2000be956d3723b8058ba8cf8ec2c9615e16fe5d0eead9207673a0e089a88fb7",
+        "confirmed": [],
+        "partial": [],
+        "falsePositives": 0,
+        "seconds": 609.006,
+        "cost": "1.22668325"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "reasoningEffort": "xhigh",
+        "evidence": "2f49ffed1c807a6d4b64cde55293e2b99a2e25abb4e81d01ba790a137c8f6693",
+        "confirmed": [
+          "rest-counter",
+          "turn-release-continuity"
+        ],
+        "partial": [],
+        "falsePositives": 0,
+        "seconds": 532.902,
+        "cost": "13.36781125"
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "xhigh",
+        "evidence": "3b29facee0b7b31a6f0b4aa43adf41f5e32b2d12dc15e4b22a6a14d817642bc5",
+        "confirmed": [
+          "rest-counter",
+          "turn-release-continuity",
+          "visible-blade-gap"
+        ],
+        "partial": [],
+        "falsePositives": 0,
+        "seconds": 632.179,
+        "cost": "34.6359525"
+      }
+    ]
+  }
+]

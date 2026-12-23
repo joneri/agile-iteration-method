@@ -419,3 +419,23 @@ document.fonts.ready.then(() => {
   renderCard();
   renderExample();
 });
+
+// The exercise is local. A real start also needs fresh usage and commitments.
+const editCost = document.querySelector("#edit-cost");
+if (editCost) {
+  const lab = document.querySelector("#budget-lab");
+  const updateBudget = () => {
+    const spent = 10 + editCost.valueAsNumber;
+    const free = 100 - spent - 30 - 5;
+    lab.querySelector("#spent-edit").textContent = editCost.value;
+    lab.querySelector("#spent-total").textContent = spent;
+    lab.querySelector("#budget-left").textContent = free;
+    lab.style.setProperty("--spent", spent + "%");
+    lab.querySelector("#budget-answer").textContent = free >= 10
+      ? "Yes. A 10-credit test of long names fits. That leaves " + (free - 10) + " credits for other work."
+      : "Wait. The test needs 10 credits. Only " + free + " remain for other work. The review still has 30.";
+  };
+  editCost.addEventListener("input", updateBudget);
+  updateBudget();
+  lab.querySelector("#budget-controls").hidden = false;
+}

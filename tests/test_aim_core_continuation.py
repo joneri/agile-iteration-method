@@ -247,20 +247,75 @@ class CoreContinuationTests(unittest.TestCase):
         self.reject('expand-core',dict(deliveryId='DI-1',activityId='implement',attempt=1,checkpointSha256=s.digest(c)),'unresolved')
 
     def test_corrected_core_expands_same_attempt_and_remains_historical(self):
+        from aim_quality.behavior import probe
+        def observed(value):
+            return probe(self.repo, dict(sourcePaths=['app.py'], cases=[
+                dict(id='F-OMITTED',method='Recover the order', expected='restored',observed=value)]))['evidence']
         self.active();self.checkpoint();self.review(negative=True)
+        red=observed('missing')
         (self.repo/'app.py').write_text('Corrected recovery behavior.\n')
-        self.checkpoint('Restored the original missing recovery behavior.');self.review()
+        self.reject('core-checkpoint',dict(deliveryId='DI-1',activityId='implement',attempt=1,
+                    sourcePaths=['app.py'], evidence=[self.evidence],response='Fixed'),'regression')
+        self.go('correct',dict(sourcePaths=['app.py'],evidence=[red,observed('restored')],
+                response='Restored the original missing recovery behavior.'));self.review()
         before=copy.deepcopy(self.document['deliveries'][0]['activityReceipts'])
         resources=copy.deepcopy(self.document['orchestration'])
         self.go('expand',{})
         self.assertEqual(before,self.document['deliveries'][0]['activityReceipts'])
         self.assertEqual(resources,self.document['orchestration'])
         (self.repo/'app.py').write_text('Legitimate expanded product with retained corrected recovery.\n')
-        self.go('complete',dict(sourcePaths=['app.py'],evidence=[self.evidence]))
+        self.go('complete',dict(sourcePaths=['app.py'],evidence=[self.evidence,observed('restored')]))
         s.load(self.repo)
         self.assertEqual(len(self.document['deliveries'][0]['activityReceipts']),1)
         self.assertEqual(len(self.document['deliveries'][0]['coreReviews']),2)
         self.assertEqual(self.document['deliveries'][0]['activityReceipts'][0]['attempt'],1)
+
+    def test_final_review_regression_survives_rework_until_integrated_replay(self):
+        from aim_quality.behavior import probe
+
+        def observe(actual):
+            return probe(self.repo, dict(sourcePaths=['app.py'], cases=[dict(
+                id='F-save', method='Reopen order', expected=27, observed=actual)]))['evidence']
+
+        def finish(attempt, findings):
+            self.checkpoint()
+            self.review()
+            self.go('expand-'+str(attempt), {})
+            proof = [self.evidence]
+            if attempt == 2:
+                self.reject('activity', dict(deliveryId='DI-1',activityId='implement',attempt=2,
+                    session='actual-author',status='completed',sourcePaths=['app.py'],evidence=proof), 'F-save')
+                self.assertEqual(self.document['deliveries'][0]['activityReceipts'][-1]['status'], 'running')
+                proof = [self.evidence, red, observe(27)]
+            self.go('finish-'+str(attempt), dict(sourcePaths=['app.py'], evidence=proof))
+            self.go('review-start-'+str(attempt), dict(session='peer', actionKey='final-'+str(attempt)))
+            advice = dict(deliveryId='DI-1', activityId='integrate-review', attempt=attempt,
+                          sourcePaths=['app.py'])
+            report = s.review_record(self.repo, dict(advice, finalized=True, findings=findings,
+                reviewMode='independent', implementer=dict(id='writer',session='actual-author'),
+                reviewer=dict(id='reviewer',session='peer'), outcomeAssessment=dict(
+                    status='gap' if findings else 'met',summary='Reopened order after restart.')),
+                self.token, handoff=True)
+            result = s.execute(self.repo, 'activity', dict(advice, session='peer', status='completed',
+                               evidence=[s.save_review_record(self.repo,report)]), self.token)
+            self.document, self.token = result['document'], result['storeSha256']
+
+        self.active()
+        finish(1, [dict(id='F-save', severity='material', status='open', description='Wrong order.')])
+        red = observe(17)
+        (self.repo/'app.py').write_text('Recovered the right order.')
+        self.mutate('rework', dict(deliveryId='DI-1', reason='Recover the correct order.'))
+        self.go('fix-order', dict(session='actual-author',actionKey='restore-order'))
+        finish(2, [])
+        self.mutate('review', dict(deliveryId='DI-1',sourcePaths=['app.py']))
+        record = s.review_record(self.repo, dict(deliveryId='DI-1', reviewMode='independent',
+            implementer=dict(id='writer',session='actual-author'), reviewer=dict(id='reviewer',session='peer'),
+            findings=[], outcomeAssessment=dict(status='met',summary='Order 27 recovered.')), self.token)
+        report = s.save_review_record(self.repo, record)
+        # The exact writer proof is reused and checked again at integrated validation.
+        self.reject('validate', dict(deliveryId='DI-1',evidence=[report, observe(17)]), 'F-save')
+        result = s.execute(self.repo, 'validate', dict(deliveryId='DI-1',evidence=[report]), self.token)
+        self.assertEqual(result['document']['deliveries'][0]['status'], 'validation')
 
     def test_source_race_after_passed_review_blocks_expansion_atomically(self):
         self.active();c=self.checkpoint();self.review()

@@ -1,4 +1,4 @@
-AIM 5.3.0 · 22 December 2026
+AIM 5.4.0 · 23 December 2026
 
 AIM is dead. Long live AIM!
 
@@ -15,6 +15,10 @@ taught us a passing test can miss the point.
 I can ask for a whole feature in one go. AIM can work on independent
 parts in parallel and check that they fit together. When a bug slips
 through, I use /aim reflect to see what we missed.
+
+With AIM 5.4 I can use one model throughout or let AIM pick from a team
+I trust. If a fix costs less than expected, there’s room for another test.
+I can keep part of the budget for a fresh pair of eyes.
 
 Watch the film and try AIM 5
 https://joneri.github.io/agile-iteration-method/

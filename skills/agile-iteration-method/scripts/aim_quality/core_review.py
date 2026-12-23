@@ -182,6 +182,8 @@ def change(repo,delivery,command,request,*,bind_sources,bind_evidence,read_refer
         from .graph import _source_scope
         _source_scope(task,request['sourcePaths'])
         bindings=bind_sources(request['sourcePaths']);proof=bind_evidence(request['evidence'])
+        from .behavior import require_writer
+        require_writer(repo, delivery, task['id'], bindings, proof)
         c=dict(version=1,activityId=task['id'],attempt=receipt['attempt'],startSha256=start_digest(receipt),
             scopeSha256=delivery['scopeSha256'],sourceRequestSha256=delivery['requestContext']['sourceRequest']['sha256'],
             sourceBindings=bindings,snapshot=retain_sources(bindings,request.get('sourceCommit')),evidence=proof,

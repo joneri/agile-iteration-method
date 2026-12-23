@@ -156,6 +156,12 @@ aimInstallManifest:
         - scripts/aim_quality/progress.py
         - scripts/aim_quality/approvals.py
         - scripts/aim_quality/scheduling.py
+        - scripts/aim_quality/coordination.py
+        - scripts/aim_quality/behavior.py
+        - scripts/aim_quality/write_scope.py
+        - scripts/aim_quality/usage.py
+        - scripts/aim_quality/sizing.py
+        - scripts/aim_quality/routing.py
         - scripts/aim_quality/isolation.py
         - scripts/aim_quality/workspaces.py
         - scripts/aim_quality/knowledge.py
@@ -163,6 +169,7 @@ aimInstallManifest:
         - scripts/aim_quality/learning.py
         - scripts/aim_quality/reflection.py
         - scripts/aim_quality/error_patterns.json
+        - scripts/aim_quality/model_trials.json
         - scripts/aim_installer/__init__.py
         - scripts/aim_installer/yaml_lite.py
         - scripts/aim_validator/__init__.py

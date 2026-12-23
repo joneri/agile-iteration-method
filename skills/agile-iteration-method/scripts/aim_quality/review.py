@@ -41,7 +41,7 @@ Freshness describes the bytes read during this call, not an atomic repository
 snapshot; callers must rerun after changes and supply the complete changed set.
 An optional invocation-local read_reference(root, {path, sha256}) returns
 (payload_or_none, fresh_bool), allowing a containing boundary to reuse its safe
-source reads. Absence checks still use the descriptor-based reader below.
+source reads. Historical reviews supply a matching absence reader for the same revision.
 """
 
 from __future__ import annotations
@@ -161,7 +161,7 @@ def _absent(root: Path, relative: str) -> bool:
 
 def check_review(root: Path, document: dict, changed_paths: list[str], *,
                  require_independent: bool = True, allowed_exceptions=(),
-                 read_reference=None) -> dict:
+                 read_reference=None, check_absent=None) -> dict:
     """Validate bounded evidence, then compare each source using the safe reader."""
     if type(require_independent) is not bool:
         raise ValueError("require_independent must be a boolean")
@@ -259,7 +259,7 @@ def check_review(root: Path, document: dict, changed_paths: list[str], *,
     for path, expected in sources.items():
         try:
             if expected is None:
-                matches = _absent(root, path)
+                matches = (check_absent or _absent)(root, path)
             elif read_reference is None:
                 matches = fingerprint(root, path)["sha256"] == expected
             else:

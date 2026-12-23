@@ -32,7 +32,21 @@ edits. Include known paths with `--file` and an optional sanitized risk with
 `--text`. Apply relevant checks from `advice` and verify hints in the project.
 Identify independent Stories even in one request. When worthwhile, use
 `--plan-input` as described in `native-orchestration.md`. After activation
-run `aim_orchestrate.py schedule` with actual free slots. Spawn authorized
+use `aim_orchestrate.py pulse` for the schedule with actual free slots.
+Honor an exact user model and effort across roles. For delegated choice see
+`model-pools.md` and use `--routing`. Use one coordinator with `pulse --session`.
+Before activation use `choose` with role `coordination` when delegated. After
+handoff, relay only. For a shared limit pass `--usage` with allocation to
+pulse and start. Count the original thread through final review.
+Pass `workPackages` to the assigned writer. For Luna, group coupled cases with
+`together`. Check each step locally in order, then the integrated result.
+When moving to a fresh context, use the scoped `handoff` in Native orchestration.
+Wait for worker events and their self-checks. Preserve independent review.
+On `return_to_writer`, send the missing cases to that writer before starting review.
+Prefer notifications or the longest interruptible wait within budget.
+Check interacting modes, replay material findings before and after fixes,
+and reconcile actual edits against the writer's paths before handoff.
+Spawn authorized
 ready subagents concurrently, refill on completion and integrate each
 isolated change automatically through the checked local target.
 Pass `--managed` for coordinated ownership,

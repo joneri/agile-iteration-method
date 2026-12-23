@@ -1,0 +1,54 @@
+{
+  "pool": {
+    "version": 1,
+    "choices": [
+      {
+        "model": "gpt-6-luna",
+        "reasoningEffort": "xhigh",
+        "id": "model0"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "reasoningEffort": "xhigh",
+        "id": "model1"
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "xhigh",
+        "id": "model2"
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "reasoningEffort": "xhigh",
+        "id": "model3"
+      }
+    ],
+    "budget": {
+      "maxStarts": 4
+    }
+  },
+  "available": [
+    {
+      "model": "gpt-6-luna",
+      "reasoningEffort": "xhigh"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "reasoningEffort": "xhigh"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "reasoningEffort": "xhigh"
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "xhigh"
+    }
+  ],
+  "task": {
+    "role": "review",
+    "work": "integration",
+    "scope": "realtime-contact-motion",
+    "risk": "normal"
+  }
+}

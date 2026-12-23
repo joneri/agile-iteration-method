@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class AutoPlan(unittest.TestCase):
     def setUp(self):
-        self.stories = [dict(id='US-'+p, outcomeId='INT-BILL', paths=[p]) for p in ('price', 'tax', 'days', 'bill')]
+        self.stories = [dict(id='US-'+p, outcomeId='INT-BILL', paths=[p], verification=['Rule for '+p]) for p in ('price', 'tax', 'days', 'bill')]
         self.stories[-1]['reads'] = ['price/rule', 'tax']
         self.stories[-1]['dependsOn'] = ['US-days']
         self.policy = dict(maxWorkers=4, delegationAllowed=True, checkpointAttemptBudget=8,
@@ -29,6 +29,27 @@ class AutoPlan(unittest.TestCase):
             return
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)['activities']
+
+    def test_paths_alone_cannot_separate_one_behavior(self):
+        self.stories[:] = [dict(id='US-'+key, outcomeId='INT-BILL', paths=[key])
+                           for key in ('price','tax')]
+        self.data['outcomes'][0]['paths'] = ['price','tax']
+        self.assertEqual(len(self.plan()), 2)
+        self.stories[0]['verification'] = ['Stored total after rounding']
+        self.assertEqual(len(self.plan()), 2)  # Unassessed sibling.
+        self.stories[1]['verification'] = ['Stored total after rounding']
+        self.data['outcomes'][0]['paths'].append('days')
+        self.stories.append(dict(id='US-days', outcomeId='INT-BILL', paths=['days'],
+                                 verification=['Due date on a weekend']))
+        tasks = self.plan()
+        self.assertEqual([a['storyIds'] for a in tasks[:-1]], [['US-price','US-tax'], ['US-days']])
+        self.assertEqual(len(tasks[-1]['dependsOn']), 2)
+        self.stories[1]['verification'] = ['Tax rate from the frozen table']
+        self.assertEqual(len(self.plan()), 4)
+        self.stories[1]['verification'] = ['  STORED total after rounding  ']
+        self.assertEqual(len(self.plan()), 3)
+        self.stories[1]['verification'] = []
+        self.plan(reject=True)
 
     def test_infer_dependencies_within_one_request(self):
         tasks = self.plan()
@@ -84,3 +105,21 @@ class AutoPlan(unittest.TestCase):
                 self.assertEqual(result['route'],expected)
                 self.assertEqual('executionPlan' in result,delegated)
                 self.assertFalse((Path(folder)/'.aim').exists())
+
+    def test_bundled_example_routes_three_writers_then_one_consumer(self):
+        bundle = ROOT/'skills/agile-iteration-method'
+        reference = (bundle/'references/native-orchestration.md').read_text()
+        inputs = json.loads(reference.split('```json',1)[1].split('```',1)[0])
+        paths = [p for s in inputs['stories'] for p in s['paths']]
+        request = dict(self.data, stories=inputs['stories'],
+                       outcomes=[dict(id='INT-ORDER',requirement='Issue a ticket.',paths=paths)])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'scope.json'
+            path.write_text(json.dumps(request))
+            result = json.loads(subprocess.check_output(
+                [sys.executable, str(bundle/'scripts/aim_route.py'), '--repo', folder, '--plan-input', str(path)]))
+            writers = result['executionPlan']['activities'][:-1]
+            self.assertEqual(len(writers),4)
+            self.assertEqual(set(writers[-1]['dependsOn']),{w['id'] for w in writers[:-1]})
+            self.assertEqual(result['route'],'native')
+            self.assertFalse((Path(folder)/'.aim').exists())

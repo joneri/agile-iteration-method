@@ -190,6 +190,24 @@
           "minLength": 1,
           "pattern": "\\S",
           "type": "string"
+        },
+        "writeBaseline": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "pattern": "^\\.aim/writes-[0-9a-f]{64}\\.json$",
+              "type": "string"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "type": "object"
         }
       },
       "required": [

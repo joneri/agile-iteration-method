@@ -176,6 +176,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path, help="Target project root")
     parser.add_argument("--plan-input", type=Path, help="Inspected Story boundaries and actual execution policy")
+    parser.add_argument("--routing", type=Path, help="Inspected task and observed model options for planning")
+    parser.add_argument("--sizing-input", type=Path, help="Local checkpoint comparison for one assignment")
+    parser.add_argument("--model", help="Actual writer model for local work packages")
+    parser.add_argument("--reasoning-effort", help="Actual writer effort, when known")
     parser.add_argument("--managed", action="store_true", help="Request a managed plan for new work")
     parser.add_argument("--file", action="append", default=[], help="Known project-relative path, repeatable")
     parser.add_argument("--text", default="", help="Short sanitized technical risk for optional local recall")
@@ -183,9 +187,18 @@ def main():
     try:
         result = select(args.repo, args.managed)
         if result["route"] in ("direct", "native"):
+            spec = json.loads(args.sizing_input.read_text()) if args.sizing_input else None
+            if spec is not None:
+                from aim_quality.sizing import sizing
+                result["sizingAdvice"] = sizing(spec)
             if args.plan_input:
                 from aim_quality.orchestration import auto_plan
                 inputs = json.loads(args.plan_input.read_text())
+                if spec is not None and len(inputs["stories"]) == 1 and spec['role']=='development':
+                    from aim_quality.behavior import cases
+                    story = inputs["stories"][0]
+                    if cases(story) == cases(spec) and story.get('together',[]) == spec.get('together',[]):
+                        story.setdefault('sizing', spec)
                 plan = auto_plan(inputs["outcomes"], inputs["coordinator"], inputs["policy"], inputs["stories"])
                 if sum(task['kind'] == 'write' for task in plan['activities']) > 1:
                     if result["route"] == "direct":
@@ -194,11 +207,40 @@ def main():
                     result["executionPlan"] = plan
                 elif result["route"] == "native":
                     result["executionPlan"] = plan
+                if args.model and result["route"] == "direct":
+                    from aim_quality.sizing import work_packages
+                    pair = dict(model=args.model, reasoningEffort=args.reasoning_effort)
+                    layout = work_packages(plan['orchestration']['nodes'][0],pair)
+                    if layout:
+                        result['workPackages'] = layout
+            elif spec is not None and spec['role']=='development' and result["route"]=="direct":
+                from aim_quality.behavior import cases
+                from aim_quality.sizing import matched_layout, work_packages
+                pair = (dict(model=args.model, reasoningEffort=args.reasoning_effort)
+                        if args.model else spec)
+                node = dict(behaviorCases=cases(spec),together=spec.get('together',[]))
+                node['sizing'] = matched_layout(spec,node['behaviorCases'],node['together'])
+                layout = work_packages(node,pair)
+                if layout:
+                    result['workPackages'] = layout
+            if args.routing:
+                from aim_quality.routing import choose
+                policy = json.loads(args.routing.read_text())
+                if args.model and 'only' in policy:
+                    policy['current'] = dict(model=args.model, reasoningEffort=args.reasoning_effort)
+                result['modelAdvice'] = choose(policy)
             result["coordination"] = (
-                "Identify independently testable results, shared writes, prerequisites and real capacity. "
+                "Use one coordinator. When delegated, choose role coordination before activation. After handoff, relay only. For a shared budget use --usage with allocation, including setup and review. "
+                "Respect exact owner settings. For approved pools use --routing per model-pools.md. "
+                "Group shared behavior. Name separate verification cases, shared writes and dependencies. "
+                "Give Luna short sequential workPackages using the same writer. Keep coupled cases together. "
+                "For model-specific checkpoints use --sizing-input per model-pools.md. Keep the same writer. "
                 "For useful overlap, supply --plan-input before editing. Preserve existing plans. "
-                "For approved Native work, use aim_orchestrate.py schedule --slots with free capacity "
-                "and launch authorized ready workers concurrently. Refill after each result.")
+                "For Native use stage, then after approval use aim_orchestrate.py pulse --slots (schedule --slots) "
+                "with free capacity. Launch authorized ready workers concurrently. Wait for events, refill on results. "
+                "Prefer notifications or the longest interruptible host wait within budget. "
+                "Use behaviorAxes or behaviorCases for interacting modes. Reproduce material findings before "
+                "editing and compare probe results after. Check write scope against the actual checkout.")
             if "item" not in result:
                 from aim_quality.focus import delivery_advice
                 result["advice"] = delivery_advice(args.repo.resolve(), args.file, args.text,

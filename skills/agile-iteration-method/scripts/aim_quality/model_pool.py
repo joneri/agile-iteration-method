@@ -231,6 +231,15 @@ def observation_mismatch(selection, observation):
                    for k in ('model', 'reasoningEffort')))
 
 
+def attempt_mismatch(receipt, extra=()):
+    if 'modelSelection' not in receipt:
+        return False
+    observations = [*receipt.get('modelObservationHistory', []), *extra]
+    if 'modelObservation' in receipt:
+        observations.append(receipt['modelObservation'])
+    return any(observation_mismatch(receipt['modelSelection'], item) for item in observations)
+
+
 def record_observation(receipt, observation):
     previous = receipt.get('modelObservation')
     if previous is not None and previous != observation:

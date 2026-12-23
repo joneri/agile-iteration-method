@@ -2,6 +2,11 @@
 
 Skill id: `aim-reviewer-engineering`. Bundled with AIM; applies to review.
 
+Check which combinations the evidence actually exercises. Try a different
+input or transition that should change the outcome. Give each open material
+finding a stable ID, reproduction steps, expected effect and observed failure.
+At re-review rerun that case independently and challenge an adjacent one.
+
 ## Shared check
 
 What plausible defect would still pass the current checks? Try a different

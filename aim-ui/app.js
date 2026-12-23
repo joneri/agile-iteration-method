@@ -855,7 +855,10 @@ function renderStoryCard(story, epic, index, existingCard) {
 
 function approvalRequest(item) {
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(item.deliveryId) || !/^[a-f0-9]{64}$/.test(item.reviewSha256)) return "";
-  return "/aim approvals " + item.deliveryId + " --review-sha256 " + item.reviewSha256;
+  const commit = item.revision?.commit;
+  if (commit && (!item.deferred || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commit))) return "";
+  return "/aim approvals " + item.deliveryId + " --review-sha256 " + item.reviewSha256 +
+    (commit ? " --candidate-commit " + commit : "");
 }
 
 function renderApprovalItem(item) {
@@ -897,7 +900,26 @@ function renderApprovalItem(item) {
     }
     row.append(links);
   }
-  const note = item.deferred ? "AIM will recheck this saved result before asking for a decision." :
+  let revisionInput;
+  if (item.deferred && item.revision) {
+    const drift = item.revision.checkout === "matches" ? "Reviewed files match this checkout." :
+      "This checkout differs from the reviewed files.";
+    const info = el("p", "approval-try", drift + " ");
+    if (item.revision.commit) {
+      info.append("Reviewed Git revision ", el("code", "", item.revision.commit));
+    } else {
+      const label = el("label", "", "No revision was saved. To review a historical result, enter its full Git commit. ");
+      revisionInput = el("input", "approval-revision");
+      revisionInput.type = "text";
+      revisionInput.autocomplete = "off";
+      revisionInput.spellcheck = false;
+      label.append(revisionInput);
+      info.append(label);
+    }
+    row.append(info);
+  }
+  const note = item.revision ? "AIM will verify the selected revision in chat. Acceptance covers only that revision." :
+    item.deferred ? "AIM will recheck this saved result before asking for a decision." :
     item.operation === "approve" ? "Plan approval authorizes the proposed work. You can assess the finished result later." :
     "In chat you can accept this result, request changes or review later.";
   row.append(el("p", "", note));
@@ -907,7 +929,15 @@ function renderApprovalItem(item) {
   copy.setAttribute("aria-label", "Copy review request for " + item.title);
   const feedback = el("span", "action-feedback", "Paste in AIM chat. Copying makes no decision.");
   feedback.setAttribute("role", "status");
-  copy.addEventListener("click", () => copyText(approvalRequest(item), feedback, "Copied. Paste in AIM chat to review this result."));
+  copy.addEventListener("click", () => {
+    const commit = revisionInput?.value.trim();
+    const request = approvalRequest(commit ? {...item, revision: {commit}} : item);
+    if (!request) {
+      feedback.textContent = "Enter a full Git commit ID with 40 or 64 lowercase hexadecimal characters.";
+      return;
+    }
+    copyText(request, feedback, "Copied. Paste in AIM chat to review this result.");
+  });
   actions.append(copy, feedback);
   row.append(actions);
   return row;

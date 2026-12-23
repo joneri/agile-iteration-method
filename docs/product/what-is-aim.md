@@ -8,6 +8,17 @@ AIM uses Native. Either can use the same [targeted checks](../workflow/engineeri
 from role skills, affected areas and local lessons. Only an actual separate
 reviewer provides independent review.
 
+## One model or a team
+
+You can keep the same model and reasoning level for everyone. An independent
+review still needs a separate reviewer. You can also let AIM choose within
+a set of approved models. A repeated edit, a visual inspection and a difficult
+integration can go to different specialists. The host must offer the settings.
+
+With a shared budget, one coordinator counts setup, ongoing work, retries and
+review. If a job finishes early, its unused estimate becomes available to
+other work within the agreed limits. [See a worked example](../workflow/model-pools.md#share-one-credit-budget).
+
 ## Delegated product development with a clear mandate
 
 Agile Iteration Method (AIM) is a method and toolkit for delegated AI-assisted

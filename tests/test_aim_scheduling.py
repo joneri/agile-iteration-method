@@ -48,7 +48,7 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
-    def prepare(self, *, budget=6, duplicate=False, approve=True, automatic=False):
+    def prepare(self, *, budget=6, duplicate=False, approve=True, automatic=False, axes=None):
         goal, criteria = self.goals['FOREST'], [dict(id='AC-1', text='Check the current view')]
         names = ['FOREST', 'MAP', 'LIGHT', 'EXPORT']
         stories = ['US-'+name for name in names]
@@ -66,8 +66,11 @@ class ScheduleTests(unittest.TestCase):
             dict(delegationAllowed=True, maxWorkers=3, checkpointAttemptBudget=budget,
                  parallelBenefit='Three disjoint components can be built before export.'))
         if automatic:
-            proposals = [dict(id=s, outcomeId='INT-FOREST', paths=[p]) for s,p in zip(stories, paths)]
+            proposals = [dict(id=s, outcomeId='INT-FOREST', paths=[p], verification=['View '+s])
+                         for s,p in zip(stories, paths)]
             proposals[-1]['reads'] = ['trees.py']
+            if axes is not None:
+                proposals[0]['behaviorAxes'] = axes
             plan = self.orchestrate('plan', body=dict(stories=proposals, **{
                 k: graph[k] for k in ('outcomes', 'coordinator', 'policy')}))
         else:
