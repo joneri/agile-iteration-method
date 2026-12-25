@@ -77,7 +77,7 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, ro
 
     ready, waiting, running, candidates = [], [], [], []
     busy = {r['session'] for d in document['deliveries'] if execution_active(document, d)
-            for r in {a['activityId']: a for a in d.get('activityReceipts', [])}.values()
+            for r in d.get('activityReceipts', [])
             if r['status'] == 'running'}
     cache = _verification_cache(document)
     for key, delivery in deliveries.items():
@@ -108,7 +108,7 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, ro
                                                'dependsOn', 'coordinatorSession', 'actionKey')}
             row.update(kind=task['kind'], role=task['role'], scopeSha256=delivery['scopeSha256'])
             if task['id'] in graph['runningIds']:
-                running.append(dict(row, session=task['session'], attempt=task['attempt'],
+                running.append(dict(row, liveness=task["liveness"], session=task['session'], attempt=task['attempt'],
                                     stage=assignment.get('stage'), status=task['status'], reason=task['reason']))
                 continue
             if delivery['status'] != 'in_progress':

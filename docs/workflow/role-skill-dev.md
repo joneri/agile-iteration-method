@@ -2,6 +2,11 @@
 
 Skill id: `aim-dev-engineering`. Bundled with AIM; applies to implementation.
 
+For Native assignments, relay a fresh confirmation when you actually begin
+work and during long work when directly observable. The coordinator records
+[heartbeat events](skill-user-guide.md#check-current-activity-and-recover-an-interrupted-session).
+Never infer presence or termination from silence.
+
 ## Before handing off
 
 Own the build, use the changed behavior, inspect the real output and fix

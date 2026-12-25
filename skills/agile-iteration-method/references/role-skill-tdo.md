@@ -10,6 +10,10 @@ Source: docs/workflow/role-skill-tdo.md
 Skill id: `aim-tdo-engineering`. Bundled with AIM; applies to architecture,
 technical planning and evidence synthesis.
 
+For Native execution, record [heartbeat events](skill-user-guide.md#check-current-activity-and-recover-an-interrupted-session)
+from direct worker or host confirmation. Check `activity-status` on resumption.
+Never release a reservation on silence or elapsed time.
+
 ## Shared check
 
 Find two nearby cases that must produce different outcomes. Predict both

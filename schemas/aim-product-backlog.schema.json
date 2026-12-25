@@ -1703,6 +1703,17 @@
     "activityReceipt": {
       "type": "object",
       "properties": {
+        "hostStop": {"enum": ["cancelled", "failed", "rejected", "terminated"]},
+        "heartbeat": {
+          "type": "object",
+          "required": ["source", "observedAt"],
+          "properties": {
+            "source": {"enum": ["worker", "host"]},
+            "observedAt": {"type": "string", "maxLength": 64},
+            "agentId": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          "additionalProperties": false
+        },
         "writeBaseline": {
           "type": "object",
           "properties": {

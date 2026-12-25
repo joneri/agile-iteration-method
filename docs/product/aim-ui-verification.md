@@ -20,6 +20,19 @@ Authority and independent review records in the fixture are synthetic; they gran
 no real project acceptance. Raw CLI logs, screenshots, trace and final ledger
 are retained. UI process cleanup is identity-bound.
 
+For current activity, run the following in a fresh output location.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_aim_activity.py'
+python3 scripts/verify_aim_activity.py --output output/playwright/activity-proof
+```
+
+The isolated journey compares each of 33 in-progress cards against the API,
+checks seven reservations in five of 22 deliveries, filters by execution state
+and confirms eleven Stories from one host event. It checks open details, loss
+of contact, reconnection, expiry without a ledger change and mobile visibility.
+See [activity and recovery](../workflow/skill-user-guide.md#check-current-activity-and-recover-an-interrupted-session).
+
 For changes to unfinished-work visibility, use the bounded isolated projection
 and owner-decision checks first:
 

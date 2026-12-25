@@ -185,11 +185,18 @@ def project_product_context(repo, story_board, generated_at):
         "roles": [{"id": role, "responsibility": responsibility, "current": False}
                   for role, responsibility in ROLE_RESPONSIBILITIES],
         "activity": {"status": "unrecorded", "message": (
-            "No live agent activity is recorded in the product backlog. "
+            "No current worker confirmations. "
             "Highlighted roles show checkpoint responsibility, not agent presence."
         )},
         "data": None,
     }
+    report = story_board.get("activityReport")
+    if report and report["registered"]["activities"]:
+        result["activity"] = {
+            "status": "working" if report["active"]["activities"] else "unconfirmed",
+            "message": "See the Board for current confirmations. Highlighted roles show checkpoint responsibility.",
+            "active": report["active"], "registered": report["registered"],
+        }
     active = None
     history = []
     if configured and valid:

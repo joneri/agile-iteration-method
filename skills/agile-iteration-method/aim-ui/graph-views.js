@@ -36,6 +36,7 @@ function graphNodeStatus(node) {
 function graphStatusLabel(node) {
   if (node.kind === "observation") return {completed:"Reported complete", running:"Reported in progress", pending:"Waiting", blocked:"Reported blocked", failed:"Reported failure", stale:"Source changed"}[node.status] || "Observed";
   if (node.kind === "lifecycle") return { running: "Current checkpoint", completed: "Recorded checkpoint" }[node.status] || GRAPH_STATES[graphNodeStatus(node)];
+  if (node.status === "running" && node.liveness) return activityLabel(node.liveness.status);
   if (node.status === "stale" && !node.attempt) return "Waiting for updated input";
   return GRAPH_STATES[graphNodeStatus(node)];
 }
@@ -162,7 +163,8 @@ function renderCurrentGraph(board, _model, content) {
     const column=el("div","graph-layer");column.append(el("span","graph-layer-label",depth ? "After prerequisite Stories" : "Stories"));
     stories.forEach(story=>{
       const button=el("button","graph-node");button.type="button";button.id=`graph-story-${story.id}`;button.dataset.graphNode=story.id;button.dataset.graphStory=story.id;
-      button.dataset.status=({ready:"ready",in_progress:"running",done:"completed",review:"pending"})[story.column]||"pending";
+      button.dataset.status = ({working:"running", blocked:"blocked", stale:"stale", failed:"failed",
+        interrupted:"failed"})[story.activity?.status] || ({ready:"ready", done:"completed"})[story.column] || "pending";
       button.setAttribute("aria-pressed",String(story.id===state.graphSelection));
       button.append(el("span","graph-node-kind",model.epics.find(epic=>epic.id===story.epicId)?.title||story.epicId),el("strong","",story.title),el("span","graph-node-status",storyStageLabel(story)));
       button.addEventListener("click",()=>{state.graphSelection=story.id;render(state.board,{preserveViewport:true});});column.append(button);

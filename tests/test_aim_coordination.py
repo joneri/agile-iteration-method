@@ -258,6 +258,26 @@ class Events(unittest.TestCase):
         body = dict(target, operationId=op or event+'-'+target['activityId'], event=event, data=data)
         return self.run_cli('event', '--expected-sha256', old or self.token, body=body, reject=reject)
 
+    def test_pulse_reservations_are_not_confirmations(self):
+        from aim_stories import now, project_story_board
+        self.prepare()
+        a, b = self.target(), self.target("MAP")
+        self.send(a, "start", dict(actionKey="build-forest"))
+        self.send(b, "start", dict(actionKey="build-map"))
+        rows = self.pulse()["running"]
+        self.assertEqual([r["liveness"]["status"] for r in rows], ["unknown", "unknown"])
+        beat = dict(source="worker", observedAt=now())
+        self.send(a, "heartbeat", dict(beat, agentId="unverified"), reject="host")
+        self.send(a, "heartbeat", dict(beat, observedAt="2099-01-01T00:00:00Z"), reject="fresh")
+        self.send(a, "heartbeat", beat)
+        self.assertTrue(self.send(a, "heartbeat", beat)["idempotent"])
+        self.assertEqual([r["liveness"]["status"] for r in self.pulse()["running"]], ["working", "unknown"])
+        report = project_story_board(self.repo)["activityReport"]
+        self.assertEqual(report["active"], dict(agents=None, activities=1, deliveries=1, stories=1))
+        self.assertEqual(report["stories"]["US-MAP"]["status"], "unknown")
+        self.assertEqual(report["stories"]["US-LIGHT"]["status"], "queued")
+        self.assertEqual(report["stories"]["US-FOREST"]["status"], "working")
+
     def test_stop_requires_exact_host_confirmation_retains_sibling_and_retries(self):
         self.prepare()
         a, b = self.target(), self.target('MAP')
@@ -287,15 +307,20 @@ class Events(unittest.TestCase):
         self.assertEqual(self.delivery('VIEW')['activityReceipts'][-1]['status'], 'running')
 
     def test_self_check_review_correction_expansion_and_completion(self):
+        from aim_stories import now, project_story_board
         self.prepare()
         a = self.target()
         self.send(a, 'start', dict(actionKey='build-forest'))
+        self.send(a, "heartbeat", dict(source="worker", observedAt=now()))
         (self.repo/'trees.py').write_text('first view')
         core = dict(sourcePaths=['trees.py'], selfCheck=dict(method='Walk trail', observed='Ten passes'))
         self.send(a, 'core', dict(core, selfCheck={}), reject='method, observed')
         result = self.send(a, 'core', core)
         self.assertEqual(result['stage'], 'independent_core_review')
         self.assertEqual(self.pulse()['running'][0]['waitFor'], 'independent_review')
+        report = project_story_board(self.repo)["activityReport"]
+        self.assertEqual(report["stories"]["US-FOREST"]["status"], "waiting_review")
+        self.assertEqual(report["active"]["activities"], 0)
         check = result['checkpointSha256']
         verdict = dict(checkpointSha256=check, reviewer=dict(session='peer', id='peer'),
                        outcomeAssessment=dict(status='gap', summary='Visual inspection found four gaps.'),
@@ -306,6 +331,8 @@ class Events(unittest.TestCase):
                   reject='independent|Reviewer|reviewer')
         failed = self.send(a, 'verdict', verdict)
         self.assertEqual(failed['stage'], 'correct_core')
+        self.assertEqual(project_story_board(self.repo)["activityReport"]["stories"]["US-FOREST"]["status"],
+                         "pending_rework")
         self.assertFalse(self.delivery('VIEW').get('coreExpansions'))
         proof = self.evidence('VIEW','final')
         done = dict(sourcePaths=['trees.py'], evidence=[proof])
@@ -328,6 +355,13 @@ class Events(unittest.TestCase):
         (self.repo/'trees.py').write_text('corrected')
         expanded = self.send(a, 'verdict', passed, op='recheck')
         self.assertEqual(expanded['stage'], 'expansion')
+        from datetime import datetime, timedelta, timezone
+        from aim_quality.progress import liveness
+        delivery = self.delivery("VIEW")
+        receipt = delivery["activityReceipts"][0]
+        self.assertEqual(liveness(receipt, delivery=delivery)["status"], "unknown")
+        later = datetime.now(timezone.utc) + timedelta(hours=1)
+        self.assertEqual(liveness(receipt, later, delivery=delivery)["status"], "stale")
         self.send(a, 'done', done)
         d = self.delivery('VIEW')
         self.assertEqual(d['activityReceipts'][0]['status'], 'completed')

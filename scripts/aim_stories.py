@@ -30,6 +30,7 @@ from aim_quality.graph import (change_activity, project_graph, validate_activity
                                validate_execution_plan, validate_parallel_work)
 from aim_quality.skills import BUNDLE_ROOT
 from aim_quality import approvals
+from aim_quality.progress import activity_report, observation_activity
 from aim_quality.deferral import active_deliveries, execution_active, is_deferred
 from aim_runtime_lock import runtime_lock
 from aim_validator.schema_subset import validate as schema_validate
@@ -988,7 +989,7 @@ def _require_activity_completion(repo, delivery, *, cache=None, document=None):
     graph = project_graph(repo, document if document is not None else {"deliveries": [delivery]}, None,
                           delivery["id"], include_assignments=False,
                           check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
-    require(all(a["status"] == "completed" for a in graph["activities"]),
+    require(not graph.get("unresolvedWriters") and all(a["status"] == "completed" for a in graph["activities"]),
             "Delivery has unresolved or stale execution activities; finish or rework before review. "
             "For only a terminal final-review proof change on unchanged product/prerequisites, use review-handoff then repair-review; preserve receipts and resources.")
 
@@ -1911,6 +1912,7 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
             catalog = request.get('catalog')
             command, request = 'plan', plan
         if worker_event:
+            host_stop = request["data"].get("state") if request["event"] == "stopped" and isinstance(request["data"], dict) else None
             command, request = resolve(repo, document, request)
             if meter is not None:
                 from aim_quality.usage import allocate_start
@@ -1957,7 +1959,12 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
                                   check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
             return _graph_receipt(graph) if brief_graph else graph
 
-        if command == 'execution-focus':
+        if worker_event and command == "heartbeat":
+            delivery = _by_id(candidate, "deliveries", request["deliveryId"])
+            receipt = next(r for r in reversed(delivery["activityReceipts"])
+                           if r["activityId"] == request["activityId"] and r["attempt"] == request["attempt"])
+            receipt["heartbeat"] = copy.deepcopy(request["signal"])
+        elif command == 'execution-focus':
             from aim_quality.deferral import apply
             record,changed = apply(candidate,request,
                 bind_request=lambda ref:_request_source(repo,ref,cache=cache),
@@ -2023,6 +2030,11 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
         else:
             _change(repo, candidate, command, request, cache=cache, capture_writes=True,
                     confirmed_stop=worker_event and command=='activity' and request['status']=='failed')
+        if worker_event and host_stop:
+            delivery = _by_id(candidate, "deliveries", request["deliveryId"])
+            receipt = next(r for r in reversed(delivery["activityReceipts"])
+                           if r["activityId"] == request["activityId"] and r["attempt"] == request["attempt"])
+            receipt["hostStop"] = host_stop
         if worker_event and command == 'core-review':
             # Assess and open only the reviewed checkpoint, under one CAS.
             delivery = _by_id(candidate, 'deliveries', request['deliveryId'])
@@ -2174,7 +2186,7 @@ def _graph_receipt(graph):
     activity_fields = {
         "id", "status", "reason", "kind", "role", "session", "attempt", "canRepairProof",
         "proofOnlyStale", "reassessmentRequired", "retryContextSha256", "nativeStartAllowed",
-        "nativeBlocker", "modelSelection", "modelObservation",
+        "nativeBlocker", "modelSelection", "modelObservation", "liveness",
     }
     return {
         **{k: v for k, v in graph.items()
@@ -2259,6 +2271,7 @@ def compact_result(result, *, receipt=False, delivery_id=None):
                                 **({"executionDeferred":True} if is_deferred(document, d) else {})} for d in active])
     return {**({"quality": result["quality"]} if "quality" in result else {}),
             **({"liveReadinessDeliveryId":result["liveReadinessDeliveryId"]} if "liveReadinessDeliveryId" in result else {}),
+            **({"activityReport": result["activityReport"]} if "activityReport" in result else {}),
             "view": "active", "storeSha256": result["storeSha256"], "document": compact,
             "totals": {key: len(document[key]) for key in ("intents", "epics", "stories", "deliveries")},
             "nextStep": result["nextStep"], "progress":result.get("progress"), "deferredDeliveries":result.get("deferredDeliveries",[])}
@@ -2326,6 +2339,7 @@ def project_story_board(repo):
     result["executionGraph"] = graphs[0]
     if len(graphs) > 1:
         result["nativeExecutionGraphs"] = graphs
+    result["activityReport"] = activity_report(document, store_hash, graphs=graphs)
     return _project_readable_stories(repo, result, document)
 
 
@@ -2367,6 +2381,9 @@ def _project_readable_stories(repo, result, document):
         if story['status'] == 'done':
             for item in projected.get('prerequisites', []):
                 if item.get('kind') == 'owner_assessment': item['resolved'] = True
+        activity = result["activityReport"]["stories"].get(story["id"])
+        if activity:
+            projected["activity"] = activity
         result["stories"].append({**projected, "column": "backlog" if story["status"] == "draft" else story["status"],
                                   "readOnly": not result["valid"] and not any(
                                       d["id"] in result.get("verifiedDeliveryIds", []) for d in related),
@@ -2409,6 +2426,9 @@ def _project_observations(repo, result):
         for entry in observed["entries"]:
             result["epics"].append(entry["epic"])
             for story in entry['stories']:
+                activity = observation_activity(story, entry)
+                if activity:
+                    story["activity"] = activity
                 story['historical'] = False
                 story['previousDelivery'] = entry['id'] != observed['currentId']
             result["stories"].extend(entry["stories"])
@@ -2421,7 +2441,7 @@ def _project_observations(repo, result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, required=True)
-    parser.add_argument("command", choices=(*COMMANDS, "status", "approvals", "quality", "graph", "closure-preview", "review-record", "review-handoff", "reconciliation-context", "dispatch-check", "disposition-context", "model-budget-context", "execution-focus-context", "request-record", "core-review-record", "continuation-context"))
+    parser.add_argument("command", choices=(*COMMANDS, "activity-status", "status", "approvals", "quality", "graph", "closure-preview", "review-record", "review-handoff", "reconciliation-context", "dispatch-check", "disposition-context", "model-budget-context", "execution-focus-context", "request-record", "core-review-record", "continuation-context"))
     parser.add_argument("--input", default="-", help="JSON file, or - for stdin")
     parser.add_argument("--expected-sha256", help="Digest returned by the last successful read or write")
     parser.add_argument("--delivery-id", action="append", help="Select one delivery for graph, status or approvals")
@@ -2438,8 +2458,8 @@ def main(argv=None):
     try:
         require(not args.delivery_id or len(args.delivery_id) == 1, "Select only one delivery.")
         args.delivery_id = args.delivery_id[0] if args.delivery_id else None
-        require(args.delivery_id is None or args.command in {"graph", "status", "approvals"},
-                "--delivery-id is only supported for graph, status and approvals.")
+        require(args.delivery_id is None or args.command in {"graph", "status", "approvals", "activity-status"},
+                "--delivery-id is only supported for graph, status, activity-status and approvals.")
         require(not args.footer or (args.command == "approvals" and args.delivery_id is None),
                 "--footer is only for the approvals overview.")
         require(args.presented is None or args.footer, "--presented requires --footer.")
@@ -2451,7 +2471,12 @@ def main(argv=None):
         require(not args.delta or args.command in {'approve','activity','orchestrate','measure','review','validate','acceptance'},
                 '--delta needs a delivery mutation.')
         require(not args.receipt or args.command in COMMANDS, "--receipt requires a mutation.")
-        if args.command == "approvals":
+        if args.command == "activity-status":
+            document, store_hash = load(args.repo, check_evidence=False)
+            if args.delivery_id:
+                _by_id(document, "deliveries", args.delivery_id)
+            result = activity_report(document, store_hash, args.delivery_id, repo=args.repo)
+        elif args.command == "approvals":
             board = project_story_board(args.repo)
             result = board["approvals"]
             if args.footer:
@@ -2476,6 +2501,7 @@ def main(argv=None):
                 result = project_graph(args.repo, document, store_hash, args.delivery_id)
             else:
                 result = status_result(document, store_hash, delivery_id=args.delivery_id)
+                result["activityReport"] = activity_report(document, store_hash, args.delivery_id, repo=args.repo)
                 if args.delivery_id is not None:
                     result["liveReadinessDeliveryId"] = args.delivery_id
                     result["nextStep"] = [s for s in result["nextStep"] if s.get("deliveryId") == args.delivery_id]

@@ -23,6 +23,71 @@ from project tests, available skills and local lessons. For example, after a
 save, check the stored value and then act in the still-open view. A reload
 could hide a stale selection.
 
+## Check current activity and recover an interrupted session
+
+Approval and rework move every selected Story into the delivery phase. They
+do not start workers. A running receipt reserves capacity and ownership.
+The Board, Graph, CLI and scheduler distinguish this registration from a recent
+confirmation. Source or proof staleness is a separate condition.
+
+Run these read-only checks from the project root with the trusted AIM directory.
+Use the same commands on Codex, Claude Code and GitHub Copilot.
+
+```sh
+python3 "$AIM_DIR/scripts/aim_stories.py" --repo . activity-status
+python3 "$AIM_DIR/scripts/aim_stories.py" --repo . activity-status --delivery-id DI-ORDER
+```
+
+The report includes the ledger digest, Story states, reasons, next actions and
+a diagnostic row per outstanding attempt. The same Native report appears in
+`status` and `/api/board` under `storyBoard.activityReport`. The activity bar
+counts project-wide confirmations. Expand reservations to compare actual sessions,
+times and attempts. An activity counts once regardless of its Story links.
+Story and delivery totals count distinct IDs. Filters include overlapping
+attempts. A blocked Story remains blocked even while a writer still holds a
+claim. Imported observations and legacy helper snapshots cannot confirm work.
+
+For each real start, record a separate heartbeat when the worker confirms
+execution. With continuing direct evidence renew before five minutes elapse,
+including during long operations. Use the six fields from the diagnostic
+`stopPreview.target` or current assignment and a fresh operation ID. For example,
+the additional heartbeat fields in an event are
+
+```json
+{"event":"heartbeat","operationId":"order-check-2","data":{"source":"worker","observedAt":"<UTC observation time including offset>"}}
+```
+
+Send the complete event through the existing coordinator, using the store digest
+from the preview. For pre-orchestration plans use the returned null
+`coordinatorSession` and omit `--session`. Only heartbeat and confirmed stop
+are available through that compatibility path.
+
+```sh
+python3 "$AIM_DIR/scripts/aim_orchestrate.py" event --repo . --session "$COORDINATOR" --expected-sha256 "$STORE" --input event.json
+```
+
+Never renew from a timer, a poll, PID existence, tool launch, receipt timestamp
+or a previous conversation. A host can report a live assignment directly and
+supply a stable, host-qualified `agentId`. Only distinct attested identifiers
+count as agents. Missing identities leave that count unknown. AIM relies on the
+caller's attributed observations and cannot authenticate arbitrary hosts.
+There is no resident monitor. Missing signals show as unknown, then stale
+after five minutes. Expiry changes the display and never releases a claim,
+ends an attempt, resets progress limits or changes an owner decision.
+
+After interruption, compare delivery, scope, activity, session and attempt
+against the host. Inspect the listed paths and preserve partial output.
+If the same assignment is alive, resume monitoring it. If uncertain, keep
+the reservation and investigate or continue independent work. When the host
+confirms termination and no surviving writer, use the previewed target and
+the [stopped event](native-orchestration.md#coordinate-on-events) with
+the actual terminal state, `source: "host"`, `writerStopped: true` and reason. Recheck the preview on a
+digest conflict. Identical operation retries cannot terminate a later attempt.
+The failed receipt, host outcome and journal retain the event. Terminated
+and cancelled sessions display as interrupted. Recheck the graph before
+starting a new session. Existing ownership, rework, review and resource rules
+still apply. No migration or blanket cleanup is required.
+
 ## Shared learning during delivery
 
 AIM can recall one specific check for a new risk on either delivery path.

@@ -68,6 +68,39 @@
           "minItems": 1,
           "type": "array"
         },
+        "heartbeat": {
+          "additionalProperties": false,
+          "properties": {
+            "agentId": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "observedAt": {
+              "maxLength": 64,
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "worker",
+                "host"
+              ]
+            }
+          },
+          "required": [
+            "source",
+            "observedAt"
+          ],
+          "type": "object"
+        },
+        "hostStop": {
+          "enum": [
+            "cancelled",
+            "failed",
+            "rejected",
+            "terminated"
+          ]
+        },
         "modelObservation": {
           "$ref": "#/$defs/modelObservation"
         },

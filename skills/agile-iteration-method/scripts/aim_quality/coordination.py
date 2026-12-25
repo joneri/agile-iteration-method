@@ -40,7 +40,10 @@ def resolve(repo, document, event):
 
     delivery = _by_id(document, 'deliveries', event['deliveryId'])
     activation = delivery.get('orchestrationActivation', {})
-    require(activation and activation['coordinatorSession'] == event['coordinatorSession']
+    legacy_signal = (event["event"] in ("heartbeat", "stopped")
+                     and "orchestration" not in delivery.get("executionPlan", {})
+                     and event["coordinatorSession"] is None and event["scopeSha256"] == delivery["scopeSha256"])
+    require(legacy_signal or activation and activation['coordinatorSession'] == event['coordinatorSession']
             and activation['scopeSha256'] == event['scopeSha256'] == delivery['scopeSha256'],
             'Event needs the current activated coordinator and scope.')
     key, attempt, session = event['activityId'], event['attempt'], event['session']
@@ -54,9 +57,29 @@ def resolve(repo, document, event):
         require(attempt == (receipt['attempt']+1 if receipt else 1), 'Stale start attempt.')
         return 'activity', dict(target, **actor, status='running', **data)
 
+    if kind == "stopped" and receipt and receipt["attempt"] != attempt:
+        from .graph import earlier_writers
+        receipt = next((r for r in earlier_writers(delivery)
+                        if r["activityId"] == key and r["attempt"] == attempt), None)
     require(receipt and receipt['status'] == 'running' and receipt['attempt'] == attempt
             and receipt['session'] == session, 'Event target must be the exact running attempt.')
     target['attempt'] = attempt
+    if kind == "heartbeat":
+        from .progress import CONFIRMATION_WINDOW, timestamp
+        from aim_stories import now
+        fields(data, ("source", "observedAt"), ("agentId",))
+        require(data["source"] in ("host", "worker"), "Require a worker or host confirmation.")
+        if "agentId" in data:
+            require(data["source"] == "host", "Only the host can attest an agent identity.")
+            text(data["agentId"], "Host agent identity", 128)
+        current, start, stamp = timestamp(now()), timestamp(receipt["at"]), timestamp(data["observedAt"])
+        previous = timestamp(receipt.get("heartbeat", {}).get("observedAt"))
+        require(start and stamp and start <= stamp <= current and current - stamp < CONFIRMATION_WINDOW
+                and (not previous or stamp > previous), "Require a fresh, increasing observation time.")
+        require(delivery["status"] in ("in_progress", "blocked")
+                and receipt.get("reworkRevision", 0) == len(delivery.get("reworkHistory", [])),
+                "Require the current rework round.")
+        return "heartbeat", dict(target, signal=data)
     if kind == 'stopped':
         fields(data, ('source', 'state', 'writerStopped', 'reason'), ('modelObservation',))
         require(data['source'] == 'host' and data['state'] in ('cancelled', 'failed', 'rejected', 'terminated')
@@ -112,8 +135,12 @@ def event_result(repo, event, expected, *, meter=None):
     if duplicate:
         return response
     delivery = _by_id(result['document'], 'deliveries', event['deliveryId'])
-    receipt = _latest(delivery, event['activityId'])
+    receipt = next(r for r in reversed(delivery["activityReceipts"])
+                   if r["activityId"] == event["activityId"] and r["attempt"] == event["attempt"])
     response['status'] = receipt['status']
+    if event['event'] == 'heartbeat':
+        from .progress import liveness
+        response['liveness'] = liveness(receipt, delivery=delivery)
     if 'modelSelection' in receipt:
         response['modelMismatch'] = model_pool.attempt_mismatch(receipt)
         if event['event'] == 'start':
@@ -214,6 +241,7 @@ def pulse(repo, *, slots, delivery_ids, selections=None, since=None, cost=None, 
         wait = {'independent_core_review':'independent_review', 'ready_to_expand':'expand_core',
                 'correct_core':'correction', 'usable_core':'writer_self_check'}.get(stage, 'result')
         item = {k:row[k] for k in TARGET}
+        item["liveness"] = row["liveness"]
         item.update(stage=stage, waitFor='resolve_stale_inputs' if row['status']=='stale' else wait)
         if row['kind'] == 'write':
             if current is None and 'writeBaseline' in receipt:

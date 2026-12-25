@@ -174,6 +174,12 @@ class GraphTests(unittest.TestCase):
         with self.assertRaisesRegex(StoryError, "inputs changed"):
             self.finish("B", "ui.py")
         self.assertEqual(next(a["status"] for a in self.graph()["activities"] if a["id"] == "B"), "stale")
+        graph = self.graph()
+        self.assertNotIn("B", graph["retryIds"] + graph["recommendedIds"])
+        self.unchanged_failure("activity", dict(deliveryId="DI-1", activityId="B", status="running",
+                                                session="retry-B"), "running")
+        self.mutate("activity", dict(deliveryId="DI-1", activityId="B", status="failed",
+                                     session="session-B", attempt=1, reason="Confirmed stopped"))
         self.assertEqual(self.start("B", "retry-B"), 2)
         with self.assertRaisesRegex(StoryError, "session or attempt"):
             self.finish("B", "ui.py", 1)

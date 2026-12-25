@@ -78,9 +78,9 @@ class StoryBoardModelTests(unittest.TestCase):
             self.assertIn("Have TDO", prompt)
             self.assertIn("PO-owned Epic intent and product priority", prompt)
 
-    def test_paused_story_is_distinct_from_another_running_story(self):
+    def test_old_server_phase_never_confirms_a_worker(self):
         cards = [dict(column="in_progress", attention="Waiting for art"), dict(column="in_progress")]
-        self.assertEqual(self.evaluate(f"{json.dumps(cards)}.map(storyStageLabel)"), ["Blocked", "Agent working"])
+        self.assertEqual(self.evaluate(f"{json.dumps(cards)}.map(storyStageLabel)"), ["Blocked", "Activity unknown"])
 
     def test_approval_copy_selects_a_single_snapshot_and_never_accepts(self):
         source = SCRIPT[SCRIPT.index("function approvalRequest("):SCRIPT.index("function renderApprovalItem(")]

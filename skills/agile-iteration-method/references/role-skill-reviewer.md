@@ -14,6 +14,11 @@ input or transition that should change the outcome. Give each open material
 finding a stable ID, reproduction steps, expected effect and observed failure.
 At re-review rerun that case independently and challenge an adjacent one.
 
+For Native assignments, relay a fresh confirmation when you actually begin
+work and during long work when directly observable. The coordinator records
+[heartbeat events](skill-user-guide.md#check-current-activity-and-recover-an-interrupted-session).
+Never infer presence or termination from silence.
+
 ## Shared check
 
 What plausible defect would still pass the current checks? Try a different

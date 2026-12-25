@@ -20,6 +20,8 @@ const state = {
   productPlanGoal: "",
   productNotice: "",
   storyFilter: "all",
+  activityFilter: "all",
+  expiryTimer: null,
   pendingAction: null,
   selectedDelivery: null,
   operationTimer: null,
@@ -397,14 +399,14 @@ function renderHelpers(epic, lane) {
   lane.replaceChildren();
   const activity = epic.helperActivity;
   if (!activity.available || activity.items.length === 0) {
-    lane.append(el("p", "helper-empty", activity.message || "No helper agents are active."));
+    lane.append(el("p", "helper-empty", activity.message || "No helper activity recorded."));
     return;
   }
   activity.items.forEach((agent) => {
     const card = $("helper-template").content.firstElementChild.cloneNode(true);
     card.querySelector(".helper-id").textContent = agent.id;
     const status = card.querySelector(".status-pill");
-    status.textContent = agent.status;
+    status.textContent = agent.status === "working" ? "Reported working · unconfirmed" : agent.status;
     status.dataset.status = agent.status;
     card.querySelector(".helper-task").textContent = agent.task;
     const relationship = [agent.canonicalRole, agent.incrementId].filter(Boolean).join(" · ");
@@ -726,6 +728,13 @@ function storyViewModel(board, filter = "all", history = false) {
       {id:"in_progress",label:"In progress"},{id:"review",label:"Review"},{id:"done",label:"Done"}] : [] };
 }
 
+function activityLabel(status) {
+  return ({ working: "Working", queued: "Queued", pending_rework: "Pending rework",
+    interrupted: "Interrupted", failed: "Failed", blocked: "Blocked", stale: "Stale",
+    waiting_review: "Waiting for review", waiting_validation: "Waiting for validation",
+    waiting_owner: "Waiting for you" })[status] || "Activity unknown";
+}
+
 function storyStageLabel(story) {
   if (story.historicalBlocked) return "Superseded · blocked";
   if (story.historical) return story.status === "done" ? "Done" : `Recorded: ${["acceptance", "validation"].includes(story.column) ? "Review" : statusLabel(story.column)}`;
@@ -733,7 +742,8 @@ function storyStageLabel(story) {
   if (story.reviewLabel) return story.reviewLabel;
   if (story.waitingForOwner || story.status === "acceptance") return "Waiting for you";
   if (story.ownerDecisionState === "changes_requested") return "Changes requested";
-  return ({backlog:"Needs refinement", ready:"Ready to start", in_progress:"Agent working",review:"Under review",done:"Done"})[story.column] || "Backlog";
+  if (story.activity) return activityLabel(story.activity.status);
+  return ({backlog:"Needs refinement", ready:"Ready to start", in_progress:"Activity unknown",review:"Under review",done:"Done"})[story.column] || "Backlog";
 }
 
 function storyPrerequisiteText(story, stories) {
@@ -768,6 +778,28 @@ function renderStoryCard(story, epic, index, existingCard) {
   addFact(needs, "I need", story.need);
   addFact(needs, "So that", story.benefit);
   card.append(top, el("h3", "story-card-title", story.title), context);
+  const activity = story.activity;
+  card.dataset.activity = activity?.status || "";
+  if (activity && !story.historical) {
+    const detail = el("div", "activity-detail");
+    if (!story.attention && activity.status !== "working") {
+      detail.append(el("strong", "", activity.reason));
+    }
+    if (activity.lastConfirmedAt) {
+      detail.append(el("span", "", "Last confirmed " + formatTime(activity.lastConfirmedAt)));
+    }
+    if (activity.status !== "working") detail.append(el("span", "", activity.nextAction));
+    const other = activityFilters(story).slice(1).map(activityLabel);
+    if (other.length) detail.append(el("span", "activity-other", "Also " + other.join(" · ")));
+    card.append(detail);
+    addFact(needs, "Delivery", story.deliveryIds.join(", "));
+    for (const row of activity.attempts || []) {
+      if (!row.attempt) continue;
+      const label = row.status === "completed" ? "Completed" : activityLabel(row.status);
+      addFact(needs, row.activityId + " · #" + row.attempt, [label, row.reason,
+        row.lastConfirmedAt && formatTime(row.lastConfirmedAt)].filter(Boolean).join(" · "));
+    }
+  }
   if (story.sourceStale) card.append(el("p", "story-source-stale", "Update pending · showing last recorded state"));
   if (story.correctionLinkWarning) card.append(el("p", "story-source-stale", story.correctionLinkWarning));
   if (story.correctionReady) card.append(el("p", "story-prerequisites", "Correction ready · revalidate and resubmit this original obligation for its owner decision."));
@@ -974,6 +1006,73 @@ function renderApprovals(board) {
   }
 }
 
+function activityFilters(story) {
+  const activity = story.activity;
+  if (!activity) return [];
+  const keys = new Set([activity.status]);
+  for (const row of activity.attempts || []) {
+    if (!["completed", "pending"].includes(row.status)) keys.add(row.status);
+  }
+  return [...keys];
+}
+
+function renderActivity(board, model) {
+  const report = board.storyBoard?.activityReport;
+  const panel = $("activity-panel");
+  const counts = new Map();
+  for (const story of model.stories) {
+    for (const key of activityFilters(story)) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  panel.hidden = state.storyHistory || (!counts.size && state.activityFilter === "all");
+  if (panel.hidden) return;
+  const active = report?.active;
+  const count = (n, one, many) => n + " " + (n === 1 ? one : many);
+  $("activity-counts").textContent = active
+    ? [active.agents == null ? "Agent count unknown" : count(active.agents, "agent", "agents"),
+       count(active.activities, "activity", "activities"),
+       count(active.stories, "story", "stories"),
+       count(active.deliveries, "delivery", "deliveries")].join("  ·  ")
+    : "Unavailable";
+  const unconfirmed = report ? report.registered.activities - active.activities : 0;
+  $("activity-reserved").textContent = unconfirmed ? count(unconfirmed, "unconfirmed reservation", "unconfirmed reservations") : "";
+  $("activity-diagnostics").hidden = !report?.registered.activities;
+  if (report?.registered.activities) {
+    const total = report.registered;
+    $("activity-registrations").textContent = [
+      count(total.activities, "reservation", "reservations"), count(total.stories, "story", "stories"),
+      count(total.deliveries, "delivery", "deliveries")].join(" · ");
+    const rows = $("activity-attempts");
+    rows.replaceChildren(el("p", "", "A reservation holds capacity until the attempt ends. Confirmation lasts five minutes. One story can have several activities and match several filters."));
+    for (const row of report.diagnostics) {
+      const line = el("div", "activity-row");
+      line.append(el("strong", "", activityLabel(row.status)),
+        el("span", "", row.deliveryId + " / " + row.activityId + " · #" + row.attempt),
+        el("span", "", "Session " + row.session),
+        el("span", "", row.lastConfirmedAt ? "Confirmed " + formatTime(row.lastConfirmedAt) : "No confirmation"),
+        el("span", "", row.nextAction));
+      rows.append(line);
+    }
+  }
+  const filters = $("activity-filters");
+  filters.replaceChildren(el("span", "", "Stories"));
+  const labels = ["all", "working", "queued", "pending_rework", "waiting_review", "waiting_validation",
+    "waiting_owner", "interrupted", "failed", "blocked", "stale", "unknown"];
+  for (const key of labels) {
+    if (key !== "all" && !counts.has(key) && state.activityFilter !== key) continue;
+    const button = el("button", "activity-filter", key === "all" ? "All" :
+      activityLabel(key) + " · " + (counts.get(key) || 0));
+    button.type = "button";
+    button.dataset.activityFilter = key;
+    button.id = "filter-" + key;
+    button.setAttribute("aria-pressed", String(state.activityFilter === key));
+    button.onclick = () => { state.activityFilter = key; render(state.board); };
+    filters.append(button);
+  }
+  if (state.activityFilter !== "all") {
+    model.stories = model.stories.filter(story => activityFilters(story).includes(state.activityFilter));
+  }
+}
+
 function renderStories(board) {
   renderApprovals(board);
   const feedback = $("story-progress-feedback");
@@ -985,6 +1084,7 @@ function renderStories(board) {
   }
   const model = storyViewModel(board, state.storyFilter, state.storyHistory);
   state.storyFilter = model.selected;
+  renderActivity(board, model);
   const filters = $("story-filters");
   filters.replaceChildren();
   [{ id: "all", title: state.storyHistory ? "All historical Epics" : "All Epics" }, ...model.epics].forEach((epic) => {
@@ -993,7 +1093,7 @@ function renderStories(board) {
     button.dataset.storyEpic = epic.id;
     button.setAttribute("aria-pressed", String(model.selected === epic.id));
     if (epic.id !== "all") button.style.setProperty("--epic-accent", accentFor(model.epics.indexOf(epic)));
-    button.addEventListener("click", () => { state.storyFilter = epic.id; render(state.board); });
+    button.addEventListener("click", () => { state.storyFilter = epic.id; state.activityFilter = "all"; render(state.board); });
     filters.append(button);
   });
   const history = $("story-history");
@@ -1023,7 +1123,11 @@ function renderStories(board) {
   const columns = new Map(Array.from(container.children, (column) => [column.dataset.column, column]));
   const moved = [];
   const desired = new Set();
-  const visibleColumns = model.columns;
+  const filtered = !state.storyHistory && state.activityFilter !== "all";
+  const visibleColumns = filtered
+    ? model.columns.filter(column => model.stories.some(story => story.column === column.id))
+    : model.columns;
+  container.classList.toggle("activity-filtered", filtered);
   visibleColumns.forEach((column) => {
     const section = columns.get(column.id) || el("section", "story-column");
     section.dataset.column = column.id;
@@ -1045,7 +1149,7 @@ function renderStories(board) {
     container.append(section);
   });
   columns.forEach((column, id) => { if (!desired.has(id)) column.remove(); });
-  const scopeKey = `${state.storyHistory}:${model.selected}`;
+  const scopeKey = `${state.storyHistory}:${model.selected}:${state.activityFilter}`;
   if (container.aimScopeKey !== scopeKey) {
     container.aimScopeKey = scopeKey;
     // A narrow initial view must show actual work, rather than only empty lanes.
@@ -1912,11 +2016,60 @@ $("delivery-dialog").addEventListener("close", () => {
   state.selectedDelivery = null;
 });
 
+// An open tab must lose confirmation even if the next request hangs or fails.
+function checkConfirmations(board, offline = false) {
+  window.clearTimeout(state.expiryTimer);
+  const source = board?.storyBoard;
+  const report = source?.activityReport;
+  if (!report?.active?.activities) return false;
+  const now = Date.now();
+  const expired = row => row.status === "working" && (offline || !(Date.parse(row.expiresAt) > now));
+  const downgrade = row => Object.assign(row, {
+    status: offline ? "unknown" : "stale",
+    reason: offline ? "Connection interrupted" : "Confirmation overdue",
+    nextAction: "Check the host before recovery. Reservation retained."
+  });
+  const active = report.diagnostics.filter(row => row.status === "working" && !expired(row));
+  if (active.length) {
+    const next = Math.min(...active.map(row => Date.parse(row.expiresAt)));
+    state.expiryTimer = window.setTimeout(() => {
+      if (checkConfirmations(state.board)) render(state.board, { preserveViewport: true });
+    }, next - now);
+  }
+  if (active.length === report.active.activities) return false;
+  for (const row of report.diagnostics) if (expired(row)) downgrade(row);
+  for (const graph of [source.executionGraph, source.nativeExecutionGraph, ...(source.nativeExecutionGraphs || [])]) {
+    for (const task of graph?.activities || []) {
+      if (task.liveness && expired(task.liveness)) downgrade(task.liveness);
+    }
+  }
+  for (const story of source.stories) {
+    const activity = story.activity;
+    if (!activity) continue;
+    for (const row of activity.attempts || []) if (expired(row)) downgrade(row);
+    if (activity.status === "working" && !activity.attempts.some(row => row.status === "working")) {
+      downgrade(activity);
+      const failure = activity.attempts.find(row => ["failed", "interrupted"].includes(row.status));
+      if (failure) Object.assign(activity, {status:failure.status, reason:failure.reason,
+        nextAction:"Check the attempt before retrying."});
+    }
+  }
+  report.active = {
+    activities: active.length,
+    agents: active.length && active.every(row => row.agentId) ? new Set(active.map(row => row.agentId)).size : null,
+    deliveries: new Set(active.map(row => row.deliveryId)).size,
+    stories: new Set(active.flatMap(row => row.storyIds)).size
+  };
+  state.boardSignature = null;
+  return true;
+}
+
 async function refresh() {
   try {
-    const response = await fetch("/api/board", { cache: "no-store" });
+    const response = await fetch("/api/board", { cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const board = await response.json();
+    checkConfirmations(board);
     const signature = semanticBoardSignature(board);
     if (signature === state.boardSignature) {
       state.board = board;
@@ -1926,6 +2079,7 @@ async function refresh() {
       render(board, { preserveViewport: true });
     }
   } catch (error) {
+    if (checkConfirmations(state.board, true)) render(state.board, { preserveViewport: true });
     setConnection("error", "Connection interrupted · retrying");
     if (!state.board) {
       $("empty-state").hidden = false;
@@ -1938,5 +2092,8 @@ async function refresh() {
   }
 }
 
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && checkConfirmations(state.board)) render(state.board, { preserveViewport: true });
+});
 restoreBackgroundOperation();
 refresh();

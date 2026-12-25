@@ -139,6 +139,15 @@ def validate_activity_receipts(delivery):
     latest = {}
     for index, record in enumerate(records):
         identifier = record["activityId"]
+        if "hostStop" in record:
+            _require(record["status"] == "failed", "Host stops require a failed outcome.")
+        if "heartbeat" in record:
+            from .progress import timestamp
+            signal = record["heartbeat"]
+            start, observed = timestamp(record["at"]), timestamp(signal["observedAt"])
+            _require(start and observed and start <= observed and
+                     ("agentId" not in signal or signal["source"] == "host"),
+                     "Invalid activity heartbeat.")
         generation = record.get('reworkRevision', 0)
         _require(type(generation) is int and 0 <= generation <= revision,
                  'Activity receipt has an invalid rework revision.')
@@ -201,10 +210,25 @@ def _native_conflict(delivery, task, occupied, path_key):
     return _collision(task, [(delivery_id, other) for other in occupied], path_key, dispatch=True)
 
 
-def _claims(delivery):
+def earlier_writers(delivery):
+    """Older runtimes could retry stale work before recording the writer's stop."""
+    writers = {a["id"] for a in delivery.get("executionPlan", {}).get("activities", [])
+               if a["kind"] == "write"}
+    seen = set()
+    for receipt in reversed(delivery.get("activityReceipts", [])):
+        key = receipt["activityId"]
+        if key in writers and key in seen and receipt["status"] == "running":
+            yield receipt
+        seen.add(key)
+
+
+def _claims(delivery, *, dispatch=True):
     """Only actual running assignments and current product snapshots own paths."""
     tasks = {a["id"]: a for a in delivery.get("executionPlan", {}).get("activities", [])}
     latest = {r["activityId"]: r for r in delivery.get("activityReceipts", [])}
+    if dispatch:
+        for receipt in earlier_writers(delivery):
+            yield tasks[receipt["activityId"]]
     protected = {ref["path"] for ref in delivery.get("productBindings", [])}
     for identifier, receipt in latest.items():
         if receipt["status"] == "running":
@@ -217,9 +241,9 @@ def _claims(delivery):
         yield dict(kind="read", paths=sorted(protected), id="current product")
 
 
-def _other_claims(active, delivery):
+def _other_claims(active, delivery, *, dispatch=True):
     return [(other["id"], claim) for other in active if other["id"] != delivery["id"]
-            for claim in _claims(other)]
+            for claim in _claims(other, dispatch=dispatch)]
 
 
 def _path_key(repo):
@@ -273,8 +297,9 @@ def validate_parallel_work(document, *, repo=None):
     if len(active) > 1:
         key = _path_key(repo) if repo is not None else None
         for delivery in active:
-            claims = _other_claims(active, delivery)
-            for task in _claims(delivery):
+            # Keep old ledgers readable. Additional unresolved writers fence new dispatch.
+            claims = _other_claims(active, delivery, dispatch=False)
+            for task in _claims(delivery, dispatch=False):
                 reason = _collision(task, claims, key)
                 _require(not reason, reason)
 
@@ -502,6 +527,9 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
                                        for r in delivery.get("bindingRelocations", [])) else {}),
                  "layer": max((dep["layer"] + 1 for dep in dependencies), default=0),
                  "assignment": assignment}
+        if receipt and receipt["status"] == "running" and not result["historical"]:
+            from .progress import liveness
+            value["liveness"] = liveness(receipt, delivery=delivery)
         nodes[identifier] = value
         return value
     from graphlib import TopologicalSorter, CycleError
@@ -549,17 +577,20 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
     # Current Native writers must record their actual outcome before a retry.
     running = [identifier for identifier, r in receipts.items() if r["status"] == "running"]
     result["runningIds"] = running
-    if 'orchestration' in plan:
-        # Keep the projected stale status for continuation's reconcile step,
-        # but never recommend a replacement for a still-running writer.
-        result["retryIds"] = [key for key in result["retryIds"]
-                              if key not in running or tasks[key]["kind"] != "write"]
+    # Changed inputs invalidate proof, never the reservation of a live writer.
+    result["retryIds"] = [key for key in result["retryIds"]
+                          if key not in running or tasks[key]["kind"] != "write"]
     capacity = plan["maxWorkers"] if plan["delegationAllowed"] else 1
     result["blockers"] = [{"activityId": a["id"], "status": a["status"], "reason": a["reason"]}
                           for a in result["activities"] if a["status"] in {"failed", "blocked", "stale"}]
     if 'orchestration' in plan:
         _project_native(repo, document, delivery, result, check_reference)
     claims = _other_claims(active, delivery)
+    earlier = list(earlier_writers(delivery))
+    if earlier:
+        result["unresolvedWriters"] = [{k: r[k] for k in ("activityId", "attempt", "session")} for r in earlier]
+        claims.extend((delivery["id"], tasks[r["activityId"]]) for r in earlier)
+        capacity -= len(earlier)
     path_key = _path_key(repo)
     for key in ("readyIds", "retryIds"):
         for identifier in result[key][:]:
@@ -632,6 +663,9 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
     records = delivery.setdefault("activityReceipts", [])
     latest = {r["activityId"]: r for r in records}
     previous = latest.get(task["id"])
+    if confirmed_stop and request["status"] == "failed":
+        previous = next((r for r in earlier_writers(delivery)
+                         if r["activityId"] == task["id"] and r["attempt"] == request.get("attempt")), previous)
     def observe_model():
         ref = bind_evidence([request['modelObservation']])[0]
         def read_model_observation(reference):
@@ -658,6 +692,9 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         _require("ownershipConflict" not in state, state.get("ownershipConflict"))
         validate_execution_plan(delivery["executionPlan"], delivery["stories"], repo)
         _require(not any(k in request for k in ("attempt", "sourcePaths", "evidence", "reason", "modelObservation")), "Starting an activity creates its attempt; do not supply outcome fields.")
+        _require(task["kind"] != "write" or not any(
+            r["activityId"] == task["id"] and r["status"] == "running" for r in records),
+                 "Confirm the running writer has stopped before a retry.")
         _require(previous is None or state["status"] in {"failed", "stale"}, "Activity already has a current attempt.")
         _require(all(next(a for a in graph["activities"] if a["id"] == dep)["status"] == "completed" for dep in task["dependsOn"]),
                  "Activity prerequisites are not currently completed.")
@@ -666,6 +703,7 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
             require_review_inputs(repo, delivery, task)
         running = [identifier for identifier, record in latest.items()
                    if record["status"] == "running" and identifier != task["id"]]
+        running.extend(r["activityId"] for r in earlier_writers(delivery))
         plan = delivery["executionPlan"]
         _require(len(running) < (plan["maxWorkers"] if plan["delegationAllowed"] else 1), "Activity worker capacity is exhausted.")
         tasks = {a["id"]: a for a in plan["activities"]}

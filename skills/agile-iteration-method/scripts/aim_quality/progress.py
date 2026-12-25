@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import copy
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from .deferral import execution_active
 from .orchestration_runtime import assessment, campaigns, native_graph
@@ -27,14 +27,14 @@ ADMINISTRATIVE_ACTIONS = frozenset({
 })
 
 
-def _when(value):
+def timestamp(value):
     if not isinstance(value, str):
         return None
     try:
         result = datetime.fromisoformat(value.replace('Z', '+00:00'))
-    except ValueError:
+        return result.astimezone(timezone.utc) if result.tzinfo is not None else None
+    except (ValueError, OverflowError):
         return None
-    return result if result.tzinfo is not None else None
 
 
 def _core_progress(deliveries):
@@ -59,8 +59,8 @@ def _core_progress(deliveries):
                 attempt=checkpoint['attempt'], report=copy.deepcopy(event['report']),
                 reviewerSession=event['reviewerSession'], at=event['at'], expanded=expanded,
                 evidenceStatus='committed_historical_proof_not_rechecked'))
-    dated = [p for p in passed if _when(p['at']) is not None]
-    latest = max(dated, key=lambda p: _when(p['at']), default=None)
+    dated = [p for p in passed if timestamp(p['at']) is not None]
+    latest = max(dated, key=lambda p: timestamp(p['at']), default=None)
     return latest, assessments, len(passed) != len(dated)
 
 
@@ -104,7 +104,7 @@ def _native_progress(campaign):
 
 def _administration(document, latest_core, native_progress, undated_core):
     receipts = document.get('continuationReceipts', [])
-    boundary = _when(latest_core['at']) if latest_core else None
+    boundary = timestamp(latest_core['at']) if latest_core else None
     # Native observations lack wall time/revision, so global ordering against
     # core and continuation events cannot be reconstructed from their attempt.
     boundary_unknown = bool(native_progress) or undated_core
@@ -113,7 +113,7 @@ def _administration(document, latest_core, native_progress, undated_core):
         if boundary is None:
             (uncertain if boundary_unknown else after).append(record)
         else:
-            at = _when(record.get('at'))
+            at = timestamp(record.get('at'))
             if at is None or at == boundary:
                 uncertain.append(record)
             elif at > boundary:
@@ -190,3 +190,199 @@ def project(document, *, next_action=None):
             unobservedHostUse='unknown', unobservedUnits='unknown'),
         recommendation=dict(action=action, nextAction=selected, why=why,
             nativeConsequences=consequences, authorityGranted=False))
+
+
+# A confirmation is a recent observation, never a lease on the worker's files.
+CONFIRMATION_WINDOW = timedelta(minutes=5)
+
+
+def liveness(receipt, now=None, *, delivery=None):
+    """A start or model observation cannot attest to current execution."""
+    now = now or datetime.now(timezone.utc)
+    start = timestamp(receipt["at"])
+    stamp = timestamp(receipt.get("heartbeat", {}).get("observedAt"))
+    result = dict(status="unknown", lastConfirmedAt=None)
+    if delivery and receipt.get("reworkRevision", 0) != len(delivery.get("reworkHistory", [])):
+        return dict(result, status="stale")
+    if not start or start > now:
+        return result
+    if stamp and start <= stamp <= now:
+        result["lastConfirmedAt"] = stamp.isoformat()
+    # A checkpoint hands work to the reviewer while the writer keeps its reservation.
+    # The pre-handoff confirmation cannot attest to later corrections or expansion.
+    if delivery and delivery.get("coreCheckpoints"):
+        from .core_review import checkpoints, reviews
+        checkpoints_for_attempt = checkpoints(delivery, receipt)
+        if checkpoints_for_attempt:
+            verdicts = reviews(delivery, checkpoints_for_attempt[-1])
+            if not verdicts:
+                return dict(result, status="waiting_review")
+            verdict = verdicts[-1]
+            boundary = timestamp(verdict["at"])
+            if not boundary or not stamp or stamp <= boundary:
+                if not verdict["eligible"]:
+                    return dict(result, status="pending_rework")
+                if boundary and now - boundary >= CONFIRMATION_WINDOW:
+                    return dict(result, status="stale")
+                return result
+    if result["lastConfirmedAt"] and now - stamp < CONFIRMATION_WINDOW:
+        return dict(result, status="working", expiresAt=(stamp + CONFIRMATION_WINDOW).isoformat())
+    if now - start >= CONFIRMATION_WINDOW:
+        result["status"] = "stale"
+    return result
+
+
+def activity_target(delivery, receipt):
+    return dict(deliveryId=delivery["id"], scopeSha256=delivery["scopeSha256"],
+                coordinatorSession=delivery.get("orchestrationActivation", {}).get("coordinatorSession"),
+                activityId=receipt["activityId"], session=receipt["session"], attempt=receipt["attempt"])
+
+
+ACTIVITY_GUIDANCE = {
+    "working": ("Recent confirmation", "Monitor progress."),
+    "unknown": ("No current confirmation", "Check the host session. Keep its reservation until stopped."),
+    "stale": ("Confirmation overdue", "Check the host before recovery. Reservation retained."),
+    "queued": ("No current attempt", "Check dependencies and available capacity."),
+    "pending_rework": ("Changes requested", "Start the next correction when ready."),
+    "interrupted": ("Session stopped", "Check partial changes before retrying."),
+    "failed": ("Attempt failed", "Inspect the failure before retrying."),
+    "blocked": ("Delivery blocked", "Resolve the blocker before resuming."),
+    "waiting_review": ("Ready for review", "Check the review assignment."),
+    "waiting_validation": ("Review recorded", "Validate the integrated result."),
+    "waiting_owner": ("Decision pending", "Review the proposed delivery."),
+}
+
+
+def _state(status, reason=None):
+    default, action = ACTIVITY_GUIDANCE[status]
+    return dict(status=status, reason=reason or default, nextAction=action)
+
+
+def story_state(delivery, rows):
+    phase = delivery["status"]
+    if phase == "blocked":
+        return _state("blocked", delivery["reason"])
+    if any(r.get("proofStale") for r in rows) and not any(r["status"] == "working" for r in rows):
+        return dict(_state("stale", "Source or proof changed"),
+                    nextAction="Check the graph and refresh the affected evidence.")
+    if phase in ("acceptance", "validation", "review"):
+        return _state({"review": "waiting_review", "validation": "waiting_validation",
+                      "acceptance": "waiting_owner"}[phase])
+    if phase == "planned":
+        return _state("waiting_owner", "Plan approval requested")
+    for status in ("working", "failed", "interrupted"):
+        match = next((r for r in rows if r["status"] == status), None)
+        if match:
+            return _state(status, match.get("reason"))
+    for status in ("waiting_review", "pending_rework", "stale", "unknown"):
+        match = next((r for r in rows if r["status"] == status), None)
+        if match:
+            return _state(status, match.get("reason"))
+    if rows and all(r["status"] == "completed" for r in rows):
+        return _state("waiting_review")
+    if delivery.get("reworkHistory") and not any(r["status"] == "completed" for r in rows):
+        return _state("pending_rework", delivery["reworkHistory"][-1]["reason"])
+    return _state("queued")
+
+
+def _counts(rows):
+    return dict(activities=len(rows), stories=len({s for r in rows for s in r["storyIds"]}),
+                deliveries=len({r["deliveryId"] for r in rows}))
+
+
+def _reservation(delivery, task, receipt, signal):
+    target = activity_target(delivery, receipt)
+    preview = dict(target, storyIds=task["storyIds"], startedAt=receipt["at"], paths=task["paths"], **signal)
+    preview.update(_state(signal["status"]))
+    preview["stopPreview"] = dict(
+        target=target, event="stopped",
+        requires="Terminal host state, reason and confirmation that no writer survives.",
+        effect="Record this attempt as failed and release its reservation. Keep the delivery phase.")
+    if signal["status"] == "working":
+        source = receipt["heartbeat"]
+        preview["agentId"] = source.get("agentId") if source["source"] == "host" else None
+    return preview
+
+
+def activity_report(document, store_hash, delivery_id=None, *, now=None, graphs=(), repo=None):
+    """Aggregate once per attempt, then once per distinct Story and delivery."""
+    from .graph import earlier_writers, project_graph
+
+    now = now or datetime.now(timezone.utc)
+    stories, diagnostics = {}, []
+    projected = {g["deliveryId"]: g for g in graphs}
+    for delivery in document["deliveries"]:
+        key = delivery["id"]
+        if delivery_id and key != delivery_id:
+            continue
+        if delivery["status"] in ("accepted", "cancelled"):
+            continue
+        if delivery["status"] == "planned" and not delivery.get("planApprovalRequested"):
+            continue
+        latest = {r["activityId"]: r for r in delivery.get("activityReceipts", [])}
+        graph = projected.get(key)
+        if graph is None and repo and any(r["status"] == "completed" for r in latest.values()):
+            graph = project_graph(repo, document, store_hash, key, include_assignments=False)
+        stale = {a["id"] for a in (graph or {}).get("activities", []) if a["status"] == "stale"}
+        revision = len(delivery.get("reworkHistory", []))
+        by_story = {s["id"]: [] for s in delivery["stories"]}
+        tasks = {task["id"]: task for task in delivery.get("executionPlan", {}).get("activities", [])}
+        for old in earlier_writers(delivery):
+            task = tasks[old["activityId"]]
+            signal = dict(status="stale", lastConfirmedAt=None)
+            diagnostics.append(_reservation(delivery, task, old, signal))
+            for sid in task["storyIds"]:
+                by_story[sid].append(dict(signal, activityId=task["id"], attempt=old["attempt"],
+                                          reason="Earlier writer has no recorded stop"))
+        for task in tasks.values():
+            r = latest.get(task["id"])
+            row = dict(status="pending", activityId=task["id"])
+            if r and (r["status"] == "running" or r.get("reworkRevision", 0) == revision):
+                row.update(status=r["status"], attempt=r["attempt"])
+                if r["status"] == "running":
+                    signal = liveness(r, now, delivery=delivery)
+                    row.update(signal)
+                    diagnostics.append(_reservation(delivery, task, r, signal))
+                elif r["status"] == "failed":
+                    row["reason"] = r["reason"]
+                    if r.get("hostStop") in ("terminated", "cancelled"):
+                        row["status"] = "interrupted"
+                elif task["id"] in stale:
+                    row.update(status="stale", proofStale=True, reason="Source or proof changed")
+                confirmed = timestamp(r.get("heartbeat", {}).get("observedAt"))
+                if confirmed and confirmed <= now and r["status"] != "running":
+                    row["lastConfirmedAt"] = confirmed.isoformat()
+            if task["kind"] == "review" and row["status"] == "pending":
+                continue
+            for sid in task["storyIds"]:
+                by_story[sid].append(row)
+        for sid, rows in by_story.items():
+            status = story_state(delivery, rows)
+            stamps = [r["lastConfirmedAt"] for r in rows if r.get("lastConfirmedAt")]
+            stories[sid] = dict(status, lastConfirmedAt=max(stamps, default=None), attempts=rows)
+    active = [r for r in diagnostics if r["status"] == "working"]
+    agents = {r["agentId"] for r in active}
+    return dict(storeSha256=store_hash, stories=stories, diagnostics=diagnostics,
+                statusCounts=dict(Counter(s["status"] for s in stories.values())),
+                registered=_counts(diagnostics),
+                active=dict(_counts(active), agents=len(agents) if agents and None not in agents else None))
+
+
+def observation_activity(story, entry):
+    """An imported snapshot cannot attest to a currently running session."""
+    if story["column"] not in ("in_progress", "review"):
+        return None
+    if story.get("sourceStale"):
+        return dict(_state("stale", "Observation source changed"), nextAction="Refresh the observation.")
+    if story.get("waitingForOwner"):
+        return _state("waiting_owner")
+    if story.get("ownerDecisionState") == "changes_requested" or entry["reportedState"] == "rework_required":
+        return _state("pending_rework")
+    related = [a for a in entry["graph"]["activities"] if story["id"] in a["storyIds"]]
+    for status in ("blocked", "failed"):
+        row = next((a for a in related if a["status"] == status), None)
+        if row:
+            return _state(status, row["reason"])
+    if story["column"] == "review":
+        return _state("waiting_review")
+    return dict(_state("unknown", "Imported observation"), nextAction="Check the original session.")

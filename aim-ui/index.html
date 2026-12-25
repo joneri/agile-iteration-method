@@ -254,6 +254,18 @@
           </div>
         </header>
         <div class="epic-filters story-filters" id="story-filters" aria-label="Filter User Stories by Epic"></div>
+        <section id="activity-panel" aria-label="Current activity" hidden>
+          <div class="activity-overview">
+            <strong>Confirmed now · project</strong>
+            <span id="activity-counts" role="status"></span>
+            <span id="activity-reserved"></span>
+          </div>
+          <details id="activity-diagnostics">
+            <summary id="activity-registrations"></summary>
+            <div id="activity-attempts"></div>
+          </details>
+          <div class="activity-filters" id="activity-filters" role="group" aria-label="Filter Stories by activity"></div>
+        </section>
         <div class="story-board-note" id="story-board-note" role="status"></div>
         <details id="story-approvals" class="story-approvals" hidden>
           <summary id="approval-counts">For your review</summary>
