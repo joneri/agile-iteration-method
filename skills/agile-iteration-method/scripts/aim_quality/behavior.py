@@ -11,8 +11,8 @@ import itertools
 import json
 import math
 from pathlib import Path
-import subprocess
 
+from .execution import run_check
 from .files import read_evidence, fingerprint, MAX_BYTES
 from .review_proof import digest, fields, require
 
@@ -74,10 +74,11 @@ def _observe(repo, rows, command):
     for row in rows:
         fields(row, ('id', 'method', 'expected'))
         _label(row['id'])
-    result = subprocess.run(command, cwd=repo, stdin=subprocess.DEVNULL, capture_output=True)
-    require(result.returncode == 0, 'Observation command failed. A crash is not an observed regression.')
-    require(len(result.stdout) <= 1_000_000, 'Return a bounded JSON observation.')
-    actual = json.loads(result.stdout)
+    payload = run_check(repo, command)
+    try:
+        actual = json.loads(payload)
+    except (ValueError, RecursionError):
+        raise ValueError('Return a bounded JSON observation.') from None
     require(isinstance(actual, dict) and set(actual) == {row['id'] for row in rows},
             'Return exactly one observed value per expected case.')
     return [dict(row, observed=actual[row['id']]) for row in rows]

@@ -14,6 +14,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
+from aim_quality.files import read_evidence
+
 
 BACKLOG_VERSION = "1.0"
 BACKLOG_FILE = "portfolio-backlog.json"
@@ -25,6 +27,36 @@ SOURCE_FIELDS = {"system", "proposalId", "proposalSha256", "evidenceIds", "sourc
 
 class BacklogError(ValueError):
     """Raised when a backlog request cannot be applied safely."""
+
+
+def decode_plan(payload: bytes) -> Any:
+    """A repeated field must not silently replace the value a reviewer saw."""
+    def unique(pairs):
+        parsed = dict(pairs)
+        if len(parsed) != len(pairs):
+            raise BacklogError("Duplicate JSON field in planning data.")
+        return parsed
+
+    try:
+        return json.loads(payload.decode("utf-8"), object_pairs_hook=unique)
+    except BacklogError:
+        raise
+    except (ValueError, RecursionError) as exc:
+        raise BacklogError("Expected valid UTF-8 JSON planning data.") from exc
+
+
+def _import_bytes(repo: Path, source: Path | None) -> bytes:
+    # The limit applies per external batch, never to accumulated project history.
+    if source is None:
+        raw = sys.stdin.buffer.read(MAX_BACKLOG_BYTES + 1)
+        if len(raw) > MAX_BACKLOG_BYTES:
+            raise BacklogError(f"input is larger than {MAX_BACKLOG_BYTES} bytes.")
+        return raw
+    try:
+        relative = source.relative_to(repo.absolute()) if source.is_absolute() else source
+        return read_evidence(repo, str(relative), MAX_BACKLOG_BYTES)
+    except (ValueError, OSError) as exc:
+        raise BacklogError("Supply a bounded regular input file inside the project, or use stdin.") from exc
 
 
 def _timestamp() -> str:
@@ -41,6 +73,8 @@ def _bounded_string(
             return ""
         raise BacklogError(f"{field} must be a string.")
     normalized = " ".join(value.split())
+    if any(unicodedata.category(c) in {"Cc", "Cs"} for c in normalized):
+        raise BacklogError(f"{field} contains invalid characters.")
     if required and not normalized:
         raise BacklogError(f"{field} must not be empty.")
     if len(normalized) > maximum:
@@ -58,19 +92,26 @@ def _slug(value: str, maximum: int) -> str:
 
 
 def _validate_epic_id(value: str) -> str:
-    if len(value) > 120 or re.fullmatch(r"EPIC-[A-Z0-9-]+", value) is None:
+    if not isinstance(value, str) or len(value) > 120 or re.fullmatch(r"EPIC-[A-Z0-9-]+", value) is None:
         raise BacklogError("epicId must be a canonical EPIC-* id.")
     return value
 
 
 def _validate_candidate_id(value: str) -> str:
-    if len(value) > 80 or re.fullmatch(r"INC-[A-Z0-9-]+", value) is None:
+    if not isinstance(value, str) or len(value) > 80 or re.fullmatch(r"INC-[A-Z0-9-]+", value) is None:
         raise BacklogError("id must be a canonical INC-* candidate id.")
     return value
 
 
 def _source_key(source: dict[str, Any]) -> tuple[str, str]:
     return source["system"], source["proposalId"]
+
+
+def _field_names(keys: list[str]) -> str:
+    # Keep diagnostics useful for schema errors without echoing arbitrary text.
+    if len(keys) > 5 or any(not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,39}", key) for key in keys):
+        return "check the input schema"
+    return ", ".join(keys)
 
 
 def normalize_sources(value: Any, field: str) -> list[dict[str, Any]]:
@@ -134,7 +175,7 @@ def normalize_import(value: Any, timestamp: str) -> list[dict[str, Any]]:
         extra = sorted(set(raw) - IMPORT_FIELDS)
         if extra:
             raise BacklogError(
-                f"items[{index - 1}] contains unsupported fields: {', '.join(extra)}."
+                f"items[{index - 1}] contains unsupported fields: {_field_names(extra)}."
             )
         epic_title = _bounded_string(
             raw.get("epicTitle"), f"items[{index - 1}].epicTitle", maximum=200
@@ -216,7 +257,8 @@ def validate_backlog(value: Any) -> list[str]:
     if value.get("backlogVersion") != BACKLOG_VERSION:
         issues.append(f"backlogVersion must be {BACKLOG_VERSION}.")
     updated_at = value.get("updatedAt")
-    if not isinstance(updated_at, str) or not 1 <= len(updated_at) <= 64:
+    if (not isinstance(updated_at, str) or not updated_at.strip()
+            or len(updated_at) > 64 or not updated_at.isprintable()):
         issues.append("updatedAt must be a non-empty timestamp string.")
     items = value.get("items")
     if not isinstance(items, list):
@@ -232,7 +274,7 @@ def validate_backlog(value: Any) -> list[str]:
         extra = sorted(set(item) - OUTPUT_FIELDS)
         missing = sorted({"id", "epicId", "epicTitle", "title", "priority", "createdAt"} - set(item))
         if extra:
-            issues.append(f"{prefix} contains unsupported fields: {', '.join(extra)}.")
+            issues.append(f"{prefix} contains unsupported fields: {_field_names(extra)}.")
         if missing:
             issues.append(f"{prefix} is missing fields: {', '.join(missing)}.")
             continue
@@ -243,6 +285,8 @@ def validate_backlog(value: Any) -> list[str]:
             _bounded_string(item["title"], f"{prefix}.title", maximum=240)
             _bounded_string(item.get("summary", ""), f"{prefix}.summary", maximum=1000, required=False)
             _bounded_string(item["createdAt"], f"{prefix}.createdAt", maximum=64)
+            if not item["createdAt"].isprintable():
+                raise BacklogError(f"{prefix}.createdAt contains invalid characters.")
             runtime_id = item.get("runtimeIncrementId")
             if runtime_id is not None and (
                 not isinstance(runtime_id, str)
@@ -283,8 +327,8 @@ def _load_existing(path: Path) -> dict[str, Any]:
     if not path.is_file():
         raise BacklogError(f"{BACKLOG_FILE} must be a regular file.")
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        value = decode_plan(read_evidence(path.parent.parent, ".aim/" + BACKLOG_FILE, None))
+    except (OSError, ValueError) as exc:
         raise BacklogError(f"{BACKLOG_FILE} could not be read as JSON: {exc}.") from exc
     issues = validate_backlog(value)
     if issues:
@@ -295,6 +339,8 @@ def _load_existing(path: Path) -> dict[str, Any]:
 def merge_backlog(repo: Path, imported: list[dict[str, Any]], timestamp: str) -> dict[str, Any]:
     """Merge one normalized batch atomically or leave the existing file unchanged."""
 
+    if any(not isinstance(item, dict) or set(item) - IMPORT_FIELDS - {"createdAt"} for item in imported):
+        raise BacklogError("Only normalized planning fields may be merged.")
     repo = repo.resolve()
     if not repo.is_dir():
         raise BacklogError(f"repository directory does not exist: {repo}")
@@ -399,7 +445,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Safely merge normalized INC-* candidates into AIM UI Backlog."
     )
     parser.add_argument("--repo", type=Path, default=Path.cwd())
-    parser.add_argument("--input", type=Path, help="JSON input path; omit to read stdin")
+    parser.add_argument("--input", type=Path, help="JSON file inside --repo, relative to its root; omit to read stdin")
     parser.add_argument("--timestamp", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--format", choices=("text", "json"), default="text")
     return parser
@@ -409,12 +455,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     timestamp = args.timestamp or _timestamp()
     try:
-        source = args.input.read_text(encoding="utf-8") if args.input else sys.stdin.read()
-        if len(source.encode("utf-8")) > MAX_BACKLOG_BYTES:
-            raise BacklogError(f"input is larger than {MAX_BACKLOG_BYTES} bytes.")
-        imported = normalize_import(json.loads(source), timestamp)
+        source = _import_bytes(args.repo, args.input)
+        imported = normalize_import(decode_plan(source), timestamp)
         result = merge_backlog(args.repo, imported, timestamp)
-    except (OSError, json.JSONDecodeError, BacklogError) as exc:
+    except (OSError, BacklogError) as exc:
         print(f"AIM Backlog: {exc}", file=sys.stderr)
         return 2
     if args.format == "json":

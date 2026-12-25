@@ -92,6 +92,48 @@ npx skills update agile-iteration-method --yes
 When supported by the installed CLI, `npx skills use` may resolve the skill and
 produce its complete entry prompt without a durable installation.
 
+### Verified installation from a pinned release
+
+The normal skills CLI uses the current upstream package and its own installer.
+For a specific version, review the tag and commit in a trusted checkout, including
+`scripts/aim_verified_install.py`. Use a trusted interpreter. Keep the checker
+outside the package being checked. Never run a checker supplied by an unknown
+download. Obtain the expected digest from a separately trusted release record
+or compute it in a second, already trusted checkout. A digest delivered with a
+compromised download cannot establish authenticity.
+
+For 5.4.2 the release asset `aim-skill-v5.4.2.sha256` contains the hex digest.
+Take the skill directory from the pinned source tree. In a trusted, private
+installation directory with no concurrent writers, choose the directory your
+agent reads. Set `EXPECTED` to the trusted digest before running these commands.
+
+```bash
+CHECKER=/trusted/aim/scripts/aim_verified_install.py
+PACKAGE=/reviewed/source/skills/agile-iteration-method
+TARGET=/project/.agents/skills/agile-iteration-method
+python3 -I -B "$CHECKER" install --source "$PACKAGE" --target "$TARGET" \
+  --version 5.4.2 --sha256 "$EXPECTED"
+python3 -I -B "$CHECKER" verify --package "$TARGET" \
+  --version 5.4.2 --sha256 "$EXPECTED"
+```
+
+The target parent must exist. For an update add `--replace-sha256 "$PREVIOUS"`
+to the install command. Get the previous digest from the trusted earlier release.
+For earlier versions without that asset, run the trusted checker with
+`digest --package /trusted/old/skills/agile-iteration-method --version 5.4.1`.
+Never derive approval from the installation being replaced. Inspect any local
+changes before deciding how to preserve them. A symlink managed by another
+installer needs that installer's update process or a separate clean destination.
+
+Verification covers the exact file inventory and bytes including the manifest.
+It rejects extra files such as local caches. Use `-B` when running Python
+helpers to avoid creating caches. The digest is SHA-256 of compact, sorted
+ASCII JSON mapping POSIX relative names to lowercase SHA-256 file digests.
+Permissions, timestamps and empty directories are outside this digest. The
+checker verifies staging and the destination before reporting success. Keep a
+backup and stop agents before updates. If interrupted between renames, inspect
+the sibling staging directory and verify the old tree before restoring it.
+
 ## Complete and self-contained behavior
 
 The installed package must work when the AIM source repository is not present.

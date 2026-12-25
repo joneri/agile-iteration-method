@@ -155,9 +155,12 @@ class DeliveryRouteTests(unittest.TestCase):
                          ("observation", "LOOP-EXCEPTION", "US-OBS"))
         selection = dict(deliveryId=route["item"], storyIds=[route["story"]])
         context = obs.decision_context(self.repo, selection)
+        owner = fixture.fixture.artifact(
+            "route-approval.md", f"Owner approved {selection} under {context['scopeSha256']}."
+        )
         decision = dict(id="decision-owner", **selection, scopeSha256=context["scopeSha256"],
                         decision="approved", reason="Fixture owner approved the observed outcome.",
-                        evidence=[fixture.source], authority=dict(kind="user", **fixture.source,
+                        evidence=[fixture.source], authority=dict(kind="user", **owner,
                                                                    scopeSha256=context["scopeSha256"]))
         obs.record_decision(self.repo, decision, context["storeSha256"])
         journal = self.repo / obs.FILE

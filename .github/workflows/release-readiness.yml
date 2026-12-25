@@ -39,6 +39,9 @@ jobs:
       - name: Compile Python
         run: python3 -m compileall -q scripts tests
 
+      - name: Check release security review
+        run: python3 scripts/aim_security_review.py check
+
       - name: Run tests
         run: python3 -m unittest discover -s tests -v
 

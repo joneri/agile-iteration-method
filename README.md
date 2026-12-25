@@ -1,4 +1,4 @@
-# Agile Iteration Method (AIM) 5.4.1
+# Agile Iteration Method (AIM) 5.4.2
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 
@@ -51,6 +51,9 @@ Update an installed public skill with:
 ```bash
 npx skills update agile-iteration-method --yes
 ```
+
+For a pinned version, follow the [verified installation guide](docs/workflow/version-and-installation.md#verified-installation-from-a-pinned-release).
+It checks the complete skill before and after installation or update.
 
 The adaptive AIM installer remains available when you want reviewed repository calibration, native project specialists, or a broader supplier-specific footprint. Clone the public source so you can inspect exactly what will run:
 

@@ -1,0 +1,4 @@
+{
+  "Socket": ["gptAnomaly"],
+  "Snyk": ["W011", "W012", "W013"]
+}

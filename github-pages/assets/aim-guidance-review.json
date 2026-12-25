@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.4.1",
+  "productVersion": "5.4.2",
   "reviewedOn": "2026-12-25",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "1ec8216ee27fa25d802e073bcc23ec3f4b3c7d48a12da7d67cb1d0a17f260872"
+      "sha256": "6948ecaee486bb75cc4ce824cf9324a5aad9d10be8294c3bc342719c1c31a8c7"
     },
     {
       "path": "school.html",
-      "sha256": "d826d4479755c623c37216098190a4dc3186572cd554cff993e8d80515a5a27e"
+      "sha256": "eff0cb04fb8058925cbef6bf59f1b4b7f63b0ff1aad7e2bac169d5421b6ee582"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "51daebb1dfe267cf4692e97957d357032db60bfb296263ad2d6e9b854532336a"
+      "sha256": "4bf423e1596a269d81ea4cbb2a336e0384c8a8d0fd58800efa3eec7cc5d9e11d"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -27,19 +27,19 @@
     },
     {
       "path": "docs/workflow/managed-delivery.md",
-      "sha256": "207fb31b641ebaebea77175e192ba58649d2178f0a1289619cd32dbed7e580df"
+      "sha256": "31ecaf547b569bae8c5f285d58a13c0e632dc91f498d509a727104da0f752e78"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "165f557341b7c55c3470a49073f1d8ddc6f90f40d77cea5788a7694518b32b81"
+      "sha256": "c2acba3a8e6291e9b0f38d5c40b9fc06487c7b087e418200f5fabf376601abde"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "0688118d3e13a1ac8b8d053962dc5fc78e78a21b4783eace1ef055a2a4525fb3"
+      "sha256": "8a8a290880e3f07cb843763c68b6f2c7d354d11a11c757279bee648f89616524"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
-      "sha256": "350dafb44c801d53db18e5bf5664182c79df99b4cc8431f98de7e58712d1fa92"
+      "sha256": "5f7ecc1af474a9a74f8f514e0bfd5d4092594e47ed87801efb261491ce52c6c8"
     },
     {
       "path": "docs/workflow/adapter-command-contract.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/workflow/version-and-installation.md",
-      "sha256": "713b15e574db5ba5643ee6c6559463dda4ce7dfc3ee9c05f41a99cd76ac69fdc"
+      "sha256": "05417ed62d14d923ef82623c4dd79e288f91bfee2d4ab6290c92cb0a17704d24"
     },
     {
       "path": "docs/workflow/cost-control-mode.md",
@@ -77,19 +77,19 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "The first request, clipboard and setup prompts are unchanged. School identifies 5.4.1 for the activity filters, retains the portable update and adaptive upgrade instructions and explains how to keep a practice app separate from existing projects."
+      "summary": "The first request and clipboard remain unchanged. School links to pinned installation, retains the simple portable and adaptive update paths and explains 5.4.2 test limits, cleanup and restoration. Practice projects stay separate."
     },
     "deliveryModes": {
       "conclusion": "current",
       "summary": "The homepage shows how Native coordinates independent Stories across sessions. The Board and Graph illustrate parallel work, an invitation awaiting review and one dependent printing Story. In School, Direct can handle a focused change. Lesson 4 distinguishes Ship and Loop feedback timing from Strict and Auto approval authority. Browser exercises grant no authority over projects."
     },
     "orchestration": {
-      "conclusion": "updated",
-      "summary": "The homepage links the release notice to the Board. Working requires recent worker or host evidence. One activity can cover several Stories and agent counts require host identities. School explains why In progress can include queued work and why a stale reservation still requires checking the session. The planning exercise and separate model choices still apply."
+      "conclusion": "current",
+      "summary": "The Board and School still explain recent confirmation, reservations and the difference between pending work and active assignments. The release notice now leads to recovery help. Model choices remain separate from approval."
     },
     "delegatedDecisions": {
-      "conclusion": "current",
-      "summary": "The Board shows pending deliveries. Copy review request selects one result for review in a project chat. The agent can also open /aim approvals directly. The owner can accept, request changes or wait. Auto remains bounded by the mandate. A delegated decision requires explicit scope. Approval does not authorize publication or installation."
+      "conclusion": "updated",
+      "summary": "A copied request identifies the delivery for review. It grants no authority. Agents reload the original scope, evidence and earlier decisions. Approval remains separate from publication or installation."
     },
     "resourceUse": {
       "conclusion": "current",

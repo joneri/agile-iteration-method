@@ -111,7 +111,7 @@ def bind_integration(repo, delivery, request):
     return dict(request, evidence=evidence if ref in evidence else evidence + [ref])
 
 
-def operate(repo, operation, request, expected, check):
+def operate(repo, operation, request, expected, check, *, stopped_probe=None):
     from aim_stories import FILE
     repo = Path(repo).resolve()
     authoritative(repo)
@@ -147,7 +147,8 @@ def operate(repo, operation, request, expected, check):
     # The current ledger binds existing files. Reject deletions, oversize files
     # or unsafe source paths while all work is still on the detached checkout.
     from aim_stories import _source_bindings
-    result = git.integrate(repo, key, check, guard=guard, validate_sources=_source_bindings)
+    result = git.integrate(repo, key, check, guard=guard, validate_sources=_source_bindings,
+                           stopped_probe=stopped_probe)
     evidence = _evidence(repo, key, result)
     try:
         git.cleanup(repo, key)

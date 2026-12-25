@@ -236,3 +236,13 @@ def read_context(repo, delivery, read_reference=None):
           "Bound decisive outcomes changed from the original source record.")
     _coverage(record, context["outcomeCriteria"], delivery.get("stories"))
     return record
+
+
+def verify_projected_request(repo, delivery, record):
+    """Compare the already-loaded projection with the original publication bytes."""
+    reference = _reference(delivery["requestContext"]["sourceRequest"])
+    payload = _payload(record)
+    if hashlib.sha256(payload).hexdigest() != reference["sha256"]:
+        # Older valid publications may use a different JSON layout.
+        _need(payload == _payload(read_context(repo, delivery)),
+              "Projected original request differs from the approved source.")

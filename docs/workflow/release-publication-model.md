@@ -40,6 +40,30 @@ pass:
 6. deterministic public artifact assembly and revalidation
 7. deterministic public Agent Skill drift checks and isolated official skills
    CLI discovery/install validation
+8. security review of the release inputs, findings and remaining risks
+
+### Security review for every release
+
+1. Compare the current [Socket report](https://www.skills.sh/joneri/agile-iteration-method/agile-iteration-method/security/socket)
+   and [Snyk report](https://www.skills.sh/joneri/agile-iteration-method/agile-iteration-method/security/snyk)
+   with the previous inventory. Check new dependencies, process permissions,
+   imported content, cleanup, package changes and reports received directly.
+   Record all finding IDs in `docs/security/findings.json`. Keep earlier findings
+   until their disposition is explained. Document dates and coverage gaps.
+   A catalog scan can predate the candidate.
+2. Review every ID against the candidate. In `docs/security/release-review.json`
+   identify the version, reviewer, review date, evidence, rationale and residual
+   risk. Use `mitigated` or `false-positive` only with supporting evidence.
+   An unresolved risk blocks release unless an authorized maintainer accepts
+   a justified `exception` with a named owner and future expiry. Reassess it
+   on every release and before expiry. Record the decision in review evidence.
+3. After building the skill and inspecting the diff, run
+   `python3 scripts/aim_security_review.py fingerprint`. Record the reviewed
+   digest in `sourceSha256` and run `python3 scripts/aim_security_review.py check`.
+   Repeat review when inputs change. The gate checks local evidence and the
+   inventory. Maintainers must verify report freshness, completeness and
+   reviewer authority independently. The gate cannot authenticate a reviewer
+   or discover unreported findings.
 
 The workflow supports both `workflow_call` and `workflow_dispatch`. Pages calls
 it before build. Maintainers may run it independently before a release.
@@ -170,12 +194,17 @@ of `VERSION`. A newer source candidate never inherits that build's result.
 The release workflow publishes:
 
 - `aim-pages-<version>.tar.gz`, the validated Pages artifact
-- `aim-install-<version>.sh`, the public install bootstrap
+- `aim-install-<version>.sh`, the retirement notice for the former bootstrap
 - `aim-release-manifest-<version>.json`, the deterministic Pages release
   manifest
+- `aim-skill-<version>.sha256`, the complete portable skill tree digest
+- `SHA256SUMS`, the SHA-256 checksums of the four assets above
 
-GitHub's source archives for the tag provide the installer, schemas, adapters,
-docs, and license metadata used by the public bootstrap.
+GitHub's source archives for the tag include the skill, verifier, installer,
+schemas, adapters and license metadata. Follow the
+[verified installation guide](version-and-installation.md#verified-installation-from-a-pinned-release).
+Use `sha256sum -c SHA256SUMS` on downloaded assets with a separately trusted
+copy of the checksum list.
 
 ## Pages Artifact
 

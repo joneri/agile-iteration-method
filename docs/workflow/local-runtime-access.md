@@ -90,6 +90,8 @@ lists without `shell=True`; browser requests cannot choose executables or comman
 strings. Opening the local URL uses the operating system's browser handler.
 Stopping/replacing a UI instance checks its recorded identity before signaling
 that process and removing its instance metadata. Explicit legacy cleanup removes
-only artifacts classified by its documented cleanup contract. Repository-specific
+only inventoried legacy artifacts. By default the helper first verifies a
+recovery archive in the same repository. Treat those copies as sensitive local
+data. Permanent removal needs a separate preview and explicit consent. Repository-specific
 build/test commands run only as required by authorized product work; preserve host
 approval controls. No download-and-execute shell pipeline is needed for UI use.

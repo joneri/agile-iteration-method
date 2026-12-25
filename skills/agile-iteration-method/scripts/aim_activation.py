@@ -12,10 +12,11 @@ from pathlib import Path
 from pathlib import PurePosixPath
 from typing import Any, Iterable
 
+from aim_backlog import BACKLOG_FILE, decode_plan, validate_backlog
 from aim_portfolio import activation_decision, load_portfolio_control
+from aim_quality.files import read_evidence
 
 
-BACKLOG_FILE = "portfolio-backlog.json"
 MAX_CATALOG_BYTES = None  # Accumulated catalog has no project-size quota.
 MAX_STATE_BYTES = 1_000_000
 CANDIDATE_PATTERN = re.compile(r"INC-[A-Z0-9-]+")
@@ -283,25 +284,13 @@ def _blocked(code: str, message: str) -> dict[str, Any]:
 
 
 def _read_backlog(aim_root: Path) -> tuple[dict[str, Any], bytes]:
-    path = aim_root / BACKLOG_FILE
-    if path.is_symlink():
-        raise ActivationPreflightError(f"{BACKLOG_FILE} must not be a symbolic link.")
-    if not path.is_file():
-        raise ActivationPreflightError(f"Missing {BACKLOG_FILE}.")
-    payload = path.read_bytes()
     try:
-        value = json.loads(payload)
-    except json.JSONDecodeError as exc:
-        raise ActivationPreflightError(
-            f"{BACKLOG_FILE} contains invalid JSON at line {exc.lineno}."
-        ) from exc
-    if (
-        not isinstance(value, dict)
-        or value.get("backlogVersion") != "1.0"
-        or not isinstance(value.get("updatedAt"), str)
-        or not value["updatedAt"].strip()
-        or not isinstance(value.get("items"), list)
-    ):
+        payload = read_evidence(aim_root.parent, ".aim/" + BACKLOG_FILE, None)
+        value = decode_plan(payload)
+    except (OSError, ValueError) as exc:
+        raise ActivationPreflightError(f"Cannot safely read {BACKLOG_FILE}.") from exc
+    # Revalidate the retained data, including any changes since import.
+    if validate_backlog(value) or not value["updatedAt"].strip():
         raise ActivationPreflightError(f"{BACKLOG_FILE} is not a supported Backlog contract.")
     return value, payload
 

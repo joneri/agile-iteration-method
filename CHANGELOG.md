@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-25 - AIM release v5.4.2
+
+- Run integration and behavior checks with a minimal environment, time and
+  output limits. Request a trusted host sandbox for untrusted code.
+- Keep imported text and earlier assessments separate from authority to
+  proceed. Board handoffs preserve decision history and omit private notes.
+- Preview cleanup of older AIM data and restore archived files without
+  overwriting changes. Permanent deletion requires its own confirmation.
+- Verify a pinned portable skill before and after installation. Releases now
+  include checksums and require a security review tied to the candidate.
+
 ## 2026-12-25 - AIM release v5.4.1
 
 - Filter the Board by current activity. A Story can be in progress while it

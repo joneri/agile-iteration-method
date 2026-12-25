@@ -56,7 +56,7 @@ jobs:
           import json, sys
           release = json.load(open(sys.argv[1]))
           tag = sys.argv[2]
-          expected = {f"aim-pages-{tag}.tar.gz", f"aim-install-{tag}.sh", f"aim-release-manifest-{tag}.json"}
+          expected = {f"aim-pages-{tag}.tar.gz", f"aim-install-{tag}.sh", f"aim-release-manifest-{tag}.json", f"aim-skill-{tag}.sha256", "SHA256SUMS"}
           actual = {asset['name'] for asset in release.get('assets', []) if asset.get('state') == 'uploaded' and asset.get('size', 0) > 0}
           valid = release.get('tag_name') == tag and not release.get('draft') and expected <= actual
           sys.exit(0 if valid else 1)

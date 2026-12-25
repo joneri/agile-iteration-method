@@ -79,11 +79,13 @@ jobs:
         run: |
           set -euo pipefail
           version="${{ steps.version.outputs.version }}"
-          mkdir -p release-assets
+          mkdir release-assets
           tar -czf "release-assets/aim-pages-${version}.tar.gz" -C site .
           cp install.sh "release-assets/aim-install-${version}.sh"
           chmod 755 "release-assets/aim-install-${version}.sh"
           cp site/release-manifest.json "release-assets/aim-release-manifest-${version}.json"
+          python3 -I -B scripts/aim_verified_install.py digest --package skills/agile-iteration-method --version "${version#v}" > "release-assets/aim-skill-${version}.sha256"
+          (cd release-assets && sha256sum aim-* > SHA256SUMS && sha256sum -c SHA256SUMS)
 
       - name: Publish GitHub Release
         id: release

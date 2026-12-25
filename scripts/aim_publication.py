@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
+from aim_security_review import check as check_security_review
 from aim_guidance import GuidanceError, validate_guidance
 
 
@@ -591,6 +592,10 @@ def validate_source(repo_root: Path) -> None:
         if marker not in content:
             raise PublicationError(f"{label} does not match {PUBLIC_ORIGIN}")
     _guidance_contract(repo_root, source=True)
+    try:
+        check_security_review(repo_root)
+    except (ValueError, OSError) as exc:
+        raise PublicationError(f"Release security review failed: {exc}") from exc
 
 
 def _guidance_contract(root: Path, *, source: bool) -> None:
@@ -675,6 +680,7 @@ def release_manifest(root: Path) -> dict[str, Any]:
             "schema-contract",
             "adapter-package-closure",
             "publication-artifact",
+            "security-review",
         ],
     }
 
@@ -701,7 +707,8 @@ def build_artifact(repo_root: Path, output_root: Path) -> None:
         shutil.copy2(repo_root / relative_path, destination)
     (output_root / "install.sh").chmod(0o755)
     for relative_path in PUBLIC_DIRECTORIES:
-        shutil.copytree(repo_root / relative_path, output_root / relative_path)
+        shutil.copytree(repo_root / relative_path, output_root / relative_path,
+                        ignore=shutil.ignore_patterns(".DS_Store"))
     for relative_path in SCHEMA_RELATIVE_PATHS:
         destination = output_root / relative_path
         destination.parent.mkdir(parents=True, exist_ok=True)

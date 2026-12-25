@@ -2,6 +2,7 @@
 """Native graph planning and ledger-backed orchestration. Never launches agents."""
 import argparse
 import json
+import signal
 import sys
 from pathlib import Path
 
@@ -28,9 +29,21 @@ def main():
     parser.add_argument("--wait-seconds", type=float, help="Block on a previously observed idle pulse")
     parser.add_argument("--slots", type=int, help="Currently available, authorized worker slots")
     parser.add_argument("--delivery-id", action="append", help="Select delivery, repeatable")
+    parser.add_argument("--confirm-probe-stopped", metavar="ID", help="Host confirms this integrated check stopped")
+    parser.add_argument("--sandbox-launcher", help="Absolute path to a trusted host check wrapper")
+    parser.add_argument("--require-sandbox", action="store_true", help="Refuse a check without a host wrapper")
     parser.add_argument("--check", nargs=argparse.REMAINDER, help="Explicit trusted probe or integration command")
     args = parser.parse_args()
     try:
+        if args.confirm_probe_stopped is not None and args.operation != 'integrate':
+            raise ValueError('Only integrate can reconcile a pending check.')
+        if args.check and args.operation in ('probe', 'integrate'):
+            signal.signal(signal.SIGTERM, signal.default_int_handler)
+        if args.require_sandbox or args.sandbox_launcher is not None:
+            from aim_quality.execution import host_command
+            if args.operation not in ('probe', 'integrate') or args.repo is None:
+                raise ValueError('Use sandbox options with probe or integrate and --repo.')
+            args.check = host_command(args.repo, args.check, args.sandbox_launcher, args.require_sandbox)
         if args.session is not None and args.operation not in ('pulse','schedule','event'):
             raise ValueError('Use --session with pulse, schedule or event.')
         if args.routing and args.operation not in ('pulse','schedule'):
@@ -129,7 +142,8 @@ def main():
                 from aim_quality.workspaces import operate
                 request = {} if args.operation == "workspaces" else json.loads(
                     args.input.read_text() if args.input else sys.stdin.read())
-                result = operate(args.repo, args.operation, request, args.expected_sha256, args.check)
+                result = operate(args.repo, args.operation, request, args.expected_sha256, args.check,
+                                 stopped_probe=args.confirm_probe_stopped)
             print(json.dumps(result, ensure_ascii=False, indent=None if args.operation in ("event","pulse") else 2))
             return 0
         if args.operation in {"status", "checkpoint"}:
@@ -175,6 +189,10 @@ def main():
             result = compact_result(execute(args.repo, "orchestrate", data, args.expected_sha256), receipt=True)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
+    except KeyboardInterrupt:
+        print(json.dumps({"error": "Operation cancelled. Inspect pending work.", "authorityGranted": False}),
+              file=sys.stderr)
+        return 130
     except (ValueError, KeyError, TypeError, OSError) as exc:
         print(json.dumps({"error": str(exc), "authorityGranted": False, **getattr(exc, "details", {})}), file=sys.stderr)
         return 2

@@ -158,6 +158,7 @@ aimInstallManifest:
         - scripts/aim_quality/scheduling.py
         - scripts/aim_quality/coordination.py
         - scripts/aim_quality/behavior.py
+        - scripts/aim_quality/execution.py
         - scripts/aim_quality/write_scope.py
         - scripts/aim_quality/usage.py
         - scripts/aim_quality/sizing.py

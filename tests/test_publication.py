@@ -342,6 +342,16 @@ class PublicationContractTests(unittest.TestCase):
                 "retired-fail-closed",
             )
             self.assertIn("publication-artifact", manifest["requiredChecks"])
+            self.assertIn("security-review", manifest["requiredChecks"])
+
+    def test_local_finder_metadata_stays_out_of_release_assets(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = self._copy_repo(temporary)
+            meta = Path("github-pages/assets/.DS_Store")
+            (copied / meta).write_bytes(b"local metadata")
+            output = Path(temporary) / "site"
+            build_artifact(copied, output)
+            self.assertFalse((output / meta).exists())
 
     def test_public_install_choices_are_visible_from_public_sources(self) -> None:
         validate_source(REPO_ROOT)
@@ -770,6 +780,13 @@ class PublicationContractTests(unittest.TestCase):
                 "do not delete\n",
             )
 
+    def test_missing_security_review_blocks_publication(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = self._copy_repo(temporary)
+            (copied / "docs/security/release-review.json").unlink()
+            with self.assertRaisesRegex(PublicationError, "security review"):
+                validate_source(copied)
+
     def test_pages_workflow_depends_on_reusable_release_gate(self) -> None:
         pages = (REPO_ROOT / ".github/workflows/publish-pages.yml").read_text(
             encoding="utf-8"
@@ -785,6 +802,7 @@ class PublicationContractTests(unittest.TestCase):
         for marker in (
             "workflow_call:",
             "workflow_dispatch:",
+            "python3 scripts/aim_security_review.py check",
             "python3 -m compileall -q scripts tests",
             "python3 -m unittest discover -s tests -v",
             "python3 scripts/build_public_skill.py --check",
@@ -806,6 +824,8 @@ class PublicationContractTests(unittest.TestCase):
             "uses: ./.github/workflows/release-readiness.yml",
             "needs: release-gate",
             "python3 scripts/validate_publication.py --output site",
+            "aim-skill-${version}.sha256",
+            "SHA256SUMS",
             "aim-pages-${version}.tar.gz",
             "aim-install-${version}.sh",
             "aim-release-manifest-${version}.json",

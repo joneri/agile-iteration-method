@@ -503,6 +503,7 @@ def _publication_findings(repo_root: Path) -> list[dict[str, Any]]:
     )
     pages_workflow = _read(repo_root, ".github/workflows/publish-pages.yml")
     release_markers = (
+        "python3 scripts/aim_security_review.py check",
         "workflow_call:",
         "workflow_dispatch:",
         "python3 -m compileall -q scripts tests",

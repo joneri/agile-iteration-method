@@ -1028,8 +1028,10 @@ while preserving source history.
 Offer trusted `aim_legacy_cleanup.py` preview/apply when AIM UI detects
 legacy data and the user wants removal. It preserves the current product ledger
 and its referenced evidence, including references inside old workspaces.
-Unreferenced classified legacy data is deleted without an archive; unknown files
-remain. Cleanup neither migrates nor accepts Stories.
+By default AIM archives classified, unreferenced data for
+[verified restoration](skill-command-runtime.md#local-ui). Permanent deletion
+requires a separate preview and explicit confirmation. Unknown files remain.
+Cleanup neither migrates nor accepts Stories.
 
 
 ## Readable recovery and exception observations

@@ -1,0 +1,33 @@
+{
+  "version": "5.4.2",
+  "reviewedOn": "2026-12-25",
+  "reviewer": "Codex, AIM security increment coordinator",
+  "coverage": "Reviewed published skills.sh reports from Socket (23 December) and Snyk (24 December) against the candidate changes and local tests. Both reports predate this build. No new provider scan. Check the current inventory again before publication.",
+  "sourceSha256": "93aaf1baeeabecc8de3e9898f66ba3b64883db07ffb5fae931d83e0e36fb7591",
+  "decisions": {
+    "Socket/gptAnomaly": {
+      "status": "mitigated",
+      "rationale": "Candidate code could inherit credentials. Integration and behavior checks now use a minimal environment, bounded output and duration. An explicitly required sandbox fails closed without its launcher.",
+      "residualRisk": "Checks still have host permissions. Use an independently trusted sandbox to constrain filesystem, network and detached descendants for untrusted projects. POSIX termination was exercised locally. Windows needs host verification.",
+      "evidence": "tests/test_aim_execution.py"
+    },
+    "Snyk/W011": {
+      "status": "mitigated",
+      "rationale": "Imported text can influence agents. Bound input, separate authority and assessment evidence, minimize copied context and check the source request again on continuation. Reused assessments cannot serve as fresh owner decisions.",
+      "residualRisk": "Text may still mislead a reader. The host must separate data from instructions and verify actual intent and consent before any action.",
+      "evidence": "tests/test_aim_untrusted.py"
+    },
+    "Snyk/W012": {
+      "status": "mitigated",
+      "rationale": "The manifest records an installation command. It does not fetch runtime instructions. Supply-chain risk remains real. A pinned install checks the full tree against an independent digest, including after replacement.",
+      "residualRisk": "The convenient CLI follows upstream. Use the verified path with a trusted checker and a separately trusted release digest for controlled installations. Checksums do not sign releases.",
+      "evidence": "tests/test_aim_verified_install.py"
+    },
+    "Snyk/W013": {
+      "status": "false-positive",
+      "rationale": "The cleanup helper only handles classified AIM project data. It does not modify system services. The distinct risk of irreversible loss was addressed with default archiving, verified restoration and separate opt-in permanent removal.",
+      "residualRisk": "Private archives remain on the same disk. Protect the project and keep backups. Permanent deletion skips recovery.",
+      "evidence": "tests/test_aim_legacy_restore.py"
+    }
+  }
+}

@@ -768,7 +768,11 @@ working; the action status now says when current agent activity is unconfirmed.
 When older workspace data is found, AIM UI offers **Review cleanup
 in Codex** and **Copy for your AI agent**. The agent previews the removable
 files, preserves current User Stories and their evidence, and deletes only
-with the user's consent. No archive copy is created. Opening the UI or copying
+with the user's consent for that inventory. Normal cleanup verifies an archive
+first. Keep the returned archive digest to preview a restore. Existing files
+are never overwritten. Permanent removal requires its own preview and consent.
+See [cleanup and recovery](../workflow/skill-command-runtime.md#local-ui).
+Opening the UI or copying
 the request does not delete data. The offer and Legacy workspace selector
 vanish once no removable legacy data remains. Evidence still used by the
 current product can remain at its original path without retaining a Legacy

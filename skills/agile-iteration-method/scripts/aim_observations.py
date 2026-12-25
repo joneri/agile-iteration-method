@@ -31,6 +31,22 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def _decode(raw):
+    def unique(pairs):
+        value = dict(pairs)
+        require(len(value) == len(pairs), 'Ambiguous JSON fields in observation or decision data.')
+        return value
+    try:
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
+    except RecursionError as exc:
+        raise ValueError('Observation or decision JSON exceeds nesting limit.') from exc
+
+
+def _request(repo, source):
+    relative = source.relative_to(repo.absolute()) if source.is_absolute() else source
+    return _decode(read_evidence(repo, str(relative), LIMIT))
+
+
 def fields(value, required, optional=()):
     require(isinstance(value, dict) and set(required) <= set(value) <= set(required) | set(optional), 'Observation fields do not match the declared contract.')
 
@@ -137,7 +153,7 @@ def load(repo):
     path = Path(repo) / FILE
     if not path.exists() and not path.is_symlink(): return None, None
     raw = read_evidence(repo, FILE, None)
-    data = json.loads(raw)
+    data = _decode(raw)
     fields(data, ('observationVersion', 'revision', 'currentId', 'entries'), ('decisions',))
     require(data['observationVersion'] == 1 and type(data['revision']) is int and data['revision'] > 0, 'Invalid observation version/revision.')
     require(isinstance(data['entries'], list) and 1 <= len(data['entries']), 'Bounded observation history required.')
@@ -173,8 +189,9 @@ def import_entry(repo, request, expected_sha256=None):
             current = next(r['entry'] for r in data['entries'] if r['entry']['id'] == data['currentId'])
             require(request['entry']['deliveryId'] != current['deliveryId'],
                     'Use a current import to refresh the current delivery.')
-        require(fingerprint(repo, LEDGER) == request['ledgerSha256'], 'Native ledger changed before import.')
-        native = json.loads(read_evidence(repo, LEDGER, MAX_PRODUCT_BACKLOG_BYTES))
+        ledger = read_evidence(repo, LEDGER, MAX_PRODUCT_BACKLOG_BYTES)
+        require(hashlib.sha256(ledger).hexdigest() == request['ledgerSha256'], 'Native ledger changed before import.')
+        native = _decode(ledger)
         from aim_stories import validate_document
         validate_document(native)
         entry = request['entry']; validate_entry(repo, entry)
@@ -272,12 +289,9 @@ def _decision_authority(repo, request, entry, verify=True):
     reference(repo, {k:authority[k] for k in ('path','sha256')}, verify)
     if policy['owner']['kind'] == 'agent': reference(repo, policy['owner']['mandate'], verify)
     if authority['kind'] == 'agent' and verify:
-        def pairs(items):
-            result = {}
-            for key,value in items:
-                require(key not in result, 'Ambiguous owner decision JSON.'); result[key] = value
-            return result
-        evidence = json.loads(read_evidence(repo, authority['path'], 16384), object_pairs_hook=pairs)
+        raw = read_evidence(repo, authority['path'], 16384)
+        require(hashlib.sha256(raw).hexdigest() == authority['sha256'], 'Owner decision evidence changed.')
+        evidence = _decode(raw)
         fields(evidence, ('ownerDecisionVersion','deliveryId','operation','scopeSha256','id','session','decision','reason'))
         require(type(evidence['ownerDecisionVersion']) is int and evidence['ownerDecisionVersion'] == 1,
                 'Unsupported owner decision version.')
@@ -337,6 +351,13 @@ def record_decision(repo, request, expected_sha256=None):
         validate_entry(repo, entry)
         require(native_binding_current(repo, record), 'Native ledger changed since requirement publication.')
         validate_decision(repo, request, entry)
+        # Enforce this on new writes only, preserving historical receipts and retries.
+        source_digests = {ref['sha256'] for row in data['entries'] for ref in row['entry']['sources']}
+        source_digests.update(ref['sha256'] for row in data.get('decisions', [])
+                              for ref in row['request']['evidence'])
+        source_digests.update(ref['sha256'] for ref in request['evidence'])
+        require(request['authority']['sha256'] not in source_digests,
+                'Supply a separate owner decision, independent of imported sources and assessment evidence.')
         context = _correction_context(repo, entry['deliveryId'], request['storyIds'])
         require(request.get('correctionContextSha256') == context.get('correctionContextSha256'),
                 'Correction context changed or was not reviewed; reload the original decision context.')
@@ -378,6 +399,7 @@ def _apply_decisions(repo, data, entry, stories):
             history[story['id']].append(request['id'] + ': ' + request['decision'] + ' at ' + record['recordedAt'])
             if not matches:
                 story.pop('decisionId', None)
+                story.pop('lastRecordedDecision', None)
                 stage = 'review' if snapshot_stage == 'done' else snapshot_stage
                 story.update(status=stage, column=stage,
                              waitingForOwner=stage == 'review' and
@@ -393,6 +415,7 @@ def _apply_decisions(repo, data, entry, stories):
                            and entry['reportedState'] == 'awaiting_owner' and snapshot_stage == 'review')
             stage = 'done' if approved else 'review' if resubmitted else 'in_progress'
             story.update(status=stage, column=stage,
+                lastRecordedDecision=request['decision'],
                 waitingForOwner=resubmitted, decisionId=request['id'], sourceStale=snapshot_stale or bool(issues))
             story['prerequisites'] = [{**item, 'resolved': approved} if item.get('kind') == 'owner_assessment' else item for item in story.get('prerequisites', [])]
             story['sourceNote'] = ('Corrected work awaits a new owner assessment. Last recorded owner decision (' if resubmitted else 'Current owner decision (') + request['id'] + ', ' + record['recordedAt'] + '): ' + request['decision'] + '. ' + request['reason'] + earlier + ' Historical progress snapshot: ' + snapshot_note
@@ -480,12 +503,13 @@ def project(repo, native):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('command', choices=['import', 'status', 'decision-context', 'decision']); p.add_argument('--repo', type=Path, required=True)
-    p.add_argument('--input', type=Path); p.add_argument('--expected-sha256')
+    p.add_argument('--input', type=Path, help='Regular JSON file inside --repo, relative to its root')
+    p.add_argument('--expected-sha256')
     args=p.parse_args()
     try:
         if args.command == 'import':
             require(args.input is not None, 'Import requires a normalized request file.')
-            request = json.loads(args.input.read_text())
+            request = _request(args.repo, args.input)
             result = import_entry(args.repo, request, args.expected_sha256)
             entry = request['entry']
             if entry['reportedState'] == 'awaiting_owner' and result['currentId'] == entry['id']:
@@ -493,9 +517,7 @@ def main():
                 observation_receipt(args.repo, entry, result)
         elif args.command in {'decision-context', 'decision'}:
             require(args.input is not None, 'Decision operation requires an input file.')
-            raw=args.input.read_bytes()
-            require(len(raw) <= LIMIT, 'Decision request exceeds the size limit.')
-            request=json.loads(raw)
+            request = _request(args.repo, args.input)
             result=decision_context(args.repo,request) if args.command == 'decision-context' else record_decision(args.repo,request,args.expected_sha256)
         else:
             data,sha=load(args.repo); result=dict(storeSha256=sha,document=data)

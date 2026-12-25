@@ -11,11 +11,13 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import subprocess
 import tempfile
 
 from aim_runtime_lock import runtime_lock
 from .delegation import _scope
+from .execution import run_check, StopUnconfirmed
 
 
 def _need(ok, message):
@@ -30,8 +32,7 @@ def _git(root, *args):
                '-c', 'core.fsmonitor=false', '-C', str(root), *args]
     result = subprocess.run(command, capture_output=True, env=env, stdin=subprocess.DEVNULL)
     if result.returncode:
-        raise ValueError('Git ' + args[0] + ' failed. Preserve the checkout and reconcile: '
-                         + (result.stderr or result.stdout).decode(errors='replace')[:500])
+        raise ValueError('Git ' + args[0] + ' failed. Preserve the checkout and reconcile.')
     return result.stdout.decode().rstrip('\n')
 
 
@@ -122,6 +123,7 @@ def prepare(repo, key, paths, *, binding=None):
         file = folder / 'worker.json'
         if file.exists():
             record = _read(folder)
+            _need('pendingProbe' not in record, 'Confirm the pending check with the host first.')
             _need(record['paths'] == paths and record.get('binding') == binding, 'Attempt or paths changed.')
             _target(repo, record)
             if path.exists():
@@ -157,21 +159,32 @@ def _remove(repo, path, commit):
         _git(repo, 'worktree', 'remove', str(path))
 
 
-def _probe(repo, folder, candidate, check):
+def _probe(repo, folder, record, check):
+    candidate = record['probeCommit']
     path = folder / 'probe'
     _add(repo, path, candidate)
+    # Write before launch. Even a hard interruption must leave a visible hold.
+    record['pendingProbe'] = secrets.token_hex(16)
+    _save(folder / 'worker.json', record)
     try:
-        run = subprocess.run(check, cwd=path, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                             stderr=subprocess.STDOUT, env={**{k:v for k,v in os.environ.items() if not k.startswith('GIT_')},
-                                                              'PYTHONDONTWRITEBYTECODE':'1'})
-        _need(run.returncode == 0, 'Integrated check failed: ' + run.stdout[-1200:].decode(errors='replace'))
-        _clean(path)
-        _need(_detached(repo, path) == candidate, 'Integrated check changed the tested revision.')
-    finally:
-        _remove(repo, path, candidate)
+        run_check(path, check)
+    except StopUnconfirmed:
+        raise
+    except ValueError:
+        # A known failure with confirmed termination may clean a pristine probe.
+        _finish_probe(repo, folder, record)
+        raise
+    _need(path.is_dir(), 'Checked probe disappeared. Preserve the worker and inspect the host.')
+    _finish_probe(repo, folder, record)
 
 
-def integrate(repo, key, check, *, guard=nullcontext, validate_sources=None):
+def _finish_probe(repo, folder, record):
+    _remove(repo, folder / 'probe', record['probeCommit'])
+    del record['pendingProbe']
+    _save(folder / 'worker.json', record)
+
+
+def integrate(repo, key, check, *, guard=nullcontext, validate_sources=None, stopped_probe=None):
     repo = Path(repo).resolve()
     folder = _folder(repo, key)
     _need(isinstance(check, list) and check and all(isinstance(x, str) for x in check),
@@ -182,6 +195,11 @@ def integrate(repo, key, check, *, guard=nullcontext, validate_sources=None):
         target = _target(repo, record)
         file = folder / 'worker.json'
         check_id = hashlib.sha256(json.dumps(check).encode()).hexdigest()
+        if 'pendingProbe' in record or stopped_probe is not None:
+            _need(stopped_probe and stopped_probe == record.get('pendingProbe'),
+                  'Inspect the host and confirm termination of this exact pending probe first.')
+            with guard():
+                _finish_probe(repo, folder, record)
         if 'candidate' in record:
             _remove(repo, folder / 'probe', record.get('probeCommit',record['candidate']))
             if _git(repo, 'merge-base', target, record['candidate']) == record['candidate']:
@@ -191,7 +209,7 @@ def integrate(repo, key, check, *, guard=nullcontext, validate_sources=None):
                 if target != record['candidate']:
                     record['probeCommit'] = target
                     _save(file, record)
-                    _probe(repo, folder, target, check)
+                    _probe(repo, folder, record, check)
                 with guard(), runtime_lock(folder.parent / "target", timeout=5):
                     _need(_target(repo, record) == target, 'Target advanced during replay.')
                     verify_result(repo, record)
@@ -222,7 +240,7 @@ def integrate(repo, key, check, *, guard=nullcontext, validate_sources=None):
         candidate = _git(repo, 'commit-tree', tree, '-p', target, '-p', tip, '-m', 'Integrate AIM work ' + key)
         record.update(candidate=candidate, probeCommit=candidate, tip=tip, target=target, files=files, checkSha256=check_id, tested=False)
         _save(file, record)
-        _probe(repo, folder, candidate, check)
+        _probe(repo, folder, record, check)
         with guard(), runtime_lock(folder.parent / "target", timeout=5):
             _need(_detached(repo, path) == tip, 'Worker advanced during check.')
             _clean(path)
@@ -260,6 +278,7 @@ def _verify_files(root, revision, paths):
 
 
 def verify_result(repo, record):
+    _need('pendingProbe' not in record, 'Confirm the pending check with the host first.')
     _need(record.get('tested') and _git(repo, 'symbolic-ref', 'HEAD') == record['branch'],
           'Integrated branch changed.')
     _git(repo, 'merge-base', '--is-ancestor', record['candidate'], 'HEAD')
@@ -275,6 +294,7 @@ def cleanup(repo, key):
     folder = _folder(repo, key)
     with runtime_lock(folder / 'worker.json', timeout=5):
         record = _read(folder)
+        _need('pendingProbe' not in record, 'Confirm the pending check with the host first.')
         _need(record.get('commit') and record.get('tested') and record['candidate'] == record['commit'],
               'Unintegrated work retained.')
         _git(repo, 'merge-base', '--is-ancestor', record['tip'], record['commit'])

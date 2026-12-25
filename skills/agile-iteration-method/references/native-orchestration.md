@@ -112,6 +112,27 @@ succeeds, even for a wrong result. A crash proves nothing. Never run a command
 taken from an artifact. Explicit observations are declarations. Retain the
 actual supporting test, logs or visual evidence for independent inspection.
 
+For both `probe` and `integrate`, authorize the command and the code it will
+run. Use a foreground check. AIM gives the process closed standard input,
+a system search path and Python settings for UTF-8, disabled user packages
+and disabled bytecode writes. On Windows it also passes SystemRoot. Specify
+the absolute path to your trusted interpreter when you need a virtual
+environment. The check has ten minutes and a shared 1,000,000-byte limit
+across standard output and error. Failure reports omit the raw command and
+output. A successful probe saves the requested JSON observations as evidence.
+Keep credentials out of arguments, observations and fixtures.
+
+A worktree separates source edits. The process still has its operating
+system permissions. For untrusted code, run inside a host sandbox that
+restricts filesystem and network access and controls the full process
+tree. For a host with a trusted foreground launcher, place
+`--require-sandbox --sandbox-launcher /absolute/path/to/launcher`
+before `--check`. The launcher must live outside the project, accept
+the command and its arguments directly, and fail if isolation cannot be
+established. AIM checks that a launcher was supplied and executable. The
+host must establish its trust and enforce containment. Supply the same
+options on retries. When required isolation is unavailable, stop.
+
 A probe binds the selected product files and the actual local adapter.
 In a small isolated project it also fingerprints other files outside Git
 metadata, AIM records and Python caches. Keep generated output in a temporary
@@ -373,8 +394,17 @@ receipt. Run a cold journey on the final target before independent review.
 Passing a component check alone never establishes readiness.
 
 For recovery, run `aim_orchestrate.py workspaces --repo .` from the target.
-Repeat prepare for the same running assignment or replay integrate with the
-same check after interruption. A failed check preserves the worker. Fix the
+AIM attempts to stop a cancelled or timed-out foreground check and its
+process group on POSIX or its process tree on Windows. Detached processes
+require host supervision. When a check may still be running, inspect the
+host before resuming. A `pendingProbe` in the workspace record prevents
+automatic cleanup, binding and retry. Only after the host confirms that
+specific check and its children have stopped, repeat `integrate` for
+the same assignment with `--confirm-probe-stopped <pendingProbe>` before
+`--check`. A stale ID cannot release a later check.
+
+Otherwise repeat prepare for the same running assignment or replay integrate
+with the same check after interruption. A failed check preserves the worker. Fix the
 cause within its scope and retest. A stale or conflicted change requires
 reconciling the actual versions, retaining the old work and using fresh
 attempts when required. Continue unrelated work. Escalate only genuine

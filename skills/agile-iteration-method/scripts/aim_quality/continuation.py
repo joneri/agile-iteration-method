@@ -10,7 +10,7 @@ import copy
 import re
 from .deferral import active_deliveries, delivery_choices, is_deferred, context as focus_context, projection
 from .review_proof import digest
-from .source_request import read_context
+from .source_request import read_context, verify_projected_request
 
 
 def need(value,message):
@@ -48,10 +48,35 @@ def _original_request(repo, delivery, graph):
     """Reuse only the current projection's verified source, never a previous preview."""
     if delivery is None:
         return None
-    if graph and graph.get("deliveryId") == delivery["id"] and graph["activities"]:
-        assignment = graph["activities"][0].get("assignment") or {}
-        if "originalRequest" in assignment and assignment.get("requestContext") == delivery.get("requestContext"):
-            return copy.deepcopy(assignment["originalRequest"])
+    if graph and graph["activities"]:
+        need(graph.get("deliveryId") == delivery["id"] and graph.get("scopeSha256") == delivery["scopeSha256"],
+             "Delivery graph does not match the approved scope.")
+        context = delivery.get("requestContext")
+        tasks = {task["id"]: task for task in delivery.get("executionPlan", {}).get("activities", [])}
+        original = None
+        for activity in graph["activities"]:
+            assignment = activity.get("assignment")
+            if assignment is None:  # Legacy phase graphs have no assignment to reuse.
+                continue
+            task = tasks.get(activity["id"])
+            need(task and isinstance(assignment, dict) and assignment.get("deliveryId") == delivery["id"]
+                 and assignment.get("activityId") == activity["id"]
+                 and all(assignment.get(key) == task.get(key, []) for key in
+                         ("role", "paths", "storyIds", "dependsOn", "skills"))
+                 and assignment.get("scopeSha256") == delivery["scopeSha256"],
+                 "Assignment does not match the approved activity scope.")
+            if context is None and "originalRequest" not in assignment and "requestContext" not in assignment:
+                continue
+            need(context and assignment.get("requestContext") == context and "originalRequest" in assignment,
+                 "Assignment does not match the original request context.")
+            if original is None:
+                original = assignment["originalRequest"]
+                verify_projected_request(repo, delivery, original)
+            else:
+                other = assignment["originalRequest"]
+                need(original == other and type(other["version"]) is int, "Inconsistent original request across assignments.")
+        if original is not None:
+            return copy.deepcopy(original)
     return read_context(repo, delivery)
 
 
