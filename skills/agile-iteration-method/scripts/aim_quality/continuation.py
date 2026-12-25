@@ -214,7 +214,7 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
             c=focus_context(document,d,resume,selection['nextRequest'])
             template.update(action=resume,originalRequest=selection['nextRequest'],contextSha256=digest(c))
             reason=('Resume only through fresh readiness.' if current else
-                    'The checkout changed. For the reviewed Git revision use approvals --candidate-commit. Use resume_rework for requested changes only.')
+                    'The checkout changed. Use approvals --candidate-commit for the original revision or recheck-context for explicit acceptance based on a later recheck. Use resume_rework for requested changes only.')
         elif phase=='acceptance' and 'nextRequest' in selection:
             action='execution-focus';c=focus_context(document,d,'defer',selection['nextRequest'])
             template.update(action='defer',originalRequest=selection['nextRequest'],contextSha256=digest(c))

@@ -226,3 +226,78 @@ def verify_revision_record(document, delivery, record):
             or last['context']['candidateSha256'] != events[-2]['context']['candidateSha256']):
         raise ValueError('Historical decision differs from its recorded revision or scope.')
     return scope['candidateCommit']
+
+
+def prior_evidence(*records):
+    """Collect artifact identities from this delivery, including retired attempts."""
+    pending = list(records)
+    seen = set()
+    while pending:
+        item = pending.pop()
+        if isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, dict):
+            if (isinstance(item.get('sha256'), str) and
+                    isinstance(item.get('path'), str) and item['path'].startswith('.aim/')):
+                seen.add(item['sha256'])
+            pending.extend(item.values())
+    return seen
+
+
+def recheck_scope(delivery, event, report, ref, source, *, verify_refs, prior_artifacts=()):
+    """Bind a new observation to the exact deferred requirements, preserving old proof."""
+    import re
+    from .deferral import need
+    need(event and event['action'] == 'defer' and human_decision(delivery, 'accept'),
+         'Select a deferred delivery requiring a human decision.')
+    need(isinstance(report, dict) and set(report) == {
+        'version', 'deliveryId', 'acceptanceSha256', 'commit', 'sources', 'criteria', 'limitations'}
+        and type(report['version']) is int and report['version'] == 1,
+        'Expected a version 1 recheck report.')
+    need(report['deliveryId'] == delivery['id'] and report['acceptanceSha256'] == delivery['acceptanceSha256'],
+         'Recheck belongs to a different delivery or acceptance scope.')
+    commit = report['commit']
+    original = (event['candidate'] or {}).get('commit')
+    need(isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', commit)
+         and commit != original, 'Identify the full later Git commit, distinct from the original pin.')
+    need(isinstance(report['limitations'], list) and all(isinstance(x, str) and x.strip()
+         for x in report['limitations']), 'List known recheck limitations explicitly.')
+    sources = report['sources']
+    need(isinstance(sources, list) and all(isinstance(s, dict) and set(s) == {'path', 'sha256'}
+         and isinstance(s['path'], str) and isinstance(s['sha256'], str)
+         and re.fullmatch('[0-9a-f]{64}', s['sha256']) for s in sources), 'Invalid rechecked sources.')
+    paths = {s['path'] for s in sources}
+    need(len(paths) == len(sources) and {s['path'] for s in delivery['productBindings']} <= paths,
+         'Cover every original product path exactly once in the later revision.')
+    expected = {(s['id'], c['id']) for s in delivery['stories'] for c in s['acceptanceCriteria']}
+    rows = report['criteria']
+    need(isinstance(rows, list) and len(rows) == len(expected) > 0, 'Recheck every original criterion.')
+    # A report must point to actual recheck evidence, not recycle a decision or original validation.
+    prior = {r['sha256'] for key in ('reviewEvidence','validationEvidence','qualityMeasurements')
+             for r in delivery.get(key, [])}
+    prior.update(r['sha256'] for row in delivery['criterionEvidence'] for r in row['evidence'])
+    prior.update([ref['sha256'], source['sha256']])
+    prior.update(prior_artifacts)
+    for row in rows:
+        need(isinstance(row, dict) and set(row) == {'storyId','criterionId','result','observation','evidence'}
+             and isinstance(row['storyId'], str) and isinstance(row['criterionId'], str)
+             and (row['storyId'], row['criterionId']) in expected, 'Unknown or duplicate rechecked criterion.')
+        expected.remove((row['storyId'], row['criterionId']))
+        need(row['result'] == 'met' and isinstance(row['observation'], str) and row['observation'].strip(),
+             'Every criterion needs a successful recheck and a concrete observation.')
+        refs = verify_refs(row['evidence'])
+        need(any(r['sha256'] not in prior for r in refs),
+             f"Attach new evidence for {row['storyId']}/{row['criterionId']}. "
+             "One fresh test run can cover several criteria.")
+    return dict(operation='accept-recheck', deliveryId=delivery['id'], acceptanceSha256=delivery['acceptanceSha256'],
+                deferralSha256=digest(event), originalCommit=original, commit=commit, recheck=ref, originalRequest=source)
+
+
+def recheck_record(scope):
+    return dict(version=1, scope=scope, scopeSha256=digest(scope),
+                meaning='The owner accepted the original requirements based on the later recheck. '
+                        'This does not certify the original build or approve unrelated changes.')
+
+
+def recheck_summary(scope):
+    return {k: scope[k] for k in ('originalCommit', 'commit', 'recheck', 'review', 'originalRequest')}

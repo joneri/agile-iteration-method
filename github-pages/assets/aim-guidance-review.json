@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.4.2",
+  "productVersion": "5.4.3",
   "reviewedOn": "2026-12-25",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "6948ecaee486bb75cc4ce824cf9324a5aad9d10be8294c3bc342719c1c31a8c7"
+      "sha256": "7998092da2f52e4eb5dacb62d86c3e84bf47282eb5eb02078634510973ae9c1a"
     },
     {
       "path": "school.html",
-      "sha256": "eff0cb04fb8058925cbef6bf59f1b4b7f63b0ff1aad7e2bac169d5421b6ee582"
+      "sha256": "de4f99d16ad281435813e3a8ce18d2ef18becae33778bb78b09e92864064af6f"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "4bf423e1596a269d81ea4cbb2a336e0384c8a8d0fd58800efa3eec7cc5d9e11d"
+      "sha256": "fadec3a1e5dfd96846b5874e7189259b108be8f02a7797181b746294594305a5"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -31,7 +31,7 @@
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "c2acba3a8e6291e9b0f38d5c40b9fc06487c7b087e418200f5fabf376601abde"
+      "sha256": "db588a80b743183825e9426021a89784f489005d834f84edb063846f4ea65735"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/workflow/version-and-installation.md",
-      "sha256": "05417ed62d14d923ef82623c4dd79e288f91bfee2d4ab6290c92cb0a17704d24"
+      "sha256": "5d4df441a80a15f81251191ae97b0bfca7fc831afaf5b0294171c8d43b54602f"
     },
     {
       "path": "docs/workflow/cost-control-mode.md",
@@ -77,7 +77,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "The first request and clipboard remain unchanged. School links to pinned installation, retains the simple portable and adaptive update paths and explains 5.4.2 test limits, cleanup and restoration. Practice projects stay separate."
+      "summary": "School points to the 5.4.3 verified installation guide and explains how to upgrade. The first request, clipboard, practice projects and recovery guidance remain unchanged."
     },
     "deliveryModes": {
       "conclusion": "current",
@@ -85,19 +85,19 @@
     },
     "orchestration": {
       "conclusion": "current",
-      "summary": "The Board and School still explain recent confirmation, reservations and the difference between pending work and active assignments. The release notice now leads to recovery help. Model choices remain separate from approval."
+      "summary": "The Board and School still explain recent confirmation, reservations and the difference between pending work and active assignments. The release notice links to the deferred delivery example in School. Model choices remain separate from approval."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
-      "summary": "A copied request identifies the delivery for review. It grants no authority. Agents reload the original scope, evidence and earlier decisions. Approval remains separate from publication or installation."
+      "summary": "The owner chooses the original version or accepts the named delivery after a later recheck. Deferral and copied prompts grant no acceptance or publication authority."
     },
     "resourceUse": {
       "conclusion": "current",
       "summary": "The practice slider starts with 100 credits and subtracts 10 for coordination, 30 protected for review, 5 for the buffer and variable costs for the fix. It never starts a real task. Actual decisions also need price, counters and unfinished work estimates. Provider billing limits are separate. Existing lesson prompts retain their cumulative limits, including the single conditional reviewer start."
     },
     "verificationAndAcceptance": {
-      "conclusion": "current",
-      "summary": "The homepage and lesson 3 explain /aim reflect using the invitation file a guest sees. An earlier review missed the exported time. Reflection reads project history and the user requests a fix separately. The venue change reuses the lesson. In lesson 6 the owner tests the corrected version before deciding. The support section explains finding one pending delivery while other Stories continue."
+      "conclusion": "updated",
+      "summary": "The homepage and School cover the invitation review after guest list work continues. A shared test run can support several original requirements. Independent review and a scoped owner decision identify the later revision. Earlier observations and local edits remain intact. The lesson 3 reflection exercise and lesson 6 acceptance practice remain current."
     },
     "modelsAndEvidence": {
       "conclusion": "current",

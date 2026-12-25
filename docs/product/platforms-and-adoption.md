@@ -25,8 +25,8 @@ describe your goal with `/aim start "<desired outcome>"`. AIM uses Direct for bo
 repository knowledge and configures missing specialists and available skills
 within that start; `/aim calibrate-repo` remains available for later refreshes.
 You can give these same instructions to your coding agent. The public command
-installs the complete public skill. AIM 5.4.2 is available as a stable release.
-See [GitHub Releases](https://github.com/joneri/agile-iteration-method/releases/tag/v5.4.2)
+installs the complete public skill. AIM 5.4.3 is available as a stable release.
+See [GitHub Releases](https://github.com/joneri/agile-iteration-method/releases/tag/v5.4.3)
 for its versioned assets.
 
 Use the adaptive installer when the repository also needs a reviewed footprint,

@@ -44,7 +44,7 @@ COLUMNS = (("backlog", "Backlog"), ("ready", "Ready"),
            ("done", "Done"))
 PHASES = {"planned", "in_progress", "review", "validation", "acceptance", "accepted", "cancelled", "blocked"}
 COMMANDS = ("import", "refine", "plan", "approve", "review", "validate", "acceptance",
-            "accept", "accept-revision", "measure", "rework", "cancel", "replace", "block", "unblock", "close-epic", "activity", "orchestrate", "reconcile", "relocate-bindings", "repair-review", "model-budget", "execution-focus", "core-checkpoint", "core-review", "expand-core", "continue")
+            "accept", "accept-revision", "accept-recheck", "measure", "rework", "cancel", "replace", "block", "unblock", "close-epic", "activity", "orchestrate", "reconcile", "relocate-bindings", "repair-review", "model-budget", "execution-focus", "core-checkpoint", "core-review", "expand-core", "continue")
 
 
 class StoryError(ValueError):
@@ -923,6 +923,8 @@ def verify_evidence(repo, document, *, cache=None, live_id=None):
         if decision.get('path', '').startswith('.aim/accepted-revision-'):
             record = json.loads(read_evidence(repo, decision['path']))
             approvals.verify_revision_record(document, delivery, record)
+        if decision.get('path', '').startswith('.aim/accepted-recheck-'):
+            _verify_recheck(repo, document, delivery, cache)
         for key in ("reviewEvidence", "validationEvidence"):
             if key in delivery:
                 _refs(repo, delivery[key], cache=cache)
@@ -1184,7 +1186,7 @@ def save_review_record(repo, record):
 
 
 def artifact_bytes(record, kind):
-    require(kind in ('review','model','self-check','probe','writes','accepted-revision'), 'Unsupported immutable artifact kind.')
+    require(kind in ('review','model','self-check','probe','writes','accepted-revision','accepted-recheck'), 'Unsupported immutable artifact kind.')
     payload = (json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
     require(len(payload) <= EVIDENCE_MAX_BYTES, "Review record exceeds the bounded evidence size.")
     sha = hashlib.sha256(payload).hexdigest()
@@ -1835,9 +1837,146 @@ def _checked_revision(repo, document, identifier, commit):
     return scope
 
 
+def _resume_decision(repo, document, delivery, source, cache, reason):
+    """Stage the focus change in the same transaction as the owner's decision."""
+    from aim_quality.deferral import apply, context
+    resume = context(document, delivery, 'resume', source)
+    body = dict(deliveryId=delivery['id'], action='resume', originalRequest=source,
+                contextSha256=digest(resume), reason=reason,
+                authority=dict(kind='user', **source, scopeSha256=digest(resume)))
+    apply(document, body, bind_request=lambda r: _request_source(repo, r, cache=cache),
+          bind_authority=lambda a, sha: _authority(repo, a, sha, cache=cache),
+          bind_candidate=None, change=None, at=now())
+
+
+def _check_unpinned_history(repo, delivery, report):
+    """Find the reviewed bytes in the selected commit's history without a checkout."""
+    original = {r['path']: r['sha256'] for r in delivery['productBindings']}
+    current = {r['path']: r['sha256'] for r in report['sources']}
+    require(any(current[path] != sha for path, sha in original.items()),
+            'These files match the original review. Use approvals --candidate-commit '
+            'and accept-revision for that decision.')
+    # Only revisions touching a bound path can introduce a matching snapshot.
+    # All paths have already passed the regular-file and literal-path checks.
+    commit = report['commit']
+    history = _checkpoint_git(repo, '--literal-pathspecs', 'rev-list', '--full-history',
+                              commit, '--', *original)
+    hashes = {}
+    for ancestor in history.decode('ascii').splitlines():
+        if ancestor == commit:
+            continue
+        entries = _checkpoint_git(repo, '--literal-pathspecs', 'ls-tree', '-lz', ancestor, '--', *original)
+        remaining = original.copy()
+        for entry in entries.split(b'\0'):
+            if not entry:
+                continue
+            metadata, _, name = entry.partition(b'\t')
+            mode, kind, oid, size = metadata.split()
+            if mode not in (b'100644', b'100755') or kind != b'blob' or int(size) > EVIDENCE_MAX_BYTES:
+                break
+            if oid not in hashes:
+                blob = _checkpoint_git(repo, 'cat-file', 'blob', oid.decode('ascii'))
+                hashes[oid] = hashlib.sha256(blob).hexdigest()
+            if remaining.pop(os.fsdecode(name), None) != hashes[oid]:
+                break
+        else:
+            if not remaining:
+                return
+    raise StoryError('No ancestor matches the original reviewed files. Check the selected '
+                     'revision and whether the local Git history is complete.')
+
+
+def _recheck_scope(repo, document, delivery, event, ref, review, source, cache, *, check_git):
+    answer = _request_source(repo, source, cache=cache)['request']
+    prior = set()
+    if check_git:
+        # Apply the new admission rules to previews and writes. Completed decisions
+        # remain auditable under their original contract, even without Git history.
+        history = [e for e in document.get('deliveryDeferrals', []) if e['deliveryId'] == delivery['id']]
+        prior = approvals.prior_evidence(delivery, history)
+        message = (answer['threadId'], answer['messageId'])
+        for previous in history:
+            original = _request_source(repo, previous['context']['originalRequest'], cache=cache)['request']
+            require(message != (original['threadId'], original['messageId']),
+                    'Use the owner message accepting this recheck. The earlier focus request is already recorded.')
+        require(source['sha256'] not in prior,
+                'Use the owner message accepting this recheck, separate from earlier evidence.')
+
+    def pairs(items):
+        require(len(items) == len(dict(items)), 'Duplicate key in recheck evidence.')
+        return dict(items)
+
+    def read_verified(reference):
+        _ref(repo, reference, cache=cache)
+        raw = read_evidence(repo, reference['path'])
+        require(hashlib.sha256(raw).hexdigest() == reference['sha256'], 'Recheck evidence changed.')
+        return json.loads(raw, object_pairs_hook=pairs)
+
+    report = read_verified(ref)
+    assessment = read_verified(review)
+    # The reviewer inspects the complete report, including the commit, all
+    # criterion observations and their exact evidence references.
+    fields(assessment, ('version', 'sources', 'reviewMode', 'reviewer', 'implementers',
+                        'findings', 'outcomeAssessment'))
+    require(assessment['sources'] == [ref], 'Review must cover this exact recheck report.')
+    result = check_review(repo, assessment, [ref['path']], require_independent=True)
+    require(result['eligible'], 'Recheck review failed: ' + '; '.join(result['diagnostics']))
+    scope = approvals.recheck_scope(delivery, event, report, ref, source,
+        verify_refs=lambda refs: _refs(repo, refs, cache=cache), prior_artifacts=prior)
+    scope['review'] = review
+    if check_git:
+        require(delivery['status'] == 'acceptance', 'Only a pending delivery can be rechecked.')
+        _orchestration_checkpoint(repo, report['sources'], scope['commit'], regular_files=True)
+        if scope['originalCommit']:
+            _checkpoint_git(repo, 'merge-base', '--is-ancestor', scope['originalCommit'], scope['commit'])
+        else:
+            _check_unpinned_history(repo, delivery, report)
+    return scope
+
+
+def _verify_recheck(repo, document, delivery, cache):
+    """Audit retained evidence without requiring a later checkout to match either release."""
+    decision = delivery['acceptance']
+    record = json.loads(read_evidence(repo, decision['path']))
+    events = [e for e in document['deliveryDeferrals'] if e['deliveryId'] == delivery['id']]
+    require(len(events) >= 2 and events[-1]['action'] == 'resume' and decision['kind'] == 'user'
+            and isinstance(record, dict) and isinstance(record.get('scope'), dict),
+            'Missing recheck decision history.')
+    last = events[-1]
+    source = last['context']['originalRequest']
+    scope = _recheck_scope(repo, document, delivery, events[-2], record['scope'].get('recheck'),
+                           record['scope'].get('review'), source, cache, check_git=False)
+    require(record == approvals.recheck_record(scope)
+            and all(last['authority'][k] == source[k] for k in ('path','sha256'))
+            and last['context']['candidateSha256'] == events[-2]['context']['candidateSha256'],
+            'Recheck decision differs from the deferred candidate or owner request.')
+    return approvals.recheck_summary(scope)
+
+
+def _accept_recheck(repo, document, request, cache):
+    from aim_quality.deferral import latest_event
+    from aim_quality.behavior import require_integrated
+    fields(request, ('deliveryId', 'recheck', 'review', 'authority'))
+    delivery = _by_id(document, 'deliveries', request['deliveryId'])
+    authority = request['authority']
+    fields(authority, ('kind', 'path', 'sha256', 'scopeSha256'))
+    require(authority['kind'] == 'user', 'Recheck acceptance requires a human owner.')
+    source = {k: authority[k] for k in ('path','sha256')}
+    scope = _recheck_scope(repo, document, delivery, latest_event(document, delivery['id']),
+                           request['recheck'], request['review'], source, cache, check_git=True)
+    _authority(repo, authority, digest(scope), cache=cache)
+    # The original acceptance scope and its immutable evidence were verified while
+    # deferred. Do not present the later files as the original reviewer's sources.
+    require_integrated(repo, delivery)
+    _resume_decision(repo, document, delivery, source, cache,
+                     'Owner accepted the original requirements on recheck at ' + scope['commit'])
+    ref = save_artifact(repo, approvals.recheck_record(scope), 'accepted-recheck')
+    return (dict(deliveryId=delivery['id'], authority=dict(kind='user', **ref,
+                 scopeSha256=delivery['acceptanceSha256'])), approvals.recheck_summary(scope))
+
+
 def _accept_revision(repo, document, request, cache):
     """Resolve deferral and Gate E together. Never install the reviewed tree."""
-    from aim_quality.deferral import apply, context
     fields(request, ('deliveryId', 'candidateCommit', 'authority'))
     identifier = request['deliveryId']
     scope = _checked_revision(repo, document, identifier, request['candidateCommit'])
@@ -1849,16 +1988,8 @@ def _accept_revision(repo, document, request, cache):
     # Keep the original focus journal compatible with earlier readers. The
     # transition and revision record both reference the original owner message.
     record = approvals.revision_record(scope, source)
-    resume = context(document, delivery, 'resume', source)
-    auth = dict(kind='user', **source)
-    body = dict(deliveryId=identifier, action='resume', originalRequest=source,
-                contextSha256=digest(resume), authority=dict(auth, scopeSha256=digest(resume)),
-                reason='Resolve the owner decision only for reviewed Git revision ' + scope['candidateCommit'])
-    # Stage the focus transition in memory. Publish the derived evidence only
-    # after the original review and validation have passed against Git.
-    apply(document, body, bind_request=lambda r: _request_source(repo, r, cache=cache),
-          bind_authority=lambda a, sha: _authority(repo, a, sha, cache=cache),
-          bind_candidate=None, change=None, at=now())
+    _resume_decision(repo, document, delivery, source, cache,
+                     'Resolve the owner decision only for reviewed Git revision ' + scope['candidateCommit'])
     cache.revision_commit = scope['candidateCommit']
     cache.revision_sources = {r['path']: r['sha256'] for r in delivery['productBindings']}
     try:
@@ -1934,15 +2065,19 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
                                (command == 'validate' and 'acceptance' in request))
 
         cache = _verification_cache(document, request, command=command)
-        if command not in ("execution-focus", "accept-revision") and isinstance(request,dict) and request.get("deliveryId") and is_deferred(document,request["deliveryId"]):
+        if command not in ("execution-focus", "accept-revision", "accept-recheck") and isinstance(request,dict) and request.get("deliveryId") and is_deferred(document,request["deliveryId"]):
             raise StoryError("Delivery is deferred with an outstanding owner decision; use an explicit safe execution-focus resume first.")
-        if command in ("accept", "accept-revision"):
+        if command in ("accept", "accept-revision", "accept-recheck"):
             verify_evidence(repo, document, cache=cache, live_id=request["deliveryId"])
         # A rejected delivery must be recoverable even if its discarded review
         # artifact changed. Rework removes those bindings, then validates all
         # remaining authority and evidence before committing.
         candidate = copy.deepcopy(document)
         revision_commit = request['candidateCommit'] if command == 'accept-revision' else None
+        accepted_recheck = None
+        if command == 'accept-recheck':
+            request, accepted_recheck = _accept_recheck(repo, candidate, request, cache)
+            command = 'accept'
         if command == 'accept-revision':
             request = _accept_revision(repo, candidate, request, cache)
             command = 'accept'
@@ -2081,6 +2216,8 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
             payload = (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
         require(MAX_PRODUCT_BACKLOG_BYTES is None or len(payload) <= MAX_PRODUCT_BACKLOG_BYTES, "Product backlog exceeds the bounded store size.")
         result = status_result(candidate, hashlib.sha256(payload).hexdigest(), quality=quality, delivery_id=selected_delivery_id)
+        if accepted_recheck is not None:
+            result['acceptedRecheck'] = accepted_recheck
         if revision_commit is not None:
             result['acceptedRevision'] = revision_commit
         if continuation_record is not None:
@@ -2242,7 +2379,7 @@ def compact_result(result, *, receipt=False, delivery_id=None):
         confirmed["deliveries"] = deliveries
         return {"view": "receipt", "storeSha256": result["storeSha256"], "document": confirmed,
                 "nextStep": result["nextStep"], "progress":result.get("progress"), **({"quality": result["quality"]} if "quality" in result else {}),
-                **{key: result[key] for key in ("deliveryQuestion", "deliveryReminder", "acceptedRevision") if key in result},
+                **{key: result[key] for key in ("deliveryQuestion", "deliveryReminder", "acceptedRevision", "acceptedRecheck") if key in result},
                 **({"reviewContext": result["reviewContext"]} if "reviewContext" in result else {}),
                 **({"continuation":result["continuation"],"idempotent":result["idempotent"]} if "continuation" in result else {}),
                 **({"executionGraph": result["executionGraph"]} if "executionGraph" in result else {}),
@@ -2302,7 +2439,7 @@ def project_story_board(repo):
             # A stale sibling must not hide verified historical decisions
             # after the last deferred delivery has left the queue.
             if any(is_deferred(document, d) or
-                   d.get('acceptance', {}).get('path', '').startswith('.aim/accepted-revision-')
+                   d.get('acceptance', {}).get('path', '').startswith(('.aim/accepted-revision-', '.aim/accepted-recheck-'))
                    for d in document['deliveries']):
                 try:
                     verify_evidence(Path(repo).resolve(), document, live_id="")
@@ -2402,6 +2539,10 @@ def _project_readable_stories(repo, result, document):
                 and (result['valid'] or result.get('immutableEvidenceValid'))):
             record = json.loads(read_evidence(repo, delivery['acceptance']['path']))
             delivery['acceptedRevision'] = approvals.verify_revision_record(document, delivery, record)
+        if (delivery.get('acceptance', {}).get('path', '').startswith('.aim/accepted-recheck-')
+                and (result['valid'] or result.get('immutableEvidenceValid'))):
+            record = json.loads(read_evidence(repo, delivery['acceptance']['path']))
+            delivery['acceptedRecheck'] = approvals.recheck_summary(record['scope'])
     return _project_observations(repo, result)
 
 
@@ -2441,7 +2582,7 @@ def _project_observations(repo, result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, required=True)
-    parser.add_argument("command", choices=(*COMMANDS, "activity-status", "status", "approvals", "quality", "graph", "closure-preview", "review-record", "review-handoff", "reconciliation-context", "dispatch-check", "disposition-context", "model-budget-context", "execution-focus-context", "request-record", "core-review-record", "continuation-context"))
+    parser.add_argument("command", choices=(*COMMANDS, "activity-status", "status", "approvals", "quality", "graph", "closure-preview", "review-record", "review-handoff", "reconciliation-context", "dispatch-check", "disposition-context", "model-budget-context", "execution-focus-context", "recheck-context", "request-record", "core-review-record", "continuation-context"))
     parser.add_argument("--input", default="-", help="JSON file, or - for stdin")
     parser.add_argument("--expected-sha256", help="Digest returned by the last successful read or write")
     parser.add_argument("--delivery-id", action="append", help="Select one delivery for graph, status or approvals")
@@ -2563,6 +2704,18 @@ def main(argv=None):
                 from aim_quality.core_review import format_report
                 record=format_report(args.repo,_by_id(document,'deliveries',request.get('deliveryId')),request)
                 result=save_review_record(args.repo,record)
+            elif args.command == "recheck-context":
+                from aim_quality.deferral import latest_event
+                fields(request, ('deliveryId', 'recheck', 'review', 'originalRequest'))
+                document, store_hash = load(args.repo, check_evidence=False)
+                delivery = _by_id(document, 'deliveries', request['deliveryId'])
+                cache = _verification_cache(document)
+                verify_evidence(args.repo, document, cache=cache, live_id=delivery['id'])
+                scope = _recheck_scope(args.repo, document, delivery, latest_event(document, delivery['id']),
+                                       request['recheck'], request['review'], request['originalRequest'],
+                                       cache, check_git=True)
+                _finish_verification(args.repo, cache)
+                result = dict(storeSha256=store_hash, scope=scope, scopeSha256=digest(scope), readOnly=True)
             elif args.command == "execution-focus-context":
                 fields(request,("deliveryId","action","originalRequest"))
                 document,store_hash=load(args.repo,check_evidence=False)

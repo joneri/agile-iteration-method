@@ -117,8 +117,9 @@ function productDeliveryDetail(delivery) {
     acceptance: delivery.executionDeferred ? "Awaiting owner · current readiness not asserted" : accepted ? acceptedBy : delivery.status === "cancelled" ? "Not accepted · cancelled"
       : delivery.status === "acceptance" ? awaiting
         : delivery.status === "blocked" ? "Not accepted · blocked" : "Not yet submitted",
-    next: delivery.acceptedRevision ? "Accepted Git revision " + delivery.acceptedRevision + " only. Later edits remain outside this decision." :
-      delivery.executionDeferred ? "The original owner decision remains pending. Use the supported continuation flow for authorized new work; resuming this candidate requires fresh readiness." : delivery.status === "blocked" ? "Resolve the recorded blocker while preserving the approved scope."
+    next: delivery.acceptedRecheck ? "The owner accepted these requirements after a recheck at Git revision " + delivery.acceptedRecheck.commit + ". The original test history is unchanged." :
+      delivery.acceptedRevision ? "Accepted Git revision " + delivery.acceptedRevision + " only. Later edits remain outside this decision." :
+      delivery.executionDeferred ? "The owner can review the original revision or accept these requirements after a documented recheck in a later version." : delivery.status === "blocked" ? "Resolve the recorded blocker while preserving the approved scope."
       : { planned: "Review the proposed scope and plan in AIM chat before implementation.",
         in_progress: "Complete the committed Stories and integrate them into one working increment.",
         review: "Independently review the integrated result and every selected Story criterion.",

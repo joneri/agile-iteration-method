@@ -1,9 +1,9 @@
 {
-  "version": "5.4.2",
+  "version": "5.4.3",
   "reviewedOn": "2026-12-25",
-  "reviewer": "Codex, AIM security increment coordinator",
-  "coverage": "Reviewed published skills.sh reports from Socket (23 December) and Snyk (24 December) against the candidate changes and local tests. Both reports predate this build. No new provider scan. Check the current inventory again before publication.",
-  "sourceSha256": "93aaf1baeeabecc8de3e9898f66ba3b64883db07ffb5fae931d83e0e36fb7591",
+  "reviewer": "Codex, AIM 5.4.3 release review",
+  "coverage": "Compared the public Socket report of 23 December (gptAnomaly) and Snyk report of 25 December (W011 and W013) with the candidate on 25 December 2026. Retained W012 from the earlier inventory after reviewing the installer and package manifest. These reports predate 5.4.3. Reviewed CLI and Board changes, generated package, permissions, input handling and cleanup. The recheck reads named local Git objects without checking out or executing their contents. It checks evidence reuse, message identity within a thread, independent review and ancestry before recording a decision. No new dependencies, network operations, cleanup powers or process privileges. Local tests cover the new path in tests/test_aim_recheck.py. No provider scan of the new version was available at review time.",
+  "sourceSha256": "7cc746a82c1112efd61af0f9347ded95ced086e1fc446720da27ace1daebefcb",
   "decisions": {
     "Socket/gptAnomaly": {
       "status": "mitigated",
@@ -13,8 +13,8 @@
     },
     "Snyk/W011": {
       "status": "mitigated",
-      "rationale": "Imported text can influence agents. Bound input, separate authority and assessment evidence, minimize copied context and check the source request again on continuation. Reused assessments cannot serve as fresh owner decisions.",
-      "residualRisk": "Text may still mislead a reader. The host must separate data from instructions and verify actual intent and consent before any action.",
+      "rationale": "Imported text can influence agents. Treat it as data and retain the actual owner request. Recheck compares message identity with earlier focus decisions, rejects recycled evidence as sole proof and binds independent review to the report. See tests/test_aim_untrusted.py and tests/test_aim_recheck.py.",
+      "residualRisk": "Text can mislead a reader. The host must check actual consent and distinguish instructions from data. The recheck binds a specific report and review to a user message, but cannot authenticate identities or interpret the message.",
       "evidence": "tests/test_aim_untrusted.py"
     },
     "Snyk/W012": {

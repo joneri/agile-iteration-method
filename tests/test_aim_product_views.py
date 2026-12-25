@@ -70,6 +70,19 @@ class ProductViewTests(unittest.TestCase):
         delivery.update(status="accepted", acceptance={"kind": "user", "path": "user-acceptance.md"})
         self.assertEqual(self.evaluate(f"productDeliveryDetail({json.dumps(delivery)}).acceptance"), "Accepted by user")
 
+    def test_rechecked_requirements_and_historical_revision_have_distinct_labels(self):
+        delivery = self.delivery("accepted")
+        delivery.update(acceptance={"kind": "user"}, acceptedRecheck={"commit": "c" * 40})
+        detail = self.evaluate(f"productDeliveryDetail({json.dumps(delivery)})")
+        self.assertEqual(detail["acceptance"], "Accepted by user")
+        self.assertIn("recheck", detail["next"])
+        self.assertIn("c" * 40, detail["next"])
+        del delivery["acceptedRecheck"]
+        delivery["acceptedRevision"] = "a" * 40
+        detail = self.evaluate(f"productDeliveryDetail({json.dumps(delivery)})")
+        self.assertIn("Accepted Git revision " + "a" * 40, detail["next"])
+        self.assertNotIn("recheck", detail["next"])
+
     def test_acceptance_actor_comes_from_decision_not_delegated_policy(self):
         delivery = self.delivery("accepted")
         delivery["deliveryPolicy"] = {"mode": "loop", "owner": {"kind": "agent", "id": "owner-A", "session": "owner-session", "decisions": ["approve", "accept"]}}

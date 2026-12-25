@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-25 - AIM release v5.4.3
+
+- Accept a deferred delivery after an independent recheck of its original
+  requirements in a later Git revision. The Board shows the revision you
+  accepted. Your local edits and the original review stay intact.
+- Use one fresh test run for several criteria. Earlier plans, decisions and
+  copies of old evidence cannot stand in for new results.
+- Keep a request to defer separate from acceptance. AIM checks the recorded
+  message and Git history and directs an unchanged original to the existing
+  revision approval flow.
+
 ## 2026-12-25 - AIM release v5.4.2
 
 - Run integration and behavior checks with a minimal environment, time and

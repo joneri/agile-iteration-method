@@ -374,7 +374,9 @@ save a restorable copy of every file. Independent work can continue throughout.
   decisions on other Stories. A correction never accepts its original.
   For a deferred result, distinguish a decision on the reviewed Git revision
   from a request for changes. Use [historical acceptance](#accept-a-reviewed-git-revision)
-  for the former. Use ordinary `execution-focus` to resume a current result,
+  for the former. If the owner explicitly accepts the original requirements
+  based on a later recheck, use [accept after a recheck](#accept-after-a-recheck).
+  Use ordinary `execution-focus` to resume a current result,
   or `resume_rework` for requested changes. Choosing later needs no mutation.
 
 ### Accept a reviewed Git revision
@@ -409,6 +411,57 @@ deliveries intact. The receipt identifies the accepted commit. Later edits
 receive no approval. On an uncertain response inspect the recorded decision
 before retrying. A missing object, stale selection or changed proof requires
 a fresh check. Never switch the checkout to force ordinary acceptance.
+
+### Accept after a recheck
+
+Use this path when a human explicitly accepts a deferred delivery's original
+requirements on evidence from a later Git revision. Preserve the actual message
+with `request-record`. Use one named delivery per decision. A single message may
+explicitly name several deliveries. An approval of the later release alone
+grants no such authority. Keep the original review, failed observations and
+any earlier Git pin intact.
+
+Use the owner's existing explicit answer once. The agent looks up Git revisions,
+prepares the evidence and selects the command. Ask only when the decision is
+missing or ambiguous. A message that deferred or resumed this delivery cannot
+also accept the recheck, even if its summary changes. AIM compares the recorded
+thread and message IDs.
+
+1. Read the selected `approvals` entry again with its `--review-sha256`. Match
+   the original criteria and review the new evidence and limitations. Save a
+   separate immutable JSON report under `.aim/` with `version: 1`, `deliveryId`,
+   `acceptanceSha256` (the selected `scopeSha256`), `commit` (full rechecked Git
+   commit), `sources` (path/SHA-256 references for every original product path
+   at that commit and any added relevant sources), `limitations` (array of
+   strings), and `criteria`. Each original Story/criterion pair must appear
+   exactly once with `storyId`, `criterionId`, `result: "met"`, a concrete
+   `observation` and `evidence` with at least one fresh path/SHA-256 reference.
+   One test run can cover several criteria. Earlier plans, approvals, deferrals
+   and test results can provide context. Copies with identical content still
+   count as earlier evidence.
+   A pinned revision must be a strict ancestor of the rechecked commit.
+   Without a pin, AIM looks for the original reviewed files together in an
+   ancestor of the changed build. Use a complete local history for this check.
+   If the unpinned files match the original and the owner accepts that version,
+   use `approvals --candidate-commit` and `accept-revision`. Neither path
+   requires switching the working tree.
+2. Have a separate reviewer check the report against the original requirements
+   and the later observations. Save their assessment under `.aim/` in the
+   version 1 review format with `sources` containing only the report reference,
+   `implementers` identifying the recheck authors, `reviewer`, independent
+   `reviewMode`, `findings` and `outcomeAssessment` with status and summary.
+   Resolve any material gap before proceeding.
+3. Run `recheck-context` with `deliveryId`, the report reference as `recheck`,
+   the assessment reference as `review` and the owner's request reference as
+   `originalRequest`. Confirm that the
+   returned scope matches the decision. The helper checks file identities
+   and coverage. The caller checks the evidence and actual human intent.
+4. Run `accept-recheck --receipt` with the returned `--expected-sha256`
+   (storeSha256). Supply the same `deliveryId`, `recheck` and `review` plus `authority`
+   with `kind: "user"`, the same request path and hash, and the returned
+   `scopeSha256`. The receipt and Board identify the later commit separately
+   as `acceptedRecheck`. The decision ends deferral and marks the original
+   Stories done. It makes no claim that the original build was retested.
 
 ## Ledger and trusted helper
 

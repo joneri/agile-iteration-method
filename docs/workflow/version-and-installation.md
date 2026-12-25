@@ -102,7 +102,7 @@ download. Obtain the expected digest from a separately trusted release record
 or compute it in a second, already trusted checkout. A digest delivered with a
 compromised download cannot establish authenticity.
 
-For 5.4.2 the release asset `aim-skill-v5.4.2.sha256` contains the hex digest.
+For 5.4.3 the release asset `aim-skill-v5.4.3.sha256` contains the hex digest.
 Take the skill directory from the pinned source tree. In a trusted, private
 installation directory with no concurrent writers, choose the directory your
 agent reads. Set `EXPECTED` to the trusted digest before running these commands.
@@ -112,9 +112,9 @@ CHECKER=/trusted/aim/scripts/aim_verified_install.py
 PACKAGE=/reviewed/source/skills/agile-iteration-method
 TARGET=/project/.agents/skills/agile-iteration-method
 python3 -I -B "$CHECKER" install --source "$PACKAGE" --target "$TARGET" \
-  --version 5.4.2 --sha256 "$EXPECTED"
+  --version 5.4.3 --sha256 "$EXPECTED"
 python3 -I -B "$CHECKER" verify --package "$TARGET" \
-  --version 5.4.2 --sha256 "$EXPECTED"
+  --version 5.4.3 --sha256 "$EXPECTED"
 ```
 
 The target parent must exist. For an update add `--replace-sha256 "$PREVIOUS"`
