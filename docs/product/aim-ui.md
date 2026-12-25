@@ -30,6 +30,15 @@ Only the native accepted transition reaches Done. Backlog and Ready remain visib
 even when empty. Satisfied prerequisites never automatically move draft work to Ready. Polling,
 filtering and opening a card cannot approve work or mutate the backlog.
 
+When available, **Working** filters for Stories with recent confirmation from a
+worker or host. **Confirmed now** counts project activities, distinct Stories and
+deliveries. One activity can cover several Stories. Agent totals require
+host-supplied identities for all confirmed workers. For **Stale**, check the reason on the
+card. A source or proof may have changed, an older attempt may remain unresolved
+or a confirmation may have expired. Expand reservations to see the last
+confirmation and next step. Check the original session before retrying. See
+[activity diagnostics and safe recovery](../workflow/skill-user-guide.md#check-current-activity-and-recover-an-interrupted-session).
+
 Cards show title, Epic and progress. Expand Story details to inspect the persona,
 need, benefit, acceptance criterion IDs and text; delivery references and
 contained evidence links preserve traceability. Filter by Epic or keep All Epics

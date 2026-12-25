@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.4.0",
-  "reviewedOn": "2026-12-23",
+  "productVersion": "5.4.1",
+  "reviewedOn": "2026-12-25",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "bc0ae06def4009743da649e9c38c6c9c3b4a79d1380ecbf91e3a59619964e512"
+      "sha256": "1ec8216ee27fa25d802e073bcc23ec3f4b3c7d48a12da7d67cb1d0a17f260872"
     },
     {
       "path": "school.html",
-      "sha256": "f636a56e2848f262ae856670bba7c2566477b1ab721615908dfbb266075a1ec9"
+      "sha256": "d826d4479755c623c37216098190a4dc3186572cd554cff993e8d80515a5a27e"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "9a717f1628143f923ba9882726a2e8cc562a9e14dc8e7b81840040da8ab12f92"
+      "sha256": "51daebb1dfe267cf4692e97957d357032db60bfb296263ad2d6e9b854532336a"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -77,31 +77,31 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "The original homepage to-do prompt still starts in an empty folder. The homepage introduction and guided project link both open the new School invitation maker. Visitors can make an invitation and try all six lessons with just a browser. The optional build track requires a separate practice folder, a coding agent, prerequisite checks and a readable AIM installation. The setup explains how to update earlier versions for automatic scheduling in 5.3 and model selection and credit allocation in 5.4. The setup prompts distinguish chat from terminal. Existing projects keep their commitments. The discussion is read-only and the build request supplies the entire task."
+      "summary": "The first request, clipboard and setup prompts are unchanged. School identifies 5.4.1 for the activity filters, retains the portable update and adaptive upgrade instructions and explains how to keep a practice app separate from existing projects."
     },
     "deliveryModes": {
-      "conclusion": "updated",
+      "conclusion": "current",
       "summary": "The homepage shows how Native coordinates independent Stories across sessions. The Board and Graph illustrate parallel work, an invitation awaiting review and one dependent printing Story. In School, Direct can handle a focused change. Lesson 4 distinguishes Ship and Loop feedback timing from Strict and Auto approval authority. Browser exercises grant no authority over projects."
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The homepage and lesson 4 show the difference between choosing a single model and using approved models by task. Coordination has a separate choice and review needs an independent session. The party planner still illustrates scheduling by dependencies. The final sheet needs the address. Guest search and menu labels can start together."
+      "summary": "The homepage links the release notice to the Board. Working requires recent worker or host evidence. One activity can cover several Stories and agent counts require host identities. School explains why In progress can include queued work and why a stale reservation still requires checking the session. The planning exercise and separate model choices still apply."
     },
     "delegatedDecisions": {
-      "conclusion": "updated",
+      "conclusion": "current",
       "summary": "The Board shows pending deliveries. Copy review request selects one result for review in a project chat. The agent can also open /aim approvals directly. The owner can accept, request changes or wait. Auto remains bounded by the mandate. A delegated decision requires explicit scope. Approval does not authorize publication or installation."
     },
     "resourceUse": {
-      "conclusion": "updated",
+      "conclusion": "current",
       "summary": "The practice slider starts with 100 credits and subtracts 10 for coordination, 30 protected for review, 5 for the buffer and variable costs for the fix. It never starts a real task. Actual decisions also need price, counters and unfinished work estimates. Provider billing limits are separate. Existing lesson prompts retain their cumulative limits, including the single conditional reviewer start."
     },
     "verificationAndAcceptance": {
-      "conclusion": "updated",
+      "conclusion": "current",
       "summary": "The homepage and lesson 3 explain /aim reflect using the invitation file a guest sees. An earlier review missed the exported time. Reflection reads project history and the user requests a fix separately. The venue change reuses the lesson. In lesson 6 the owner tests the corrected version before deciding. The support section explains finding one pending delivery while other Stories continue."
     },
     "modelsAndEvidence": {
-      "conclusion": "updated",
-      "summary": "The 5.4 announcement explains model choice within host support and the approved pool. Comparable observations guide future choices. The 22 December report remains a 5.3 comparison against frozen 13 December results. Each median, range and critical count refers to three builds. All three candidate builds used Direct. Token counts and prices remain separate. The original film and October Enigma assessment retain their historical context."
+      "conclusion": "current",
+      "summary": "The model choice section explains model choice within host support and the approved pool. Comparable observations guide future choices. The 22 December report remains a 5.3 comparison against frozen 13 December results. Each median, range and critical count refers to three builds. All three candidate builds used Direct. Token counts and prices remain separate. The original film and October Enigma assessment retain their historical context. The example Board and Graph captures retain their original version labels."
     }
   },
   "firstUse": {

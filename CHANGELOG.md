@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-25 - AIM release v5.4.1
+
+- Filter the Board by current activity. A Story can be in progress while it
+  waits for work, review or a correction. Working requires a recent report
+  from the worker or host. A lost connection clears the live display.
+- See confirmed activities, affected Stories and deliveries separately.
+  The agent count stays unknown when the host cannot identify every worker.
+- Inspect outstanding reservations with the read-only `activity-status`
+  command. After five minutes without confirmation, check the host before
+  retrying. Expiry alone never releases a writer’s reservation.
+- Keep unresolved attempts visible in older plans, even after a later retry.
+  Existing projects keep their history and decisions without a migration.
+
 ## 2026-12-23 - AIM release v5.4.0
 
 - Choose a model and reasoning level for the whole job, or let AIM pick

@@ -1,6 +1,6 @@
 Agile Iteration Method (AIM)
-Release version: 5.4.0
-23 December 2026
+Release version: 5.4.1
+25 December 2026
 Created by Jonas Eriksson
 
 You set the goal. AIM adapts.
@@ -16,6 +16,9 @@ review can resume with previous findings and resource limits intact.
 For a larger request, AIM can start independent Stories together within
 the available budget and check the combined result. Teams can follow the
 work on the AIM UI board and review separate deliveries in their agent.
+
+The 5.4.1 Board separates confirmed activity from waiting work. One agent
+can work on several Stories, and the Board counts them separately.
 
 In 5.4 you can choose one model for the whole job or let AIM match each
 task to an approved model. With usage data and estimates, AIM can share
@@ -40,7 +43,7 @@ AIM School
 https://joneri.github.io/agile-iteration-method/school.html
 
 Release
-https://github.com/joneri/agile-iteration-method/releases/tag/v5.4.0
+https://github.com/joneri/agile-iteration-method/releases/tag/v5.4.1
 
 December retest of the AIM 5.3 candidate
 https://joneri.github.io/agile-iteration-method/#sokoban-report
