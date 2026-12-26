@@ -28,9 +28,9 @@ function productViewModel(board) {
 
 function readyProductStories(model) {
   if (!model.available) return [];
-  const reserved = new Set(model.deliveries.filter((item) => !["accepted", "cancelled"].includes(item.status))
+  const reserved = new Set(model.deliveries.filter((item) => !["accepted", "completed", "cancelled"].includes(item.status))
     .flatMap((item) => item.stories.map((story) => story.id)));
-  return model.stories.filter((story) => !story.observationId && story.status === "ready" && !reserved.has(story.id))
+  return model.stories.filter((story) => !story.observationId && !story.parked && story.status === "ready" && !reserved.has(story.id))
     .slice().sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
 }
 
@@ -60,7 +60,7 @@ function productHandoffPrompt(board, request) {
     Object.assign(metadata, { deliveryId: delivery.id, scopeSha256: delivery.scopeSha256,
       acceptanceSha256: delivery.acceptanceSha256 || null, status: delivery.status,
       storyIds: delivery.stories.map((story) => story.id) });
-    task = delivery.status === "accepted"
+    task = ["accepted", "completed"].includes(delivery.status)
       ? "Explore a new follow-up user need related to this accepted delivery. Preserve accepted Stories and evidence. TDO may propose a new Story under an open Epic; PO owns any new Epic and product priority."
       : delivery.status === "blocked"
         ? "Examine this blocked delivery and propose how to resolve its recorded blocker. Preserve the current checkpoint; this prompt grants no transition authority."
@@ -94,13 +94,16 @@ function productCheckpoint(delivery) {
     review: "Gate C · independent review", validation: "Gate D · TDO validation",
     acceptance: productHasDelegatedAcceptance(delivery)
       ? "Gate E · delegated owner acceptance pending" : "Gate E · user acceptance pending",
-    accepted: "Accepted delivery", cancelled: "Cancelled selection" }[phase] || "Checkpoint unavailable";
+    accepted: "Accepted delivery", completed: "All Stories accepted", cancelled: "Cancelled selection" }[phase] || "Checkpoint unavailable";
 }
 
 // Coverage is recorded evidence, never inferred implementation progress or acceptance.
-function productDeliveryDetail(delivery) {
+function productDeliveryDetail(delivery, cards = []) {
+  const current = new Map(cards.filter(card => card.deliveryIds?.includes(delivery.id)).map(card => [card.id, card]));
   const stories = delivery.stories.map((story) => ({ ...story,
+    done: current.get(story.id)?.status === "done",
     criteria: (story.acceptanceCriteria || []).map((criterion) => ({ ...criterion,
+      result: current.get(story.id)?.work?.proof?.criteria?.[story.id + "/" + criterion.id],
       evidence: (delivery.criterionEvidence || []).filter((entry) =>
         entry.storyId === story.id && entry.criterionId === criterion.id)
         .flatMap((entry) => entry.evidence || []) })) }));
@@ -111,13 +114,15 @@ function productDeliveryDetail(delivery) {
   const awaiting = productHasDelegatedAcceptance(delivery)
     ? "Awaiting delegated agent owner acceptance" : "Awaiting user acceptance";
   return { stories, totalCriteria: criteria.length,
-    evidencedCriteria: criteria.filter((criterion) => criterion.evidence.length > 0).length,
+    evidencedCriteria: criteria.filter((criterion) => criterion.evidence.length > 0 || criterion.result).length,
     phase: delivery.status === "blocked" ? delivery.blockedFrom : delivery.status,
     plan: delivery.approval ? "Approved scope" : "Not approved",
-    acceptance: delivery.executionDeferred ? "Awaiting owner · current readiness not asserted" : accepted ? acceptedBy : delivery.status === "cancelled" ? "Not accepted · cancelled"
+    acceptance: delivery.status === "completed" ? "All Stories accepted individually"
+      : delivery.executionDeferred ? "Awaiting owner · current readiness not asserted" : accepted ? acceptedBy : delivery.status === "cancelled" ? "Not accepted · cancelled"
       : delivery.status === "acceptance" ? awaiting
         : delivery.status === "blocked" ? "Not accepted · blocked" : "Not yet submitted",
-    next: delivery.acceptedRecheck ? "The owner accepted these requirements after a recheck at Git revision " + delivery.acceptedRecheck.commit + ". The original test history is unchanged." :
+    next: delivery.status === "completed" ? "See each Story for its decision and checks." :
+      delivery.acceptedRecheck ? "The owner accepted these requirements after a recheck at Git revision " + delivery.acceptedRecheck.commit + ". The original test history is unchanged." :
       delivery.acceptedRevision ? "Accepted Git revision " + delivery.acceptedRevision + " only. Later edits remain outside this decision." :
       delivery.executionDeferred ? "The owner can review the original revision or accept these requirements after a documented recheck in a later version." : delivery.status === "blocked" ? "Resolve the recorded blocker while preserving the approved scope."
       : { planned: "Review the proposed scope and plan in AIM chat before implementation.",
@@ -266,7 +271,7 @@ function renderCurrentDelivery(model, content) {
     return;
   }
   content.append(chooser);
-  const detail = productDeliveryDetail(delivery);
+  const detail = productDeliveryDetail(delivery, model.stories);
   const panel = el("article", "product-delivery");
   panel.append(el("p", "product-identity", delivery.id), el("h2", "", delivery.title || delivery.goal));
   if (delivery.title && delivery.title !== delivery.goal) panel.append(el("p", "product-goal", delivery.goal));
@@ -283,17 +288,17 @@ function renderCurrentDelivery(model, content) {
   }
   panel.append(el("p", "product-next", detail.next));
   panel.append(el("h3", "product-section-title", `Selected scope · ${detail.stories.length} Stories`),
-    el("p", "product-scope-note", "Shown in recorded scope order. TDO chooses execution order from dependencies; the increment is reviewed and accepted as a whole."));
+    el("p", "product-scope-note", "Each Story can be accepted separately or with the rest of the result."));
   const stories = el("div", "product-scope-stories");
   detail.stories.forEach((story) => {
     const item = el("article", "");
-    item.append(el("p", "product-identity", `${story.id} · ${story.epicId}`), el("h4", "", story.title),
+    item.append(el("p", "product-identity", `${story.id} · ${story.epicId}${story.done ? " · Done" : ""}`), el("h4", "", story.title),
       el("p", "", `As ${story.persona}, I need ${story.need}, so that ${story.benefit}.`));
     const criteria = el("ul", "product-criteria");
     story.criteria.forEach((criterion) => {
-      const row = el("li", criterion.evidence.length ? "has-evidence" : "");
+      const row = el("li", criterion.result || criterion.evidence.length ? "has-evidence" : "");
       row.append(el("p", "", `${criterion.id} · ${criterion.text}`),
-        el("span", "product-evidence-state", criterion.evidence.length ? "Evidence recorded" : "Evidence not recorded"));
+        el("span", "product-evidence-state", criterion.result || (criterion.evidence.length ? "Evidence recorded" : "Evidence not recorded")));
       if (criterion.evidence.length) row.append(productEvidenceLinks(
         criterion.evidence.map((ref) => ({ ...ref, label: "Evidence" })), `${delivery.id}:${story.id}:${criterion.id}`));
       criteria.append(row);
@@ -322,7 +327,7 @@ function renderCurrentDelivery(model, content) {
   if (!evidence.childElementCount) panel.append(el("p", "product-empty", "No evidence is recorded at this checkpoint."));
   const deliveryId = delivery.id;
   productPromptControls(panel, () => productHandoffPrompt(state.board, { kind: "delivery", deliveryId }),
-    `product-delivery-${delivery.id}`, delivery.status === "accepted" ? "Copy follow-up proposal" : "Copy checkpoint discussion");
+    `product-delivery-${delivery.id}`, ["accepted", "completed"].includes(delivery.status) ? "Copy follow-up proposal" : "Copy checkpoint discussion");
   panel.append(el("p", "product-boundary", "Discuss in AIM chat to approve the plan or accept the result. These buttons only prepare a prompt."));
   content.append(panel);
 }
@@ -336,7 +341,7 @@ function renderCurrentPortfolio(model, content) {
     card.append(el("p", "eyebrow", `${epic.id} · ${epic.intentId}`), el("h2", "", epic.title), el("p", "", epic.outcome));
     const counts = el("dl", "product-facts");
     addFact(counts, "Stories", stories.length);
-    addFact(counts, "Ready", stories.filter((story) => story.status === "ready").length);
+    addFact(counts, "Ready", stories.filter((story) => !story.parked && story.status === "ready").length);
     addFact(counts, "Done", stories.filter((story) => story.status === "done").length);
     addFact(counts, "Epic", epic.status || (epic.closure ? "closed" : "open"));
     card.append(counts);
@@ -347,8 +352,8 @@ function renderCurrentPortfolio(model, content) {
   planning.append(el("h2", "", "Propose an increment"), el("p", "product-scope-note", "Select Stories that contribute to one useful outcome. Product priority belongs to PO; TDO determines dependencies and execution order."));
   const ready = readyProductStories(model);
   const readyIds = new Set(ready.map((story) => story.id));
-  const candidates = model.stories.filter((story) => story.status === "ready").slice().sort((a, b) => a.priority - b.priority);
-  const active = model.deliveries.filter((item) => !item.executionDeferred && !["accepted", "cancelled"].includes(item.status));
+  const candidates = model.stories.filter((story) => !story.parked && story.status === "ready").slice().sort((a, b) => a.priority - b.priority);
+  const active = model.deliveries.filter((item) => !item.executionDeferred && !["accepted", "completed", "cancelled"].includes(item.status));
   if (active.length) {
     planning.append(el("p", "", "You can plan another independent Story and accept each result separately."));
     for (const item of active) {
@@ -411,14 +416,14 @@ function renderCurrentPeople(model, content) {
 }
 
 function renderCurrentHistory(model, content) {
-  const deliveries = model.deliveries.filter((delivery) => delivery.status === "accepted").slice().reverse();
+  const deliveries = model.deliveries.filter((delivery) => ["accepted", "completed"].includes(delivery.status)).slice().reverse();
   if (!deliveries.length) content.append(el("p", "product-empty", "No accepted increments are recorded yet."));
   const history = el("div", "product-history");
   deliveries.forEach((delivery) => {
     const card = el("article", "product-history-card");
     card.append(el("p", "eyebrow", delivery.id), el("h2", "", delivery.goal),
       el("p", "", `${delivery.stories.length} Stories · ${delivery.epics.map((epic) => epic.title).join(" / ")}`),
-      el("p", "product-accepted-at", `Accepted ${formatTime(delivery.acceptedAt)}`));
+      el("p", "product-accepted-at", delivery.status === "completed" ? "Stories accepted individually" : `Accepted ${formatTime(delivery.acceptedAt)}`));
     const button = el("button", "secondary-action", "Inspect increment and evidence");
     button.type = "button";
     button.id = `inspect-${delivery.id}`;

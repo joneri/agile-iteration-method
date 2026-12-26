@@ -1,9 +1,9 @@
 {
-  "version": "5.4.3",
-  "reviewedOn": "2026-12-25",
-  "reviewer": "Codex, AIM 5.4.3 release review",
-  "coverage": "Compared the public Socket report of 23 December (gptAnomaly) and Snyk report of 25 December (W011 and W013) with the candidate on 25 December 2026. Retained W012 from the earlier inventory after reviewing the installer and package manifest. These reports predate 5.4.3. Reviewed CLI and Board changes, generated package, permissions, input handling and cleanup. The recheck reads named local Git objects without checking out or executing their contents. It checks evidence reuse, message identity within a thread, independent review and ancestry before recording a decision. No new dependencies, network operations, cleanup powers or process privileges. Local tests cover the new path in tests/test_aim_recheck.py. No provider scan of the new version was available at review time.",
-  "sourceSha256": "7cc746a82c1112efd61af0f9347ded95ced086e1fc446720da27ace1daebefcb",
+  "version": "5.5.0",
+  "reviewedOn": "2026-12-26",
+  "reviewer": "Codex, local review of AIM 5.5.0",
+  "coverage": "Compared the public skills.sh reports on 26 December 2026. Socket (23 December) reported gptAnomaly. Snyk (25 December) reported W011 and W013. Retained earlier W012. These reports predate this candidate. Reviewed the four mitigations against local changes to Story commands, host recovery, browser prompts and packaging. Card operations retain the write lock, stale-write guard and contained product reads. The browser copies a request without new HTTP writes. Caller identity, review contents and decisions remain declarations. No new dependencies, process privileges, cleanup or network capabilities.",
+  "sourceSha256": "f2821c28ee1cf0803a187a879f19b7a26060c7ebf0a51713cf1f48cd35bb967e",
   "decisions": {
     "Socket/gptAnomaly": {
       "status": "mitigated",

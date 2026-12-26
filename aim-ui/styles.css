@@ -600,7 +600,6 @@ main { padding: clamp(22px, 4vw, 58px); }
 .story-column { flex: 1 0 280px; min-width: 0; background: #e3edf3; border: 1px solid var(--line); scroll-snap-align: start; }
 .story-column-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 16px; color: var(--white); background: var(--navy-soft); border-top: 4px solid var(--muted); }
 .story-column[data-column="in_progress"] .story-column-heading { border-top-color: var(--cyan); }
-.story-column[data-column="acceptance"] .story-column-heading { border-top-color: var(--amber); }
 .story-column[data-column="done"] .story-column-heading { border-top-color: var(--lime); }
 .story-column-heading h2 { margin: 0; font: 800 1rem/1.1 var(--display); }
 .story-stack { display: grid; align-content: start; gap: 12px; padding: 10px; min-height: 220px; }
@@ -1003,7 +1002,13 @@ main { padding: clamp(22px, 4vw, 58px); }
 .story-priority { text-align: right; font-family: var(--body); }
 .story-source-stale { color: var(--muted); font-size: .75rem; }
 .story-prerequisites { padding-left: 9px; border-left: 3px solid var(--amber); font-size: .78rem; }
-.story-column[data-column="ready"] .story-column-heading { border-top-color: var(--lime); }
+.story-moves { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 12px; font-size: .82rem; color: var(--muted); }
+.story-moves select { padding: 8px; color: var(--navy); background: var(--paper); border: 1px solid var(--line); font: inherit; }
+.story-moves label, .story-move-card { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.story-move-card { padding: 4px 0 10px; color: var(--navy); font-size: .81rem; font-weight: 700; }
+.story-moves input, .story-move-card input { width: 18px; height: 18px; margin: 0; accent-color: #075d83; }
+.story-card:has(.story-move-card input:checked) { outline: 2px solid #075d83; outline-offset: -2px; }
+.story-note { font-size: .85rem; line-height: 1.45; }
 .story-column[data-column="review"] .story-column-heading { border-top-color: var(--amber); }
 .story-graph-toolbar { display:flex; gap:16px; align-items:center; margin-bottom:20px; }
 .graph-inspector .story-card { margin-top:20px; box-shadow:none; }

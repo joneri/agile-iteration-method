@@ -107,6 +107,7 @@ UI_PAYLOAD_SOURCES: tuple[Path, ...] = (
     Path("scripts/aim_quality/core_review.py"),
     Path("scripts/aim_quality/continuation.py"),
     Path("scripts/aim_quality/progress.py"),
+    Path("scripts/aim_quality/story_work.py"),
     Path("scripts/aim_quality/approvals.py"),
     Path("scripts/aim_quality/scheduling.py"),
     Path("scripts/aim_quality/coordination.py"),

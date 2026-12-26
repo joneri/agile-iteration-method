@@ -14,7 +14,7 @@ from aim_quality.orchestration_runtime import prepare_plan, summary
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("handoff", "stage", "compare", "choose", "sizing", "usage", "event", "pulse", "probe", "coverage",
+    parser.add_argument("operation", choices=("handoff", "resume", "stage", "compare", "choose", "sizing", "usage", "event", "pulse", "probe", "coverage",
                         "scope", "schedule", "prepare", "integrate", "cleanup", "workspaces", "default",
                         "validate", "assess", "plan", "status", "checkpoint", "activate", "observe", "decide"))
     parser.add_argument("--input", type=Path, help="JSON file; stdin when omitted")
@@ -46,8 +46,8 @@ def main():
             if args.operation not in ('probe', 'integrate') or args.repo is None:
                 raise ValueError('Use sandbox options with probe or integrate and --repo.')
             args.check = host_command(args.repo, args.check, args.sandbox_launcher, args.require_sandbox)
-        if args.session is not None and args.operation not in ('pulse','schedule','event'):
-            raise ValueError('Use --session with pulse, schedule or event.')
+        if args.session is not None and args.operation not in ('pulse','schedule','event','resume'):
+            raise ValueError('Use --session with pulse, schedule, event or resume.')
         if args.routing and args.operation not in ('pulse','schedule'):
             raise ValueError('Use --routing with pulse or schedule.')
         if args.routing and (args.input or not args.session or len(args.delivery_id or [])!=1):
@@ -85,6 +85,12 @@ def main():
                 document, _ = load(args.repo.resolve(), check_evidence=False)
                 deliveries = [_by_id(document,'deliveries',key) for key in args.delivery_id]
             print(json.dumps(summarize(data, args.codex_turn, deliveries=deliveries, repo=args.repo)))
+            return 0
+        if args.operation == "resume":
+            from aim_quality.orchestration_runtime import resume
+            if not args.repo or len(args.delivery_id or []) != 1 or args.input or not args.expected_sha256:
+                raise ValueError('Use resume with --repo, one --delivery-id, --session and --expected-sha256.')
+            print(json.dumps(resume(args.repo.resolve(), args.delivery_id[0], args.session, args.expected_sha256)))
             return 0
         if args.operation == "handoff":
             from aim_quality.coordination import handoff

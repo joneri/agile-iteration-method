@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-26 - AIM release v5.5.0
+
+- Move Stories between Backlog, In Progress and Review without rebuilding
+  the delivery plan. The Board shows confirmed work and explicit starts in
+  In Progress. Select several cards to prepare one request in AIM chat.
+- Accept verified Stories together or separately, including results from
+  different deliveries. Keep unfinished work open and reuse earlier checks
+  for the result you reviewed. Ship Auto can finish explicitly delegated
+  technical work. Product decisions you reserved stay with you.
+- Start in GitHub Copilot, continue in Codex and finish in Claude Code in
+  the same checkout. The project's local `.aim` data carries handoff notes,
+  decisions and remaining work. Active writers keep their reservations.
+
 ## 2026-12-25 - AIM release v5.4.3
 
 - Accept a deferred delivery after an independent recheck of its original

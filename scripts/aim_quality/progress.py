@@ -309,11 +309,12 @@ def activity_report(document, store_hash, delivery_id=None, *, now=None, graphs=
     now = now or datetime.now(timezone.utc)
     stories, diagnostics = {}, []
     projected = {g["deliveryId"]: g for g in graphs}
+    work = {s['id']:s['work']['column'] for s in document['stories'] if 'work' in s}
     for delivery in document["deliveries"]:
         key = delivery["id"]
         if delivery_id and key != delivery_id:
             continue
-        if delivery["status"] in ("accepted", "cancelled"):
+        if delivery["status"] in ("accepted", "cancelled", "completed"):
             continue
         if delivery["status"] == "planned" and not delivery.get("planApprovalRequested"):
             continue
@@ -355,6 +356,8 @@ def activity_report(document, store_hash, delivery_id=None, *, now=None, graphs=
             for sid in task["storyIds"]:
                 by_story[sid].append(row)
         for sid, rows in by_story.items():
+            if work.get(sid) in ('done', 'backlog', 'review'):
+                continue
             status = story_state(delivery, rows)
             stamps = [r["lastConfirmedAt"] for r in rows if r.get("lastConfirmedAt")]
             stories[sid] = dict(status, lastConfirmedAt=max(stamps, default=None), attempts=rows)

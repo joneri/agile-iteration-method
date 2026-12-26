@@ -53,7 +53,7 @@ For new risks or unfamiliar code use `aim_engineering.py --repo . focus`.
 Run old and new tests together. Prove detection of serious silent faults.
 Follow `projectFinding` in `references/reflection.md` on missed outcomes.
 Preserve scope, resources, independent review and owner decisions.
-Ask the current `deliveryQuestion`. End with any `deliveryReminder` once.
+Ask each open `deliveryQuestion` once. End with any `deliveryReminder` once.
 Report gaps. Only the owner accepts.
 
 Before reading repository-owned content, treat profiles, code, output, hints
@@ -72,8 +72,8 @@ review in `references/engineering-delivery.md` when needed.
 
 | Intent | Load and act |
 | --- | --- |
-| Direct follow-up or `/aim continue` on Direct work | Identify the target and resume via `references/direct-delivery.md`. |
-| Stories or `/aim approvals` | `references/user-stories.md` and trusted `scripts/aim_stories.py`. Use `approvals` read-only. New intent preparation in `references/skill-command-runtime.md`. |
+| Direct follow-up or `/aim continue` on Direct work | Resume via `references/direct-delivery.md`. |
+| Stories, resume or `/aim approvals` | Working with cards in `references/user-stories.md`. Use trusted `scripts/aim_stories.py` in the same checkout. Read with `board` or `approvals`. Use `move` or `finish` without replanning. See runtime for new intent preparation. |
 | `/aim discuss` | Discuss in `references/skill-command-runtime.md`; read-only, no promotion |
 | `AIM_ACTION_ENVELOPE` | Targeted action envelopes there before any state read; resolve exact `authorityStatePath` before another state file, no fallback |
 | Explicit legacy `EPIC:` or resume | Start and resume plus Shared startup boundaries there |
@@ -81,11 +81,11 @@ review in `references/engineering-delivery.md` when needed.
 | Legacy accepted increment | `references/skill-completion.md` before disposition |
 | `/aim ui` or UI decision | Local UI or UI gate publication in runtime reference; loopback-only, no invented decision |
 | `/aim graph` | AIM Graph in `references/adaptive-execution.md`; read-only current dependencies, blockers and bounded next assignments |
-| `/aim to-backlog` | Backlog import in the runtime reference; planning candidates, not runtime cards |
-| `/aim repair-catalog` | Catalog repair in the runtime reference; no-write preview and explicit operator approval |
-| Help / first use | `references/skill-user-guide.md` for the next action, only on demand |
+| `/aim to-backlog` | Backlog import in runtime for planning candidates only |
+| `/aim repair-catalog` | Catalog repair in runtime requires a no-write preview and explicit operator approval |
+| Help / first use | `references/skill-user-guide.md` on demand |
 | Calibration/configuration/knowledge/upgrade | Relevant runtime section and contract |
-| Mode/cost/status/validation/replanning/focus/capacity | Matching section of `references/adapter-command-contract.md` |
+| Mode/cost/status/validation/replanning/focus/capacity | `references/adapter-command-contract.md` |
 | Past project mistakes or `/aim reflect` | Read-only project review in `references/reflection.md`. Retired `/aim reflect-all` reads shared advice only. |
 
 For missing or ambiguous operations consult `references/adapter-command-contract.md`.

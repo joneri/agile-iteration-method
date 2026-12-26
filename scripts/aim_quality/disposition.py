@@ -50,7 +50,7 @@ def prepare(document, request, make_plan):
         before = candidate["orchestration"]["ownerPriority"]
         retired = {i["id"] for i in delivery["intents"]}
         retired.difference_update(i["id"] for d in candidate["deliveries"]
-                                  if d["id"] != delivery["id"] and d["status"] not in {"accepted", "cancelled"}
+                                  if d["id"] != delivery["id"] and d["status"] not in {"accepted", "cancelled", "completed"}
                                   for i in d["intents"])
         after = [i for i in before if i not in retired]
         context["ownerPriorityBefore"] = copy.deepcopy(before)
@@ -59,7 +59,8 @@ def prepare(document, request, make_plan):
     delivery["status"] = "cancelled"
     ids = {s["id"] for s in delivery["stories"]}
     for story in candidate["stories"]:
-        if story["id"] in ids:
+        if story["id"] in ids and story["status"] != "done":
+            story.pop("work", None)
             story["status"] = "draft"
     if request["operation"] == "replace":
         # The normal planner enforces fresh identities, ready requirements and

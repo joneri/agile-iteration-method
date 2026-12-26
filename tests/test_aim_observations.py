@@ -100,7 +100,7 @@ class ObservationTests(unittest.TestCase):
         r=import_entry(self.repo,self.request)
         b=project_story_board(self.repo)
         self.assertTrue(b['valid']); self.assertEqual(len(b['stories']),4)
-        s=b['stories'][-1]; self.assertTrue(s['readOnly']); self.assertEqual(s['column'],'in_progress')
+        s=b['stories'][-1]; self.assertTrue(s['readOnly']); self.assertEqual(s['column'],'backlog')
         g=b['executionGraph']; self.assertEqual(g['deliveryId'],'LOOP-EXCEPTION')
         self.assertEqual(g['recommendedIds'],[]); self.assertFalse(g['nativeEvidenceValid'])
         self.assertEqual(g['edges'],[{'from':'core','to':'owner'}])
@@ -174,7 +174,7 @@ class ObservationTests(unittest.TestCase):
         current = next(s for s in board['stories'] if s['id'] == 'US-OBS')
         past = next(s for s in board['stories'] if s['id'] == 'US-PAST')
         self.assertFalse(current['historical'])
-        self.assertEqual(current['column'], 'in_progress')
+        self.assertEqual(current['column'], 'backlog')
         self.assertFalse(past['historical'])
         self.assertEqual(past['column'], 'done')
         self.assertEqual(board['executionGraph']['deliveryId'], 'LOOP-EXCEPTION')
@@ -233,7 +233,7 @@ class ObservationTests(unittest.TestCase):
         live = {s['id']: s['column'] for s in board['stories'] if not s.get('historical')}
         archive = {s['id'] for s in board['stories'] if s.get('historical')}
         self.assertEqual(live, {'US-BUYER': 'done', 'US-AGENT': 'done', 'US-LATER': 'backlog',
-                                'US-OBS': 'done', 'US-NEW': 'in_progress', 'US-REJECTED': 'in_progress'})
+                                'US-OBS': 'done', 'US-NEW': 'backlog', 'US-REJECTED': 'backlog'})
         self.assertEqual(archive, set())
         self.assertEqual((self.repo/'.aim/product-backlog.json').read_bytes(), original_native)
 

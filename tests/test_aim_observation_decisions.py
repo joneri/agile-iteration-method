@@ -50,7 +50,7 @@ class AutomaticDecisionTests(unittest.TestCase):
             self.assertTrue(cards[sid]['previousDelivery'])
             self.assertEqual(cards[sid]['deliveryIds'], ['LOOP-EXCEPTION'])
         self.assertEqual(cards['US-OBS']['ownerDecisionState'], 'changes_requested')
-        self.assertEqual(cards['US-OBS']['column'], 'in_progress')
+        self.assertEqual(cards['US-OBS']['column'], 'backlog')
         self.assertFalse(cards['US-OBS']['waitingForOwner'])
         self.assertEqual(cards['US-OBS-SECOND']['ownerDecisionState'], 'awaiting_owner')
         self.assertTrue(cards['US-OBS-SECOND']['waitingForOwner'])
@@ -64,7 +64,7 @@ class AutomaticDecisionTests(unittest.TestCase):
         obs.record_decision(self.repo, accepted, sha)
         cards = self.board()
         self.assertEqual(cards['US-OBS-SECOND']['column'], 'done')
-        self.assertEqual(cards['US-OBS']['column'], 'in_progress')
+        self.assertEqual(cards['US-OBS']['column'], 'backlog')
         self.assertEqual(obs.load(self.repo)[0]['currentId'], 'new-delivery')
 
     def test_human_decision_drives_only_named_card_without_import_or_status_edit(self):
@@ -88,13 +88,13 @@ class AutomaticDecisionTests(unittest.TestCase):
     def test_changes_requested_moves_only_affected_story_and_preserves_prior_acceptance(self):
         request,sha=self.request_for();obs.record_decision(self.repo,request,sha)
         q,sha=self.request_for(decision='changes_requested',ident='decision-2');obs.record_decision(self.repo,q,sha)
-        self.assertEqual(self.board()['US-OBS']['column'],'in_progress')
+        self.assertEqual(self.board()['US-OBS']['column'],'backlog')
         self.assertEqual(self.board()['US-OBS-SECOND']['column'],'review')
         self.assertEqual(len(obs.load(self.repo)[0]['decisions']),2)
 
     def test_corrected_work_can_return_to_owner_review_after_changes_requested(self):
         request,sha=self.request_for(decision='changes_requested');receipt=obs.record_decision(self.repo,request,sha)
-        self.assertEqual(self.board()['US-OBS']['column'],'in_progress')
+        self.assertEqual(self.board()['US-OBS']['column'],'backlog')
         q=copy.deepcopy(self.request);q['entry']['id']='corrected-review'
         q['entry']['reportedState']='awaiting_owner'
         for a in q['entry']['activities']:
@@ -128,7 +128,8 @@ class AutomaticDecisionTests(unittest.TestCase):
                 q['entry']['stories'][0]['acceptanceCriteria'][0]['text'] = 'Different demanded outcome'
                 receipt = obs.import_entry(self.repo, q, receipt['storeSha256'])
                 card = self.board()['US-OBS']
-                self.assertEqual(card['column'], stage)
+                self.assertEqual(card['status'], stage)
+                self.assertEqual(card['column'], 'review' if stage == 'review' else 'backlog')
                 self.assertEqual(card['waitingForOwner'], stage == 'review')
                 self.assertFalse(card['sourceStale'])
                 self.assertNotIn('decisionId', card)

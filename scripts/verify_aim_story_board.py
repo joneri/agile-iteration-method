@@ -45,27 +45,35 @@ await page.evaluate(() => {
 });
 const nav=await page.locator('.section-tab:visible').allTextContents();
 if(JSON.stringify(nav)!==JSON.stringify(['Board','Graph']))throw Error('Primary navigation not Board/Graph');
-if(await page.locator('#story-board [data-column="backlog"] [data-story-id]').count()!==2)throw Error('Backlog lost');
-if(await page.locator('#story-board [data-column="ready"] [data-story-id]').count()!==1)throw Error('Ready lost');
+const lanes=await page.locator('#story-board .story-column').evaluateAll(nodes=>nodes.map(n=>n.dataset.column));
+if(lanes.join()!=='backlog,in_progress,review,done')throw Error('Wrong lanes '+lanes);
+if(await page.locator('#story-board [data-column="backlog"] [data-story-id]').count()!==3)throw Error('Backlog lost');
+if(await page.locator('[data-story-id="US-AGENT"] .story-priority').innerText()!=='Ready to start')throw Error('Ready lost');
 await page.locator('[data-story-id="US-BUYER"] summary').click();
 await page.locator('[data-story-id="US-BUYER"] summary').focus();
-return {phase:'instrument',nav,backlog:2,ready:1};
+return {phase:'instrument',nav,backlog:3,ready:1};
 ''')
                 buyer['status']='ready';case.mutate('refine',dict(stories=[buyer]))
                 result['checks']['ready']=cli.code('ready','''
-await page.waitForFunction(()=>document.querySelector('[data-story-id="US-BUYER"]')?.dataset.column==='ready');
-await page.waitForFunction(()=>window.aimMoves.length===1);
+await page.waitForFunction(()=>document.querySelector('[data-story-id="US-BUYER"] .story-priority')?.textContent==='Ready to start');
 const continuity=await page.evaluate(()=>({same:window.aimCard===document.querySelector('[data-story-id="US-BUYER"]'),open:window.aimCard.querySelector('details').open,focus:document.activeElement===window.aimCard.querySelector('summary'),moves:window.aimMoves}));
 if(!continuity.same||!continuity.open||!continuity.focus)throw Error('Polling lost card identity, details, or keyboard focus');
 await page.waitForTimeout(3500);
-if(await page.evaluate(()=>window.aimMoves.length)!==1)throw Error('Unchanged poll repeated animation');
+if(await page.evaluate(()=>window.aimMoves.length)!==0)throw Error('Ready left the backlog');
+await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+await page.locator('#move-target').selectOption('review');
+await page.locator('#move-all').check();
+await page.locator('#move-copy').click();
+const prompt=await page.evaluate(()=>navigator.clipboard.readText());
+if(!prompt.includes('["US-BUYER","US-AGENT"]') || prompt.includes('US-LATER')) throw Error('Wrong batch scope');
 await page.screenshot({path:expected.path,fullPage:true});
 return {phase:'ready',...continuity};
 ''',dict(path=str(output/'ready.png')))
                 case.approve()
                 result['checks']['working']=cli.code('working','''
-await page.waitForFunction(()=>document.querySelector('[data-story-id="US-BUYER"]')?.dataset.column==='in_progress');
-if(await page.locator('#story-board [data-column="in_progress"] [data-story-id]').count()!==2)throw Error('Approved work not moving');
+await page.waitForFunction(()=>document.querySelector('[data-story-id="US-BUYER"] .story-priority')?.textContent==='Queued');
+if(await page.locator('#story-board [data-column="in_progress"] [data-story-id]').count())throw Error('Idle cards marked active');
+if(!await page.locator('#move-copy').isDisabled())throw Error('Stale batch still available');
 await page.locator('[data-view="graph"]').click();
 await page.locator('[data-graph-story="US-LATER"]').click();
 await page.waitForFunction(()=>document.querySelectorAll('#graph-edges path').length===1);
@@ -100,7 +108,7 @@ return {phase:'done',persistedAfterReload:true};
                 later['status']='ready';later['prerequisites'][0]['resolved']=True
                 case.mutate('refine',dict(stories=[later]))
                 result['checks']['reduced-motion']=cli.code('reduced-motion','''
-await page.waitForFunction(()=>document.querySelector('[data-story-id="US-LATER"]')?.dataset.column==='ready');
+await page.waitForFunction(()=>document.querySelector('[data-story-id="US-LATER"] .story-priority')?.textContent==='Ready to start');
 if(await page.evaluate(()=>window.aimMoves.length))throw Error('Reduced motion still animates');
 await page.setViewportSize({width:390,height:844});
 if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Mobile document overflow');
@@ -108,6 +116,39 @@ await page.screenshot({path:expected.path,fullPage:true});
 await page.context().tracing.stop({path:expected.trace});
 return {phase:'reduced-motion',persistedReady:true,noAnimation:true,mobileUsable:true};
 ''',dict(path=str(output/'mobile.png'),trace=str(output/'trace.zip')))
+                selected = dict(storyIds=['US-LATER'])
+                case.mutate('move', dict(selected, column='in_progress', note='Check saved order 42'))
+                result['checks']['individual-start']=cli.code('individual-start','''
+await page.locator('#story-board [data-story-id="US-LATER"][data-column="in_progress"]').waitFor();
+if(!await page.locator('#story-board [data-story-id="US-LATER"]').getByText('Check saved order 42').isVisible())
+  throw Error('Handoff note lost');
+if(await page.locator('#story-board [data-column="done"] [data-story-id]').count()!==2)
+  throw Error('Other Stories moved');
+return {phase:'individual-start'};
+''')
+                case.mutate('move', dict(selected, column='review', proof=dict(author='fixture-author',
+                    reviewer='fixture-reviewer', sourcePaths=['app.py'], summary='Verified recovery',
+                    criteria={'US-LATER/AC-1':'Recovered order 42'})))
+                result['checks']['individual-review']=cli.code('individual-review','''
+await page.waitForFunction(()=>document.querySelector('#story-board [data-story-id="US-LATER"] .story-priority')?.textContent==='Waiting for you');
+await page.locator('#story-approvals > summary').click();
+await page.locator('[data-approval-id="US-LATER"] > summary').click();
+if(await page.locator('[data-approval-id="US-LATER"] a[href*="app.py"]').count())throw Error('Product source exposed as a downloadable receipt');
+await page.locator('[data-approval-id="US-LATER"] button').click();
+const prompt=await page.evaluate(()=>navigator.clipboard.readText());
+if(!prompt.startsWith('/aim approvals US-LATER --review-sha256 '))throw Error('Wrong review target');
+return {phase:'individual-review'};
+''')
+                case.mutate('finish', dict(selected, decision='Fixture owner accepts recovery.'))
+                result['checks']['individual-done']=cli.code('individual-done','''
+await page.locator('#story-board [data-story-id="US-LATER"][data-column="done"]').waitFor();
+await page.locator('#story-board [data-story-id="US-LATER"] summary').click();
+const text=await page.locator('#story-board [data-story-id="US-LATER"]').innerText();
+if(!text.includes('Recovered order 42') || !text.includes('Fixture owner accepts recovery.'))
+  throw Error('Missing proof or decision');
+if(await page.locator('#story-approvals').isVisible())throw Error('Duplicate approval after completion');
+return {phase:'individual-done'};
+''')
                 result['finalLedger']=case.document
                 result['status']='passed'
             finally:

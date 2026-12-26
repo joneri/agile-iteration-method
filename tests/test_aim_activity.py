@@ -60,7 +60,8 @@ class ActivityTests(unittest.TestCase):
         expected = seed(self)
         before = (self.repo / FILE).read_bytes()
         board = project_story_board(self.repo)
-        cards = [s for s in board["stories"] if s["column"] == "in_progress"]
+        self.assertFalse(any(s["column"] == "in_progress" for s in board["stories"]))
+        cards = [s for s in board["stories"] if s["column"] == "backlog" and s["id"] in expected]
         self.assertEqual(len(cards), 33)
         self.assertEqual(len(board["deliveries"]), 22)
         self.assertEqual(Counter(expected.values()), dict(unknown=15, pending_rework=8,

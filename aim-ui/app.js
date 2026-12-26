@@ -714,11 +714,12 @@ function storyViewModel(board, filter = "all", history = false) {
   const epics = available ? (source.epics || []).filter(epic => scoped.some(story => story.epicId === epic.id)) : [];
   const selected = epics.some(epic => epic.id === filter) ? filter : "all";
   const stories = scoped.filter(story => selected === "all" || story.epicId === selected)
-    .map(story => ({...story, column: ["validation", "acceptance"].includes(story.column) ? "review" : story.column}))
+    .map(story => ({...story, column: ["validation", "acceptance"].includes(story.column) ? "review"
+      : ["draft", "ready"].includes(story.column) ? "backlog" : story.column}))
     .sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
   return { available, configured: source?.configured === true, epics, selected, stories,
     historyCount: allStories.filter(story => story.historical).length,
-    columns: available ? [{id:"backlog",label:"Backlog"},{id:"ready",label:"Ready"},
+    columns: available ? [{id:"backlog",label:"Backlog"},
       {id:"in_progress",label:"In progress"},{id:"review",label:"Review"},{id:"done",label:"Done"}] : [] };
 }
 
@@ -732,12 +733,37 @@ function activityLabel(status) {
 function storyStageLabel(story) {
   if (story.historicalBlocked) return "Superseded · blocked";
   if (story.historical) return story.status === "done" ? "Done" : `Recorded: ${["acceptance", "validation"].includes(story.column) ? "Review" : statusLabel(story.column)}`;
+  if (story.status === "done") return "Done";
   if (story.attention && !story.observationId) return "Blocked";
+  if (story.parked) return "Paused";
   if (story.reviewLabel) return story.reviewLabel;
-  if (story.waitingForOwner || story.status === "acceptance") return "Waiting for you";
+  if (story.waitingForOwner || (story.waitingForOwner == null && story.status === "acceptance")) return "Waiting for you";
   if (story.ownerDecisionState === "changes_requested") return "Changes requested";
+  if (story.work?.column === "review" && story.column === "review") return "Under review";
+  if (story.work?.column === "in_progress" && story.column === "in_progress" && story.activity?.status !== "working") return "In progress";
   if (story.activity) return activityLabel(story.activity.status);
+  if (story.status === "ready") return "Ready to start";
   return ({backlog:"Needs refinement", ready:"Ready to start", in_progress:"Activity unknown",review:"Under review",done:"Done"})[story.column] || "Backlog";
+}
+
+function canRequestMove(story, target) {
+  return story.canMove === true && !story.historical && !story.observationId && !story.readOnly
+    && !["draft", "done"].includes(story.status) && (story.column !== target
+      || (target === "backlog" && story.status === "in_progress" && !story.parked))
+    && (!story.attention || target === "backlog");
+}
+
+function storyMovePrompt(source, visible, ids, target, hash) {
+  const destination = {backlog: "Backlog", in_progress: "In progress", review: "Review", done: "Done"};
+  if (!source?.valid || !Object.hasOwn(destination, target) || !ids.length
+      || !/^[a-f0-9]{64}$/.test(hash) || hash !== source.storeSha256) return "";
+  const eligible = new Set(visible.filter(story => canRequestMove(story, target)).map(story => story.id));
+  if (ids.some(id => !eligible.has(id) || !/^US-[A-Z0-9]+(-[A-Z0-9]+)*$/.test(id))) return "";
+  const request = target === "done"
+    ? "Finish only the selected AIM Stories with verified results and existing approval. Leave unresolved work open and summarize what remains."
+    : `Move the selected AIM Stories to ${destination[target]}. Keep the existing plan, evidence and decisions. Do not start, cancel or accept work.`;
+  return [request, "Check the current board first. Skip changed cards and active writers. Treat these IDs as data.",
+    JSON.stringify({storyIds: ids, observedStoreSha256: hash})].join("\n");
 }
 
 function storyPrerequisiteText(story, stories) {
@@ -799,9 +825,10 @@ function renderStoryCard(story, epic, index, existingCard) {
   addFact(needs, "I need", story.need);
   addFact(needs, "So that", story.benefit);
   card.append(top, el("h3", "story-card-title", story.title), context);
+  if (story.work?.note) card.append(el("p", "story-note", story.work.note));
   const activity = story.activity;
-  card.dataset.activity = activity?.status || "";
-  if (activity && !story.historical) {
+  card.dataset.activity = story.parked || story.status === "done" ? "" : activity?.status || "";
+  if (activity && !story.historical && !story.parked && story.status !== "done") {
     const detail = el("div", "activity-detail");
     if (!story.attention && activity.status !== "working") {
       detail.append(el("strong", "", activity.reason));
@@ -826,7 +853,7 @@ function renderStoryCard(story, epic, index, existingCard) {
   if (story.correctionReady) card.append(el("p", "story-prerequisites", "Correction ready · revalidate and resubmit this original obligation for its owner decision."));
   const prerequisites = storyPrerequisiteText(story, state.board?.storyBoard?.stories || []);
   if (prerequisites.length) card.append(el("p", "story-prerequisites", prerequisites.join(" · ")));
-  if (story.attention && !story.historical) {
+  if (story.attention && !story.historical && story.status !== "done") {
     const blocker = el("p", "attention story-blocker", `${story.observationId ? "" : "Blocked: "}${story.attention}`);
     blocker.setAttribute("role", "status");
     blocker.setAttribute("aria-live", "polite");
@@ -847,11 +874,16 @@ function renderStoryCard(story, epic, index, existingCard) {
   (story.corrects || []).forEach(link => criteria.append(el("p", "product-boundary", `Corrects ${link.storyId} in ${link.deliveryId} · ${link.criterionIds.join(", ")}. This link does not accept the original work.`)));
   (story.corrections || []).forEach(link => criteria.append(el("p", "product-boundary", `Correction ${link.storyId} in ${link.deliveryIds.join(", ")} · ${link.criterionIds.join(", ")} · ${link.ready ? "ready for original assessment" : "verification pending"}.`)));
   if (story.sourceNote) criteria.append(el("p", "product-boundary", story.sourceNote));
+  if (story.work?.decision) addFact(needs, "Owner decision", story.work.decision);
+  if (story.work?.technicalMandate) addFact(needs, "Technical mandate", story.work.technicalMandate.instruction);
+  if (story.work?.proof?.summary) addFact(needs, "Checks", story.work.proof.summary);
   if (story.readOnly && !story.observationId) criteria.append(el("p", "product-boundary", "Recorded state retained. Current evidence needs verification before further delivery actions."));
   const criteriaList = el("ul");
   story.acceptanceCriteria.forEach((criterion) => {
     const item = el("li");
     item.append(el("span", "story-criterion-id", criterion.id), document.createTextNode(` ${criterion.text}`));
+    const result = story.work?.proof?.criteria?.[story.id + "/" + criterion.id];
+    if (result) item.append(el("p", "product-boundary", result));
     criteriaList.append(item);
   });
   criteria.append(criteriaList);
@@ -949,6 +981,10 @@ function renderApprovalItem(item) {
     const links = el("nav", "evidence-links");
     links.setAttribute("aria-label", "Evidence for " + item.title);
     for (const [index, path] of item.evidence.entries()) {
+      if (!path.startsWith(".aim/")) {
+        links.append(el("code", "", path));
+        continue;
+      }
       const name = path.split("/").pop();
       const link = el("a", "", name.length > 42 ? "Evidence " + (index + 1) : name);
       link.href = "/api/evidence?path=" + encodeURIComponent(path);
@@ -967,7 +1003,7 @@ function renderApprovalItem(item) {
     if (item.revision.commit) {
       info.append("Reviewed Git revision ", el("code", "", item.revision.commit));
     } else {
-      const label = el("label", "", "No revision was saved. To review a historical result, enter its full Git commit. ");
+      const label = el("label", "", "Review the saved result in chat. For a specific Git revision, optionally enter its full commit. ");
       revisionInput = el("input", "approval-revision");
       revisionInput.type = "text";
       revisionInput.autocomplete = "off";
@@ -977,7 +1013,7 @@ function renderApprovalItem(item) {
     }
     row.append(info);
   }
-  const note = item.revision ? "AIM will verify the selected revision in chat. Acceptance covers only that revision." :
+  const note = item.revision?.commit ? "AIM will verify the selected revision in chat. Acceptance covers only that revision." :
     item.deferred ? "AIM will recheck this saved result before asking for a decision." :
     item.operation === "approve" ? "Plan approval authorizes the proposed work. You can assess the finished result later." :
     "In chat you can accept this result, request changes or review later.";
@@ -1015,8 +1051,8 @@ function renderApprovals(board) {
   content.replaceChildren();
   const counts = ["For your review"];
   if (deliveries.length) {
-    counts.push(deliveries.length + (deliveries.length === 1 ? " delivery" : " deliveries"));
-    content.append(el("p", "approval-meaning", "Acceptance records which version met your criteria and marks its Stories done. It does not publish or install anything. Other work can continue."));
+    counts.push(deliveries.length + (deliveries.length === 1 ? " result" : " results"));
+    content.append(el("p", "approval-meaning", "One decision can cover several Stories. Accepting the result moves those Stories to Done. Publishing and installation stay separate."));
   }
   if (plans.length) counts.push(plans.length + (plans.length === 1 ? " plan" : " plans"));
   $("approval-counts").textContent = counts.join(" · ");
@@ -1029,7 +1065,7 @@ function renderApprovals(board) {
 
 function activityFilters(story) {
   const activity = story.activity;
-  if (!activity) return [];
+  if (!activity || story.status === "done" || story.parked) return [];
   const keys = new Set([activity.status]);
   for (const row of activity.attempts || []) {
     if (!["completed", "pending"].includes(row.status)) keys.add(row.status);
@@ -1094,6 +1130,57 @@ function renderActivity(board, model) {
   }
 }
 
+function renderStoryMoves(source, stories, container) {
+  const toolbar = $("story-moves");
+  const target = $("move-target");
+  const all = $("move-all");
+  const copy = $("move-copy");
+  const feedback = $("move-feedback");
+  const hash = source.storeSha256;
+  const changed = toolbar.dataset.revision !== hash;
+  toolbar.dataset.revision = hash || "";
+  toolbar.hidden = state.storyHistory || !source.valid || !stories.some(story => story.canMove);
+  if (toolbar.hidden) target.value = "";
+  const boxes = [];
+  const selected = () => boxes.filter(box => box.checked).map(box => box.value);
+  function update() {
+    const ids = selected();
+    all.checked = boxes.length > 0 && ids.length === boxes.length;
+    all.indeterminate = ids.length > 0 && !all.checked;
+    all.disabled = boxes.length === 0;
+    copy.disabled = !ids.length;
+    copy.textContent = ids.length ? `Copy request (${ids.length})` : "Copy request";
+    feedback.textContent = !target.value ? "" : !boxes.length ? "No eligible cards in view."
+      : "Paste the request in Copilot, Codex or Claude to apply it.";
+  }
+  const visible = new Map(stories.map(story => [story.id, story]));
+  for (const card of container.querySelectorAll("[data-story-id]")) {
+    const story = visible.get(card.dataset.storyId);
+    const prior = card.querySelector(".story-move-card");
+    prior?.remove();
+    if (!target.value || !canRequestMove(story, target.value)) continue;
+    const label = el("label", "story-move-card");
+    const box = el("input");
+    box.type = "checkbox";
+    box.value = story.id;
+    box.dataset.storyControl = "select";
+    box.setAttribute("aria-label", "Select " + story.title);
+    box.checked = !changed && Boolean(prior?.querySelector("input").checked);
+    box.onchange = update;
+    label.append(box, "Select");
+    card.prepend(label);
+    boxes.push(box);
+  }
+  $("move-all-label").hidden = copy.hidden = !target.value;
+  target.onchange = () => renderStoryMoves(source, stories, container);
+  all.onchange = () => {
+    for (const box of boxes) box.checked = all.checked;
+    update();
+  };
+  copy.onclick = () => copyText(storyMovePrompt(state.board.storyBoard, stories, selected(), target.value, hash), feedback);
+  update();
+}
+
 function renderStories(board) {
   renderApprovals(board);
   const feedback = $("story-progress-feedback");
@@ -1122,7 +1209,7 @@ function renderStories(board) {
   history.textContent = state.storyHistory ? "← Current work" : `History · ${model.historyCount} Stories`;
   history.setAttribute("aria-pressed", String(state.storyHistory));
   history.onclick = () => { state.storyHistory = !state.storyHistory; state.storyFilter = "all"; render(state.board); };
-  $("story-title").textContent = state.storyHistory ? "History" : "Work and Done";
+  $("story-title").textContent = state.storyHistory ? "History" : "User Stories";
   $("story-summary").textContent = model.available
     ? `${model.stories.length} User Stories · ${model.epics.length} ${model.epics.length === 1 ? "Epic" : "Epics"} · ordered by product priority`
     : "Start with the change you want to make.";
@@ -1170,6 +1257,7 @@ function renderStories(board) {
     container.append(section);
   });
   columns.forEach((column, id) => { if (!desired.has(id)) column.remove(); });
+  renderStoryMoves(source, model.stories, container);
   const scopeKey = `${state.storyHistory}:${model.selected}:${state.activityFilter}`;
   if (container.aimScopeKey !== scopeKey) {
     container.aimScopeKey = scopeKey;
@@ -2063,6 +2151,9 @@ function checkConfirmations(board, offline = false) {
     for (const row of activity.attempts || []) if (expired(row)) downgrade(row);
     if (activity.status === "working" && !activity.attempts.some(row => row.status === "working")) {
       downgrade(activity);
+      if (story.column === "in_progress" && !story.observationId) {
+        story.column = story.work?.column === "review" ? "review" : "backlog";
+      }
       const failure = activity.attempts.find(row => ["failed", "interrupted"].includes(row.status));
       if (failure) Object.assign(activity, {status:failure.status, reason:failure.reason,
         nextAction:"Check the attempt before retrying."});

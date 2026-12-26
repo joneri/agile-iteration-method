@@ -443,9 +443,11 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
         return result
     result.update(deliveryId=delivery["id"], title=delivery["title"], goal=delivery["goal"],
                   scopeSha256=delivery["scopeSha256"], phase=delivery["status"],
-                  historical=delivery["status"] in {"accepted", "cancelled"} or is_deferred(document,delivery),
+                  historical=delivery["status"] in {"accepted", "cancelled", "completed"} or is_deferred(document,delivery),
                   executionDeferred=is_deferred(document,delivery),
                   stories=copy.deepcopy(delivery["stories"]) if include_assignments else [])
+    if delivery['status'] == 'completed':
+        return result
     if is_deferred(document,delivery):
         result.update(configured="executionPlan" in delivery,executionDeferred=True,
             currentReadiness="not_asserted",blockers=[dict(status="awaiting_owner",
@@ -607,6 +609,14 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
                 if "nativeStartAllowed" in item:
                     item.update(nativeStartAllowed=False, nativeBlocker=reason)
                 result["blockers"].append(dict(activityId=identifier, status="blocked", reason=reason))
+    held = {s['id'] for s in (document or {}).get('stories', []) if s.get('work', {}).get('column') in ('backlog','done')}
+    for identifier in result['retryIds'] + result['readyIds']:
+        if held.intersection(tasks[identifier]['storyIds']):
+            reason = 'This assignment includes a parked or finished Story.'
+            nodes[identifier].update(status='blocked', reason=reason, nativeStartAllowed=False)
+            result['blockers'].append(dict(activityId=identifier, status='blocked', reason=reason))
+            result['retryIds'] = [i for i in result['retryIds'] if i != identifier]
+            result['readyIds'] = [i for i in result['readyIds'] if i != identifier]
     chosen = []
     candidates = result["retryIds"] + result["readyIds"]
     # Finish eligible sibling work before spending a new review attempt on
@@ -691,6 +701,8 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
         previous['updatedAt'] = at
         return
     if request["status"] == "running":
+        _require(not any(s['id'] in task['storyIds'] and s.get('work', {}).get('column') in ('backlog','done')
+                         for s in (document or {}).get('stories', [])), 'Cannot start work on parked or finished Stories.')
         _require("ownershipConflict" not in state, state.get("ownershipConflict"))
         validate_execution_plan(delivery["executionPlan"], delivery["stories"], repo)
         _require(not any(k in request for k in ("attempt", "sourcePaths", "evidence", "reason", "modelObservation")), "Starting an activity creates its attempt; do not supply outcome fields.")

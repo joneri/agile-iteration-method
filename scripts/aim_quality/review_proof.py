@@ -238,7 +238,7 @@ def repair(repo, document, request, *, bind, observe, read_reference, check_grap
            bind_authority, at):
     fields(request, REQUEST, OPTIONAL)
     delivery = next((d for d in document["deliveries"] if d["id"] == request["deliveryId"]), None)
-    require(delivery is not None and delivery["status"] not in {"accepted", "cancelled"},
+    require(delivery is not None and delivery["status"] not in {"accepted", "cancelled", "completed"},
             "Historical accepted or cancelled deliveries cannot be repaired.")
     require(delivery.get("blockedFrom", delivery["status"]) in {"in_progress", "review", "validation", "acceptance"},
             "Review-proof recovery requires an approved active delivery.")

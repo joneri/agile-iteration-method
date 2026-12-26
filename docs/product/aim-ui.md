@@ -23,12 +23,15 @@ For a runnable browser check of planning and stale-selection behavior, use the
 [project verification recipe](aim-ui-verification.md). It creates an isolated
 synthetic workspace and preserves raw proof after cleanup.
 
-The board columns are **Backlog**, **Ready**, **In progress**, **Review** and **Done**. Draft Stories appear in Backlog;
-all other movement reflects persisted Story lifecycle transitions. Native validation
-and acceptance checkpoints share Review; acceptance displays **Waiting for you**.
-Only the native accepted transition reaches Done. Backlog and Ready remain visible
-even when empty. Satisfied prerequisites never automatically move draft work to Ready. Polling,
-filtering and opening a card cannot approve work or mutate the backlog.
+The board shows **Backlog**, **In Progress**, **Review** and **Done**.
+Backlog includes draft, ready and paused work. In Progress shows confirmed
+work and explicit starts. Review includes validation and decisions waiting
+for you. You can accept verified cards individually or together.
+
+Select cards, choose the destination and copy the request to your project
+chat. AIM checks the selection again before moving anything. Moving back to
+Backlog preserves the plan, earlier decisions and checks. A copied request
+for Done only applies to results that are already verified and accepted.
 
 When available, **Working** filters for Stories with recent confirmation from a
 worker or host. **Confirmed now** counts project activities, distinct Stories and
@@ -77,7 +80,7 @@ They are not the primary UI graph.
 
 ## For your review
 
-The Board groups pending human decisions by delivery. Open **For your review**
+The Board shows pending results and individual Story decisions. Open **For your review**
 to see what to try, the criteria and evidence. A deferred result needs a fresh
 check first. Plans appear separately when approval was requested. The panel
 disappears when nothing is waiting.
@@ -94,7 +97,7 @@ The native acceptance operation updates native Stories in the same commit.
 Exception deliveries use the trusted observation decision operation, with actual
 human or frozen delegated-owner authority and current named requirements. The
 board polls that journal and moves affected cards; no separate Done import is
-required. Requested changes return affected cards to In progress while other
+required. Requested changes return inactive cards to Backlog while other
 Stories retain their state. A historical decision never steals the current view.
 See the [owner decision contract](../workflow/user-stories.md#recording-owner-decisions-in-exception-observations).
 

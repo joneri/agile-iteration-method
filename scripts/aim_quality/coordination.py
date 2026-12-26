@@ -197,7 +197,7 @@ def pulse(repo, *, slots, delivery_ids, selections=None, since=None, cost=None, 
     document, token = load(repo, check_evidence=False)
     deliveries = {d['id']:d for d in document['deliveries'] if not delivery_ids or d['id'] in delivery_ids}
     if callable(cost):
-        scoped = [d for d in deliveries.values() if delivery_ids or d['status'] not in ('accepted','cancelled')]
+        scoped = [d for d in deliveries.values() if delivery_ids or d['status'] not in ('accepted','cancelled', 'completed')]
         cost = cost(scoped, caller is not None)
     wave = schedule(repo, slots=slots, delivery_ids=delivery_ids, selections=selections,
                     caller=caller, routing=routing, meter=cost)
@@ -218,7 +218,7 @@ def pulse(repo, *, slots, delivery_ids, selections=None, since=None, cost=None, 
     for key, d in deliveries.items():
         if 'orchestration' not in d.get('executionPlan', {}):
             continue
-        if not delivery_ids and d['status'] in ('accepted', 'cancelled'):
+        if not delivery_ids and d['status'] in ('accepted', 'cancelled', 'completed'):
             continue
         latest = {r['activityId']:r for r in d.get('activityReceipts', [])}
         item = dict(deliveryId=key, status=d['status'], completed=sum(r['status']=='completed' for r in latest.values()),

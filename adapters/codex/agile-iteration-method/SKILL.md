@@ -93,6 +93,15 @@ Before another material diagnostic round during an ongoing assignment, reassess 
 
 Reuse current user authority and applicable answers. Read only the relevant section of `references/autonomous-interaction.md` when an authority, dependency or changed-decision boundary remains unresolved. Reuse applicable answers and authority, investigate discoverable facts and continue independent authorized work. Use permitted native question controls with the recommendation first; preserve batch/revision meaning and unresolved answers. Discuss stays read-only. This grants no new gate or acceptance authority.
 
+## Story board and continuation
+
+Use `aim_stories.py --repo . board` in the same checkout across hosts.
+Follow Working with cards in `references/user-stories.md`. Prefer `move`
+and `finish` for ordinary Stories. Group verified results under one real
+answer. Ship Auto can close delegated technical work. Keep remaining
+decisions and checks open. Resume inactive coordination with
+`aim_orchestrate.py resume`. Skip replanning and dispatch for card moves.
+
 ## Intent, Stories and delivery
 
 For a new Native delivery, load `references/user-stories.md` before planning. `/aim start
@@ -291,7 +300,7 @@ Treat these as AIM intents when the current adapter supports them or when the us
 - `/aim start "PORTFOLIO" mode:auto`
 - `/aim continue`
 - `/aim status`
-- `/aim approvals [delivery]` uses trusted `scripts/aim_stories.py approvals` and the approvals section of `references/user-stories.md`. Select one result read-only. On delivery, present the current `deliveryQuestion` with test steps and ask the actual owner. End with at most one `deliveryReminder` for other results. Independent work continues.
+- `/aim approvals [delivery]` uses trusted `scripts/aim_stories.py approvals` and the approvals section of `references/user-stories.md`. Select one result read-only. Group related `deliveryQuestion` items with test steps and reuse existing answers. End with at most one `deliveryReminder` for other results. Independent work continues.
 - `/aim graph`
 - `/aim validate`
 - `/aim help`

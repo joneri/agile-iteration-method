@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import copy
 import json
+import os
+import subprocess
+import sys
 import unittest
 
 import test_aim_orchestration_runtime as runtime_fixture
-from aim_stories import FILE
+from aim_stories import FILE, load
 from aim_quality.orchestration_runtime import campaign_for, digest
 
 
@@ -196,6 +199,77 @@ class OrchestrationOwnershipTests(unittest.TestCase):
         self.activate(session='historical-resume', previousCoordinatorSession='native-coordinator')
         self.assertNotIn('ownership', self.document['deliveries'][0]['orchestrationActivation'])
         self.start(coordinator='historical-resume')
+
+    def cli(self, operation, session, *args, reject=None, **env):
+        before = (self.repo / FILE).read_bytes()
+        result = subprocess.run([
+            sys.executable, str(runtime_fixture.ROOT / 'scripts/aim_orchestrate.py'),
+            operation, '--repo', str(self.repo), '--delivery-id', 'DI-1',
+            '--session', session, *args], input='', capture_output=True, text=True,
+            env={**os.environ, **env}, timeout=15)
+        if reject:
+            self.assertEqual(result.returncode, 2)
+            self.assertRegex(result.stderr, reject)
+            self.assertEqual((self.repo / FILE).read_bytes(), before)
+            return
+        self.assertEqual(result.returncode, 0, result.stderr)
+        response = json.loads(result.stdout)
+        self.document, self.token = load(self.repo)
+        self.assertEqual(response['storeSha256'], self.token)
+        self.assertFalse(response['authorityGranted'])
+        return response
+
+    def test_copilot_codex_claude_continue_one_ledger_without_new_attempts(self):
+        self.native_plan(session='copilot')
+        self.assertTrue(self.cli('pulse', 'copilot', '--slots', '1')['ready'])
+        self.start(coordinator='copilot')
+        self.cli('resume', 'codex', '--expected-sha256', self.token, reject='running')
+        self.fail()
+        original = self.document['deliveries'][0]
+        first = self.token
+        campaign = self.document['orchestration']
+        self.cli('resume', 'codex', '--expected-sha256', first)
+        self.assertTrue(self.cli('pulse', 'codex', '--slots', '1')['ready'])
+        self.assertFalse(self.cli('resume', 'codex', '--expected-sha256', self.token)['committed'])
+        self.cli('resume', 'claude', '--expected-sha256', first, reject='Stale')
+        self.cli('resume', 'claude', '--expected-sha256', self.token)
+        self.assertTrue(self.cli('pulse', 'claude', '--slots', '1')['ready'])
+        self.assertEqual(self.cli('pulse', 'codex', '--slots', '1')['relayOnly'], ['DI-1'])
+        delivery = self.document['deliveries'][0]
+        self.assertEqual([a['coordinatorSession'] for a in delivery['orchestrationActivationHistory']],
+                         ['copilot', 'codex'])
+        self.assertEqual(delivery['orchestrationActivation']['ownership'],
+                         dict(kind='recovery', receivingSession='copilot'))
+        self.assertEqual(campaign, self.document['orchestration'])
+        for key in ('approval', 'deliveryPolicy', 'executionPlan', 'activityReceipts'):
+            self.assertEqual(original[key], delivery[key])
+        self.start(coordinator='claude', session='replacement-worker')
+
+    def test_resume_needs_prior_activation_and_retains_the_actual_session_declaration(self):
+        self.native_plan(activate=False)
+        self.cli('resume', 'codex', '--expected-sha256', self.token, reject='activated')
+        self.activate()
+        previous = self.document['deliveries'][0]['orchestrationActivation']
+        self.cli('resume', 'codex', '--expected-sha256', self.token)
+        activation = self.document['deliveries'][0]['orchestrationActivation']
+        proof = self.repo / activation['evidence'][0]['path']
+        declaration = json.loads(proof.read_text())
+        self.assertEqual(declaration['session'], 'codex')
+        self.assertEqual(declaration['previousActivationSha256'], digest(previous))
+        proof.write_text('changed after recording')
+        self.cli('resume', 'claude', '--expected-sha256', self.token, reject='Evidence changed')
+
+    def test_resume_checks_host_identity_budget_and_handoff(self):
+        self.native_plan(session='copilot', budget=1)
+        self.start(coordinator='copilot')
+        self.fail()
+        self.cli('resume', '11111111-1111-1111-1111-111111111111', '--expected-sha256', self.token,
+                 CODEX_THREAD_ID='22222222-2222-2222-2222-222222222222', reject='session')
+        self.cli('resume', 'codex', '--expected-sha256', self.token)
+        with self.assertRaisesRegex(ValueError, 'request_owner_choice'):
+            self.start(coordinator='codex', session='replacement-worker')
+        self.activate(session='child-coordinator', previousCoordinatorSession='codex', ownership=self.handoff())
+        self.cli('resume', 'codex', '--expected-sha256', self.token, reject='relay')
 
 
 if __name__ == '__main__':

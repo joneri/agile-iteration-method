@@ -278,9 +278,21 @@ Source: aim-ui/index.html
           <div id="approval-items"></div>
         </details>
         <div id="story-progress-feedback"></div>
+        <div class="story-moves" id="story-moves" role="group" aria-label="Move Stories in AIM chat" hidden>
+          <select id="move-target" aria-label="Move selected Stories to">
+            <option value="">Move cards…</option>
+            <option value="backlog">Move to Backlog</option>
+            <option value="in_progress">Move to In progress</option>
+            <option value="review">Move to Review</option>
+            <option value="done">Finish verified work</option>
+          </select>
+          <label id="move-all-label" hidden><input id="move-all" type="checkbox"> Select all eligible cards in view</label>
+          <button class="story-action" type="button" id="move-copy" hidden>Copy request</button>
+          <span id="move-feedback" role="status"></span>
+        </div>
         <div class="story-board" id="story-board" aria-label="User Story progress across Epics"></div>
         <details id="story-records" class="story-records"><summary>Sources and history details</summary><div id="story-record-issues"></div></details>
-        <p class="story-boundary">Backlog: needs refinement · Ready: work can start · Cards move as agents record progress.</p>
+        <p class="story-boundary">Backlog includes paused and ready work. Review includes outstanding checks and decisions. Done shows accepted results.</p>
       </section>
 
       <section class="workflow" id="workflow-panel" aria-labelledby="workflow-title" hidden>

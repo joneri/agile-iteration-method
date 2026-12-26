@@ -70,6 +70,15 @@ class ProductViewTests(unittest.TestCase):
         delivery.update(status="accepted", acceptance={"kind": "user", "path": "user-acceptance.md"})
         self.assertEqual(self.evaluate(f"productDeliveryDetail({json.dumps(delivery)}).acceptance"), "Accepted by user")
 
+    def test_completed_delivery_reports_individual_story_decisions(self):
+        delivery = self.delivery("completed")
+        delivery["stories"] = [{"id":"US-1", "acceptanceCriteria":[{"id":"AC-1"}]}]
+        stories = [{"id":"US-1", "deliveryIds":["DEL-1"], "status":"done",
+                    "work":{"proof":{"criteria":{"US-1/AC-1":"Passed the recovery check."}}}}]
+        detail = self.evaluate(f"productDeliveryDetail({json.dumps(delivery)}, {json.dumps(stories)})")
+        self.assertEqual(detail["acceptance"], "All Stories accepted individually")
+        self.assertEqual(detail["evidencedCriteria"], 1)
+
     def test_rechecked_requirements_and_historical_revision_have_distinct_labels(self):
         delivery = self.delivery("accepted")
         delivery.update(acceptance={"kind": "user"}, acceptedRecheck={"commit": "c" * 40})

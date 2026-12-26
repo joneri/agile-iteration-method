@@ -47,7 +47,7 @@ await original.waitFor();await original.locator('summary').click();
 await page.locator('[data-story-id="US-CORRECTION"] summary').click();
 const text=await original.innerText();
 if(!text.includes('Changes requested')||!text.includes('Correction ready')||!text.includes('US-CORRECTION'))throw Error('Original correction continuity missing');
-if(await original.getAttribute('data-column')!=='in_progress')throw Error('Correction invented original acceptance');
+if(await original.getAttribute('data-column')!=='backlog')throw Error('Inactive original left Backlog');
 return {phase:'original-open',originalText:text,correctionText:await page.locator('[data-story-id="US-CORRECTION"]').innerText()};
 ''')
                 case.resubmit_original()

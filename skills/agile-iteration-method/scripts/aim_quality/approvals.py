@@ -42,7 +42,7 @@ def _item(identifier, delivery, stories, operation, scope, evidence, *, snapshot
     links = [link for s in stories for link in s.get('corrects', [])]
     if links:
         item['corrects'] = links
-    if operation in {'accept', 'decision-context'}:
+    if operation in {'accept', 'decision-context', 'finish'}:
         item['deliveryQuestion'] = question(identifier, delivery, stories, scope)
     # Observation authority covers requirements. The UI must also detect a
     # resubmission of the same requirements with changed evidence.
@@ -71,6 +71,7 @@ def project(repo, board):
     handoffs = {h['deliveryId']: h for h in board['ownerHandoffs']}
     verified = set(board.get('verifiedDeliveryIds', []))
     invalid_links = {s['id'] for s in board['stories'] if s.get('correctionLinkWarning')}
+    cards = {s['id']:s for s in board['stories']}
     for delivery in board['deliveries']:
         identifier = delivery['id']
         if any(s['id'] in invalid_links for s in delivery['stories']):
@@ -82,6 +83,8 @@ def project(repo, board):
             continue
         if delivery['status'] != 'acceptance' or not human_decision(delivery, 'accept'):
             continue
+        if identifier not in handoffs:
+            continue
         handoff = handoffs[identifier]
         deferred = delivery.get('executionDeferred')
         if deferred:
@@ -91,8 +94,15 @@ def project(repo, board):
         elif not handoff['ready']:
             continue
         proof = handoff['evidence'] + delivery['reviewEvidence'] + delivery['validationEvidence']
-        result['deliveries'].append(_item(identifier, delivery, delivery['stories'],
-            'execution-focus' if deferred else 'accept', delivery['acceptanceSha256'], proof))
+        remaining = [s for s in delivery['stories'] if cards[s['id']].get('waitingForOwner')
+                     and ('work' not in cards[s['id']] or 'acceptanceSha256' in
+                          cards[s['id']]['work'].get('proof',{}))]
+        if not remaining:
+            continue
+        partial = len(remaining) != len(delivery['stories']) or any('work' in cards[s['id']] for s in remaining)
+        operation = 'finish' if partial else 'execution-focus' if deferred else 'accept'
+        result['deliveries'].append(_item(identifier, delivery, remaining, operation,
+                                          delivery['acceptanceSha256'], proof))
 
     from aim_observations import decision_context
     for entry in board['observations']['entries']:
@@ -123,6 +133,15 @@ def project(repo, board):
             item['priorDecisions'] = prior
         if prior or handoff['corrections']:
             item['reviewSha256'] = digest(item)
+    for story in board['stories']:
+        work = story.get('work', {})
+        if (story.get('waitingForOwner') and work.get('proof') and not story.get('readOnly')
+                and 'acceptanceSha256' not in work['proof'] and not story.get('correctionLinkWarning')
+                and all(c['ready'] for c in story.get('corrections', []))):
+            description = dict(title=story['title'], goal=story['need'], productBindings=work['sources'])
+            item = _item(story['id'], description, [story], 'finish', work['digest'], work['sources'])
+            item['deliveryQuestion'] = question(story['id'], description, [story], work['digest'])
+            result['deliveries'].append(item)
     return result
 
 

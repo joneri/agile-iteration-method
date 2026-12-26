@@ -1,4 +1,4 @@
-# Agile Iteration Method (AIM) 5.4.3
+# Agile Iteration Method (AIM) 5.5.0
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 
@@ -28,8 +28,7 @@ Select your agent and project in the installer. Then tell the agent what you wan
 /aim start "Make checkout recovery clear when payment confirmation is delayed"
 ```
 
-The complete skill works without this source checkout. Node.js/npm runs installation;
-Python 3 runs local helpers. You can also copy [the agent setup instructions](github-pages/assets/aim-install-agent.txt).
+The standalone skill uses Node.js/npm for installation and Python 3 for local helpers. You can also copy [the agent setup instructions](github-pages/assets/aim-install-agent.txt).
 
 **Existing codebase?** See [Use AIM in an existing repository](docs/product/existing-repositories.md) for managed calibration, project-specific PO/TDO/Dev/Reviewer skills and delivery.
 
@@ -52,8 +51,7 @@ Update an installed public skill with:
 npx skills update agile-iteration-method --yes
 ```
 
-For a pinned version, follow the [verified installation guide](docs/workflow/version-and-installation.md#verified-installation-from-a-pinned-release).
-It checks the complete skill before and after installation or update.
+For a pinned version, follow the [verified installation guide](docs/workflow/version-and-installation.md#verified-installation-from-a-pinned-release). It checks the skill before and after installation or update.
 
 The adaptive AIM installer remains available when you want reviewed repository calibration, native project specialists, or a broader supplier-specific footprint. Clone the public source so you can inspect exactly what will run:
 
@@ -87,7 +85,9 @@ Projects with standing obligations can opt into [required project checks](docs/w
 
 AIM can bring up earlier project findings when a similar risk returns. Ask “What did we miss here?” or use `/aim reflect` for a read-only review of this project. No manual reflection step is needed.
 
-Use `/aim continue` to resume work or `/aim help` for the next useful action.
+Start in GitHub Copilot, run `/aim continue` in Codex and finish in Claude Code. Use the same checkout with its local `.aim` state. A fresh clone alone won’t carry it.
+
+[Backlog, In Progress, Review and Done](docs/workflow/user-stories.md#working-with-cards) track each Story independently. Pause without losing checks or accept several results together. For example, “I accept the map and inventory. Keep the bridge fix open.” Ship Auto can finish delegated technical work.
 
 ## How much feedback do you want to give?
 

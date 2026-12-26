@@ -1,4 +1,4 @@
-AIM 5.4.3 · 25 december 2026
+AIM 5.5.0 · 26 december 2026
 
 AIM är död. Länge leve AIM!
 
@@ -21,6 +21,10 @@ Med AIM 5.4 kan jag välja en modell för hela jobbet eller låta AIM välja
 bland modeller jag litar på. Blir en rättning billigare än väntat finns
 det plats för ett test till. Jag kan spara en del av budgeten till en
 oberoende granskning.
+
+I AIM 5.5 kan jag säga ”Jag godkänner inbjudan och gästlistan. Låt
+utskriften vara kvar.” Öppnar jag samma projektmapp i en annan kodagent
+kan jag fortsätta med samma kort där.
 
 Se filmen och prova AIM 5
 https://joneri.github.io/agile-iteration-method/

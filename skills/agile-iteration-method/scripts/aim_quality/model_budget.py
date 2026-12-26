@@ -28,7 +28,7 @@ def _grant(document, reference):
 def context(document, delivery, request):
     from .orchestration_runtime import _activation, _decision_context, _delegated_grants
     _fields(request, ('deliveryId', 'coordinatorSession', 'additionalStarts', 'reason'), ('resourceGrant', 'ownerKind'))
-    _need(delivery['status'] not in {'planned', 'accepted', 'cancelled'}, 'Model budget requires an approved active delivery.')
+    _need(delivery['status'] not in {'planned', 'accepted', 'cancelled', 'completed'}, 'Model budget requires an approved active delivery.')
     activation = _activation(delivery, request['coordinatorSession'])
     _need(request['coordinatorSession'] == activation['coordinatorSession'], 'Only the current coordinator may request a model budget decision.')
     pool = delivery.get('executionPlan', {}).get('modelPool')

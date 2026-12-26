@@ -65,6 +65,11 @@ workspaces. Never relabel `DI-*` or `INC-*` as User Stories, derive acceptance
 from their status, or migrate them during start, validation, UI polling or
 upgrade. New managed work uses `.aim/product-backlog.json`; these stores can coexist.
 
+For ordinary [Story tracking](user-stories.md#working-with-cards), use
+`board`, `move` and `finish`. Pause or resume work without changing scope.
+Ask once about the product outcome and apply the answer to the covered
+verified Stories. Use the sequence below for coordinated delivery.
+
 ## Managed delivery sequence
 
 1. The user describes an **intent**, problem or desired outcome.
@@ -98,8 +103,7 @@ scope or turn automatic execution into automatic product acceptance.
 New managed delivery plans default to [Native orchestration](native-orchestration.md), which connects
 original outcomes to executable activities, their ownership and proof contracts.
 Choose a small default or validate a supplied graph before approval. Activate
-the actual coordinating sessions against that scope. The delivery coordinator
-remains the sole writer of its product ledger; upstream agents return decisions
+the actual coordinating sessions against that scope. One active coordinator directs product writes; upstream agents return decisions
 and observations without creating a second product backlog. Persist campaign
 progress, waiting original goals and observed or unknown resources across node,
 session and delivery changes. A continuation assessment must change the next

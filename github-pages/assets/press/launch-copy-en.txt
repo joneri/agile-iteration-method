@@ -1,4 +1,4 @@
-AIM 5.4.3 · 25 December 2026
+AIM 5.5.0 · 26 December 2026
 
 AIM is dead. Long live AIM!
 
@@ -19,6 +19,10 @@ through, I use /aim reflect to see what we missed.
 With AIM 5.4 I can use one model throughout or let AIM pick from a team
 I trust. If a fix costs less than expected, there’s room for another test.
 I can keep part of the budget for a fresh pair of eyes.
+
+With AIM 5.5 I can say “I accept the invitation and guest list. Keep
+printing open.” I can pick up the same cards in another coding agent
+when I open the same project folder.
 
 Watch the film and try AIM 5
 https://joneri.github.io/agile-iteration-method/

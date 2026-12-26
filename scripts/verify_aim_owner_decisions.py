@@ -66,10 +66,10 @@ await page.screenshot({path:expected.path,fullPage:true});return {phase:'human',
                 duplicate=decide(request,sha,'same-decision-retry');require(duplicate['alreadyRecorded'],'Uncertain retry duplicated the decision')
                 request,sha=case.request_for(decision='changes_requested',ident='human-changes');decide(request,sha,'human-changes')
                 result['checks']['rework']=cli.code('rework','''
-await page.waitForFunction(()=>document.querySelector('[data-story-id="US-OBS"]')?.dataset.column==='in_progress');
+await page.waitForFunction(()=>document.querySelector('[data-story-id="US-OBS"]')?.dataset.column==='backlog');
 await page.waitForFunction(()=>window.ownerMoves.length===2);
 if(await page.locator('[data-story-id="US-OBS-SECOND"]').getAttribute('data-column')!=='review')throw Error('UnselectedStorymoved');
-await page.reload();await page.locator('[data-story-id="US-OBS"][data-column="in_progress"]').waitFor();
+await page.reload();await page.locator('[data-story-id="US-OBS"][data-column="backlog"]').waitFor();
 return {phase:'rework',persisted:true,otherUnchanged:true};
 ''')
                 corrected=copy.deepcopy(case.request);corrected['entry']['id']='human-corrected-review'

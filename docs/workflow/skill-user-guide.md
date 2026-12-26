@@ -25,8 +25,8 @@ could hide a stale selection.
 
 ## Check current activity and recover an interrupted session
 
-Approval and rework move every selected Story into the delivery phase. They
-do not start workers. A running receipt reserves capacity and ownership.
+Approval and rework update the delivery phase. The Board shows each
+Story separately. Only an explicit start or live confirmation puts it in progress. A running receipt reserves capacity and ownership.
 The Board, Graph, CLI and scheduler distinguish this registration from a recent
 confirmation. Source or proof staleness is a separate condition.
 
@@ -177,6 +177,14 @@ and role bindings and presents the selected scope for approval. You can refresh
 managed project setup with `/aim calibrate-repo` or `/aim configure-agents`.
 
 ## Managed Story delivery
+
+[Use the Story board](user-stories.md#working-with-cards) for card moves
+and decisions. Start in GitHub Copilot, then use `/aim continue` in Codex
+or Claude Code in the same checkout. Keep the local `.aim` folder with it.
+You can say “Move the paused Stories back to Backlog” or “I accept these
+two results. Leave the import problem open.” The four columns are Backlog,
+In Progress, Review and Done. Only coordinated work needs a worker graph.
+
 
 The steps below describe a managed `Strict` delivery. In `Auto`, AIM reports
 the same checkpoints and continues within the approved mandate.

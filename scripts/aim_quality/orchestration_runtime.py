@@ -236,7 +236,7 @@ def assessment(campaign, check_reference=None, *, owner_priority=None, document=
     scoped_grant = _checkpoint_grant(campaign) or _pending_owner_action(campaign)
     if document and scoped_grant and 'authority' in scoped_grant and any(
             d['scopeSha256'] == scoped_grant['authority']['scopeSha256']
-            and d['status'] in {'accepted', 'cancelled'} for d in document['deliveries']):
+            and d['status'] in {'accepted', 'completed', 'cancelled'} for d in document['deliveries']):
         # Unspent scoped attempts retire with their delivery. The actual usage
         # and cumulative delegated limit remain in the original campaign.
         result['budgetExhausted'] = True
@@ -461,18 +461,66 @@ def record_start(document, delivery, request, receipt):
             resourceDelta={'tokens': None, 'elapsedSeconds': None}))
 
 
+def _check_recovery(delivery, session):
+    _need(not any(r['status'] == 'running' for r in delivery.get('activityReceipts', [])),
+          'Reconcile running work before resuming coordination in another session.')
+    history = [*delivery.get('orchestrationActivationHistory', []), delivery['orchestrationActivation']]
+    for index in reversed(range(len(history))):
+        activation = history[index]
+        owner = activation.get('ownership', {})
+        if owner.get('kind') == 'handoff':
+            if activation['coordinatorSession'] == session:
+                break
+            source = history[index - 1]['coordinatorSession'] if index else owner['receivingSession']
+            _need(source != session, 'A relay needs an explicit reassignment to take coordination back.')
+
+
+def resume(repo, delivery_id, session, expected):
+    """Continue the same inactive assignment in a new host with one ledger write."""
+    from aim_stories import _by_id, execute, load, save_artifact
+    from .scheduling import host_caller
+
+    _text(session, 'Actual host session', 128)
+    _need(host_caller(session, session) == session, 'Use the actual host session.')
+    document, token = load(repo, check_evidence=False)
+    _need(token == expected, 'Stale product backlog digest. Reload before resuming.')
+    delivery = _by_id(document, 'deliveries', delivery_id)
+    previous = delivery.get('orchestrationActivation')
+    _need(previous and delivery['status'] == 'in_progress' and execution_active(document, delivery),
+          'Select an approved, activated Native delivery in progress.')
+    prior = previous['coordinatorSession']
+    if prior != session:
+        _check_recovery(delivery, session)
+        receiver = previous.get('ownership', {}).get('receivingSession', prior)
+        capability = native_graph(delivery)['coordinator']['capability']
+        declaration = dict(deliveryId=delivery_id, scopeSha256=delivery['scopeSha256'],
+                           previousActivationSha256=digest(previous), session=session, capability=capability)
+        evidence = [save_artifact(repo, declaration, 'resume')]
+        request = dict(deliveryId=delivery_id, action='activate', coordinatorSession=session,
+                       previousCoordinatorSession=prior, evidence=evidence,
+                       dispatchers=[dict(session=session, capability=capability, evidence=evidence)],
+                       ownership=dict(kind='recovery', receivingSession=receiver))
+        token = execute(repo, 'orchestrate', request, expected)['storeSha256']
+    return dict(deliveryId=delivery_id, coordinatorSession=session, storeSha256=token,
+                scopeSha256=delivery['scopeSha256'], committed=prior != session, authorityGranted=False)
+
+
 def change_orchestration(document, delivery, request, *, bind_evidence, bind_sources, bind_authority, check_reference, at, read_reference=None, retain_sources=None):
     _need(native_graph(delivery) is not None, 'A frozen Native execution plan is required; historical scopes are not migrated.')
     graph = native_graph(delivery)
     action = request.get('action')
     common = ('deliveryId', 'action', 'coordinatorSession')
-    _need(delivery['status'] not in {'accepted', 'cancelled'}, 'Historical Native deliveries are immutable.')
+    _need(delivery['status'] not in {'accepted', 'completed', 'cancelled'}, 'Historical Native deliveries are immutable.')
     if action == 'activate':
         _fields(request, common + ('dispatchers', 'evidence'), ('previousCoordinatorSession', 'ownership'), label='Activation request')
         _need(delivery['status'] == 'in_progress', 'Activation requires approved work in progress.')
         previous = delivery.get('orchestrationActivation')
         if previous:
             _need(request.get('previousCoordinatorSession') == previous['coordinatorSession'], 'Resume requires the exact previous coordinator binding.')
+            owner = request.get('ownership', {})
+            if (request['coordinatorSession'] != previous['coordinatorSession']
+                    and isinstance(owner, dict) and owner.get('kind') in (None, 'recovery')):
+                _check_recovery(delivery, request['coordinatorSession'])
             delivery.setdefault('orchestrationActivationHistory', []).append(copy.deepcopy(previous))
         else:
             _need(request['coordinatorSession'] == graph['coordinator']['session'], 'Coordinator differs from frozen scope.')

@@ -193,7 +193,10 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
             g=graph(identifier)
             readiness_stale = any(a["status"] in {"stale", "failed"} for a in g["activities"])
             recovery = next((a for a in g["activities"] if a.get("canRepairProof")), None)
-        if recovery is not None:
+        own_cards = [s for s in document['stories'] if s.get('work', {}).get('deliveryId') == identifier]
+        if own_cards and (phase == 'acceptance' or d not in active) and phase not in ('completed','cancelled'):
+            reason = 'Use board and finish for the remaining Stories. Resume parked work with move.'
+        elif recovery is not None:
             action = "repair-review"
             template = _repair_target(d, recovery)
             reason='Readiness has stale completed Reviewer proof on unchanged reviewed inputs. Publish its actual finalized handoff and apply exact repair; all unrelated proof, authority and resource fences remain.'
@@ -238,6 +241,8 @@ def prepare(repo,document,store_hash,selection,*,graph,quality=None):
     elif active:
         reason = ('Match the request to a Story and select its deliveryId, or plan a separate authorized Story. '
                   'Independent deliveries can continue together.')
+    elif any('work' in s and s['status'] != 'done' for s in document['stories']):
+        reason='Read board for the recorded handoff. Use move or finish on the named Stories.'
     else:
         action='plan' if any(s['status']=='ready' for s in document['stories']) else 'refine'
         reason='Prepare the next genuinely authorized outcome with its original request; no approval or allowance is inferred.'

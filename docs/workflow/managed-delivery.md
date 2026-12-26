@@ -4,6 +4,11 @@ Use this contract after selecting Native or resuming a legacy workspace.
 Resolve the applicable sections for the current action. Script paths are relative
 to the trusted AIM installation.
 
+For Story tracking, existing results and handoffs, start with
+[Working with cards](user-stories.md#working-with-cards). Use `board`, `move`
+and `finish` for routine work. The orchestration instructions below apply
+when planning and coordinating actual product work.
+
 ## Ship, Loop and Graph engineering
 
 For new Native work prefer `stage`, then `pulse` and `event` in
@@ -310,7 +315,7 @@ read assessments, never diagnostic reads or clearing known gaps. Preserve bound
 proof/receipts/resources; see `user-stories.md`. Declared provenance and
 checks cannot certify semantics, honest review or arbitrary host behavior.
 With complete proof, `validate` plus `acceptance` prepares one owner decision.
-For Ship and Loop under Strict or Auto, present the verified result's
+For pending product decisions, group related results and present the verified result's
 `deliveryQuestion` to its human owner with the tested entry, linked corrections
 and limits. Explain that acceptance records this version as meeting the agreed
 criteria and moves its Stories to Done. Publication and installation stay
@@ -318,7 +323,7 @@ separate. Ask once whether to accept this result, request changes or review
 later. Use a structured question when available. Await a real answer for that
 decision and keep independent work moving. End with any `deliveryReminder`
 once, for other results only. Follow Approvals in `user-stories.md`. Record the actual owner's decision in the canonical runtime before reporting it
-as recorded: native Stories use `aim_stories.py accept` (or supported rework);
+as recorded: use `aim_stories.py finish` for individual or grouped Stories and `aim_stories.py accept` for an entire coordinated delivery (or supported rework);
 authorized exception observations use `aim_observations.py decision-context`
 then `decision` from `user-stories.md`. The decision receipt and board
 projection are one operation; never maintain a second Done/waiting status or

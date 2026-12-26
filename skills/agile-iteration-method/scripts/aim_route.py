@@ -35,7 +35,7 @@ def unfinished(document):
         if execution_active(document, delivery):
             return delivery["id"]
     for delivery in document["deliveries"]:
-        if delivery["status"] not in {"accepted", "cancelled"}:
+        if delivery["status"] not in {"accepted", "cancelled", "completed"}:
             return delivery["id"]
     for story in document["stories"]:
         if story["status"] != "done":
@@ -142,7 +142,15 @@ def select(repo, managed=False):
             active = active_deliveries(document)
             route = dict(route="native", reason="Existing product work", item=current,
                          next="Match the request to its deliveryId or plan an independent Story alongside existing work.")
-            pending = [d for d in document["deliveries"] if d["status"] == "acceptance"]
+            from aim_quality.story_work import waiting
+            work = [s for s in document['stories'] if 'work' in s and s['status'] != 'done']
+            pending = [d for d in document["deliveries"] if d["status"] == "acceptance"
+                       and any(waiting(s) and s['id'] in {i['id'] for i in d['stories']} for s in document['stories'])]
+            if work:
+                route.update(storyIds=[s['id'] for s in work],
+                    next="Read aim_stories.py --repo . board and resume the named Story. Use move or finish without replanning.")
+                if not active:
+                    route['item'] = next((s['id'] for s in work if s['status'] != 'ready'), work[0]['id'])
             if pending:
                 route["pendingOwnerDeliveryIds"] = [d["id"] for d in pending]
             if len(active) > 1 or (not active and len(pending) > 1):

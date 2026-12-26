@@ -114,7 +114,7 @@ def relocate(document, request, *, check_reference, bind_evidence, at):
     delivery = next((d for d in document["deliveries"] if d["id"] == request["deliveryId"]), None)
     require(delivery is not None, "Unknown relocation delivery.")
     phase = delivery.get("blockedFrom") if delivery["status"] == "blocked" else delivery["status"]
-    require(delivery["status"] not in {"accepted", "cancelled"}
+    require(delivery["status"] not in {"accepted", "cancelled", "completed"}
             and phase == "in_progress" and "approval" in delivery,
             "Relocate bindings only during approved implementation or its preserved block.")
     from .orchestration_runtime import native_graph, _activation

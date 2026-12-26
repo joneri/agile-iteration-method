@@ -88,6 +88,28 @@ class ProductControlRoomTests(unittest.TestCase):
         self.assertEqual(row["evidencePath"], self.fixture.acceptance["path"])
         self.assertIsNone(row["elapsedHours"])
 
+    def test_paused_work_does_not_show_as_a_new_plan_or_an_active_delivery(self):
+        self.fixture.approve()
+        snapshot = project_story_board(self.repo)
+        for story in snapshot["stories"][:2]:
+            story.update(status="ready", parked=True)
+        context = self.context(snapshot)
+        self.assertEqual(context["activeDeliveryIds"], [])
+        self.assertEqual(context["counts"]["readyStories"], 0)
+
+    def test_individual_acceptance_counts_once_at_last_story_without_delivery_receipt(self):
+        self.fixture.approve()
+        snapshot = project_story_board(self.repo)
+        snapshot["deliveries"][0]["status"] = "completed"
+        for story, day in zip(snapshot["stories"], ["03", "11"]):
+            story.update(status="done", work={"at": f"2026-10-{day}T12:00:00Z"})
+        context = self.context(snapshot)
+        self.assertEqual(context["activeDeliveryIds"], [])
+        self.assertEqual(context["counts"]["acceptedDeliveries"], 1)
+        self.assertEqual(context["data"]["history"][0]["acceptedAt"], "2026-10-11T12:00:00Z")
+        self.assertIsNone(context["data"]["history"][0]["evidencePath"])
+        self.assertEqual(context["data"]["throughput"]["last7Days"], 1)
+
     def test_timestamp_windows_use_explicit_aware_time_and_exclude_missing_or_future(self):
         self.fixture.accept()
         snapshot = project_story_board(self.repo)

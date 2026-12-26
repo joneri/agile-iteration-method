@@ -75,18 +75,22 @@ def _known_regular_file(repo, relative):
         return False
 
 
-def _history(deliveries, generated_at):
+def _history(deliveries, stories, generated_at):
     anchor = _timestamp(generated_at)
     if anchor is None:
         raise ValueError("Product projection requires an explicit timezone-aware generatedAt.")
     seven_days = anchor - timedelta(days=7)
     thirty_days = anchor - timedelta(days=30)
     history = []
+    decision_times = {s["id"]: s.get("work", {}).get("at") for s in stories if s["status"] == "done"}
     eligible = last_seven = last_thirty = 0
     for delivery in deliveries:
-        if delivery["status"] != "accepted":
+        if delivery["status"] not in {"accepted", "completed"}:
             continue
         accepted_at = delivery.get("acceptedAt")
+        if delivery["status"] == "completed":
+            times = [decision_times.get(s["id"]) for s in delivery["stories"]]
+            accepted_at = max(times, key=_timestamp) if times and all(map(_timestamp, times)) else None
         timestamp = _timestamp(accepted_at)
         timestamp_status = "missing_timestamp"
         if timestamp is not None:
@@ -104,7 +108,7 @@ def _history(deliveries, generated_at):
             "acceptedAt": accepted_at,
             "timestampStatus": timestamp_status,
             "elapsedHours": None,
-            "evidencePath": delivery["acceptance"]["path"],
+            "evidencePath": delivery.get("acceptance", {}).get("path"),
             "_sortTime": timestamp.timestamp() if timestamp is not None else float("-inf"),
         })
     history.sort(key=lambda item: (item["_sortTime"], item["id"]), reverse=True)
@@ -204,8 +208,9 @@ def project_product_context(repo, story_board, generated_at):
         epics = [epic for epic in story_board["epics"] if not epic.get("observationId")]
         stories = [story for story in story_board["stories"] if not story.get("observationId")]
         deliveries = story_board["deliveries"]
-        current = [d for d in deliveries if d["status"] not in {"accepted", "cancelled"}
-                   and not d.get("executionDeferred")]
+        inactive = {s["id"] for s in stories if s.get("parked") or s["status"] == "done"}
+        current = [d for d in deliveries if d["status"] not in {"accepted", "completed", "cancelled"}
+                   and not d.get("executionDeferred") and any(s["id"] not in inactive for s in d["stories"])]
         result["activeDeliveryIds"] = [d["id"] for d in current]
         active = current[0] if len(current) == 1 else None
         if active is not None:
@@ -218,12 +223,13 @@ def project_product_context(repo, story_board, generated_at):
             "intents": len(intents), "epics": len(epics),
             "openEpics": sum(epic["status"] == "open" for epic in epics),
             "closedEpics": sum(epic["status"] == "closed" for epic in epics),
-            "stories": len(stories), "readyStories": sum(story["status"] == "ready" for story in stories),
+            "stories": len(stories), "readyStories": sum(story["status"] == "ready" and not story.get("parked")
+                                                        for story in stories),
             "doneStories": sum(story["status"] == "done" for story in stories),
-            "acceptedDeliveries": sum(item["status"] == "accepted" for item in deliveries),
+            "acceptedDeliveries": sum(item["status"] in {"accepted", "completed"} for item in deliveries),
         }
         result["counts"] = counts
-        history, throughput = _history(deliveries, generated_at)
+        history, throughput = _history(deliveries, stories, generated_at)
         result["data"] = {
             "generatedAt": generated_at,
             "epics": {"total": counts["epics"], "active": counts["openEpics"], "completed": counts["closedEpics"]},

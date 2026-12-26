@@ -28,8 +28,9 @@ def run(output, executable):
                 cli.code("baseline", """
 await page.setViewportSize({width:1440,height:960});
 await page.waitForSelector('#story-board [data-story-id="US-0-0"]');
-const cards = page.locator('#story-board [data-column="in_progress"] [data-story-id]');
-if (await cards.count() !== 33) throw Error('Wrong count');
+const cards = page.locator('#story-board [data-column="backlog"] [data-story-id]');
+if (await cards.count() !== 36 || await page.locator('#story-board [data-column="in_progress"] [data-story-id]').count())
+  throw Error('Expected 33 inactive cards and 3 unassigned Stories in Backlog');
 const labels = {unknown:'Activity unknown', queued:'Queued', pending_rework:'Pending rework',
                 failed:'Failed', blocked:'Blocked'};
 const data = await (await page.request.get(new URL('/api/board', page.url()).href)).json();
@@ -47,7 +48,7 @@ for (const [status,count] of Object.entries({pending_rework:8, failed:5, queued:
 }
 await page.locator('#filter-all').click();
 await page.locator('#story-board [data-story-id="US-0-0"] summary').click();
-return {phase:'baseline', cards:33};
+return {phase:'baseline', cards:36};
 """, dict(statuses=statuses, path=str(output/"baseline.png")))
                 d = case.document["deliveries"][0]
                 worker = activity_target(d, d["activityReceipts"][0])
@@ -60,6 +61,7 @@ const text = await page.locator('#activity-counts').textContent();
 if(!text.includes('1 agent') || !text.includes('1 activity') || !text.includes('11 stories') ||
    !text.includes('1 delivery')) throw Error(text);
 const first = page.locator('#story-board [data-story-id="US-0-0"]');
+if(await page.locator('#story-board [data-column="in_progress"] [data-story-id]').count()!==11) throw Error('Active cards missing');
 if(!await first.locator('details').evaluate(el=>el.open)) throw Error('Details collapsed');
 await first.locator('summary').click();
 await page.locator('#filter-working').click();
@@ -71,14 +73,15 @@ await page.route('**/api/board', route=>route.abort());
 await page.waitForFunction(()=>document.querySelector('#activity-counts').textContent.includes('0 activities'));
 if (await page.locator('#story-board [data-story-id]').count()) throw Error('Offline still working');
 await page.locator('#filter-unknown').click();
-if (await page.locator('#story-board [data-story-id]').count()!==15) throw Error('Stale filter');
+if (await page.locator('#story-board [data-column="backlog"] [data-story-id]').count()!==15) throw Error('Stale filter');
 await page.unroute('**/api/board');
 await page.waitForFunction(()=>document.querySelector('#activity-counts').textContent.includes('1 activity'));
 await page.locator('#filter-working').click();
 await page.setViewportSize({width:390,height:844});
+await page.evaluate(()=>Promise.all(document.getAnimations().map(animation=>animation.finished.catch(()=>{}))));
 if (await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) throw Error('Overflow');
 const bounds = await page.locator('#story-board .story-card').first().boundingBox();
-if (!bounds || bounds.x<0 || bounds.x+bounds.width>390) throw Error('Filtered work offscreen');
+if (!bounds || bounds.x<0 || bounds.x+bounds.width>390) throw Error('Filtered work offscreen '+JSON.stringify(bounds));
 await page.screenshot({path:expected.path});
 return {phase:'offline', recovered:true};
 """, dict(path=str(output/"mobile.png")))

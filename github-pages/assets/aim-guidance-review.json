@@ -1,25 +1,25 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.4.3",
-  "reviewedOn": "2026-12-25",
+  "productVersion": "5.5.0",
+  "reviewedOn": "2026-12-26",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "7998092da2f52e4eb5dacb62d86c3e84bf47282eb5eb02078634510973ae9c1a"
+      "sha256": "cc1f620ed1360c9790e9b85c6327b4ce2a95b517f318461daf7e331e838b5fa7"
     },
     {
       "path": "school.html",
-      "sha256": "de4f99d16ad281435813e3a8ce18d2ef18becae33778bb78b09e92864064af6f"
+      "sha256": "247e9c34a991fc4cb1cd6a2941ee7a34656640a8423f98b0d981cdda88ec1e9a"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "fadec3a1e5dfd96846b5874e7189259b108be8f02a7797181b746294594305a5"
+      "sha256": "ab49999a9da4cc600fdbab1bf951f43c300d7670dce4daa6cb9ebee374055307"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "eb979f111a6df56c4b6bd339e378a5194a67c6f01ceb5a5841fd3894c448d8c2"
+      "sha256": "5b49b88bd54295086605d633b39d692768d1a6a10714249f81bfb3aea5c6dc01"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
@@ -27,11 +27,11 @@
     },
     {
       "path": "docs/workflow/managed-delivery.md",
-      "sha256": "31ecaf547b569bae8c5f285d58a13c0e632dc91f498d509a727104da0f752e78"
+      "sha256": "ece2c56a5a4981bdcd5640180097703b1719a314ec1eb33411a80bb3b6ef9ff5"
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "db588a80b743183825e9426021a89784f489005d834f84edb063846f4ea65735"
+      "sha256": "eada18d4b2956e575bb5d97891c5f4099de1119752004cc35a5859db1ee1112d"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
@@ -39,7 +39,7 @@
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
-      "sha256": "5f7ecc1af474a9a74f8f514e0bfd5d4092594e47ed87801efb261491ce52c6c8"
+      "sha256": "cf9c82464fa9d838e4c81e476c188730363a09026a475f5eef5b9685a42da26c"
     },
     {
       "path": "docs/workflow/adapter-command-contract.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/workflow/version-and-installation.md",
-      "sha256": "5d4df441a80a15f81251191ae97b0bfca7fc831afaf5b0294171c8d43b54602f"
+      "sha256": "2aebf181f64b9155e198d391f70f5de5676770a25ba52dfbd2c1900ed9675ad4"
     },
     {
       "path": "docs/workflow/cost-control-mode.md",
@@ -77,19 +77,19 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "School points to the 5.4.3 verified installation guide and explains how to upgrade. The first request, clipboard, practice projects and recovery guidance remain unchanged."
+      "summary": "School points to the 5.5.0 verified installation guide and explains how to upgrade. The first request, clipboard, practice projects and recovery guidance remain unchanged."
     },
     "deliveryModes": {
       "conclusion": "current",
       "summary": "The homepage shows how Native coordinates independent Stories across sessions. The Board and Graph illustrate parallel work, an invitation awaiting review and one dependent printing Story. In School, Direct can handle a focused change. Lesson 4 distinguishes Ship and Loop feedback timing from Strict and Auto approval authority. Browser exercises grant no authority over projects."
     },
     "orchestration": {
-      "conclusion": "current",
-      "summary": "The Board and School still explain recent confirmation, reservations and the difference between pending work and active assignments. The release notice links to the deferred delivery example in School. Model choices remain separate from approval."
+      "conclusion": "updated",
+      "summary": "School covers recent confirmation, interrupted work in Backlog and continuation across three hosts with the same checkout. The homepage example screenshot identifies the version it illustrates. The command guide distinguishes ordinary card actions from coordinated work."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
-      "summary": "The owner chooses the original version or accepts the named delivery after a later recheck. Deferral and copied prompts grant no acceptance or publication authority."
+      "summary": "One owner response can cover the named verified Stories. Technical Ship Auto work requires an explicit mandate. A copied prompt, host switch or administrative move grants no new authority."
     },
     "resourceUse": {
       "conclusion": "current",
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The homepage and School cover the invitation review after guest list work continues. A shared test run can support several original requirements. Independent review and a scoped owner decision identify the later revision. Earlier observations and local edits remain intact. The lesson 3 reflection exercise and lesson 6 acceptance practice remain current."
+      "summary": "The homepage and School show a single decision covering two verified cards while printing remains open. School also covers rechecking the original invitation in a later revision. Lesson 3 reflection and lesson 6 acceptance practice remain current."
     },
     "modelsAndEvidence": {
       "conclusion": "current",

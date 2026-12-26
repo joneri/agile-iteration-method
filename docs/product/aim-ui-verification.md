@@ -11,7 +11,7 @@ uses this same current journey; its native seed remains available for package
 contract tests. The old planning-panel recipe is a supporting legacy check, not
 an acceptance oracle for the primary UI.
 
-The disposable fixture exercises Backlog → Ready → In progress → Review → Done
+The disposable fixture exercises Backlog → In Progress → Review → Done
 through the trusted native helper, never by changing browser state. It checks a
 real card flight exactly once, stable card identity/open details/keyboard focus,
 Story-to-Story edges, external inputs, Graph focus during polling, Waiting for you
@@ -27,7 +27,7 @@ python3 -m unittest discover -s tests -p 'test_aim_activity.py'
 python3 scripts/verify_aim_activity.py --output output/playwright/activity-proof
 ```
 
-The isolated journey compares each of 33 in-progress cards against the API,
+The isolated journey compares each of 33 cards from unfinished deliveries against the API,
 checks seven reservations in five of 22 deliveries, filters by execution state
 and confirms eleven Stories from one host event. It checks open details, loss
 of contact, reconnection, expiry without a ledger change and mobile visibility.

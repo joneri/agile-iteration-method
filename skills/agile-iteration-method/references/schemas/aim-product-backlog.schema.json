@@ -911,6 +911,7 @@
             "validation",
             "acceptance",
             "accepted",
+            "completed",
             "cancelled",
             "blocked"
           ]
@@ -2262,6 +2263,10 @@
           "minLength": 1,
           "pattern": "\\S",
           "type": "string"
+        },
+        "work": {
+          "additionalProperties": true,
+          "type": "object"
         }
       },
       "required": [

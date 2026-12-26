@@ -31,12 +31,16 @@ def latest_event(document, identifier):
 
 def is_deferred(document, delivery):
     identifier = delivery['id'] if isinstance(delivery, dict) else delivery
+    if isinstance(delivery, dict) and delivery['status'] == 'completed':
+        return False
     event = latest_event(document, identifier)
     return event is not None and event['action'] == 'defer'
 
 
 def execution_active(document, delivery):
-    return delivery['status'] not in {'accepted', 'cancelled'} and not is_deferred(document, delivery)
+    from .story_work import paused
+    return (delivery['status'] not in {'accepted', 'cancelled', 'completed'}
+            and not is_deferred(document, delivery) and not paused(document, delivery))
 
 
 def active_deliveries(document):
@@ -114,7 +118,7 @@ def validate(document):
         if event['action'] != 'defer':
             continue
         d = next(d for d in document['deliveries'] if d['id'] == identifier)
-        need(d['status'] == 'acceptance' and digest(snapshot(d)) == event['context']['candidateSha256'],
+        need(d['status'] in {'acceptance','completed'} and digest(snapshot(dict(d, status='acceptance'))) == event['context']['candidateSha256'],
              'Deferred owner-waiting candidate changed; resume through the supported operation.')
         need(not any(r['status'] == 'running' for r in d.get('activityReceipts', [])),
              'Running work cannot be deferred.')

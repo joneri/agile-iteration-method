@@ -169,8 +169,9 @@ function renderCurrentGraph(board, _model, content) {
     const column=el("div","graph-layer");column.append(el("span","graph-layer-label",depth ? "After prerequisite Stories" : "Stories"));
     stories.forEach(story=>{
       const button=el("button","graph-node");button.type="button";button.id=`graph-story-${story.id}`;button.dataset.graphNode=story.id;button.dataset.graphStory=story.id;
-      button.dataset.status = ({working:"running", blocked:"blocked", stale:"stale", failed:"failed",
-        interrupted:"failed"})[story.activity?.status] || ({ready:"ready", done:"completed"})[story.column] || "pending";
+      button.dataset.status = story.status === "done" ? "completed" : story.parked ? "pending"
+        : ({working:"running", blocked:"blocked", stale:"stale", failed:"failed",
+          interrupted:"failed"})[story.activity?.status] || (story.status === "ready" ? "ready" : "pending");
       button.setAttribute("aria-pressed",String(story.id===state.graphSelection));
       button.append(el("span","graph-node-kind",model.epics.find(epic=>epic.id===story.epicId)?.title||story.epicId),el("strong","",story.title),el("span","graph-node-status",storyStageLabel(story)));
       button.addEventListener("click",()=>{state.graphSelection=story.id;render(state.board,{preserveViewport:true});});column.append(button);
@@ -182,7 +183,7 @@ function renderCurrentGraph(board, _model, content) {
   inspector.append(el("p","graph-node-kind",storyStageLabel(story)),el("h2","",story.title),el("p","",`As ${story.persona}, I need ${story.need}, so that ${story.benefit}.`));
   const inputs=storyPrerequisiteText(story,all);
   inspector.append(el("h3","","Prerequisites"));
-  if (!inputs.length) inspector.append(el("p","",story.column==="ready" ? "Ready to start. No blocking prerequisites recorded." : "No structured prerequisites recorded. Check the acceptance criteria before changing readiness."));
+  if (!inputs.length) inspector.append(el("p","",story.status==="ready" ? "Ready to start. No blocking prerequisites recorded." : "No structured prerequisites recorded."));
   const list=el("ul");inputs.forEach(text=>list.append(el("li","",text)));inspector.append(list);
   const detail=renderStoryCard(story,model.epics.find(epic=>epic.id===story.epicId)||{id:story.epicId,title:story.epicId},0,null);
   detail.querySelector("details").open=false;

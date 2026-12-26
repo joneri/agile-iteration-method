@@ -287,13 +287,16 @@ class StoryDeliveryTests(unittest.TestCase):
 
     def test_all_phase_transitions_move_only_selected_story_cards(self):
         self.plan()
-        self.assertEqual([s["column"] for s in project_story_board(self.repo)["stories"]], ["ready", "ready", "backlog"])
+        self.assertEqual([s["column"] for s in project_story_board(self.repo)["stories"]], ["backlog"] * 3)
         scope = self.document["deliveries"][0]["scopeSha256"]
         self.mutate("approve", {"deliveryId": "DI-1", "authority": self.authority(scope)})
         for phase, command, extra in [("in_progress", None, {}), ("review", "review", {"bindings": [self.binding]}), ("validation", "validate", {"evidence": [self.evidence]}), ("acceptance", "acceptance", {"evidence": [self.evidence], "criteria": self.criterion_evidence()})]:
             if command:
                 self.mutate(command, {"deliveryId": "DI-1", **extra})
-            self.assertEqual([s["column"] for s in project_story_board(self.repo)["stories"]], [phase, phase, "backlog"])
+            board = project_story_board(self.repo)
+            self.assertEqual([s["status"] for s in board["stories"][:2]], [phase, phase])
+            displayed = "backlog" if phase == "in_progress" else "review"
+            self.assertEqual([s["column"] for s in board["stories"]], [displayed, displayed, "backlog"])
 
     def test_requires_exact_user_authority_and_prevents_gate_skips(self):
         self.plan()

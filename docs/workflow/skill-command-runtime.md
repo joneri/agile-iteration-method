@@ -219,7 +219,9 @@ TDO owns Stories, criteria and a coherent increment, potentially across Epics. T
 thread owns reasoning, actual authority and acceptance. Read status, bind the
 current store and scope hashes, and preserve per-Story evidence.
 
-Story continuation resumes that ledger. Explicitly targeted legacy work continues
+Story continuation resumes that ledger. Start with `board` and the named
+Story. Follow [Working with cards](user-stories.md#working-with-cards)
+for moves, partial or grouped decisions and changing hosts. Explicitly targeted legacy work continues
 under its original checkpoint. Do not use legacy Portfolio mandates or Gate
 receipts to accept new Stories. UI polling and validation never migrate state.
 
