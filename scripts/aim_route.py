@@ -126,7 +126,7 @@ def select(repo, managed=False):
     repo = Path(repo).resolve(strict=True)
     if not repo.is_dir():
         raise ValueError("Select the project root directory.")
-    from aim_quality.workspaces import authoritative
+    from aim_quality.files import authoritative
     authoritative(repo)
     records = existing_records(repo)
     if records.intersection({"product-backlog.json", "delivery-observations.json"}):

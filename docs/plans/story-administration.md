@@ -24,3 +24,35 @@ across several cards. A stopped worker leaves no false impression of progress.
 
 Existing project data stays in place. No migration job, cleanup mode,
 periodic agent or additional approval gate is needed.
+
+## Measurements in 5.5.1
+
+In a controlled replay, one client selected three named cards to pause.
+A second client changed a fourth card between the read and the write. Both
+versions used an isolated copy of the same 75-card backlog with 61 deliveries.
+
+| First client | CLI calls | Response bytes |
+| --- | ---: | ---: |
+| 5.5.0, read all, attempt, reload, retry | 4 | 45,630 |
+| 5.5.1, read selected cards, move | 2 | 2,114 |
+
+The byte count includes UTF-8 standard output and error output from the first
+client. The reduction combines a narrower read with avoiding the retry.
+Without a concurrent change, both versions normally needed two calls.
+All 61 delivery records and the other client's change survived in both runs.
+
+A separate test used the portable package in fresh Python processes with
+two selected Stories and a draft from the StoryDeliveryTests fixture. With
+an approved plan, pausing the two Stories loaded 34 Python files in 5.5.0
+and 10 in 5.5.1. Named functions or methods ran in 21 and 6 files respectively,
+as observed with Python's sys.setprofile. The canonical scripts directory
+still has 109 Python files. It grew from 1,926,965 to 1,935,540 bytes.
+The portable package contains 74 Python files.
+
+The helper still reads and atomically replaces the shared JSON file. Moves
+check the affected cards. Delivery validation can detect earlier problems
+that a move leaves untouched. These tests do not establish savings in model
+tokens, human effort or end-to-end delivery time.
+
+To exercise concurrent moves and stale selections in a checkout, run
+`python3 -m unittest discover -s tests -p test_aim_story_work.py`.

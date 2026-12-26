@@ -65,6 +65,8 @@ await page.locator('#move-target').selectOption('review');
 await page.locator('#move-all').check();
 await page.locator('#move-copy').click();
 const prompt=await page.evaluate(()=>navigator.clipboard.readText());
+const move=JSON.parse(prompt.split('\\n').at(-1));
+if(move.column!=='review'||Object.keys(move.ifUnchanged).length!==2)throw Error('Missing scoped versions');
 if(!prompt.includes('["US-BUYER","US-AGENT"]') || prompt.includes('US-LATER')) throw Error('Wrong batch scope');
 await page.screenshot({path:expected.path,fullPage:true});
 return {phase:'ready',...continuity};

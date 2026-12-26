@@ -1,4 +1,4 @@
-AIM 5.5.0 · 26 december 2026
+AIM 5.5.1 · 26 december 2026
 
 AIM är död. Länge leve AIM!
 
@@ -25,6 +25,9 @@ oberoende granskning.
 I AIM 5.5 kan jag säga ”Jag godkänner inbjudan och gästlistan. Låt
 utskriften vara kvar.” Öppnar jag samma projektmapp i en annan kodagent
 kan jag fortsätta med samma kort där.
+
+I 5.5.1 kan jag också pausa utskriften medan en kollega uppdaterar
+gästlistan. Båda ändringarna sparas.
 
 Se filmen och prova AIM 5
 https://joneri.github.io/agile-iteration-method/

@@ -15,20 +15,7 @@ from .deferral import execution_active
 from .graph import project_graph
 from .orchestration_runtime import _activation
 from .review_proof import digest, require, start_digest
-
-
-def authoritative(repo):
-    """Do not let a source-only worker create an independent backlog."""
-    repo = Path(repo).resolve()
-    if 'aim-workers' in repo.parts and any(
-            p.parent.name == 'aim-workers' and (p / 'worker.json').is_file() for p in repo.parents):
-        raise ValueError('Source-only worktree. Run AIM in the authoritative target checkout.')
-    link = repo / '.git'
-    if link.is_file():
-        with link.open() as f:
-            pointer = f.readline(4096).strip()
-        if pointer.startswith('gitdir: ') and (repo / pointer[8:] / 'aim-worker').is_file():
-            raise ValueError('Use the authoritative target checkout for AIM operations.')
+from .files import authoritative
 
 
 def _identity(delivery, receipt):

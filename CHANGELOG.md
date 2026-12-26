@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-26 - AIM release v5.5.1
+
+- Pause, resume or send several cards to Review while a teammate edits
+  another card. AIM keeps unrelated edits. If a selected card changes or
+  has an active writer, the move stops before writing any of the selection.
+- Copy one move from the Board or ask for specific cards in chat. Routine
+  moves skip model budgets, agent scheduling and historical quality checks.
+  Done still requires verification and the applicable decision.
+- Keep existing project data and older commands. See the
+  [card move measurements](docs/plans/story-administration.md#measurements-in-551)
+  for the tested scope and limitations.
+
 ## 2026-12-26 - AIM release v5.5.0
 
 - Move Stories between Backlog, In Progress and Review without rebuilding

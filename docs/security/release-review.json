@@ -1,9 +1,9 @@
 {
-  "version": "5.5.0",
+  "version": "5.5.1",
   "reviewedOn": "2026-12-26",
-  "reviewer": "Codex, local review of AIM 5.5.0",
-  "coverage": "Compared the public skills.sh reports on 26 December 2026. Socket (23 December) reported gptAnomaly. Snyk (25 December) reported W011 and W013. Retained earlier W012. These reports predate this candidate. Reviewed the four mitigations against local changes to Story commands, host recovery, browser prompts and packaging. Card operations retain the write lock, stale-write guard and contained product reads. The browser copies a request without new HTTP writes. Caller identity, review contents and decisions remain declarations. No new dependencies, process privileges, cleanup or network capabilities.",
-  "sourceSha256": "f2821c28ee1cf0803a187a879f19b7a26060c7ebf0a51713cf1f48cd35bb967e",
+  "reviewer": "Codex, local review of AIM 5.5.1",
+  "coverage": "Compared the skills.sh reports on 26 December 2026. Socket (23 December) reported gptAnomaly. Snyk (25 December) reported W011 and W013. Retained earlier W012. These reports predate the candidate. Reviewed local controls for execution, imported text, installation and cleanup. Card versions only authorize concurrency checks for placement and an optional note. The helper reads the latest file under the project lock, checks selection, ownership, dependencies and reservations, and replaces the file atomically. Unrelated historical defects may remain until delivery validation. The UI copies data without new HTTP writes. User decisions, review content and identity still require host verification. No new dependencies or privileges.",
+  "sourceSha256": "2af6871724cd104b487af8eb37a7a513623e6304f987a51e7d1edaf984a49bae",
   "decisions": {
     "Socket/gptAnomaly": {
       "status": "mitigated",

@@ -16,6 +16,7 @@ import re
 
 import aim_stories as stories
 from aim_quality.review_proof import is_review_task
+from aim_quality.delivery import validate_plan
 
 
 class AdmissionError(ValueError):
@@ -48,7 +49,7 @@ def check(repo, delivery_id, scope_sha256, protocol_sha256, checkpoint,
     plan = delivery.get("qualityPlan")
     require(isinstance(plan, dict), "The evaluation delivery has no quality plan.")
     # Admission checks the approved snapshot, independent of the caller's directory.
-    stories.validate_plan(plan, delivery.get("qualityGoals", []), delivery["stories"],
+    validate_plan(plan, delivery.get("qualityGoals", []), delivery["stories"],
                           require_current_contract=True, execution_plan=delivery.get("executionPlan"))
     require(plan["reviewPolicy"]["mode"] == "independent",
             "This material evaluation requires independent review.")

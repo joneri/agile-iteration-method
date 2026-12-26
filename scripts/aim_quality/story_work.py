@@ -25,14 +25,40 @@ def owners(document):
                 and item.get('work',{}).get('deliveryId') == d['id'] for item in document['stories'])}
 
 
+def earlier_writers(delivery):
+    """Older runtimes could retry stale work before recording the writer's stop."""
+    writers = {a["id"] for a in delivery.get("executionPlan", {}).get("activities", [])
+               if a["kind"] == "write"}
+    seen = set()
+    for receipt in reversed(delivery.get("activityReceipts", [])):
+        key = receipt["activityId"]
+        if key in writers and key in seen and receipt["status"] == "running":
+            yield receipt
+        seen.add(key)
+
+
 def running(delivery, sid):
     tasks = {a['id']: a for a in delivery.get('executionPlan', {}).get('activities', [])}
     return any(r['status'] == 'running' and sid in tasks[r['activityId']]['storyIds']
                for r in delivery.get('activityReceipts', []))
 
 
+def move_token(story, owner, stories):
+    """Only changes affecting this card can invalidate a placement request."""
+    sid = story['id']
+    tasks = {a['id'] for a in owner.get('executionPlan', {}).get('activities', [])
+             if sid in a['storyIds']}
+    attempts = [(r['activityId'], r['attempt'], r['status'])
+                for r in owner.get('activityReceipts', []) if r['activityId'] in tasks]
+    dependencies = [stories[key] for key in story.get('dependsOn', [])]
+    scope = {k: owner.get(k) for k in ('id', 'scopeSha256', 'status', 'blockedFrom',
+                                       'acceptanceSha256', 'activityReworkRevision')}
+    return digest([story, scope, dependencies, attempts])
+
+
 def available(story, delivery):
-    return (story['status'] not in ('done', 'draft') and delivery.get('status') != 'planned'
+    return (story['status'] not in ('done', 'draft') and delivery.get('status') not in ('planned', 'completed', 'accepted')
+            and delivery.get('blockedFrom') != 'planned'
             and not running(delivery, story['id']))
 
 
@@ -124,7 +150,7 @@ def check_proof(story, proof, delivery, ids):
                 **({'projectExclusions':proof['projectExclusions']} if 'projectExclusions' in proof else {}))
 
 
-def apply(document, command, request, *, bind, verify, now):
+def apply(document, command, request, *, bind, verify, now, selection=None):
     finish = command == 'finish'
     optional = {'note', 'decision', 'proof', 'qualityMeasurements'}
     if finish:
@@ -145,8 +171,7 @@ def apply(document, command, request, *, bind, verify, now):
         need(request['reviewedResult'] is True and 'decision' in request
              and not {'proof','qualityMeasurements'}.intersection(request),
              'Historical acceptance requires an actual decision for the reviewed result.')
-    items = {s['id']:s for s in document['stories']}
-    deliveries = owners(document)
+    items, deliveries = selection or ({s['id']:s for s in document['stories']}, owners(document))
     touched = {}
     for sid in ids:
         story = items.get(sid)
@@ -194,7 +219,7 @@ def apply(document, command, request, *, bind, verify, now):
         story['status'] = {'backlog':'ready','in_progress':'in_progress','review':'review','done':'done'}[target]
         work['digest'] = digest({k:v for k,v in work.items() if k != 'digest'})
         validate(story, d)
-        if d:
+        if d and finish:
             touched[d['id']] = d
     for d in touched.values():
         if all(items[s['id']]['status'] == 'done' for s in d['stories']):

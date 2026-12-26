@@ -1,4 +1,4 @@
-# Agile Iteration Method (AIM) 5.5.0
+# Agile Iteration Method (AIM) 5.5.1
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 
@@ -87,7 +87,7 @@ AIM can bring up earlier project findings when a similar risk returns. Ask “Wh
 
 Start in GitHub Copilot, run `/aim continue` in Codex and finish in Claude Code. Use the same checkout with its local `.aim` state. A fresh clone alone won’t carry it.
 
-[Backlog, In Progress, Review and Done](docs/workflow/user-stories.md#working-with-cards) track each Story independently. Pause without losing checks or accept several results together. For example, “I accept the map and inventory. Keep the bridge fix open.” Ship Auto can finish delegated technical work.
+[Backlog, In Progress, Review and Done](docs/workflow/user-stories.md#working-with-cards) track each Story independently. Move several cards together while others work on unrelated cards. Pausing preserves checks and decisions. For example, “I accept the map and inventory. Keep the bridge fix open.” Ship Auto can finish delegated technical work.
 
 ## How much feedback do you want to give?
 

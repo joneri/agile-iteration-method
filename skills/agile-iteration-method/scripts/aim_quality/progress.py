@@ -13,9 +13,8 @@ import copy
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
-from .deferral import execution_active
-from .orchestration_runtime import assessment, campaigns, native_graph
-from .review_proof import digest
+from .deferral import execution_active, digest
+from .story_work import earlier_writers
 
 
 # These receipts describe authority, phase or evidence bookkeeping. Activity
@@ -143,6 +142,7 @@ def project(document, *, next_action=None):
     """
     if not isinstance(document, dict) or not isinstance(document.get('deliveries'), list):
         raise ValueError('Progress projection requires a canonical delivery document.')
+    from .orchestration_runtime import assessment, campaigns, native_graph
     latest_core, core_assessments, undated_core = _core_progress(document['deliveries'])
     active_outcomes = set()
     for delivery in document['deliveries']:
@@ -306,7 +306,6 @@ def _reservation(delivery, task, receipt, signal):
 
 def activity_report(document, store_hash, delivery_id=None, *, now=None, graphs=(), repo=None):
     """Aggregate once per attempt, then once per distinct Story and delivery."""
-    from .graph import earlier_writers, project_graph
 
     now = now or datetime.now(timezone.utc)
     stories, diagnostics = {}, []
@@ -323,6 +322,7 @@ def activity_report(document, store_hash, delivery_id=None, *, now=None, graphs=
         latest = {r["activityId"]: r for r in delivery.get("activityReceipts", [])}
         graph = projected.get(key)
         if graph is None and repo and any(r["status"] == "completed" for r in latest.values()):
+            from .graph import project_graph
             graph = project_graph(repo, document, store_hash, key, include_assignments=False)
         stale = {a["id"] for a in (graph or {}).get("activities", []) if a["status"] == "stale"}
         revision = len(delivery.get("reworkHistory", []))

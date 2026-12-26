@@ -1,25 +1,25 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.5.0",
+  "productVersion": "5.5.1",
   "reviewedOn": "2026-12-26",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "cc1f620ed1360c9790e9b85c6327b4ce2a95b517f318461daf7e331e838b5fa7"
+      "sha256": "6b1db26b9713da6fd702345b8035cca247840216940b0cfa2894bbfa4244a144"
     },
     {
       "path": "school.html",
-      "sha256": "247e9c34a991fc4cb1cd6a2941ee7a34656640a8423f98b0d981cdda88ec1e9a"
+      "sha256": "d9db84bdca8b1ec169766ba99a94b98849ba8d74dfab312c86e927c8be136390"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "ab49999a9da4cc600fdbab1bf951f43c300d7670dce4daa6cb9ebee374055307"
+      "sha256": "3c0e6ff2862b5c1645acc761153a55bcd41d9e9df77079136f739a584d9c7f45"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "5b49b88bd54295086605d633b39d692768d1a6a10714249f81bfb3aea5c6dc01"
+      "sha256": "f637cc6fca3b31d71427f5967b082bd8c8380c41f80d0d891b2ad8f0d5960d47"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
@@ -31,7 +31,7 @@
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "eada18d4b2956e575bb5d97891c5f4099de1119752004cc35a5859db1ee1112d"
+      "sha256": "f69d96a78d9c55a0f0d7e7e2d43d17e0f09738b6138b869c0ecba6be45813730"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
@@ -39,7 +39,7 @@
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
-      "sha256": "cf9c82464fa9d838e4c81e476c188730363a09026a475f5eef5b9685a42da26c"
+      "sha256": "16f45182bc13de78dd5ac1dfd99d0e67ac749ac35ac8500ab638798ff6fa792d"
     },
     {
       "path": "docs/workflow/adapter-command-contract.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/workflow/version-and-installation.md",
-      "sha256": "2aebf181f64b9155e198d391f70f5de5676770a25ba52dfbd2c1900ed9675ad4"
+      "sha256": "2059b3a183806b530d63438e94a572bc098c75162c25d905bf5f3c57b8746789"
     },
     {
       "path": "docs/workflow/cost-control-mode.md",
@@ -77,7 +77,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "School points to the 5.5.0 verified installation guide and explains how to upgrade. The first request, clipboard, practice projects and recovery guidance remain unchanged."
+      "summary": "School points to the 5.5.1 verified installation guide and explains how to upgrade. The first request, clipboard, practice projects and recovery guidance remain unchanged."
     },
     "deliveryModes": {
       "conclusion": "current",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "School covers recent confirmation, interrupted work in Backlog and continuation across three hosts with the same checkout. The homepage example screenshot identifies the version it illustrates. The command guide distinguishes ordinary card actions from coordinated work."
+      "summary": "The Board example and School still cover paused work and handoff within the same checkout. The portable instructions use the selected card versions for routine moves. Owners still decide which verified results to accept."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The homepage and School show a single decision covering two verified cards while printing remains open. School also covers rechecking the original invitation in a later revision. Lesson 3 reflection and lesson 6 acceptance practice remain current."
+      "summary": "Homepage and School show how to pause cards while another card changes. The School example explains all-or-nothing selection, active reservations and the difference between Review and acceptance. The examples for grouped decisions and later rechecks still apply."
     },
     "modelsAndEvidence": {
       "conclusion": "current",

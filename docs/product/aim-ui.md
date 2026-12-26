@@ -29,7 +29,9 @@ work and explicit starts. Review includes validation and decisions waiting
 for you. You can accept verified cards individually or together.
 
 Select cards, choose the destination and copy the request to your project
-chat. AIM checks the selection again before moving anything. Moving back to
+chat. The request carries the selected card versions. Edits to unrelated
+cards can proceed. A changed selection or active writer stops the whole move.
+Moving back to
 Backlog preserves the plan, earlier decisions and checks. A copied request
 for Done only applies to results that are already verified and accepted.
 

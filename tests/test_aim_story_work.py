@@ -194,3 +194,138 @@ class StoryWork(unittest.TestCase):
         self.assertEqual(load(self.repo, check_evidence=False)[0]['deliveries'][0], before)
         with self.assertRaises(ValueError):
             load(self.repo)
+
+    def selection(self, *ids):
+        import aim_stories as stories
+        return stories.board_summary(self.repo, ids)['move']
+
+    def test_pause_bypasses_delivery_audits_and_full_receipt(self):
+        from unittest.mock import patch
+        import aim_stories as stories
+        self.f.approve()
+        plan = self.f.document['deliveries'][0]
+        with patch.object(stories, 'validate_document', side_effect=AssertionError('full audit')), \
+             patch.object(stories, '_verification_cache', side_effect=AssertionError('history')), \
+             patch.object(stories, 'status_result', side_effect=AssertionError('delivery receipt')):
+            board = stories.board_summary(self.repo)
+            result = stories.execute(self.repo, 'move', dict(storyIds=self.ids,column='backlog'),
+                                     board['storeSha256'])
+        self.assertEqual(result['document']['deliveries'][0], plan)
+        self.assertEqual(load(self.repo)[0], result['document'])
+
+    def test_unrelated_card_can_change_between_read_and_move(self):
+        import aim_stories as stories
+        self.f.approve()
+        a,b = self.ids
+        first = self.selection(a)
+        second = self.selection(b)
+        both = self.selection(a,b)
+        stories.execute(self.repo, 'move', dict(first,column='backlog',note='Keep this'))
+        before = (self.repo/FILE).read_bytes()
+        with self.assertRaisesRegex(ValueError,a):
+            stories.execute(self.repo, 'move', dict(both,column='review'))
+        self.assertEqual(before,(self.repo/FILE).read_bytes())
+        stories.execute(self.repo, 'move', dict(second,column='review'))
+        board = load(self.repo)[0]
+        self.assertEqual(board['stories'][0]['work']['note'],'Keep this')
+        self.assertEqual(board['stories'][1]['status'],'review')
+        self.assertEqual(board['deliveries'],self.f.document['deliveries'])
+
+    def test_scoped_move_cannot_change_authority_or_ignore_reservations(self):
+        import aim_stories as stories
+        from test_aim_graph import GraphTests
+        GraphTests.plan_graph(self.f)
+        a,b = self.ids
+        old = self.selection(a)
+        self.f.mutate('activity',dict(deliveryId='DI-1',activityId='A',status='running',session='writer'))
+        before = (self.repo/FILE).read_bytes()
+        for command,body in [('move',dict(old,column='backlog')),
+                ('move',dict(old,column='done')),('finish',dict(old,decision='ok')),
+                ('move',dict(old,column='review',proof=self.proof)),
+                ('move',dict(old,column='review',decision='approved')),
+                ('move',dict(old,column='backlog',storyIds=[b])),
+                ('move',dict(storyIds=[b],column='backlog'))]:
+            with self.assertRaises(ValueError):
+                stories.execute(self.repo,command,body)
+        self.assertEqual(before,(self.repo/FILE).read_bytes())
+
+    def test_selected_card_integrity_and_duplicate_ids_fail_closed(self):
+        import aim_stories as stories
+        import hashlib,copy
+        self.f.approve()
+        self.f.mutate('move', dict(storyIds=self.ids,column='in_progress',note='unchanged'))
+        for problem in ('work','duplicate','scope','version','status','reservation'):
+            doc = copy.deepcopy(self.f.document)
+            story = doc['stories'][0]
+            if problem=='work': story['work']['note']='tampered'
+            if problem=='duplicate': doc['stories'].append(story)
+            if problem=='scope': story['title']='different'
+            if problem=='version': doc['productBacklogVersion']='future'
+            if problem=='status': story['status']='done'
+            if problem=='reservation': doc['deliveries'][0]['activityReceipts']=[dict(activityId='wrong',status='running')]
+            raw = json.dumps(doc).encode()
+            (self.repo/FILE).write_bytes(raw)
+            with self.subTest(problem=problem), self.assertRaises(ValueError):
+                stories.execute(self.repo,'move',dict(storyIds=self.ids,column='backlog'),hashlib.sha256(raw).hexdigest())
+            self.assertEqual(raw,(self.repo/FILE).read_bytes())
+
+    def test_two_clients_move_different_cards_but_same_card_has_one_winner(self):
+        from concurrent.futures import ThreadPoolExecutor
+        self.f.approve()
+        cmd = [sys.executable, str(Path(fixtures.__file__).parents[1]/'scripts/aim_stories.py'),
+               '--repo',str(self.repo)]
+
+        def read(sid):
+            response = subprocess.check_output(cmd+['board','--story-id',sid],text=True)
+            board = json.loads(response)
+            self.assertEqual([s['id'] for s in board['stories']],[sid])
+            return board['move']
+
+        def write(data):
+            return subprocess.run(cmd+['move'],input=json.dumps(data),capture_output=True,text=True)
+
+        a,b = self.ids
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            requests = [dict(read(sid),column='in_progress',note=sid) for sid in self.ids]
+            results = list(pool.map(write,requests))
+            self.assertEqual([r.returncode for r in results],[0,0],results)
+            self.assertEqual([s['work']['note'] for s in load(self.repo)[0]['stories'][:2]],self.ids)
+            current = read(a)
+            results = list(pool.map(write,[dict(current,column=c) for c in ('review','backlog')]))
+            self.assertEqual(sorted(r.returncode for r in results),[0,1])
+            loser = next(r for r in results if r.returncode)
+            self.assertFalse(json.loads(loser.stderr)['committed'])
+            self.assertIn(a,loser.stderr)
+            self.assertEqual(load(self.repo)[0]['stories'][1]['work']['note'],b)
+
+    def test_unrelated_history_stays_opaque_until_delivery(self):
+        import aim_stories as stories
+        self.f.approve()
+        self.f.document['deliveries'][0]['qualityPlan']['checks'][0]['kind']='invalid'
+        path = self.repo/FILE
+        path.write_text(json.dumps(self.f.document))
+        selection = self.selection(self.ids[0])
+        result = stories.execute(self.repo,'move',dict(selection,column='backlog'))
+        self.assertEqual(result['document']['deliveries'],self.f.document['deliveries'])
+        unchanged = path.read_bytes()
+        with self.assertRaises(ValueError):
+            stories.execute(self.repo,'finish',dict(storyIds=self.ids,decision='Approved',proof=self.proof),
+                            result['storeSha256'])
+        self.assertEqual(path.read_bytes(),unchanged)
+
+    def test_placement_token_covers_changed_dependency_and_never_replaces_whole_store_guard(self):
+        import aim_stories as stories
+        a,b = self.ids
+        self.f.mutate('finish',dict(storyIds=[b],decision='Approved',proof=dict(self.proof,
+            criteria={b+'/AC-1':'Observed'})))
+        doc = self.f.document
+        doc['stories'][0]['dependsOn']=[b]
+        path = self.repo/FILE
+        path.write_text(json.dumps(doc))
+        selection = self.selection(a)
+        doc['stories'][1]['revision']+=1
+        path.write_text(json.dumps(doc))
+        before = path.read_bytes()
+        with self.assertRaisesRegex(ValueError,a):
+            stories.execute(self.repo,'move',dict(selection,column='in_progress'))
+        self.assertEqual(before,path.read_bytes())

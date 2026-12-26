@@ -78,12 +78,12 @@ Reuse current user authority and applicable answers. Read only the relevant sect
 
 ## Story board and continuation
 
-Use `aim_stories.py --repo . board` in the same checkout across hosts.
-Follow Working with cards in `docs/workflow/user-stories.md`. Prefer `move`
-and `finish` for ordinary Stories. Group verified results under one real
-answer. Ship Auto can close delegated technical work. Keep remaining
-decisions and checks open. Resume inactive coordination with
-`aim_orchestrate.py resume`. Skip replanning and dispatch for card moves.
+In the same checkout use `aim_stories.py move` directly for a user-selected
+Board move. Otherwise use `board --story-id` for the named cards. Skip
+routing, replanning and dispatch for moves. See Working with cards in
+`docs/workflow/user-stories.md`. Use `finish` for verified results covered by
+one answer or delegated technical work in Ship Auto. Resume inactive
+coordination with `aim_orchestrate.py resume`.
 
 ## Intent and User Stories (AIM 5)
 

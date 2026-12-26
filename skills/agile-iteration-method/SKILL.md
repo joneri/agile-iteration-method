@@ -73,7 +73,7 @@ review in `references/engineering-delivery.md` when needed.
 | Intent | Load and act |
 | --- | --- |
 | Direct follow-up or `/aim continue` on Direct work | Resume via `references/direct-delivery.md`. |
-| Stories, resume or `/aim approvals` | Working with cards in `references/user-stories.md`. Use trusted `scripts/aim_stories.py` in the same checkout. Read with `board` or `approvals`. Use `move` or `finish` without replanning. See runtime for new intent preparation. |
+| Stories, resume or `/aim approvals` | Working with cards in `references/user-stories.md`. Use trusted `scripts/aim_stories.py` in the same checkout. Run copied `move` directly or select with `board --story-id`. Use `approvals` to read and `finish` to accept. |
 | `/aim discuss` | Discuss in `references/skill-command-runtime.md`; read-only, no promotion |
 | `AIM_ACTION_ENVELOPE` | Targeted action envelopes there before any state read; resolve exact `authorityStatePath` before another state file, no fallback |
 | Explicit legacy `EPIC:` or resume | Start and resume plus Shared startup boundaries there |

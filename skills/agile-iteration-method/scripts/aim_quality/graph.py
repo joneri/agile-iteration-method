@@ -23,6 +23,7 @@ from .skills import BASE_SKILLS, role_skill_issues
 from . import model_pool
 from .review_proof import effective_evidence, validate_records as validate_review_proofs, read_handoff, is_review_task
 from .deferral import active_deliveries, is_deferred
+from .story_work import earlier_writers
 
 ROLES = set(BASE_SKILLS)
 STATES = ("pending", "ready", "running", "completed", "failed", "stale", "blocked")
@@ -210,18 +211,6 @@ def _native_conflict(delivery, task, occupied, path_key):
                 return (f'{delivery_id} ({other["id"]}) has a running writer for {min(shared)}. '
                         'Reconcile that attempt before starting another writer.')
     return _collision(task, [(delivery_id, other) for other in occupied], path_key, dispatch=True)
-
-
-def earlier_writers(delivery):
-    """Older runtimes could retry stale work before recording the writer's stop."""
-    writers = {a["id"] for a in delivery.get("executionPlan", {}).get("activities", [])
-               if a["kind"] == "write"}
-    seen = set()
-    for receipt in reversed(delivery.get("activityReceipts", [])):
-        key = receipt["activityId"]
-        if key in writers and key in seen and receipt["status"] == "running":
-            yield receipt
-        seen.add(key)
 
 
 def _claims(delivery, *, dispatch=True):

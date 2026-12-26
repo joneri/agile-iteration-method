@@ -95,12 +95,12 @@ Reuse current user authority and applicable answers. Read only the relevant sect
 
 ## Story board and continuation
 
-Use `aim_stories.py --repo . board` in the same checkout across hosts.
-Follow Working with cards in `references/user-stories.md`. Prefer `move`
-and `finish` for ordinary Stories. Group verified results under one real
-answer. Ship Auto can close delegated technical work. Keep remaining
-decisions and checks open. Resume inactive coordination with
-`aim_orchestrate.py resume`. Skip replanning and dispatch for card moves.
+In the same checkout use `aim_stories.py move` directly for a user-selected
+Board move. Otherwise use `board --story-id` for the named cards. Skip
+routing, replanning and dispatch for moves. See Working with cards in
+`references/user-stories.md`. Use `finish` for verified results covered by
+one answer or delegated technical work in Ship Auto. Resume inactive
+coordination with `aim_orchestrate.py resume`.
 
 ## Intent, Stories and delivery
 
@@ -120,7 +120,7 @@ Use the trusted `scripts/aim_stories.py` product-backlog path for Native work
 and Story continuation. The main thread owns runtime mutations and actual
 user authority. Review and validation cover every selected Story criterion;
 Gate E acceptance and whole-Epic closure remain separate decisions. Auto grants
-no invented acceptance. Read status and bind current digests before mutations.
+no invented acceptance. Bind current delivery digests for delivery decisions.
 Pass the `review` receipt's original product context to the reviewer; new plans
 require a brief whole-outcome assessment in the existing report. Save bound review
 versions immutably with `review-record --save`, never append to a bound file.

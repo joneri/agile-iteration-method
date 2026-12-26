@@ -21,16 +21,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 from aim_quality.files import PROJECT_CHECKS, has_project_checks, read_evidence, MAX_BYTES as EVIDENCE_MAX_BYTES
-from aim_quality.goals import validate_goals, assess as assess_goals, _sha
-from aim_quality.delivery import validate_plan, assess_checks, stages
-from aim_quality.delivery_policy import (DEFAULT_POLICY, normalize_policy, parse_owner_decision,
-                                         validate_authority_binding, validate_owner_decision)
 from aim_quality.review import check_review
-from aim_quality.graph import (change_activity, project_graph, validate_activity_receipts,
-                               validate_execution_plan, validate_parallel_work)
-from aim_quality.skills import BUNDLE_ROOT
 from aim_quality import approvals, story_work
-from aim_quality.progress import activity_report, observation_activity
 from aim_quality.deferral import active_deliveries, execution_active, is_deferred
 from aim_runtime_lock import runtime_lock
 from aim_validator.schema_subset import validate as schema_validate
@@ -52,6 +44,7 @@ class StoryError(ValueError):
 def validate_quality_plan(plan, goals, stories, *, require_current_contract=False,
                           repo=None, execution_plan=None, cache=None):
     """New plans discover project obligations. History uses only the frozen scope."""
+    from aim_quality.delivery import validate_plan
     try:
         if require_current_contract and isinstance(plan, dict):
             require("projectChecks" not in plan, "projectChecks is derived by AIM at planning.")
@@ -239,6 +232,7 @@ def _coverage_paths(request):
 
 
 def _remember_quality_context(cache, path, payload):
+    from aim_quality.goals import _sha
     if cache is None or path not in cache.context_paths:
         return
     duplicate = False
@@ -439,6 +433,7 @@ def _refs(repo, values, *, product=False, cache=None):
 
 
 def _owner_authority(value, delivery, operation):
+    from aim_quality.delivery_policy import validate_authority_binding
     try:
         validate_authority_binding(value, delivery.get("deliveryPolicy") if delivery else None, operation)
     except ValueError as exc:
@@ -556,6 +551,7 @@ def _orchestration_authority(repo, authority, request, delivery, *, cache=None):
 
 
 def _owner_decision_evidence(repo, value, delivery, operation, *, cache=None):
+    from aim_quality.delivery_policy import parse_owner_decision, validate_owner_decision
     decisions = cache.owner_decisions if cache is not None else {}
     key = (value["path"], value["sha256"])
     try:
@@ -684,8 +680,17 @@ def _coverage_evidence(repo, request, expected, *, stories, epic_id=None, cache=
     return [{"criterionId": criterion_id, "evidence": [copy.deepcopy(ref)]} for criterion_id in expected]
 
 
+def project_graph(*args, **kwargs):
+    # Historical callers import this entry point from aim_stories.
+    from aim_quality.graph import project_graph as project
+    return project(*args, **kwargs)
+
+
 def validate_document(document):
     """Validate structure and relationships; no repository reads or writes."""
+    from aim_quality.delivery_policy import normalize_policy
+    from aim_quality.goals import validate_goals
+    from aim_quality.graph import validate_activity_receipts, validate_execution_plan, validate_parallel_work
     issues = schema_validate(document, _schema())
     require(not issues, "Invalid product backlog: " + "; ".join(str(item) for item in issues[:8]))
     require(document["revision"] >= 0, "Store revision must not be negative.")
@@ -859,6 +864,7 @@ def verify_evidence(repo, document, *, cache=None, live_id=None):
     Unscoped reads still audit the entire checkout. A sibling in need of
     rework cannot veto this delivery or supply any of its acceptance proof.
     """
+    from aim_quality.graph import validate_parallel_work
     validate_parallel_work(document, repo=repo)
     # Retain only active quality/review JSON. Historical references and product
     # files retain hashes/stamps, not their content bytes.
@@ -1095,6 +1101,7 @@ def review_record(repo, request, expected_sha256=None, *, handoff=False):
     remain the reviewer's declarations; this helper neither performs nor accepts
     the review. Open material findings can be recorded, but still block validate.
     """
+    from aim_quality.goals import _sha
     extra = ('activityId','attempt','finalized','sourcePaths') if handoff else ()
     fields(request, ("deliveryId", "reviewer", "reviewMode", "findings", *(('activityId','attempt','finalized') if handoff else ())),
            ("implementer", "implementers", "exception", "notes", "observations", "outcomeAssessment", *extra))
@@ -1234,6 +1241,8 @@ def _require_quality(repo, delivery, *, cache=None):
 
 
 def _quality_assessment(repo, delivery, *, cache=None, core_only=False):
+    from aim_quality.delivery import assess_checks, stages
+    from aim_quality.goals import assess as assess_goals
     measurement_paths = {ref["path"] for record in (delivery, delivery.get("coreVerification", {}))
                          for ref in record.get("qualityMeasurements", [])}
     if cache is None:
@@ -1330,9 +1339,15 @@ def quality_result(repo, document, *, cache=None, delivery_id=None):
     return {"deliveries": records}
 
 
-def load(repo, *, check_evidence=True, cache=None, live_id=None):
+def _read_store(repo):
+    """Read one unambiguous snapshot. The operation determines the validation scope."""
+    def unique_keys(pairs):
+        obj = dict(pairs)
+        require(len(obj) == len(pairs), "Duplicate key in product backlog.")
+        return obj
+
     repo = Path(repo).resolve()
-    from aim_quality.workspaces import authoritative
+    from aim_quality.files import authoritative
     authoritative(repo)
     require(not (repo / ".aim").is_symlink(), ".aim must not be a symbolic link.")
     path = repo / FILE
@@ -1341,13 +1356,21 @@ def load(repo, *, check_evidence=True, cache=None, live_id=None):
         return _empty(), None
     try:
         payload = read_evidence(repo, FILE, MAX_PRODUCT_BACKLOG_BYTES)
-        document = json.loads(payload)
+        document = json.loads(payload, object_pairs_hook=unique_keys)
     except (OSError, ValueError, UnicodeError) as exc:
         raise StoryError(f"Cannot read product backlog: {exc}") from exc
+    return document, hashlib.sha256(payload).hexdigest()
+
+
+def load(repo, *, check_evidence=True, cache=None, live_id=None):
+    repo = Path(repo).resolve()
+    document, token = _read_store(repo)
+    if token is None:
+        return document, token
     validate_document(document)
     if check_evidence:
         verify_evidence(repo, document, cache=cache, live_id=live_id)
-    return document, hashlib.sha256(payload).hexdigest()
+    return document, token
 
 
 def _import(document, request):
@@ -1478,6 +1501,8 @@ def _dispose(repo, document, command, request, *, cache=None):
 
 
 def _change(repo, document, command, request, *, cache=None, confirmed_stop=False, capture_writes=False):
+    from aim_quality.delivery_policy import DEFAULT_POLICY, normalize_policy
+    from aim_quality.goals import validate_goals
     if command in {"import", "refine"}:
         _import(document, request)
         return
@@ -1513,6 +1538,7 @@ def _change(repo, document, command, request, *, cache=None, confirmed_stop=Fals
         require(all(item["status"] == "ready" for item in selected), "Only refined ready Stories can be selected.")
         if "executionPlan" in request:
             try:
+                from aim_quality.graph import validate_execution_plan
                 validate_execution_plan(request["executionPlan"], selected, repo)
             except ValueError as exc:
                 raise StoryError(str(exc)) from exc
@@ -1624,6 +1650,7 @@ def _change(repo, document, command, request, *, cache=None, confirmed_stop=Fals
                 from aim_quality.write_scope import check
                 check(repo, document, delivery, request)
                 request = bind_integration(repo, delivery, request)
+            from aim_quality.graph import change_activity
             change_activity(repo, delivery, request, confirmed_stop=confirmed_stop,
                             bind_sources=lambda paths: _source_bindings(repo, paths, cache=cache),
                             bind_evidence=lambda refs: _refs(repo, refs, cache=cache), at=now(),
@@ -2108,17 +2135,124 @@ def _story_action(repo, document, command, request, cache):
         raise StoryError(str(exc)) from exc
 
 
+def _encode_store(candidate):
+    payload = (json.dumps(candidate, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode()
+    if MAX_PRODUCT_BACKLOG_BYTES is not None and len(payload) > MAX_PRODUCT_BACKLOG_BYTES:
+        # Keep the complete history within the same byte limit when
+        # only indentation would prevent the write.
+        payload = (json.dumps(candidate, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n").encode()
+    require(MAX_PRODUCT_BACKLOG_BYTES is None or len(payload) <= MAX_PRODUCT_BACKLOG_BYTES, "Product backlog exceeds the bounded store size.")
+    return payload
+
+
+def _commit_store(path, payload):
+    descriptor, temporary = tempfile.mkstemp(prefix=".product-backlog-", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def _placement_index(document):
+    """Index identity and current ownership, leaving historical records opaque."""
+    require(isinstance(document, dict) and document.get('productBacklogVersion') == '1.0'
+            and type(document.get('revision')) is int and document['revision'] >= 0
+            and isinstance(document.get('updatedAt'), str)
+            and all(isinstance(document.get(k), list) for k in ('intents','epics','stories','deliveries')),
+            'Unsupported or incomplete product backlog.')
+    items = {s['id']: s for s in document['stories']}
+    require(len(items) == len(document['stories']), 'Duplicate Story IDs.')
+    owners = {}
+    for delivery in document['deliveries']:
+        if delivery['status'] == 'cancelled':
+            continue
+        for snapshot in delivery['stories']:
+            sid = snapshot['id']
+            require(sid not in owners, 'Ambiguous Story ownership: ' + sid)
+            owners[sid] = delivery
+    return items, owners
+
+
+def _check_placement(story, owner, items, schema):
+    sid = identity(story['id'], 'US')
+    require(not schema_validate(story, schema) and story['revision'] > 0, 'Invalid Story: ' + sid)
+    phase = owner.get('status')
+    if owner:
+        require(phase in PHASES and owner.get('scopeSha256'), 'Invalid ownership: ' + sid)
+        snapshot = next(s for s in owner['stories'] if s['id'] == sid)
+        require(snapshot == _story_snapshot(story), 'Changed Story requirements: ' + sid)
+        tasks = owner.get('executionPlan', {}).get('activities', [])
+        task_ids = {a['id'] for a in tasks}
+        require(len(task_ids) == len(tasks) and all(
+            r['activityId'] in task_ids and r['status'] in ('running','failed','completed')
+            for r in owner.get('activityReceipts', [])), 'Invalid reservations: ' + sid)
+    if 'work' in story:
+        story_work.validate(story, owner)
+    else:
+        expected = owner.get('blockedFrom') if phase == 'blocked' else phase
+        require(story['status'] == (expected or 'ready'), 'Check current Story status: ' + sid)
+    require(all(items[dep]['status'] == 'done' for dep in story.get('dependsOn', []))
+            and all(i['resolved'] or i.get('kind') == 'owner_assessment' or not i.get('blocking', True)
+                    for i in story.get('prerequisites', [])), 'Unresolved Story prerequisite: ' + sid)
+
+
+def _move_cards(repo, path, request, expected):
+    """Called under the same lock as delivery writes. Never dispatch or grant authority."""
+    ids = request.get('storyIds')
+    require(isinstance(ids, list) and ids and all(isinstance(i, str) for i in ids),
+            'Select the Stories to move.')
+    unique(ids, 'Story IDs')
+    tokens = request.get('ifUnchanged')
+    if 'ifUnchanged' in request:
+        require(isinstance(tokens, dict) and set(tokens) == set(ids),
+                'Use the card versions for exactly the selected Stories.')
+    document, current = _read_store(repo)
+    if expected is not None or tokens is None:
+        require(expected and expected == current, 'Stale product backlog digest. Read the selected cards with board.')
+    schema = _schema()
+    card_schema = dict(schema['$defs']['story'], **{'$defs': schema['$defs']})
+    try:
+        items, owners = _placement_index(document)
+        for sid in ids:
+            require(sid in items, 'Unknown Story: ' + sid)
+            story, owner = items[sid], owners.get(sid, {})
+            require(story_work.available(story, owner), 'Story unavailable or reserved: ' + sid)
+            _check_placement(story, owner, items, card_schema)
+            if tokens is not None:
+                require(tokens[sid] == story_work.move_token(story, owner, items),
+                        'Story changed. Recheck ' + sid + ' before moving this selection.')
+        stamp = now()
+        change = {k:v for k,v in request.items() if k != 'ifUnchanged'}
+        story_work.apply(document, 'move', change, bind=None, verify=None, now=stamp,
+                         selection=(items, owners))
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise StoryError(str(exc)) from exc
+    document.update(revision=document['revision'] + 1, updatedAt=stamp)
+    payload = _encode_store(document)
+    result = dict(document=document, storeSha256=hashlib.sha256(payload).hexdigest())
+    _commit_store(path, payload)
+    return result
+
+
 def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, meter=None):
     """Apply one CAS mutation under a process lock, atomically replacing one file."""
     repo = Path(repo).resolve()
     require(repo.is_dir(), "Repository directory does not exist.")
-    from aim_quality.workspaces import authoritative
+    from aim_quality.files import authoritative
     authoritative(repo)
     aim = repo / ".aim"
     require(not aim.is_symlink(), ".aim must not be a symbolic link.")
     aim.mkdir(exist_ok=True)
     path = repo / FILE
     with runtime_lock(path, timeout=5):
+        if (command == 'move' and isinstance(request, dict)
+                and set(request) <= {'storyIds', 'column', 'note', 'ifUnchanged'}):
+            return _move_cards(repo, path, request, expected_sha256)
         document, current_hash = load(repo, check_evidence=False)
         continuation_record=None
         worker_event = command == 'worker-event'
@@ -2311,12 +2445,7 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
         # Derive the response before commit. A later evidence read failure must
         # never make a confirmed write look like a rejected operation.
         quality = quality_result(repo, candidate, cache=cache, delivery_id=selected_delivery_id) if command == "measure" else None
-        payload = (json.dumps(candidate, ensure_ascii=False, indent=2) + "\n").encode()
-        if MAX_PRODUCT_BACKLOG_BYTES is not None and len(payload) > MAX_PRODUCT_BACKLOG_BYTES:
-            # Keep the complete history within the same byte limit when
-            # only indentation would prevent the write.
-            payload = (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
-        require(MAX_PRODUCT_BACKLOG_BYTES is None or len(payload) <= MAX_PRODUCT_BACKLOG_BYTES, "Product backlog exceeds the bounded store size.")
+        payload = _encode_store(candidate)
         result = status_result(candidate, hashlib.sha256(payload).hexdigest(), quality=quality, delivery_id=selected_delivery_id)
         if accepted_recheck is not None:
             result['acceptedRecheck'] = accepted_recheck
@@ -2352,22 +2481,14 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
                 if remaining:
                     result['deliveryQuestion'] = approvals.question(
                         delivery['id'], delivery, remaining, delivery['acceptanceSha256'])
-        descriptor, temporary = tempfile.mkstemp(prefix=".product-backlog-", dir=aim)
-        try:
-            with os.fdopen(descriptor, "wb") as stream:
-                stream.write(payload)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary, path)
-        finally:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+        _commit_store(path, payload)
     # Return the confirmed committed snapshot. A failed follow-up read must not
     # turn a successful write into an ambiguous retry of the same operation.
     return result
 
 
 def status_result(document, store_hash, *, quality=None, delivery_id=None):
+    from aim_quality.skills import BUNDLE_ROOT
     next_steps = []
     operations = {"planned": "approve", "in_progress": "review", "review": "validate",
                   "validation": "acceptance", "acceptance": "accept", "blocked": "unblock"}
@@ -2524,6 +2645,7 @@ def compact_result(result, *, receipt=False, delivery_id=None):
 
 
 def project_story_board(repo):
+    from aim_quality.progress import activity_report
     result = {"version": 1, "configured": (Path(repo) / FILE).exists(), "valid": True,
               "columns": [{"id": key, "label": label} for key, label in COLUMNS],
               "structuralValid": False,
@@ -2589,37 +2711,53 @@ def project_story_board(repo):
     return _project_readable_stories(repo, result, document)
 
 
-def board_summary(repo):
-    """Read placements for a handoff without auditing unrelated historical artifacts."""
+def board_summary(repo, story_ids=()):
+    """Read placement and handoff data without auditing delivery history."""
+    from aim_quality.progress import activity_report
     from aim_observations import FILE as OBSERVATIONS
-    if (Path(repo) / OBSERVATIONS).is_file():
-        board = project_story_board(repo)
-    else:
-        document, token = load(repo, check_evidence=False)
-        board = dict(storeSha256=token, valid=True, issues=[], stories=[],
-                     columns=[dict(id=k, label=v) for k,v in COLUMNS],
-                     activityReport=activity_report(document, token))
-        _project_cards(repo, board, document)
-    result = {key: board.get(key) for key in ('storeSha256', 'issues', 'columns')}
+    document, token = _read_store(repo)
+    index = _placement_index(document)
+    items, owners = index
+    selected = set(story_ids)
+    require(len(selected) == len(story_ids), 'Duplicate Story IDs.')
+    view = document
+    if selected:
+        require(selected <= items.keys(), 'Unknown native Story in selection.')
+        relevant = {owners[sid]['id'] for sid in selected if sid in owners}
+        view = dict(document, stories=[items[sid] for sid in selected],
+                    deliveries=[d for d in document['deliveries'] if d['id'] in relevant])
+    board = dict(storeSha256=token, valid=True, issues=[], stories=[],
+                 columns=[dict(id=k, label=v) for k,v in COLUMNS],
+                 activityReport=activity_report(view, token))
+    _project_cards(repo, board, view, index=index, placement=True)
+    if not selected and (Path(repo) / OBSERVATIONS).is_file():
+        board.update(epics=list(document['epics']), deliveries=document['deliveries'])
+        _include_observations(repo, board)
+        board['issues'].extend(board['observations']['issues'])
+    result = {key: board[key] for key in ('storeSha256', 'issues', 'columns')}
     result['view'] = 'placement'
+    if selected and all(s.get('moveToken') for s in board['stories']):
+        result['move'] = dict(storyIds=list(story_ids),
+                              ifUnchanged={s['id']:s.pop('moveToken') for s in board['stories']})
     result['stories'] = [{k:s[k] for k in ('id','title','column','status','attention','deliveryIds',
-        'work','canMove','parked','waitingForOwner') if k in s and (k != 'work' or s['status'] != 'done')}
+        'work','canMove','moveToken','parked','waitingForOwner') if k in s and (k != 'work' or s['status'] != 'done')}
         for s in board['stories']]
     return result
 
 
-def _project_cards(repo, result, document):
+def _project_cards(repo, result, document, *, index=None, placement=False):
+    items, owners = index or _placement_index(document)
     for story in sorted(document["stories"], key=lambda item: (item["priority"], item["id"])):
-        related = [delivery for delivery in document["deliveries"] if delivery["status"] != "cancelled"
-                   and any(item["id"] == story["id"] for item in delivery["stories"])]
+        owner = owners.get(story['id'], {})
+        related = [owner] if owner else []
         evidence = []
-        for delivery in related:
+        for delivery in ([] if placement else related):
             for record in delivery.get("criterionEvidence", []):
                 if record["storyId"] == story["id"]:
                     evidence.extend({"label": record["criterionId"], "path": ref["path"],
                                      "url": "/api/evidence?path=" + quote(ref["path"], safe="")}
                                     for ref in record["evidence"])
-        reconciliations = [r for r in document.get("reconciliations", []) if story["id"] in r["context"]["storyIds"]]
+        reconciliations = [] if placement else [r for r in document.get("reconciliations", []) if story["id"] in r["context"]["storyIds"]]
         for record in reconciliations:
             for key in ("decisionEvidence", "reviewRecord"):
                 ref = record["request"][key]
@@ -2634,7 +2772,9 @@ def _project_cards(repo, result, document):
         activity = result["activityReport"]["stories"].get(story["id"])
         if activity:
             projected["activity"] = activity
-        owner = related[0] if related else {}
+        movable = story_work.available(story, owner)
+        if movable:
+            projected['moveToken'] = story_work.move_token(story, owner, items)
         waiting = story_work.waiting(story)
         attention = owner.get('reason') if owner.get('status') == 'blocked' and story['status'] != 'done' else None
         if story['status'] == 'review' and story.get('work', {}).get('sources'):
@@ -2645,7 +2785,7 @@ def _project_cards(repo, result, document):
                 projected['sourceStale'] = True
                 attention = 'Reviewed sources changed. Check the affected result or accept the earlier reviewed result.'
         result["stories"].append({**projected, "column": story_work.column(projected),
-                                  "canMove": story_work.available(story, owner),
+                                  "canMove": movable,
                                   "parked": story.get("work", {}).get("column") == "backlog",
                                   "readOnly": not result["valid"] and not any(
                                       d["id"] in result.get("verifiedDeliveryIds", []) for d in related),
@@ -2690,7 +2830,8 @@ def _project_readable_stories(repo, result, document):
     return _project_observations(repo, result)
 
 
-def _project_observations(repo, result):
+def _include_observations(repo, result):
+    from aim_quality.progress import observation_activity
     from aim_observations import project
     observed = project(repo, result)
     result["observations"] = observed
@@ -2718,7 +2859,11 @@ def _project_observations(repo, result):
                 story['historical'] = False
                 story['previousDelivery'] = entry['id'] != observed['currentId']
             result["stories"].extend(entry["stories"])
+
+
+def _project_observations(repo, result):
     from aim_story_links import annotate_board
+    _include_observations(repo, result)
     annotate_board(repo, result)
     result["approvals"] = approvals.project(repo, result)
     return result
@@ -2730,6 +2875,7 @@ def main(argv=None):
     parser.add_argument("command", choices=(*COMMANDS, "board", "activity-status", "status", "approvals", "quality", "graph", "closure-preview", "review-record", "review-handoff", "reconciliation-context", "dispatch-check", "disposition-context", "model-budget-context", "execution-focus-context", "recheck-context", "request-record", "core-review-record", "continuation-context"))
     parser.add_argument("--input", default="-", help="JSON file, or - for stdin")
     parser.add_argument("--expected-sha256", help="Digest returned by the last successful read or write")
+    parser.add_argument("--story-id", action="append", default=[], help="Read selected board cards and prepare a scoped move")
     parser.add_argument("--delivery-id", action="append", help="Select one delivery for graph, status or approvals")
     parser.add_argument("--candidate-commit", help="Exact reviewed Git commit for a deferred approval")
     parser.add_argument("--review-sha256", help="Recheck the selected approval's scope")
@@ -2757,9 +2903,11 @@ def main(argv=None):
         require(not args.delta or args.command in {'approve','activity','orchestrate','measure','review','validate','acceptance'},
                 '--delta needs a delivery mutation.')
         require(not args.receipt or args.command in COMMANDS, "--receipt requires a mutation.")
+        require(not args.story_id or args.command == "board", "--story-id requires board.")
         if args.command == "board":
-            result = board_summary(args.repo)
+            result = board_summary(args.repo, args.story_id)
         elif args.command == "activity-status":
+            from aim_quality.progress import activity_report
             document, store_hash = load(args.repo, check_evidence=False)
             if args.delivery_id:
                 _by_id(document, "deliveries", args.delivery_id)
@@ -2788,6 +2936,7 @@ def main(argv=None):
             if args.command == "graph":
                 result = project_graph(args.repo, document, store_hash, args.delivery_id)
             else:
+                from aim_quality.progress import activity_report
                 result = status_result(document, store_hash, delivery_id=args.delivery_id)
                 result["activityReport"] = activity_report(document, store_hash, args.delivery_id, repo=args.repo)
                 if args.delivery_id is not None:
@@ -2890,14 +3039,15 @@ def main(argv=None):
                 require(not args.delta or args.command != 'orchestrate' or request.get('action') == 'activate',
                         '--delta supports activation only. Preserve the full campaign response for decisions.')
                 result = execute(args.repo, args.command, request, args.expected_sha256, brief_graph=args.receipt or args.delta)
-                approvals.receipt_reminder(args.repo, args.command, request, result, project_story_board)
+                if args.command != 'move':
+                    approvals.receipt_reminder(args.repo, args.command, request, result, project_story_board)
         if args.command in ('move','finish'):
             result = dict(storeSha256=result['storeSha256'], revision=result['document']['revision'],
                           stories=[dict(id=s['id'], column=s['work']['column'], status=s['status'])
                                    for s in result['document']['stories'] if s['id'] in request['storyIds']])
         if args.delta:
             print(json.dumps(delivery_delta(result, request), ensure_ascii=False, separators=(",", ":")))
-        elif args.compact or args.receipt:
+        elif (args.compact or args.receipt) and args.command not in ('board','move','finish'):
             target = None
             if args.command == "continue":
                 # Older plan receipts predate recording the new delivery ID.

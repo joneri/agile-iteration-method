@@ -216,12 +216,12 @@ do not invoke preparation. This is an agent-led startup sequence, not a new
 standalone CLI command. PO owns Epics and product priority;
 TDO owns Stories, criteria and a coherent increment, potentially across Epics. The trusted
 `scripts/aim_stories.py` owns mechanical product-ledger transitions; the main
-thread owns reasoning, actual authority and acceptance. Read status, bind the
-current store and scope hashes, and preserve per-Story evidence.
+thread owns reasoning, actual authority and acceptance. Delivery decisions
+bind the store and scope hashes and preserve per-Story evidence.
 
-Story continuation resumes that ledger. Start with `board` and the named
-Story. Follow [Working with cards](user-stories.md#working-with-cards)
-for moves, partial or grouped decisions and changing hosts. Explicitly targeted legacy work continues
+Apply a copied placement request directly with `move`. For named cards use
+`board --story-id`. See [Working with cards](user-stories.md#working-with-cards)
+for scoped moves, decisions and changing hosts. Explicitly targeted legacy work continues
 under its original checkpoint. Do not use legacy Portfolio mandates or Gate
 receipts to accept new Stories. UI polling and validation never migrate state.
 

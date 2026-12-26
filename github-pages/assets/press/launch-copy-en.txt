@@ -1,4 +1,4 @@
-AIM 5.5.0 · 26 December 2026
+AIM 5.5.1 · 26 December 2026
 
 AIM is dead. Long live AIM!
 
@@ -23,6 +23,9 @@ I can keep part of the budget for a fresh pair of eyes.
 With AIM 5.5 I can say “I accept the invitation and guest list. Keep
 printing open.” I can pick up the same cards in another coding agent
 when I open the same project folder.
+
+In 5.5.1 I can also pause printing while a teammate updates the guest
+list. Both changes stick.
 
 Watch the film and try AIM 5
 https://joneri.github.io/agile-iteration-method/

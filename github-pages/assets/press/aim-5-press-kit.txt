@@ -1,5 +1,5 @@
 Agile Iteration Method (AIM)
-Release version: 5.5.0
+Release version: 5.5.1
 26 December 2026
 Created by Jonas Eriksson
 
@@ -16,6 +16,10 @@ review can resume with previous findings and resource limits intact.
 For a larger request, AIM can start independent Stories together within
 the available budget and check the combined result. Teams can follow the
 work on the AIM UI board and review separate deliveries in their agent.
+
+AIM 5.5.1 keeps unrelated edits when you move cards. If a selected card
+changes or someone is working on it, AIM stops the entire move. Earlier
+checks and approvals stay with the work.
 
 In AIM 5.5 you can approve several verified Stories together and pause the
 rest without rebuilding the plan. Start in GitHub Copilot, continue in Codex
@@ -53,7 +57,7 @@ AIM School
 https://joneri.github.io/agile-iteration-method/school.html
 
 Release
-https://github.com/joneri/agile-iteration-method/releases/tag/v5.5.0
+https://github.com/joneri/agile-iteration-method/releases/tag/v5.5.1
 
 December retest of the AIM 5.3 candidate
 https://joneri.github.io/agile-iteration-method/#sokoban-report
