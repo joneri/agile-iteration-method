@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-27 - AIM release v5.5.2
+
+- Open large boards faster. Backlog, In Progress and Review load with up to
+  five recent Done cards. The Done count includes every completed card in
+  view. Choose **Show more** for older cards or open Graph for dependencies.
+- AIM checks historical Git evidence in batches and sends a smaller response
+  to the browser. The full `/api/board` response remains available.
+- Hidden tabs pause polling. Returning to a tab refreshes the Board.
+  A slow first load now gets a specific timeout message and a retry.
+
 ## 2026-12-26 - AIM release v5.5.1
 
 - Pause, resume or send several cards to Review while a teammate edits

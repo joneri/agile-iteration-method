@@ -451,15 +451,77 @@ def _authority(repo, value, scope, *, cache=None, delivery=None, operation=None)
     return copy.deepcopy(value)
 
 
-def _checkpoint_git(repo, *args):
+def _checkpoint_git(repo, *args, stdin=None):
     import subprocess
     try:
         result = subprocess.run(['git', '--no-replace-objects', '-C', str(repo), *args],
-                                env=dict(os.environ, GIT_NO_LAZY_FETCH='1'), capture_output=True, timeout=10)
+                                env=dict(os.environ, GIT_NO_LAZY_FETCH='1'), input=stdin, capture_output=True, timeout=10)
     except subprocess.TimeoutExpired as exc:
         raise StoryError('Source checkpoint Git operation timed out; the ledger was not changed.') from exc
     require(result.returncode == 0, 'Source checkpoint Git commit or selected blob is unavailable.')
     return result.stdout
+
+
+def _verify_git_history(repo, checkpoints):
+    """Check all historical bindings in one pass, without retaining source bytes between reads."""
+    if not checkpoints:
+        return
+    commits = set()
+    sources = []
+    for refs, commit in checkpoints:
+        require(re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', commit),
+                'sourceCommit must be an exact existing Git commit SHA.')
+        commits.add(commit.encode('ascii'))
+        for ref in refs:
+            path = os.fsencode(ref['path'])
+            # Keep unusual filenames out of Git's line-oriented batch protocol.
+            if b'\n' in path or b'\r' in path:
+                _orchestration_checkpoint(repo, [ref], commit)
+                continue
+            require(b'\0' not in path, 'Invalid source checkpoint path.')
+            sources.append((commit.encode('ascii') + b':' + path, ref['sha256']))
+
+    # Resolve paths and check sizes before requesting any contents. Read by
+    # exact object ID so a second path lookup cannot change the size bound.
+    names = sorted(commits) + [name for name, _ in sources]
+    rows = _checkpoint_git(repo, 'cat-file', '--batch-check', stdin=b'\n'.join(names) + b'\n').splitlines()
+    unavailable = 'Source checkpoint Git commit or selected blob is unavailable.'
+    require(len(rows) == len(names), unavailable)
+    for name, row in zip(names, rows[:len(commits)]):
+        require(row.startswith(name + b' commit '), 'Source checkpoint must identify the exact commit.')
+
+    blobs = {}
+    mismatch = 'Source checkpoint Git bytes differ from the declared baseline.'
+    for (_, expected), row in zip(sources, rows[len(commits):]):
+        match = re.fullmatch(rb'([0-9a-f]{40}|[0-9a-f]{64}) blob ([0-9]+)', row)
+        require(match, unavailable)
+        oid, size = match[1], int(match[2])
+        require(size <= EVIDENCE_MAX_BYTES, 'Source checkpoint Git blob exceeds the product-source evidence size limit.')
+        require(blobs.setdefault(oid, (size, expected)) == (size, expected), mismatch)
+
+    def verify_batch(batch):
+        data = _checkpoint_git(repo, 'cat-file', '--batch', stdin=b'\n'.join(batch) + b'\n')
+        offset = 0
+        for oid in batch:
+            size, expected = blobs[oid]
+            header = oid + b' blob ' + str(size).encode('ascii') + b'\n'
+            require(data.startswith(header, offset), unavailable)
+            offset += len(header)
+            end = offset + size
+            require(data[end:end+1] == b'\n', unavailable)
+            require(hashlib.sha256(memoryview(data)[offset:end]).hexdigest() == expected, mismatch)
+            offset = end + 1
+        require(offset == len(data), unavailable)
+
+    batch, total = [], 0
+    for oid, (size, _) in blobs.items():
+        if total + size > 8 * EVIDENCE_MAX_BYTES or len(batch) == 512:
+            verify_batch(batch)
+            batch, total = [], 0
+        batch.append(oid)
+        total += size
+    if batch:
+        verify_batch(batch)
 
 
 def _revision_entry(repo, commit, relative):
@@ -883,6 +945,7 @@ def verify_evidence(repo, document, *, cache=None, live_id=None):
     for event in document.get("deliveryDeferrals", []):
         _request_source(repo,event["context"]["originalRequest"],cache=cache)
         _ref(repo,{k:event["authority"][k] for k in ("path","sha256")},cache=cache)
+    git_checkpoints = []
     for delivery in document["deliveries"]:
         if 'requestContext' in delivery:
             from aim_quality.source_request import read_context
@@ -901,7 +964,7 @@ def verify_evidence(repo, document, *, cache=None, live_id=None):
         verify_core_history(repo,delivery,
             bind=lambda ref:_ref(repo,ref,cache=cache),
             read_reference=lambda ref:read_evidence(repo,_ref(repo,ref,cache=cache)["path"]),
-            verify_git=lambda refs,commit:_orchestration_checkpoint(repo,refs,commit))
+            verify_git=lambda refs,commit:git_checkpoints.append((refs, commit)))
         from aim_quality.binding_relocation import verify_records as verify_relocations
         verify_relocations(delivery, lambda ref: _ref(repo, ref, product=True, cache=cache) if live else None,
                            lambda refs: _refs(repo, refs, cache=cache))
@@ -959,6 +1022,7 @@ def verify_evidence(repo, document, *, cache=None, live_id=None):
             _require_review(repo, delivery, cache=cache, document=document)
         if live and effective == "acceptance" and (delivery.get("qualityGoals") or delivery.get("qualityPlan")):
             _require_quality(repo, delivery, cache=cache)
+    _verify_git_history(repo, git_checkpoints)
     from aim_quality.model_budget import validate_extensions
     validate_extensions(document, lambda ref: read_evidence(repo, _ref(repo, ref, cache=cache)['path']))
     from aim_quality.orchestration_runtime import campaigns, validate_ownership

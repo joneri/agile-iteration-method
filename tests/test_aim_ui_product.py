@@ -48,6 +48,46 @@ class ProductControlRoomTests(unittest.TestCase):
         self.assertEqual(product["data"]["stories"], {"total": 3, "ready": 2, "done": 0})
         self.assertEqual(board["deliveryData"]["epics"]["total"], 0)
 
+    def test_story_view_keeps_current_cards_and_defers_older_details_without_legacy_reads(self):
+        self.fixture.accept()
+        snapshot = project_story_board(self.repo)
+        first, second = [s for s in snapshot["stories"] if s["column"] == "done"]
+        second["work"] = {"at": "2099-01-01T00:00:00Z"}
+        active = [s for s in snapshot["stories"] if s["column"] != "done"]
+        for column in ("in_progress", "review"):
+            card = dict(active[0], id="US-" + column.upper(), column=column)
+            snapshot["stories"].append(card)
+            active.append(card)
+        snapshot["stories"].append(dict(first, id="US-OLD", historical=True))
+        with patch("aim_ui.project_story_board", return_value=snapshot), \
+                patch("aim_ui._workspace_roots", side_effect=AssertionError("legacy read")), \
+                patch("aim_ui.RECENT_DONE_LIMIT", 1):
+            board = build_board(self.repo, view="stories")
+            expanded = build_board(self.repo, view="all-stories")
+        source = board["storyBoard"]
+        cards = {s["id"]: s for s in source["stories"]}
+        self.assertEqual([cards[s["id"]] for s in active], active)
+        self.assertEqual(cards[second["id"]], second)
+        for sid in [first["id"], "US-OLD"]:
+            self.assertTrue(cards[sid]["detailsDeferred"])
+            self.assertNotIn("acceptanceCriteria", cards[sid])
+            self.assertEqual(cards[sid]["title"], first["title"])
+        self.assertEqual(source["storeSha256"], snapshot["storeSha256"])
+        self.assertEqual(source["approvals"], snapshot["approvals"])
+        self.assertEqual(source["deliveries"][0]["scopeSha256"], snapshot["deliveries"][0]["scopeSha256"])
+        self.assertNotIn("criterionEvidence", source["deliveries"][0])
+        self.assertEqual(board["productContext"]["counts"], expanded["productContext"]["counts"])
+        self.assertEqual(expanded["storyBoard"]["stories"], snapshot["stories"])
+
+    def test_compact_read_does_not_reuse_approval_after_evidence_changes(self):
+        self.fixture.accept()
+        self.assertTrue(build_board(self.repo, view="stories")["storyBoard"]["valid"])
+        (self.repo / self.fixture.acceptance["path"]).write_text("changed evidence")
+        board = build_board(self.repo, view="stories")
+        self.assertFalse(board["storyBoard"]["valid"])
+        self.assertFalse(board["productContext"]["valid"])
+        self.assertTrue(board["storyBoard"]["issues"])
+
     def test_checkpoint_roles_follow_cross_epic_delivery_and_blocked_phase(self):
         self.fixture.plan()
         self.assertEqual(self.context()["currentRole"], "TDO")

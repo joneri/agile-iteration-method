@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.5.1",
-  "reviewedOn": "2026-12-26",
+  "productVersion": "5.5.2",
+  "reviewedOn": "2026-12-27",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "6b1db26b9713da6fd702345b8035cca247840216940b0cfa2894bbfa4244a144"
+      "sha256": "60f9e01be255585ea91a1ff3a340f3043b8ab4b933bbd98cf43125f027072a6b"
     },
     {
       "path": "school.html",
-      "sha256": "d9db84bdca8b1ec169766ba99a94b98849ba8d74dfab312c86e927c8be136390"
+      "sha256": "5c36b520fc60dcc4360b2218564e2443882552bf90bef5a1cede055168e9e0e6"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "3c0e6ff2862b5c1645acc761153a55bcd41d9e9df77079136f739a584d9c7f45"
+      "sha256": "c243a1b25f2b9df833e9a4a7687f00743abd70e9f952bc8fa5cdd96378df6df6"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/workflow/version-and-installation.md",
-      "sha256": "2059b3a183806b530d63438e94a572bc098c75162c25d905bf5f3c57b8746789"
+      "sha256": "509552cc694f3447050fbd30ed93696dfd070f735e1f77ea0c3565de2a21cd8f"
     },
     {
       "path": "docs/workflow/cost-control-mode.md",
@@ -77,7 +77,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "School points to the 5.5.1 verified installation guide and explains how to upgrade. The first request, clipboard, practice projects and recovery guidance remain unchanged."
+      "summary": "School explains the 5.5.2 upgrade. The verified installation examples use the matching version and asset. Startup prompts and installation commands are unchanged."
     },
     "deliveryModes": {
       "conclusion": "current",
@@ -85,10 +85,10 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The Board example and School still cover paused work and handoff within the same checkout. The portable instructions use the selected card versions for routine moves. Owners still decide which verified results to accept."
+      "summary": "The homepage and School explain the smaller first load, how to find earlier Done cards and how Graph retains dependencies. Filters and display choices leave assignments and reservations intact."
     },
     "delegatedDecisions": {
-      "conclusion": "updated",
+      "conclusion": "current",
       "summary": "One owner response can cover the named verified Stories. Technical Ship Auto work requires an explicit mandate. A copied prompt, host switch or administrative move grants no new authority."
     },
     "resourceUse": {
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "Homepage and School show how to pause cards while another card changes. The School example explains all-or-nothing selection, active reservations and the difference between Review and acceptance. The examples for grouped decisions and later rechecks still apply."
+      "summary": "The Done count still covers older cards. Showing or hiding their details leaves checks and decisions intact. School retains the examples for grouped decisions and independent rechecks."
     },
     "modelsAndEvidence": {
       "conclusion": "current",

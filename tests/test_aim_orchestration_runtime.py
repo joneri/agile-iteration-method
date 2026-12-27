@@ -341,6 +341,39 @@ class NativeRuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'differ'):
             _orchestration_checkpoint(self.repo,refs,commit)
 
+    def test_historical_git_checks_batch_exact_binary_blobs_and_recheck_each_read(self):
+        from aim_stories import _verify_git_history
+
+        def git(*args):
+            return subprocess.run(['git', '-C', str(self.repo), *args], capture_output=True, check=True).stdout.strip()
+
+        git('init')
+        refs = []
+        for index in range(30):
+            path = f'file {index}.bin'
+            data = b'\0\nblob\n' * (index % 10)
+            (self.repo / path).write_bytes(data)
+            refs.append(dict(path=path, sha256=hashlib.sha256(data).hexdigest()))
+        git('add', '--', *(ref['path'] for ref in refs))
+        git('-c', 'user.email=fixture@example.test', '-c', 'user.name=Fixture', 'commit', '-m', 'Sources')
+        commit = git('rev-parse', 'HEAD').decode()
+        (self.repo / refs[0]['path']).write_bytes(b'later checkout')
+        with patch('subprocess.run', wraps=subprocess.run) as run:
+            _verify_git_history(self.repo, [(refs[:15], commit), (refs[15:], commit)])
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual(len(run.call_args.kwargs['input'].splitlines()), 10)
+        for bad in (dict(refs[0], sha256='0' * 64), dict(refs[0], path='missing')):
+            with self.assertRaises(StoryError):
+                _verify_git_history(self.repo, [([bad], commit)])
+        with self.assertRaises(StoryError):
+            _verify_git_history(self.repo, [(refs, git('rev-parse', 'HEAD^{tree}').decode())])
+        with self.assertRaises(StoryError):
+            _verify_git_history(self.repo, [(refs + [dict(refs[0], sha256='0' * 64)], commit)])
+        with patch('aim_stories.EVIDENCE_MAX_BYTES', 5), patch('subprocess.run', wraps=subprocess.run) as run:
+            with self.assertRaisesRegex(StoryError, 'size limit'):
+                _verify_git_history(self.repo, [(refs, commit)])
+            self.assertEqual(run.call_count, 1)
+
     def test_git_checkpoint_oversize_and_timeout_reject_without_ledger_change(self):
         from types import SimpleNamespace
         self.native_plan()

@@ -140,7 +140,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "5.5.1",
+  "productVersion": "5.5.2",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -318,7 +318,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "docs/workflow/version-and-installation.md",
-      "sourceSha256": "2059b3a183806b530d63438e94a572bc098c75162c25d905bf5f3c57b8746789"
+      "sourceSha256": "509552cc694f3447050fbd30ed93696dfd070f735e1f77ea0c3565de2a21cd8f"
     },
     {
       "output": "references/schemas/aim-repo-profile.schema.json",
@@ -363,7 +363,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "db74d0caf81f43029fa28ce9888695d0b54d0a99003e6042823c9bc914897865"
+      "sourceSha256": "556c937efad0da057928bc198d28939966d79733e55129e9f209eeece1cea611"
     },
     {
       "output": "references/version-and-installation.md",
@@ -388,7 +388,7 @@
     {
       "output": "scripts/aim_stories.py",
       "source": "scripts/aim_stories.py",
-      "sourceSha256": "697f17e42110381a3858a1ee25429a4fd3af82cf4857a833fdd0121fa8325d83"
+      "sourceSha256": "2c9ba89584419f30109e8dcb09e2cae804e7198ce214d4a3694603814c4e0df0"
     },
     {
       "output": "scripts/aim_observations.py",
@@ -733,7 +733,7 @@
     {
       "output": "scripts/aim_ui.py",
       "source": "scripts/aim_ui.py",
-      "sourceSha256": "220c15782c29b54b710492c801805c582d6c06901a30ebcdeb3b4585c64edb16"
+      "sourceSha256": "ed934e2ad6fc66cd92e7889543ee606173aceb2d92ab86a76021e3bafa64b263"
     },
     {
       "output": "scripts/aim_ui_product.py",
@@ -768,7 +768,7 @@
     {
       "output": "aim-ui/app.js",
       "source": "aim-ui/app.js",
-      "sourceSha256": "f0695ac48056be26447ed893492e8de57080719d9c99fbaec1d25dc25c8fcdee"
+      "sourceSha256": "2cc66bb4420e5149b4abfbe7a8a3fc67925324b10b5e040e25571caef8ffb1b4"
     },
     {
       "output": "aim-ui/product-views.js",

@@ -109,6 +109,10 @@ The main board combines actual current work with accepted **Done** cards across
 Epics. Independent Stories can be in progress or waiting for you together.
 Blocking one leaves other Stories in their own stage. Accepting one moves
 only its Stories to Done. Completed deliveries stay in Done.
+The first load includes every open card and up to five recent Done cards.
+The Done count includes older cards. Choose **Show more** in Done to load
+their details, or open Graph to see all dependencies. Epic filters still
+include Epics whose cards are all in Done.
 Use **History** for replaced, rejected and earlier unfinished attempts; their
 recorded In progress/Review stages do not describe work happening now.
 Recorded native stages and source artifacts remain intact, including rejected
@@ -123,7 +127,9 @@ details, with delivery actions disabled until valid again.
 Polling compares meaningful data, excluding generated display timestamps. An
 unchanged response does not redraw the control room. Relevant changes update the
 visible view while retaining typed discussion text, focus and scroll position.
-Hidden views are rendered when opened. A selection invalidated by changed product
+Background tabs pause polling and refresh when you return. Board and Graph
+request compact views of the verified records. The full `/api/board` response
+remains available. A selection invalidated by changed product
 scope is explicitly cleared rather than kept as an apparently current plan.
 
 ## Continue in AIM chat

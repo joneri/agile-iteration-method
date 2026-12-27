@@ -13,6 +13,10 @@ const state = {
   filter: "all",
   view: "stories",
   storyHistory: false,
+  showAllDone: false,
+  navigation: null,
+  refreshing: false,
+  refreshQueued: false,
   workspace: "product",
   productSelection: [],
   productStoreHash: null,
@@ -1224,7 +1228,7 @@ function renderStories(board) {
   history.hidden = !model.historyCount;
   history.textContent = state.storyHistory ? "← Current work" : `History · ${model.historyCount} Stories`;
   history.setAttribute("aria-pressed", String(state.storyHistory));
-  history.onclick = () => { state.storyHistory = !state.storyHistory; state.storyFilter = "all"; render(state.board); };
+  history.onclick = () => navigateBoard({ storyHistory: !state.storyHistory, storyFilter: "all" });
   $("story-title").textContent = state.storyHistory ? "History" : "User Stories";
   $("story-summary").textContent = model.available
     ? `${model.stories.length} User Stories · ${model.epics.length} ${model.epics.length === 1 ? "Epic" : "Epics"} · ordered by product priority`
@@ -1260,7 +1264,17 @@ function renderStories(board) {
     const heading = el("header", "story-column-heading");
     heading.append(el("h2", "", state.storyHistory && column.id !== "done" ? `Recorded: ${column.label}` : column.label), el("span", "column-count", stories.length));
     const stack = el("div", "story-stack");
-    stories.forEach((story) => {
+    const deferred = stories.filter(story => story.detailsDeferred).length;
+    if (column.id === "done" && !state.storyHistory && (deferred || state.showAllDone)) {
+      const toggle = el("button", "story-action", deferred
+        ? `Show more (${deferred})` : "Show recent only");
+      toggle.type = "button";
+      toggle.id = "story-done-toggle";
+      toggle.setAttribute("aria-expanded", String(state.showAllDone));
+      toggle.onclick = () => navigateBoard({ showAllDone: !state.showAllDone });
+      stack.append(toggle);
+    }
+    stories.filter(story => !story.detailsDeferred).forEach((story) => {
       const epicIndex = model.epics.findIndex((epic) => epic.id === story.epicId);
       const epic = model.epics[epicIndex] || { id: story.epicId, title: story.epicId };
       const previous = previousCards.get(story.id);
@@ -1278,7 +1292,7 @@ function renderStories(board) {
   if (container.aimScopeKey !== scopeKey) {
     container.aimScopeKey = scopeKey;
     // A narrow initial view must show actual work, rather than only empty lanes.
-    const first = Array.from(container.children).find(column => column.querySelector("[data-story-id]"));
+    const first = Array.from(container.children).find(column => column.querySelector("[data-story-id], #story-done-toggle"));
     container.scrollLeft = first ? first.offsetLeft - container.firstElementChild.offsetLeft : 0;
   } else container.scrollLeft = scrollLeft;
   animateCardHandoffs(moved);
@@ -2080,11 +2094,29 @@ function render(board, { preserveViewport = false } = {}) {
   restoreViewport(viewport);
 }
 
+function boardView({ workspace, view, storyHistory, showAllDone }) {
+  if (workspace !== "product" || !["stories", "graph"].includes(view)) return "full";
+  return view === "graph" || storyHistory || showAllDone ? "all-stories" : "stories";
+}
+
+function navigateBoard(changes) {
+  const view = boardView({ ...state, ...changes });
+  if (state.board && view === (state.board.source.view || "full")) {
+    state.navigation = null;
+    Object.assign(state, changes);
+    render(state.board);
+    return;
+  }
+  // Leave the last complete view usable until its replacement arrives.
+  state.navigation = changes;
+  setConnection("loading", "Loading board…");
+  refresh();
+}
+
 function switchWorkspace(workspace) {
-  state.workspace = workspace;
-  if (workspace === "product") state.view = "stories";
-  if (workspace === "legacy" && ["stories", "graph"].includes(state.view)) state.view = "board";
-  if (state.board) render(state.board);
+  const view = workspace === "product" ? "stories"
+    : ["stories", "graph"].includes(state.view) ? "board" : state.view;
+  navigateBoard({ workspace, view });
 }
 
 document.querySelectorAll("[data-workspace]").forEach((button) => {
@@ -2112,8 +2144,7 @@ $("copy-story-start").addEventListener("click", () => {
 
 document.querySelectorAll(".section-tab").forEach((button) => {
   button.addEventListener("click", () => {
-    state.view = button.dataset.view;
-    if (state.board) render(state.board);
+    navigateBoard({ view: button.dataset.view });
   });
 });
 
@@ -2186,35 +2217,57 @@ function checkConfirmations(board, offline = false) {
 }
 
 async function refresh() {
+  window.clearTimeout(state.timer);
+  if (state.refreshing) {
+    state.refreshQueued = true;
+    return;
+  }
+  state.refreshing = true;
+  const view = boardView({ ...state, ...state.navigation });
+  const url = view === "full" ? "/api/board" : `/api/board?view=${view}`;
   try {
-    const response = await fetch("/api/board", { cache: "no-store", signal: AbortSignal.timeout(15000) });
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(30000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const board = await response.json();
+    if (view !== boardView({ ...state, ...state.navigation })) return;
     checkConfirmations(board);
     const signature = semanticBoardSignature(board);
-    if (signature === state.boardSignature) {
+    if (!state.navigation && signature === state.boardSignature) {
       state.board = board;
       updateHeartbeat(board);
     } else {
-      state.boardSignature = signature;
+      Object.assign(state, state.navigation);
+      state.navigation = null;
       render(board, { preserveViewport: true });
+      state.boardSignature = signature;
     }
   } catch (error) {
     if (checkConfirmations(state.board, true)) render(state.board, { preserveViewport: true });
-    setConnection("error", "Connection interrupted · retrying");
+    const timedOut = error.name === "TimeoutError";
+    setConnection("error", timedOut ? "Board timed out · retrying" : "Connection interrupted · retrying");
     if (!state.board) {
       $("empty-state").hidden = false;
-      $("empty-message").textContent = "The local AIM UI server could not be reached.";
+      $("empty-eyebrow").textContent = timedOut ? "Still loading" : "Runtime unavailable";
+      $("empty-title").textContent = timedOut ? "Waiting for the AIM board" : "No active AIM board can be read";
+      $("empty-message").textContent = timedOut
+        ? "The board took too long to load. Retrying…"
+        : "The local AIM UI server could not be reached.";
     }
   } finally {
-    const refreshMs = state.board?.source?.refreshMs || 2000;
-    window.clearTimeout(state.timer);
-    state.timer = window.setTimeout(refresh, refreshMs);
+    state.refreshing = false;
+    const delay = state.refreshQueued ? 0 : state.board?.source?.refreshMs || 2000;
+    state.refreshQueued = false;
+    if (!document.hidden) state.timer = window.setTimeout(refresh, delay);
   }
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && checkConfirmations(state.board)) render(state.board, { preserveViewport: true });
+  if (document.hidden) {
+    window.clearTimeout(state.timer);
+    return;
+  }
+  if (checkConfirmations(state.board)) render(state.board, { preserveViewport: true });
+  refresh();
 });
 restoreBackgroundOperation();
 refresh();

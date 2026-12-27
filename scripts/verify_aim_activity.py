@@ -69,12 +69,12 @@ await page.screenshot({path:expected.path});
 return {phase:'confirmed', working:11};
 """, dict(path=str(output/"confirmed.png")))
                 cli.code("offline", """
-await page.route('**/api/board', route=>route.abort());
+await page.route('**/api/board?view=stories', route=>route.abort());
 await page.waitForFunction(()=>document.querySelector('#activity-counts').textContent.includes('0 activities'));
 if (await page.locator('#story-board [data-story-id]').count()) throw Error('Offline still working');
 await page.locator('#filter-unknown').click();
 if (await page.locator('#story-board [data-column="backlog"] [data-story-id]').count()!==15) throw Error('Stale filter');
-await page.unroute('**/api/board');
+await page.unroute('**/api/board?view=stories');
 await page.waitForFunction(()=>document.querySelector('#activity-counts').textContent.includes('1 activity'));
 await page.locator('#filter-working').click();
 await page.setViewportSize({width:390,height:844});

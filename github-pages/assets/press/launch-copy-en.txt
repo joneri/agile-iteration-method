@@ -1,4 +1,4 @@
-AIM 5.5.1 · 26 December 2026
+AIM 5.5.2 · 27 December 2026
 
 AIM is dead. Long live AIM!
 
@@ -26,6 +26,9 @@ when I open the same project folder.
 
 In 5.5.1 I can also pause printing while a teammate updates the guest
 list. Both changes stick.
+
+In 5.5.2 the Board opens faster as the project grows. I can see what
+still needs work and open older Done cards when I need them.
 
 Watch the film and try AIM 5
 https://joneri.github.io/agile-iteration-method/

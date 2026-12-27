@@ -60,6 +60,7 @@ BACKLOG_FILE = "portfolio-backlog.json"
 MAX_ACCEPTANCE_DECISION_BYTES = 1_000_000
 MAX_GATE_B_DECISION_BYTES = 1_000_000
 RECENT_DELIVERIES_LIMIT = 10
+RECENT_DONE_LIMIT = 5
 DISCUSSION_DECISION_LIMIT = 12
 DEFAULT_REFRESH_MS = 2_000
 KANBAN_COLUMNS = (
@@ -2062,7 +2063,48 @@ def _reconcile_portfolio_run(
         warnings.extend(issues)
 
 
-def build_board(repo_root: Path) -> dict[str, Any]:
+def _story_view(source, context, *, expanded):
+    """Keep card dependencies, handoff identities and totals across the entire verified board."""
+    def pick(item, *keys):
+        return {key: item[key] for key in keys if key in item}
+
+    result = pick(source, "version", "configured", "valid", "structuralValid", "issues",
+                  "storeSha256", "approvals", "progress", "continuation", "activityReport")
+    result["epics"] = [pick(epic, "id", "title") for epic in source["epics"]]
+    result["deliveries"] = [
+        {**pick(d, "id", "status", "scopeSha256", "acceptanceSha256"),
+         "stories": [pick(s, "id") for s in d["stories"]]}
+        for d in source["deliveries"]
+    ]
+    observed = source.get("observations", {})
+    result["observations"] = {
+        "issues": observed.get("issues", []),
+        "entries": [pick(entry, "id") for entry in observed.get("entries", [])],
+    }
+    stories = source["stories"]
+    if expanded:
+        result["stories"] = stories
+        return result
+
+    accepted = {item["id"]: item["acceptedAt"] for item in (context["data"] or {}).get("history", [])}
+
+    def completed_at(story):
+        dates = [story.get("work", {}).get("at"), *(accepted.get(d) for d in story.get("deliveryIds", []))]
+        return max(filter(None, map(_parse_timestamp, dates)),
+                   default=datetime.min.replace(tzinfo=timezone.utc))
+
+    done = [s for s in stories if s["column"] == "done" and not s.get("historical")]
+    recent = {s["id"] for s in sorted(done, key=completed_at, reverse=True)[:RECENT_DONE_LIMIT]}
+    result["stories"] = [
+        {**pick(s, "id", "epicId", "title", "priority", "column", "status", "historical",
+                "decisionId", "lastRecordedDecision"), "detailsDeferred": True}
+        if s.get("historical") or (s["column"] == "done" and s["id"] not in recent)
+        else s for s in stories
+    ]
+    return result
+
+
+def build_board(repo_root: Path, *, view="full") -> dict[str, Any]:
     """Build a safe multi-Epic UI projection without mutating the repository."""
 
     repo_root = repo_root.resolve()
@@ -2071,15 +2113,33 @@ def build_board(repo_root: Path) -> dict[str, Any]:
     aim_root = repo_root / ".aim"
     if aim_root.is_symlink():
         raise AimUiError("The AIM directory must not be a symbolic link.")
+    generated_at = utc_now()
+    story_board = project_story_board(repo_root)
+    product_context = project_product_context(repo_root, story_board, generated_at)
+    handoff = {
+        "method": "codex_deep_link",
+        "autoSend": False,
+        "fallback": "copy",
+        "workspacePath": str(repo_root),
+        "promptPreamble": ACTION_PROMPT_PREAMBLE,
+    }
+    if view in {"stories", "all-stories"}:
+        # Board and Graph don't need the legacy runtime or full delivery reports.
+        return {
+            "readModelVersion": READ_MODEL_VERSION,
+            "generatedAt": generated_at,
+            "source": {"view": view, "readOnly": True, "refreshMs": DEFAULT_REFRESH_MS},
+            "storyBoard": _story_view(story_board, product_context, expanded=view == "all-stories"),
+            "productContext": product_context,
+            "legacyCleanup": detect_legacy_cleanup(repo_root),
+            "handoff": handoff,
+        }
     warnings: list[str] = []
     source_kind, workspaces, workspace_diagnostics = _workspace_roots(
         repo_root, aim_root, warnings
     )
     calibration = _repo_calibration(repo_root)
     configured = calibration["configured"]
-    generated_at = utc_now()
-    story_board = project_story_board(repo_root)
-    product_context = project_product_context(repo_root, story_board, generated_at)
     if not product_context["valid"]:
         warnings.extend(f"Product backlog: {issue}" for issue in product_context["issues"])
     base = {
@@ -2339,13 +2399,7 @@ def build_board(repo_root: Path) -> dict[str, Any]:
             for increment in epic["increments"]:
                 increment["actions"] = []
         epic.pop("uiDecision", None)
-    base["handoff"] = {
-        "method": "codex_deep_link",
-        "autoSend": False,
-        "fallback": "copy",
-        "workspacePath": str(repo_root.resolve()),
-        "promptPreamble": ACTION_PROMPT_PREAMBLE,
-    }
+    base["handoff"] = handoff
 
     accepted: list[dict[str, Any]] = []
     for epic in base["epics"]:
@@ -2513,7 +2567,7 @@ class AimUiHandler(BaseHTTPRequestHandler):
     def _json(self, status: HTTPStatus, value: Any) -> None:
         self._send(
             status,
-            (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
+            (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"),
             "application/json; charset=utf-8",
         )
 
@@ -2545,7 +2599,8 @@ class AimUiHandler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/board":
             try:
-                board = build_board(self.server.repo_root)
+                view = parse_qs(parsed.query).get("view", ["full"])[0]
+                board = build_board(self.server.repo_root, view=view)
             except AimUiError as exc:
                 self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(exc)})
                 return
