@@ -5,7 +5,7 @@
   "pages": [
     {
       "path": "index.html",
-      "sha256": "2e2a0069a5df0c4c559c769e15bae83ba3806090ac6b8d6f2ced25fd27531ed5"
+      "sha256": "4bb818a664c6e0864aa00d48dc98fab60436d6dfc4327eef9bc682582bdb561a"
     },
     {
       "path": "school.html",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The homepage links to the Epic filters in School. Active includes started work that is blocked or waiting for a decision. Planned Stories have their own list. Filtering leaves the default Board, Graph dependencies and assignments intact."
+      "summary": "The homepage features Epic filters, older Done cards, concurrent card moves, grouped acceptance, later review and model choice. Five links open the matching School answers. Model choice leads to the explanation of host support and approved models. Active includes started work that is blocked or waiting for a decision. Filtering leaves the default Board, Graph dependencies and assignments intact."
     },
     "delegatedDecisions": {
       "conclusion": "current",

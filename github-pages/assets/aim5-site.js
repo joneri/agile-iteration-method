@@ -334,3 +334,105 @@ const clips = [
 clips.forEach(current => current.addEventListener("play", () => {
   clips.forEach(other => { if (other !== current && !other.paused) other.pause(); });
 }));
+
+function setupNews(news) {
+  const cards = [...news.querySelectorAll(".news-card")];
+  if (cards.length < 2) return;
+  const controls = news.querySelector(".news-controls");
+  const toggle = controls.querySelector(".news-toggle");
+  const stack = news.querySelector(".news-stack");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let current = 0;
+  let playing = !reduced.matches;
+  let hovering = false;
+  let timer;
+  let reveal;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (playing && !hovering && !document.hidden) {
+      timer = setTimeout(() => show((current + 1) % cards.length), 8000);
+    }
+  }
+
+  function play(enabled) {
+    playing = enabled;
+    toggle.classList.toggle("paused", !playing);
+    toggle.title = playing ? "Pause rotation" : "Start rotation";
+    toggle.setAttribute("aria-label", toggle.title);
+    schedule();
+  }
+
+  function show(index) {
+    if (index === current) return;
+    reveal?.cancel();
+    const previous = cards[current];
+    previous.inert = true;
+    previous.setAttribute("aria-hidden", "true");
+    picks[current].removeAttribute("aria-current");
+    current = index;
+    cards[current].inert = false;
+    cards[current].removeAttribute("aria-hidden");
+    picks[current].setAttribute("aria-current", "true");
+    // The next card stays in place beneath the departing one.
+    if (!reduced.matches) {
+      reveal = previous.animate([
+        { visibility: "visible", zIndex: 1, transform: "translateY(0)" },
+        { visibility: "visible", zIndex: 1, transform: "translateY(-100%)" },
+      ], { duration: 520, easing: "cubic-bezier(.65,0,.25,1)" });
+      // Never let a tap pass through the departing link to the covered story.
+      stack.style.pointerEvents = "none";
+      reveal.onfinish = reveal.oncancel = event => {
+        if (event.target === reveal) stack.style.pointerEvents = "";
+      };
+    }
+    schedule();
+  }
+
+  const picks = cards.map((card, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "news-pick";
+    button.title = card.querySelector(".benchmark-headline").textContent;
+    button.setAttribute("aria-label", `${index + 1} of ${cards.length} · ${button.title}`);
+    if (index === current) button.setAttribute("aria-current", "true");
+    button.addEventListener("click", () => {
+      play(false);
+      show(index);
+    });
+    button.addEventListener("keydown", event => {
+      const keys = {
+        ArrowLeft: (index + cards.length - 1) % cards.length,
+        ArrowRight: (index + 1) % cards.length,
+        Home: 0, End: cards.length - 1,
+      };
+      if (!Object.hasOwn(keys, event.key)) return;
+      event.preventDefault();
+      const next = picks[keys[event.key]];
+      next.focus();
+      next.click();
+    });
+    controls.append(button);
+    return button;
+  });
+  news.setAttribute("aria-roledescription", "carousel");
+  controls.hidden = false;
+  toggle.addEventListener("click", () => {
+    hovering = false;
+    play(!playing);
+  });
+  news.addEventListener("focusin", event => {
+    if (event.target.closest(".news-card")) reveal?.cancel();
+    if (event.target !== toggle || toggle.matches(":focus-visible")) play(false);
+  });
+  news.addEventListener("mouseenter", () => { hovering = true; schedule(); });
+  news.addEventListener("mouseleave", () => { hovering = false; schedule(); });
+  document.addEventListener("visibilitychange", schedule);
+  reduced.addEventListener("change", () => {
+    reveal?.cancel();
+    play(false);
+  });
+  play(playing);
+}
+
+document.querySelectorAll(".benchmark-news").forEach(setupNews);

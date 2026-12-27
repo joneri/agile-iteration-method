@@ -44,7 +44,7 @@
   <link rel="preload" href="github-pages/assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="github-pages/assets/aim5-site.css">
   <link rel="stylesheet" href="github-pages/assets/melo.css">
-  <script src="github-pages/assets/aim5-site.js?v=5b7e767ee9ce" defer></script>
+  <script src="github-pages/assets/aim5-site.js?v=256186e7ff89" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,14 +57,67 @@
     </div>
   </nav>
   <main id="main">
-    <aside class="benchmark-news" aria-label="Latest release">
+    <aside class="benchmark-news" aria-label="Recent AIM features">
       <div class="container">
-        <p class="eyebrow">AIM 5.5.3 <time datetime="2026-12-27">27 Dec 2026</time></p>
-        <div>
-          <p class="benchmark-headline">Find <strong>active Epics</strong> faster</p>
-          <p>See which Epics have work in progress. Search <strong>All Epics</strong> by name or ID.</p>
+        <div class="news-controls" hidden>
+          <button class="news-toggle" type="button" aria-label="Pause rotation">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path class="pause-icon" d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z"/>
+              <path class="play-icon" d="M3 1l11 7-11 7z"/>
+            </svg>
+          </button>
         </div>
-        <a class="text-link" href="school.html#epic-filters">Use Epic filters <span aria-hidden="true">→</span></a>
+        <!-- Keep five or six highlights, newest first. Replace the weakest story when adding a seventh. -->
+        <div class="news-stack">
+          <div class="news-card">
+            <p class="eyebrow">AIM 5.5.3 <time datetime="2026-12-27">27 Dec 2026</time></p>
+            <div>
+              <p class="benchmark-headline">Find <strong>active Epics</strong> faster</p>
+              <p>See which Epics have work in progress. Search <strong>All Epics</strong> by name or ID.</p>
+            </div>
+            <a class="text-link" href="school.html#epic-filters">Use Epic filters <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="news-card" inert>
+            <p class="eyebrow">AIM 5.5.2 <time datetime="2026-12-27">27 Dec 2026</time></p>
+            <div>
+              <p class="benchmark-headline">Open large boards <strong>faster</strong></p>
+              <p>See open work and up to five recent Done cards. Choose <strong>Show more</strong> for older ones.</p>
+            </div>
+            <a class="text-link" href="school.html#older-cards">Find older cards <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="news-card" inert>
+            <p class="eyebrow">AIM 5.5.1 <time datetime="2026-12-26">26 Dec 2026</time></p>
+            <div>
+              <p class="benchmark-headline">Move cards <strong>while others work</strong></p>
+              <p>Pause printing while a teammate updates the guest list. AIM keeps both changes.</p>
+            </div>
+            <a class="text-link" href="school.html#moving-cards">Try a card move <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="news-card" inert>
+            <p class="eyebrow">AIM 5.5.0 <time datetime="2026-12-26">26 Dec 2026</time></p>
+            <div>
+              <p class="benchmark-headline">One decision for <strong>several cards</strong></p>
+              <p>Approve the invitation and guest list together. Leave printing open.</p>
+            </div>
+            <a class="text-link" href="school.html#working-with-cards">How to use the Board <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="news-card" inert>
+            <p class="eyebrow">AIM 5.4.3 <time datetime="2026-12-25">25 Dec 2026</time></p>
+            <div>
+              <p class="benchmark-headline">Can I <strong>decide later?</strong></p>
+              <p>When the code changes, ask AIM to recheck the work before you decide.</p>
+            </div>
+            <a class="text-link" href="school.html#recheck-delivery">How to review later <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="news-card" inert>
+            <p class="eyebrow">AIM 5.4 <time datetime="2026-12-23">23 Dec 2026</time></p>
+            <div>
+              <p class="benchmark-headline">One model or a team? <strong>You choose.</strong></p>
+              <p>Choose a model for each task or let AIM pick from the models you trust.</p>
+            </div>
+            <a class="text-link" href="#model-choice">See how it works <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
       </div>
     </aside>
     <header class="hero-intro">

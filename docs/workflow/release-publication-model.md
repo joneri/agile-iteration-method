@@ -123,6 +123,21 @@ are read-only. If the catalog still differs, inspect the
 [listing](https://www.skills.sh/joneri/agile-iteration-method/agile-iteration-method)
 and the catalog download before diagnosing indexing or a change in page markup.
 
+## Homepage feature highlights
+
+Keep five or six recent stories in the homepage `.news-stack`. Put the newest
+feature first and keep each feature’s original release date, version and link.
+Only the first card starts without `inert` so its link works without JavaScript.
+
+When a seventh story is available, compare the six older stories. Retire the
+one that adds least for a visitor, giving preference to a distinct task, a
+clear benefit and a useful example to try. Keep the original article and
+release history. The oldest feature can stay if it still offers more value.
+
+Run `node tests/home_news.cjs http://127.0.0.1:8080/` with Playwright and a
+local site preview. Check the upward reveal, links and controls on a phone
+and desktop. Refresh the public guidance review after checking the copy.
+
 ## Public guidance review
 
 Every AIM release includes a review of the homepage and AIM School. The record
