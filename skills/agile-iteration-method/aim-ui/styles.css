@@ -581,7 +581,40 @@ main { padding: clamp(22px, 4vw, 58px); }
 .story-heading p:not(.eyebrow) { margin: 12px 0 0; color: var(--muted); }
 .story-entry { max-width: 290px; }
 .story-model-note { margin: 24px 0 18px; padding-left: 14px; border-left: 4px solid var(--cyan); color: var(--navy-soft); }
-.story-filters { justify-content: flex-start; margin-bottom: 18px; }
+.story-filters { display: flex; gap: 8px; margin: 12px 0 18px; }
+.epic-groups { display: flex; gap: 5px; }
+.story-filters button { min-height: 36px; white-space: nowrap; }
+.epic-groups button:enabled::after { content: " ▾"; }
+.epic-groups button:disabled { border-bottom-color: var(--line); cursor: default; }
+#epics-active:enabled { border-bottom-color: var(--cyan); }
+#epics-all { background: var(--navy); color: var(--white); border-color: var(--navy); border-bottom-color: var(--lime); }
+#epic-shortcut { display: flex; gap: 10px; align-items: center; min-width: 0; max-width: 30rem; }
+#epic-shortcut span { overflow: hidden; text-overflow: ellipsis; }
+#epic-picker[open] {
+  display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 12px;
+  width: min(30rem, calc(100vw - 28px)); padding: 18px; max-height: 85dvh;
+}
+#epic-search { min-width: 0; width: 100%; padding: 10px; border: 1px solid var(--muted); font: 1rem var(--body); }
+#epic-count, .epic-result small { color: var(--muted); font: .75rem var(--mono); }
+#epic-results { overflow-y: auto; overscroll-behavior: contain; max-height: 50dvh; }
+.epic-result {
+  display: grid; gap: 4px; width: 100%; padding: 10px 12px; text-align: left; cursor: pointer;
+  border: 0; border-bottom: 1px solid var(--line); border-left: 4px solid var(--epic-accent);
+  background: var(--white); color: var(--ink); font: 700 .9rem/1.4 var(--body); overflow-wrap: anywhere;
+}
+.epic-result:hover, .epic-result[aria-pressed="true"] { background: var(--blueprint); }
+.epic-result:focus-visible { outline: 2px solid var(--navy); outline-offset: -3px; }
+.story-epic { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .story-filters { flex-direction: column; align-items: flex-start; }
+  .epic-groups { width: 100%; }
+  .epic-groups button { flex: auto; padding-inline: 4px; }
+  #epic-shortcut { max-width: 100%; }
+}
+@media (max-width: 400px) {
+  .epic-groups button { padding-inline: 2px; font-size: .625rem; }
+  .epic-groups button:enabled::after { content: none; }
+}
 #activity-panel { margin: 0 0 12px; border: 1px solid var(--line); background: var(--white); }
 .activity-overview, .activity-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; }
 .activity-overview { background: var(--navy-soft); color: var(--white); font-size: .85rem; }

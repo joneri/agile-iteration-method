@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-27 - AIM release v5.5.3
+
+- Find ongoing work in **Active**, planned Stories in **Backlog** and older
+  Epics in **All Epics**. Search by name or ID. The filter bar takes at most
+  two rows, and the Board still opens with Stories from all Epics.
+- Keep a selected Epic in view when its last active Story reaches Done.
+  Board updates preserve the search, keyboard focus and scroll position.
+- Epic counts include older Done cards without loading their details.
+  Use **Show more** for those cards and **History** for earlier attempts.
+
 ## 2026-12-27 - AIM release v5.5.2
 
 - Open large boards faster. Backlog, In Progress and Review load with up to

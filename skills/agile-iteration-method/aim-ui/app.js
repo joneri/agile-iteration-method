@@ -720,15 +720,36 @@ function storyViewModel(board, filter = "all", history = false) {
   const source = board.storyBoard;
   const available = source?.version === 1 && (source.valid === true || source.structuralValid === true || source.observations?.entries?.length > 0);
   const allStories = available ? source.stories || [] : [];
-  const scoped = allStories.filter(story => Boolean(story.historical) === history);
-  const epics = available ? (source.epics || []).filter(epic => scoped.some(story => story.epicId === epic.id)) : [];
-  const selected = epics.some(epic => epic.id === filter) ? filter : "all";
-  const stories = scoped.filter(story => selected === "all" || story.epicId === selected)
-    .map(story => ({...story, column: ["validation", "acceptance"].includes(story.column) ? "review"
-      : ["draft", "ready"].includes(story.column) ? "backlog" : story.column}))
+  // Compact rows include older Done cards. Classify before applying either UI filter.
+  const current = new Set(), past = new Set(), active = new Set(), backlog = new Set();
+  const scoped = [];
+  let historyCount = 0;
+  for (const story of allStories) {
+    if (story.historical) historyCount++;
+    (story.historical ? past : current).add(story.epicId);
+    if (Boolean(story.historical) !== history) continue;
+    const column = ["validation", "acceptance"].includes(story.column) ? "review"
+      : ["draft", "ready"].includes(story.column) ? "backlog" : story.column;
+    scoped.push(column === story.column ? story : {...story, column});
+    if (history || story.status === "done" || column === "done") continue;
+    // A blocked start can be projected into Backlog. Paused siblings can
+    // share its delivery warning, and queued work can already be in_progress.
+    const signal = story.activity?.status;
+    const blocked = (signal === "blocked" || story.attention)
+      && (story.status === "in_progress" || story.work?.column === "in_progress");
+    if (!story.parked && (column === "in_progress" || column === "review"
+        || blocked || story.waitingForOwner || signal === "waiting_owner")) active.add(story.epicId);
+    else if (column === "backlog") backlog.add(story.epicId);
+  }
+  const epics = available ? (source.epics || []).filter(epic => history
+    ? past.has(epic.id) : current.has(epic.id) || !past.has(epic.id)) : [];
+  const epicIndex = new Map(epics.map((epic, index) => [epic.id, index]));
+  const selected = epicIndex.has(filter) ? filter : "all";
+  const stories = (selected === "all" ? scoped : scoped.filter(story => story.epicId === selected))
     .sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
-  return { available, configured: source?.configured === true, epics, selected, stories,
-    historyCount: allStories.filter(story => story.historical).length,
+  return { available, configured: source?.configured === true, epics, epicIndex, selected, stories, historyCount,
+    activeEpics: epics.filter(epic => active.has(epic.id)),
+    backlogEpics: epics.filter(epic => backlog.has(epic.id)),
     columns: available ? [{id:"backlog",label:"Backlog"},
       {id:"in_progress",label:"In progress"},{id:"review",label:"Review"},{id:"done",label:"Done"}] : [] };
 }
@@ -1201,6 +1222,97 @@ function renderStoryMoves(source, stories, container) {
   update();
 }
 
+function chooseStoryEpic(id) {
+  const picker = $("epic-picker");
+  if (picker.open) picker.close();
+  state.storyFilter = id;
+  state.activityFilter = "all";
+  render(state.board);
+  $(id === "all" ? "epics-all" : "epic-shortcut").focus({preventScroll: true});
+}
+
+function renderEpicResults(model, group) {
+  const input = $("epic-search");
+  const results = $("epic-results");
+  const query = input.value.trim().toLowerCase();
+  const matches = group.filter(epic => !query || epic.title.toLowerCase().includes(query)
+    || epic.id.toLowerCase().includes(query));
+  const focused = document.activeElement.dataset.storyEpic;
+  const scroll = results.scrollTop;
+  const fragment = document.createDocumentFragment();
+  let restore;
+  for (const epic of matches) {
+    const button = el("button", "epic-result");
+    button.type = "button";
+    button.dataset.storyEpic = epic.id;
+    button.setAttribute("aria-pressed", String(epic.id === model.selected));
+    button.style.setProperty("--epic-accent", accentFor(model.epicIndex.get(epic.id)));
+    button.append(el("span", "", epic.title), el("small", "", epic.id));
+    if (epic.id === focused) restore = button;
+    fragment.append(button);
+  }
+  results.replaceChildren(fragment);
+  const message = matches.length
+    ? `${matches.length} of ${group.length} ${group.length === 1 ? "Epic" : "Epics"}`
+    : "No matching Epics";
+  if ($("epic-count").textContent !== message) $("epic-count").textContent = message;
+  results.scrollTop = scroll;
+  if (focused) (restore || input).focus({preventScroll: true});
+}
+
+function renderEpicPicker(model) {
+  const picker = $("epic-picker");
+  const input = $("epic-search");
+  const results = $("epic-results");
+  const filters = $("story-filters");
+  const shortcut = $("epic-shortcut");
+  const groups = [
+    ["active", "Active", model.activeEpics],
+    ["backlog", "Backlog", model.backlogEpics],
+    ["all", state.storyHistory ? "Historical Epics" : "All Epics", model.epics],
+  ];
+  filters.hidden = !model.epics.length;
+  const selected = model.selected !== "all";
+  const epic = selected ? model.epics[model.epicIndex.get(model.selected)] : model.activeEpics[0];
+  const previous = document.activeElement;
+  shortcut.hidden = !epic;
+  if (epic) {
+    shortcut.title = `${epic.title} · ${epic.id}`;
+    shortcut.setAttribute("aria-label", (selected ? "Clear Epic filter: " : "Filter by ") + shortcut.title);
+    shortcut.setAttribute("aria-pressed", String(selected));
+    shortcut.style.setProperty("--epic-accent", accentFor(model.epicIndex.get(epic.id)));
+    shortcut.replaceChildren(el("span", "", epic.title));
+    if (selected) shortcut.append(" ×");
+    shortcut.onclick = () => chooseStoryEpic(selected ? "all" : epic.id);
+  }
+  for (const [key, title, group] of groups) {
+    const button = $("epics-" + key);
+    button.hidden = state.storyHistory && key !== "all";
+    button.disabled = !group.length;
+    button.textContent = `${title} (${group.length})`;
+    const update = () => {
+      input.oninput = () => {
+        results.scrollTop = 0;
+        renderEpicResults(model, group);
+      };
+      renderEpicResults(model, group);
+    };
+    button.onclick = () => {
+      picker.dataset.group = key;
+      $("epic-picker-title").textContent = key === "all" ? title : title + " Epics";
+      input.value = "";
+      update();
+      results.scrollTop = 0;
+      picker.showModal();
+      input.focus();
+    };
+    if (picker.open && picker.dataset.group === key) update();
+  }
+  if (!picker.open && filters.contains(previous) && (previous.hidden || previous.disabled || filters.hidden)) {
+    (filters.hidden ? $("copy-story-start") : $("epics-all")).focus({preventScroll: true});
+  }
+}
+
 function renderStories(board) {
   renderApprovals(board);
   const feedback = $("story-progress-feedback");
@@ -1213,17 +1325,7 @@ function renderStories(board) {
   const model = storyViewModel(board, state.storyFilter, state.storyHistory);
   state.storyFilter = model.selected;
   renderActivity(board, model);
-  const filters = $("story-filters");
-  filters.replaceChildren();
-  [{ id: "all", title: state.storyHistory ? "All historical Epics" : "All Epics" }, ...model.epics].forEach((epic) => {
-    const button = el("button", "epic-filter", epic.title);
-    button.type = "button";
-    button.dataset.storyEpic = epic.id;
-    button.setAttribute("aria-pressed", String(model.selected === epic.id));
-    if (epic.id !== "all") button.style.setProperty("--epic-accent", accentFor(model.epics.indexOf(epic)));
-    button.addEventListener("click", () => { state.storyFilter = epic.id; state.activityFilter = "all"; render(state.board); });
-    filters.append(button);
-  });
+  renderEpicPicker(model);
   const history = $("story-history");
   history.hidden = !model.historyCount;
   history.textContent = state.storyHistory ? "← Current work" : `History · ${model.historyCount} Stories`;
@@ -1275,7 +1377,7 @@ function renderStories(board) {
       stack.append(toggle);
     }
     stories.filter(story => !story.detailsDeferred).forEach((story) => {
-      const epicIndex = model.epics.findIndex((epic) => epic.id === story.epicId);
+      const epicIndex = model.epicIndex.get(story.epicId) ?? -1;
       const epic = model.epics[epicIndex] || { id: story.epicId, title: story.epicId };
       const previous = previousCards.get(story.id);
       const card = renderStoryCard(story, epic, Math.max(0, epicIndex), previous?.card);
@@ -2147,6 +2249,52 @@ document.querySelectorAll(".section-tab").forEach((button) => {
     navigateBoard({ view: button.dataset.view });
   });
 });
+
+function dismissEpicPicker() {
+  const picker = $("epic-picker");
+  const opener = $("epics-" + picker.dataset.group);
+  picker.close();
+  // Polling can disable the opener while the dialog has focus.
+  const fallback = $("story-filters").hidden ? $("copy-story-start") : $("epics-all");
+  (opener.disabled ? fallback : opener).focus({preventScroll: true});
+}
+
+$("epic-picker").onclose = () => {
+  if ($("epic-picker").open) return;
+  $("epic-search").oninput = null;
+  $("epic-results").replaceChildren();
+};
+$("epic-picker-close").onclick = dismissEpicPicker;
+$("epic-picker").oncancel = event => {
+  event.preventDefault();
+  dismissEpicPicker();
+};
+$("epic-results").onclick = event => {
+  const button = event.target.closest("[data-story-epic]");
+  if (button) chooseStoryEpic(button.dataset.storyEpic);
+};
+$("epic-picker").onkeydown = event => {
+  const input = $("epic-search");
+  const results = $("epic-results");
+  const current = event.target;
+  if (event.key === "Escape") {
+    // A search input otherwise consumes Escape to clear its text.
+    event.preventDefault();
+    dismissEpicPicker();
+    return;
+  }
+  if (current !== input && !results.contains(current)) return;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    if (current === input) {
+      (event.key === "ArrowDown" ? results.firstElementChild : results.lastElementChild)?.focus();
+    } else if (event.key === "ArrowUp") (current.previousElementSibling || input).focus();
+    else current.nextElementSibling?.focus();
+  } else if (current === input && event.key === "Enter" && !event.isComposing) {
+    event.preventDefault();
+    results.firstElementChild?.click();
+  }
+};
 
 $("change-request").addEventListener("input", updateActionPreview);
 $("copy-action").addEventListener("click", copyActionIntent);

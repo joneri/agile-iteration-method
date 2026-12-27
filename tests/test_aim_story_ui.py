@@ -103,6 +103,51 @@ class StoryBoardModelTests(unittest.TestCase):
         self.assertIn("ifUnchanged", move)
         self.assertEqual((finish, broken), ("", ""))
 
+    def test_epic_categories_follow_live_work_before_story_and_activity_filters(self):
+        board = self.board()
+        source = board["storyBoard"]
+        source["epics"] = [dict(id=letter, title=letter, status="open") for letter in "ABCDEFGHIJKLMNO"]
+        rows = [
+            ("A", "in_progress", {}), ("A", "review", {}), ("A", "ready", {}),
+            ("B", "done", dict(detailsDeferred=True, activity=dict(status="blocked"))),
+            ("C", "backlog", dict(status="in_progress", activity=dict(status="blocked"))),
+            ("D", "backlog", dict(status="in_progress", parked=True, attention="blocked")),
+            ("E", "backlog", dict(status="in_progress", activity=dict(status="queued"))),
+            ("F", "review", dict(historical=True)), ("G", "acceptance", {}),
+            ("H", "validation", {}), ("I", "backlog", dict(waitingForOwner=True)),
+            ("J", "backlog", dict(status="in_progress", activity=dict(status="stale"))),
+            ("K", "draft", {}), ("L", "in_progress", dict(previousDelivery=True)),
+            ("M", "backlog", dict(activity=dict(status="waiting_owner"))),
+            ("N", "backlog", dict(status="in_progress", attention="Waiting for input")),
+        ]
+        source["stories"] = [dict(dict(id=str(i), epicId=e, priority=i, column=c, status=c), **extra)
+                             for i, (e, c, extra) in enumerate(rows)]
+        model = self.evaluate(f"storyViewModel({json.dumps(board)}, 'B')")
+        self.assertEqual([e["id"] for e in model["activeEpics"]], list("ACGHILMN"))
+        self.assertEqual([e["id"] for e in model["backlogEpics"]], list("ADEJK"))
+        self.assertEqual([e["id"] for e in model["epics"]], list("ABCDEGHIJKLMNO"))
+        self.assertEqual([s["epicId"] for s in model["stories"]], ["B"])
+        self.assertTrue(model["stories"][0]["detailsDeferred"])
+        history = self.evaluate(f"storyViewModel({json.dumps(board)}, 'all', true)")
+        self.assertEqual([e["id"] for e in history["epics"]], ["F"])
+        self.assertEqual(history["activeEpics"], [])
+        self.assertEqual(history["backlogEpics"], [])
+
+    def test_epic_selection_survives_completion_reopening_and_new_work(self):
+        board = self.board()
+        result = self.evaluate("""(() => {
+          const board = %s;
+          const card = board.storyBoard.stories[0];
+          return ["in_progress", "done", "review", "done", "new"].map(stage => {
+            if (stage === "new") board.storyBoard.stories.push({...card, id:"US-3", column:"review", status:"review"});
+            else Object.assign(card, {column:stage, status:stage});
+            const view = storyViewModel(board, card.epicId);
+            return [view.selected, view.activeEpics.length, view.stories.length, storyViewModel(board).stories.length];
+          });
+        })()""" % json.dumps(board))
+        self.assertEqual(result, [["EPIC-A", n, size, size + 1] for n, size in
+                                  [(1, 1), (0, 1), (1, 1), (0, 1), (1, 2)]])
+
     def test_filter_includes_epics_without_delivery_workspace(self):
         board = json.dumps(self.board())
         result = self.evaluate(f"storyViewModel({board}, 'EPIC-B')")

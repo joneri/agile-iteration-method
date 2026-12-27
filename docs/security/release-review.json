@@ -1,9 +1,9 @@
 {
-  "version": "5.5.2",
+  "version": "5.5.3",
   "reviewedOn": "2026-12-27",
-  "reviewer": "Codex, local review of AIM 5.5.2",
-  "coverage": "Compared the skills.sh reports on 27 December 2026. Socket (23 December) reported gptAnomaly. Snyk (25 December) reported W011 and W013. Retained earlier W012. These reports predate the candidate. Reviewed local controls for execution, imported text, installation and cleanup. Card versions only authorize concurrency checks for placement and an optional note. The helper reads the latest file under the project lock, checks selection, ownership, dependencies and reservations, and replaces the file atomically. Unrelated historical defects may remain until delivery validation. The UI copies data without new HTTP writes. User decisions, review content and identity still require host verification. Reviewed the board changes locally. Compact views use the same evidence checks and local HTTP boundary. Historical Git reads verify exact commits, object types, sizes and source digests in batches. Tests cover missing objects, mismatched content, oversized blobs and changed evidence. No new dependencies or privileges.",
-  "sourceSha256": "2b159cb2346bacade5faebefa313c10d7b69cec7b6e31c3f21e50a575191fc53",
+  "reviewer": "Codex, local review of AIM 5.5.3",
+  "coverage": "Compared the skills.sh reports on 27 December 2026. Socket (23 December) reported gptAnomaly. Snyk (27 December) reported W011 and W013. Retained earlier W012. These reports predate the candidate. Reviewed execution, imported text, verified installation and cleanup against all four entries. The Epic picker uses textContent for names and IDs, local string matching and the existing compact response. Chromium verified that a title containing markup stays literal. The loopback test fixture serves synthetic data and a fixed list of UI files. The release updates the generated skill, installation examples, School and press kit. No new dependencies, HTTP writes, privileges or changes to decision authority.",
+  "sourceSha256": "607c7707cb2edbc129f0d18c3fca8e8f2156a6ecda3b774632352a033617b31d",
   "decisions": {
     "Socket/gptAnomaly": {
       "status": "mitigated",

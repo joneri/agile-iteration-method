@@ -46,9 +46,28 @@ confirmation and next step. Check the original session before retrying. See
 
 Cards show title, Epic and progress. Expand Story details to inspect the persona,
 need, benefit, acceptance criterion IDs and text; delivery references and
-contained evidence links preserve traceability. Filter by Epic or keep All Epics
-to compare needs across outcomes. Stories are ordered by priority within each
-column. A delivery selection can contain Stories from different Epics.
+contained evidence links preserve traceability. Stories are ordered by priority
+within each column. A delivery selection can contain Stories from different Epics.
+
+### Find an Epic
+
+Board opens with Stories from all Epics. The compact filter bar shows a
+shortcut to the first active Epic. Open a list to find others by name or ID.
+
+- **Active** includes Epics with Stories in In Progress or Review, including
+  validation, work waiting for you and blocked work that has started. An open
+  Epic or a queued or paused Story alone does not qualify.
+- **Backlog** includes Epics with planned or paused Stories. An Epic with
+  separate active and planned Stories appears in both lists.
+- **All Epics** includes the current catalogue, even Epics with no Stories or
+  only older Done cards. **History** has its own list of recorded Epics.
+
+Counts show distinct Epics in each list, independent of the selected Epic,
+activity filters and loaded card details. Opening a list leaves the board
+unchanged. Type to search, use the arrow keys to move through results, then
+press Enter to select or Escape to close. The selected Epic stays visible
+even when its last active Story reaches Done. Choose its **×** to clear the
+filter. When there are no Epics, the bar is hidden.
 
 **Copy start intent** prepares an intent-led `/aim start` prompt. Contextual
 Story actions prepare a discussion about refinement or planning; accepted Stories
@@ -111,8 +130,8 @@ Blocking one leaves other Stories in their own stage. Accepting one moves
 only its Stories to Done. Completed deliveries stay in Done.
 The first load includes every open card and up to five recent Done cards.
 The Done count includes older cards. Choose **Show more** in Done to load
-their details, or open Graph to see all dependencies. Epic filters still
-include Epics whose cards are all in Done.
+their details, or open Graph to see all dependencies. Use **All Epics** to find
+Epics whose cards are all in Done.
 Use **History** for replaced, rejected and earlier unfinished attempts; their
 recorded In progress/Review stages do not describe work happening now.
 Recorded native stages and source artifacts remain intact, including rejected

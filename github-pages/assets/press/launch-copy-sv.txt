@@ -1,4 +1,4 @@
-AIM 5.5.2 · 27 december 2026
+AIM 5.5.3 · 27 december 2026
 
 AIM är död. Länge leve AIM!
 
@@ -31,6 +31,9 @@ gästlistan. Båda ändringarna sparas.
 
 I 5.5.2 öppnas tavlan snabbare när projektet växer. Jag ser direkt vad
 som återstår och kan ta fram äldre kort i Done när jag behöver dem.
+
+I 5.5.3 ser jag vilka Epics som har pågående arbete. När jag behöver
+hitta ett äldre Epic söker jag på namn eller id i All Epics.
 
 Se filmen och prova AIM 5
 https://joneri.github.io/agile-iteration-method/

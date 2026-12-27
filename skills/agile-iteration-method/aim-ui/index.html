@@ -259,7 +259,23 @@ Source: aim-ui/index.html
             <p class="action-feedback" id="story-start-feedback" role="status" aria-live="polite"></p>
           </div>
         </header>
-        <div class="epic-filters story-filters" id="story-filters" aria-label="Filter User Stories by Epic"></div>
+        <div class="story-filters" id="story-filters" role="group" aria-label="Filter User Stories by Epic" hidden>
+          <div class="epic-groups">
+            <button type="button" class="epic-filter" id="epics-active" aria-haspopup="dialog">Active</button>
+            <button type="button" class="epic-filter" id="epics-backlog" aria-haspopup="dialog">Backlog</button>
+            <button type="button" class="epic-filter" id="epics-all" aria-haspopup="dialog">All Epics</button>
+          </div>
+          <button type="button" class="epic-filter" id="epic-shortcut" hidden></button>
+        </div>
+        <dialog id="epic-picker" class="action-dialog" aria-labelledby="epic-picker-title">
+          <div class="action-console-head">
+            <h2 id="epic-picker-title">All Epics</h2>
+            <button type="button" class="dialog-close" id="epic-picker-close" aria-label="Close Epic search">×</button>
+          </div>
+          <input type="search" id="epic-search" placeholder="Search by name or ID" aria-label="Search Epics by name or ID" aria-controls="epic-results" autofocus>
+          <span id="epic-count" role="status"></span>
+          <div id="epic-results"></div>
+        </dialog>
         <section id="activity-panel" aria-label="Current activity" hidden>
           <div class="activity-overview">
             <strong>Confirmed now · project</strong>

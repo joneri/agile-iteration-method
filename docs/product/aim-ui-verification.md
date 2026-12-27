@@ -20,6 +20,32 @@ Authority and independent review records in the fixture are synthetic; they gran
 no real project acceptance. Raw CLI logs, screenshots, trace and final ledger
 are retained. UI process cleanup is identity-bound.
 
+## Epic filters
+
+Run the model tests and the Chromium journey in addition to the persisted
+Board and Graph check above. Choose a fresh output directory for each run.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_aim_story_ui.py'
+python3 scripts/verify_aim_epic_filters.py --output output/playwright/epic-filters-proof
+```
+
+The fixture serves the local UI and uses the production compact projection
+with synthetic Stories. It records screenshots, filter height, board position,
+request paths and five browser render samples through layout. The timings
+exclude server work and network latency. Compare the same viewport and
+fixture sizes across revisions. Use `--baseline` for the measurements alone
+when running against an earlier UI without the picker.
+
+The journey covers empty, Backlog-only and Done-only boards, mixed activity,
+long names, 58 Epics with 78 Stories and 300 Epics with 3,000 Stories. It
+checks keyboard search, selection, focus, scroll and live updates, including
+the last active result disappearing. Selecting an older Epic must keep the
+compact response until **Show more**. Graph shows the whole board and
+History keeps recorded stages separate.
+
+## Current activity
+
 For current activity, run the following in a fresh output location.
 
 ```sh

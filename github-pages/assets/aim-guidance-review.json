@@ -1,21 +1,21 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.5.2",
+  "productVersion": "5.5.3",
   "reviewedOn": "2026-12-27",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "60f9e01be255585ea91a1ff3a340f3043b8ab4b933bbd98cf43125f027072a6b"
+      "sha256": "2e2a0069a5df0c4c559c769e15bae83ba3806090ac6b8d6f2ced25fd27531ed5"
     },
     {
       "path": "school.html",
-      "sha256": "5c36b520fc60dcc4360b2218564e2443882552bf90bef5a1cede055168e9e0e6"
+      "sha256": "2acb8e1559d3865faa1ab331021f6e170c1f007564e4d2b240be03a58c9566d7"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "c243a1b25f2b9df833e9a4a7687f00743abd70e9f952bc8fa5cdd96378df6df6"
+      "sha256": "9b5186ae0908b778321c34ca3e9a9853f60c0d93875a4971caf09d8bdacba720"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/workflow/version-and-installation.md",
-      "sha256": "509552cc694f3447050fbd30ed93696dfd070f735e1f77ea0c3565de2a21cd8f"
+      "sha256": "42c72ebf924777acb0850f5b36c2831baa9535084b850562f0ba8368e11b1513"
     },
     {
       "path": "docs/workflow/cost-control-mode.md",
@@ -77,7 +77,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "School explains the 5.5.2 upgrade. The verified installation examples use the matching version and asset. Startup prompts and installation commands are unchanged."
+      "summary": "School explains the update to 5.5.3 and the verified installation guide names its version and digest asset. The unchanged first request copied correctly at 1280 and 375 pixels."
     },
     "deliveryModes": {
       "conclusion": "current",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The homepage and School explain the smaller first load, how to find earlier Done cards and how Graph retains dependencies. Filters and display choices leave assignments and reservations intact."
+      "summary": "The homepage links to the Epic filters in School. Active includes started work that is blocked or waiting for a decision. Planned Stories have their own list. Filtering leaves the default Board, Graph dependencies and assignments intact."
     },
     "delegatedDecisions": {
       "conclusion": "current",
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "The Done count still covers older cards. Showing or hiding their details leaves checks and decisions intact. School retains the examples for grouped decisions and independent rechecks."
+      "summary": "School distinguishes searching All Epics from clearing a selection with ×. A selected Epic stays in view after completion. Show more still opens older Done cards. Filter choices leave evidence and decisions intact."
     },
     "modelsAndEvidence": {
       "conclusion": "current",

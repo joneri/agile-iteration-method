@@ -140,7 +140,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "5.5.2",
+  "productVersion": "5.5.3",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -318,7 +318,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "docs/workflow/version-and-installation.md",
-      "sourceSha256": "509552cc694f3447050fbd30ed93696dfd070f735e1f77ea0c3565de2a21cd8f"
+      "sourceSha256": "42c72ebf924777acb0850f5b36c2831baa9535084b850562f0ba8368e11b1513"
     },
     {
       "output": "references/schemas/aim-repo-profile.schema.json",
@@ -363,7 +363,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "556c937efad0da057928bc198d28939966d79733e55129e9f209eeece1cea611"
+      "sourceSha256": "810e1ba0954d37c06abf3d4f9a61d1a953abf6569f612671d5a48f234e1e6264"
     },
     {
       "output": "references/version-and-installation.md",
@@ -758,17 +758,17 @@
     {
       "output": "aim-ui/index.html",
       "source": "aim-ui/index.html",
-      "sourceSha256": "c95d909afa8f17c8f3719353864830cf0b79860daacc45d3705d27f19d03716e"
+      "sourceSha256": "f72cf8d5ad29b8995e5d5ad7cc5b6a39ede680e15ab362b4062b9488202db1fe"
     },
     {
       "output": "aim-ui/styles.css",
       "source": "aim-ui/styles.css",
-      "sourceSha256": "e87c5c1d7129ffae0b5ceb6e02aeb1a9e2de3efbc3ae8441b6d7207002f936ef"
+      "sourceSha256": "42bac165ce413c6e1163ab30a82c2d7876aca15f3fa6abb161cbc42d40067122"
     },
     {
       "output": "aim-ui/app.js",
       "source": "aim-ui/app.js",
-      "sourceSha256": "2cc66bb4420e5149b4abfbe7a8a3fc67925324b10b5e040e25571caef8ffb1b4"
+      "sourceSha256": "f6a40c978946b192bbb71ed81da88f8b3df66eb21e89300ea6982658602cc8fb"
     },
     {
       "output": "aim-ui/product-views.js",
