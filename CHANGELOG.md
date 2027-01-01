@@ -1,5 +1,19 @@
 # Changelog
 
+## 2027-01-01 - AIM release v5.6.0
+
+- **Bring Your Own Backlog (BYOB).** Work from Trello cards or GitHub
+  Issues. Ask your agent to pick up an item or publish a local Story.
+  Open the linked item from Story details on the AIM Board.
+- Map AIM stages to Trello lists or report progress in comments. GitHub
+  issues stay open through review and can close when AIM finishes the Story.
+  The agent checks for changed requirements and repeat updates during work.
+- Local projects need no configuration. Upgrade every agent sharing a
+  checkout to 5.6.0 or later before linking the first Story. Older helpers
+  cannot read a ledger containing external links.
+- See the [BYOB guide](docs/workflow/user-stories.md#bring-your-own-backlog-byob)
+  for connected apps, direct access and optional project settings.
+
 ## 2026-12-27 - AIM release v5.5.3
 
 - Find ongoing work in **Active**, planned Stories in **Backlog** and older

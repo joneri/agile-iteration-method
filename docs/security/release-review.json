@@ -1,9 +1,9 @@
 {
-  "version": "5.5.3",
-  "reviewedOn": "2026-12-27",
-  "reviewer": "Codex, local review of AIM 5.5.3",
-  "coverage": "Compared the skills.sh reports on 27 December 2026. Socket (23 December) reported gptAnomaly. Snyk (27 December) reported W011 and W013. Retained earlier W012. These reports predate the candidate. Reviewed execution, imported text, verified installation and cleanup against all four entries. The Epic picker uses textContent for names and IDs, local string matching and the existing compact response. Chromium verified that a title containing markup stays literal. The loopback test fixture serves synthetic data and a fixed list of UI files. The release updates the generated skill, installation examples, School and press kit. No new dependencies, HTTP writes, privileges or changes to decision authority. The homepage carousel reads static headings as text and switches between existing local links. The reviewed script uses DOM properties and local animations without remote input, storage, or new permissions. Browser checks cover touch targets during transitions.",
-  "sourceSha256": "f677a4ef0f3312ae824ac3465fb1bfe06d1f58e2d3908e72fe4f36cc42cc5e15",
+  "version": "5.6.0",
+  "reviewedOn": "2027-01-01",
+  "reviewer": "Codex, local AIM 5.6.0 release review",
+  "coverage": "Compared the skills.sh reports on 1 January 2027. Socket (23 December) still reports gptAnomaly and Snyk (27 December) W011 and W013. Retain the earlier W012. Neither report covers BYOB. Reviewed the change against the previous inventory. The agent can import remote text, invoke gh from PATH and write to external services within the assignment. Checked fixed hosts, Trello authorization headers and redirect blocking, argument boundaries, preview and revision guards, link validation, retry markers and the separation of external state from local approval. See tests/test_aim_byob.py and tests/test_aim_byob_remote.py. No new Python dependencies, installer execution, cleanup behavior or loopback write endpoints. Live tests covered GitHub issue #38 and Trello connector reads and writes. Direct Trello REST calls use fixtures. Remote reads and writes are separate, so check the final effect. Host permissions, a trusted gh installation, correct destination selection and review of outgoing content remain necessary.",
+  "sourceSha256": "8e8808cb6bb5ded613b8f8a0e5fb7e97bee218513a22cb3f6590e6a10ec0fe89",
   "decisions": {
     "Socket/gptAnomaly": {
       "status": "mitigated",

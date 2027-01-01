@@ -272,6 +272,44 @@
           ],
           "type": "object"
         },
+        "backlog": {
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "enum": [
+                "github",
+                "trello"
+              ]
+            },
+            "source": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "statusMapping": {
+              "additionalProperties": false,
+              "properties": {
+                "backlog": {
+                  "type": "string"
+                },
+                "done": {
+                  "type": "string"
+                },
+                "in_progress": {
+                  "type": "string"
+                },
+                "review": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "provider",
+            "source"
+          ],
+          "type": "object"
+        },
         "calibration": {
           "additionalProperties": false,
           "properties": {

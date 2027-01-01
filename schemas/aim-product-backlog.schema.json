@@ -45,6 +45,11 @@
       },
       "minItems": 0
     },
+    "backlogLinks": {
+      "type": "array",
+      "description": "External requirement snapshots and stable Story identities. Validated by aim_byob.",
+      "items": { "type": "object" }
+    },
     "orchestration": {
       "type": "object",
       "description": "Native campaign history, semantically validated by orchestration_runtime; optional for historical ledgers."

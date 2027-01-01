@@ -1,4 +1,4 @@
-# Agile Iteration Method (AIM) 5.5.3
+# Agile Iteration Method (AIM) 5.6.0
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 
@@ -87,16 +87,16 @@ AIM can bring up earlier project findings when a similar risk returns. Ask “Wh
 
 Start in GitHub Copilot, run `/aim continue` in Codex and finish in Claude Code. Use the same checkout with its local `.aim` state. A fresh clone alone won’t carry it.
 
+**[Bring Your Own Backlog](docs/workflow/user-stories.md#bring-your-own-backlog-byob)** lets AIM work from Trello or GitHub Issues. Try “Take the first card in Today and report progress on the card.” AIM links the Story, checks for changed requirements and updates the source during authorized work. The local board works offline too.
+
 [Backlog, In Progress, Review and Done](docs/workflow/user-stories.md#working-with-cards) track each Story independently. Move several cards together while others work on unrelated cards. Pausing preserves checks and decisions. For example, “I accept the map and inventory. Keep the bridge fix open.” Ship Auto can finish delegated technical work.
 
 ## How much feedback do you want to give?
 
 For managed work, **Ship** completes the agreed outcome before final acceptance. Ask to try each working part and decide what comes next for **Loop**. Both include independent review and verification. Strict/Auto controls approvals separately.
 
-For larger requests AIM looks for work that can run together. For example,
-it can build fare rules and discounts in parallel, then check that a saved
-ticket charges the right price. You review the complete result once. AIM
-uses available workers only when the work, host and budget allow it.
+For larger requests AIM can build fare rules and discounts in parallel, then check that a saved ticket charges the right price.
+You review the complete result once. AIM uses available workers only when the work, host and budget allow it.
 [How AIM coordinates independent work](docs/workflow/native-orchestration.md#schedule-the-next-useful-work)
 
 Use one model throughout or [let AIM choose for each role](docs/workflow/model-pools.md#choose-a-model-for-the-work).

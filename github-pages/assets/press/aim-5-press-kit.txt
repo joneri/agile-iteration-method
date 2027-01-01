@@ -1,6 +1,6 @@
 Agile Iteration Method (AIM)
-Release version: 5.5.3
-27 December 2026
+Release version: 5.6.0
+1 January 2027
 Created by Jonas Eriksson
 
 You set the goal. AIM adapts.
@@ -16,6 +16,11 @@ review can resume with previous findings and resource limits intact.
 For a larger request, AIM can start independent Stories together within
 the available budget and check the combined result. Teams can follow the
 work on the AIM UI board and review separate deliveries in their agent.
+
+AIM 5.6.0 introduces Bring Your Own Backlog (BYOB). Ask your agent to
+pick up a Trello card or GitHub issue and report progress there. The AIM
+Board links back to the original item. The agent checks for changed
+requirements as it works and keeps verification and approval in AIM.
 
 AIM 5.5.3 puts active Epics within reach on a busy Board. Search by name
 or ID to find any Epic. The filter bar stays within two rows as the
@@ -64,7 +69,7 @@ AIM School
 https://joneri.github.io/agile-iteration-method/school.html
 
 Release
-https://github.com/joneri/agile-iteration-method/releases/tag/v5.5.3
+https://github.com/joneri/agile-iteration-method/releases/tag/v5.6.0
 
 December retest of the AIM 5.3 candidate
 https://joneri.github.io/agile-iteration-method/#sokoban-report

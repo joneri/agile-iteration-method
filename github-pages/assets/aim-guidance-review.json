@@ -1,25 +1,25 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.5.3",
-  "reviewedOn": "2026-12-27",
+  "productVersion": "5.6.0",
+  "reviewedOn": "2027-01-01",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "4bb818a664c6e0864aa00d48dc98fab60436d6dfc4327eef9bc682582bdb561a"
+      "sha256": "fda5fc231a2c42677b69ffed4a31fd1e8162fe41cecc6d51852bbea436594137"
     },
     {
       "path": "school.html",
-      "sha256": "2acb8e1559d3865faa1ab331021f6e170c1f007564e4d2b240be03a58c9566d7"
+      "sha256": "0fd3f3259b0edf70a0abbd9cee3f313f64e1029f993e8666670823224b4dfc3a"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "9b5186ae0908b778321c34ca3e9a9853f60c0d93875a4971caf09d8bdacba720"
+      "sha256": "80395a0018778eb8a45840fa0a5b90c99cc3dc65c29e4e22feb3928c0b312939"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "f637cc6fca3b31d71427f5967b082bd8c8380c41f80d0d891b2ad8f0d5960d47"
+      "sha256": "b9f33ace543ffaf45783c45ee1e881aa055d7bc423f9bb30d3133c28cb073321"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
@@ -31,7 +31,7 @@
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "f69d96a78d9c55a0f0d7e7e2d43d17e0f09738b6138b869c0ecba6be45813730"
+      "sha256": "c6c64bdab348b2e46833a04d135b6654344c31358a9e6cf88ee559b7dd1028a6"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/workflow/version-and-installation.md",
-      "sha256": "42c72ebf924777acb0850f5b36c2831baa9535084b850562f0ba8368e11b1513"
+      "sha256": "6c0b4e5c35a43e180d8744dddec8c75f26a98afdfa6ed37d83d42475be85d2c5"
     },
     {
       "path": "docs/workflow/cost-control-mode.md",
@@ -77,7 +77,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "School explains the update to 5.5.3 and the verified installation guide names its version and digest asset. The unchanged first request copied correctly at 1280 and 375 pixels."
+      "summary": "AIM School and the pinned installation example point to 5.6.0. All agents sharing a checkout must upgrade before the first external link. The existing first-use prompt and clipboard are unchanged. The official skills CLI verified package discovery and installation for Codex, Claude Code and GitHub Copilot."
     },
     "deliveryModes": {
       "conclusion": "current",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The homepage features Epic filters, older Done cards, concurrent card moves, grouped acceptance, later review and model choice. Five links open the matching School answers. Model choice leads to the explanation of host support and approved models. Active includes started work that is blocked or waiting for a decision. Filtering leaves the default Board, Graph dependencies and assignments intact."
+      "summary": "BYOB leads the six homepage highlights. The agent links a Trello card or GitHub issue and checks for requirement changes during the assignment. The new link opens the School answer at 375 and 1280 pixels. Rotation, link selection, touch interaction and the fallback passed the homepage checks."
     },
     "delegatedDecisions": {
       "conclusion": "current",
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "School distinguishes searching All Epics from clearing a selection with ×. A selected Epic stays in view after completion. Show more still opens older Done cards. Filter choices leave evidence and decisions intact."
+      "summary": "The School example reports progress on a connected card. External closure alone grants no acceptance. GitHub issue #38 stayed open through review and closed after local completion. The expanded answer fits phone and desktop viewports."
     },
     "modelsAndEvidence": {
       "conclusion": "current",

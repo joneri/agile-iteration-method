@@ -334,6 +334,25 @@
           },
           "additionalProperties": false
         },
+        "backlog": {
+          "type": "object",
+          "required": ["provider", "source"],
+          "properties": {
+            "provider": { "enum": ["github", "trello"] },
+            "source": { "type": "string", "minLength": 1 },
+            "statusMapping": {
+              "type": "object",
+              "properties": {
+                "backlog": { "type": "string" },
+                "in_progress": { "type": "string" },
+                "review": { "type": "string" },
+                "done": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
         "storage": {
           "type": "object",
           "required": [

@@ -113,6 +113,8 @@ PAYLOAD_FILES = (
     "scripts/aim_stories.py",
     "scripts/aim_observations.py",
     "scripts/aim_story_links.py",
+    "scripts/aim_byob.py",
+    "scripts/aim_byob_remote.py",
     "scripts/aim_quality/graph.py",
     "scripts/aim_quality/approvals.py",
     "scripts/aim_quality/model_pool.py",

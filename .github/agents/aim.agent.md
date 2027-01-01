@@ -103,6 +103,9 @@ reuse current profiles and preserve native overrides. Do not require separate
 `/aim calibrate-repo` or `/aim configure-agents` commands first.
 PO owns Epic outcomes and product priority. TDO owns Story formulation, criteria
 and a coherent increment, with an explicit selection that may span Epics.
+For Trello, GitHub Issues or linked Stories follow Bring Your Own Backlog
+in `docs/workflow/user-stories.md`. Handle synchronization within the assignment.
+
 Use trusted packaged `scripts/aim_stories.py` for the versioned
 `.aim/product-backlog.json` lifecycle. User Stories are the board cards.
 A delivery contains selected Story snapshots; an increment is its working result.

@@ -35,6 +35,22 @@ class StoryBoardModelTests(unittest.TestCase):
             },
         }
 
+    def test_story_backlog_links_only_navigate_to_provider_items(self):
+        issue = dict(provider="github", source="org/repo", key="42",
+                     url="https://github.com/Org/repo/issues/42")
+        card = dict(provider="trello", source="List1234", key="a" * 24,
+                    url="https://trello.com/c/TesT1234/42-card")
+        samples = [issue, card, None, dict(issue, provider="other"), dict(issue, key="43"),
+                   dict(issue, source="other/repo"), dict(issue, url="javascript:alert(1)"),
+                   dict(issue, url="https://github.com@elsewhere.test/Org/repo/issues/42"),
+                   dict(card, url="https://trello.com.evil.test/c/TesT1234"),
+                   dict(card, url="https://trello.com/c/TesT1234/../../account"),
+                   dict(card, url="http://trello.com/c/TesT1234"), dict(card, url=[card["url"]])]
+        github, trello, *rejected = self.evaluate(f"{json.dumps(samples)}.map(storyBacklogLink)")
+        self.assertEqual(github, dict(label="GitHub #42", href=issue["url"]))
+        self.assertEqual(trello, dict(label="Trello card", href="https://trello.com/c/TesT1234"))
+        self.assertEqual(rejected, [None] * (len(samples) - 2))
+
     def test_cross_epic_priority_and_status_are_requirements_owned(self):
         board = self.board()
         result = self.evaluate(f"storyViewModel({json.dumps(board)})")

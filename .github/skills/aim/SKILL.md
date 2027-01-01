@@ -78,6 +78,9 @@ Reuse current user authority and applicable answers. Read only the relevant sect
 
 ## Story board and continuation
 
+For Trello, GitHub Issues or linked Stories follow Bring Your Own Backlog
+in `docs/workflow/user-stories.md`. Handle synchronization within the assignment.
+
 In the same checkout use `aim_stories.py move` directly for a user-selected
 Board move. Otherwise use `board --story-id` for the named cards. Skip
 routing, replanning and dispatch for moves. See Working with cards in

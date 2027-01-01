@@ -840,6 +840,21 @@ function ownerReviewPrompt(handoff, stories = []) {
   ].join("\n\n");
 }
 
+function storyBacklogLink(item) {
+  if (typeof item?.url !== "string" || typeof item.source !== "string") return null;
+  if (item.provider === "github") {
+    const issue = /^https:\/\/github\.com\/([a-z0-9-]+\/(?!\.\.?\/)[a-z0-9._-]+)\/issues\/([1-9]\d*)$/i.exec(item.url);
+    if (issue && issue[1].toLowerCase() === item.source.toLowerCase() && issue[2] === item.key) {
+      return { label: `GitHub #${item.key}`, href: item.url };
+    }
+  }
+  if (item.provider === "trello") {
+    const card = /^(https:\/\/trello\.com\/c\/[a-zA-Z0-9]{8})(?:\/[^/?#\\\s]*)?$/.exec(item.url);
+    if (card) return { label: "Trello card", href: card[1] };
+  }
+  return null;
+}
+
 function renderStoryCard(story, epic, index, existingCard) {
   const card = existingCard || el("article", "story-card");
   const signature = JSON.stringify([story, epic, index]);
@@ -898,6 +913,16 @@ function renderStoryCard(story, epic, index, existingCard) {
   const summary = el("summary", "", `Story details · ${count} ${count === 1 ? "criterion" : "criteria"}`);
   summary.dataset.storyControl = "criteria";
   criteria.append(summary, needs);
+  const source = storyBacklogLink(story.backlogSource);
+  if (source) {
+    const link = el("a", "", source.label);
+    link.href = source.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.dataset.storyControl = "backlog-source";
+    link.setAttribute("aria-label", `${source.label} for ${story.id} (opens in a new tab)`);
+    criteria.append(link);
+  }
   if (story.historyReason) criteria.append(el("p", "", story.historyReason));
   if (story.historical) criteria.append(el("p", "", `Recorded stage: ${statusLabel(story.status)}`));
   if (story.historical && story.attention) criteria.append(el("p", "", story.attention));
