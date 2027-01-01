@@ -26,6 +26,24 @@ def pick(data, names):
     return {name: data[name] for name in names}
 
 
+def snapshot_keys(item):
+    return SNAPSHOT + (('connection', 'origin') if item.get('provider') == 'connected' else ())
+
+
+def namespace(item):
+    if item['provider'] == 'connected':
+        return ('connected', item['connection'], item['source'])
+    return (item['provider'],)
+
+
+def canonical(data):
+    if data.get('provider') == 'connected':
+        from aim_byob_connected import validate_item
+        validate_item(data)
+        return data
+    return normalize(data)
+
+
 def normalize(data):
     """Accept an adapter snapshot or the native connected-app read result."""
     require(isinstance(data, dict), 'Expected a backlog item.')
@@ -70,18 +88,23 @@ def normalize(data):
 
 def validate_links(links, stories):
     for link in links:
-        fields(link, SNAPSHOT + ('storyId', 'storyRevision'))
-        normalize(pick(link, SNAPSHOT))
+        keys = snapshot_keys(link)
+        fields(link, keys + ('storyId', 'storyRevision'))
+        canonical(pick(link, keys))
         require(link['storyId'] in stories and type(link['storyRevision']) is int
                 and 0 < link['storyRevision'] <= stories[link['storyId']]['revision'],
                 'Invalid linked Story revision.')
-    for keys in [('storyId',), ('provider', 'uid'), ('provider', 'source', 'key')]:
-        ledger.unique([tuple(row[k] for k in keys) for row in links], 'backlog link')
+    ledger.unique([row['storyId'] for row in links], 'linked Story')
+    for keys in [('uid',), ('source', 'key')]:
+        ledger.unique([namespace(row) + tuple(row[k] for k in keys) for row in links], 'backlog link')
 
 
 def find_link(document, item):
     for link in document.get('backlogLinks', []):
-        if link['provider'] != item['provider']:
+        if namespace(link) != namespace(item):
+            if (link['provider'] == 'connected') != (item['provider'] == 'connected'):
+                require(not item['url'] or item['url'] != link['url'],
+                        'Already linked through another BYOB interface. Use the existing link.')
             continue
         same = (link['source'], link['key']) == (item['source'], item['key'])
         if same or link['uid'] == item['uid']:
@@ -97,30 +120,38 @@ def draft(item):
                     for line in dict.fromkeys(checks or ['Define observable acceptance criteria.'])])
 
 
-def publication(story, provider, source):
-    criteria = '\n'.join(f"- [ ] {ac['id']}: {ac['text']}" for ac in story['acceptanceCriteria'])
+def publication(story, provider, source, *, separate=False):
+    gap = '\n\n' if separate else '\n'
+    criteria = gap.join(f"- [ ] {ac['id']}: {ac['text']}" for ac in story['acceptanceCriteria'])
     marker = digest([provider, source, story['id']])
     return (f"As {story['persona']}, I want {story['need']} so that {story['benefit']}.\n\n"
-            f"Acceptance criteria\n{criteria}\n\n[AIM:{marker}]")
+            f"Acceptance criteria{gap}{criteria}\n\n[AIM:{marker}]")
+
+
+def same_body(actual, expected):
+    return actual.replace('\r\n', '\n').rstrip() == expected.replace('\r\n', '\n').rstrip()
 
 
 def same_requirements(link, item):
-    return link['title'] == item['title'] and remote._same_text(link['body'], item['body'])
+    return link['title'] == item['title'] and same_body(link['body'], item['body'])
 
 
 def merge(document, request):
     """Used both on a preview copy and inside the locked Story transaction."""
-    item = normalize(request['item'])
+    item = canonical(request['item'])
+    provider = item.get('connection', item['provider'])
+    scope = namespace(item) if item['provider'] == 'connected' else provider
     link = find_link(document, item)
     mapping, existing = request.get('mapping'), request.get('bind')
-    sid = link['storyId'] if link else existing or 'US-BYOB-' + digest([item['provider'], item['uid']])[:20].upper()
+    sid = link['storyId'] if link else existing or 'US-BYOB-' + digest([scope, item['uid']])[:20].upper()
     current = next((s for s in document['stories'] if s['id'] == sid), None)
     if mapping is not None:
         fields(mapping, MAPPING, ('epicId',))
     if existing:
         require(sid == existing and current and not mapping
                 and item['title'] == current['title']
-                and remote._same_text(item['body'], publication(current, item['provider'], item['source'])),
+                and any(same_body(item['body'], publication(current, scope, item['source'], separate=style))
+                        for style in ((False, True) if item['provider'] == 'connected' else (False,))),
                 'Published Story does not match the remote item.')
     elif link and same_requirements(link, item) and (mapping is None or (
             current['revision'] == link['storyRevision'] and current['status'] != 'draft'
@@ -139,7 +170,7 @@ def merge(document, request):
             content = dict(mapping, status='ready')
         else:
             content = draft(item)
-        group = 'BYOB-' + digest([item['provider'], item['source']])[:16].upper()
+        group = 'BYOB-' + digest([scope, item['source']])[:16].upper()
         epic = content.pop('epicId', current['epicId'] if current else 'EPIC-' + group)
         title = item['title'] if len(item['title']) <= 240 else item['title'][:239] + '…'
         story = dict(content, id=sid, epicId=epic, title=title)
@@ -148,12 +179,12 @@ def merge(document, request):
             require(epic == 'EPIC-' + group, 'Select an existing Epic.')
             intent = 'INT-' + group
             batch.update(intents=[dict(id=intent, statement='Deliver the selected backlog requirements.')],
-                         epics=[dict(id=epic, intentId=intent, title=f"{item['provider']} / {item['source']}",
+                         epics=[dict(id=epic, intentId=intent, title=f"{provider} / {item['source']}"[:240],
                                      outcome='Deliver the selected Stories.',
                                      acceptanceCriteria=[dict(id='AC-STORIES', text='Selected Stories meet their criteria.')])])
         ledger._import(document, batch)
         current = next(s for s in document['stories'] if s['id'] == sid)
-    record = dict(pick(item, SNAPSHOT), storyId=sid, storyRevision=current['revision'])
+    record = dict(pick(item, snapshot_keys(item)), storyId=sid, storyRevision=current['revision'])
     if link:
         link.update(record)
     else:
@@ -211,6 +242,8 @@ def sync(repo, op, *, provider=None, source=None, key=None, snapshot=None, mappi
             source = source.lower()
         sid = story_id
         story = ledger._by_id(document, 'stories', sid)
+        require(not any(e['storyId'] == sid for cfg in document.get('backlogConnections', [])
+                        for e in cfg['pending'].values()), 'Resolve the pending operation first.')
         require(not any(l['storyId'] == sid for l in document.get('backlogLinks', [])), 'Already linked.')
         action = dict(provider=provider, source=source, op='create', title=story['title'],
                       body=publication(story, provider, source))
@@ -222,6 +255,7 @@ def sync(repo, op, *, provider=None, source=None, key=None, snapshot=None, mappi
         if snapshot is None and story_id and op == 'push':
             link = next((l for l in document.get('backlogLinks', []) if l['storyId'] == story_id), None)
             require(link, 'Unknown linked Story.')
+            require(link['provider'] != 'connected', 'Use the connected operation for this Story.')
             provider, source, key = provider or link['provider'], source or link['source'], key or link['key']
         item = normalize(snapshot if snapshot is not None else remote.get_item(provider, source, key))
         if provider == 'github' and source:
@@ -279,7 +313,7 @@ def sync(repo, op, *, provider=None, source=None, key=None, snapshot=None, mappi
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('op', choices=['list', 'pull', 'push', 'create'])
+    parser.add_argument('op', choices=['list', 'pull', 'push', 'create', 'connected'])
     parser.add_argument('--repo', type=Path, default=Path.cwd())
     parser.add_argument('--provider', choices=['github', 'trello'])
     parser.add_argument('--source', help='owner/repo or Trello board short link')
@@ -294,6 +328,12 @@ def main():
     args = parser.parse_args()
     try:
         args.repo = args.repo.resolve()
+        if args.op == 'connected':
+            from aim_byob_connected import connected
+            require(not any(v is not None and v is not False for k, v in vars(args).items()
+                            if k not in ('repo', 'op')), 'Pass connected parameters in JSON on stdin.')
+            print(json.dumps(connected(args.repo, json.load(sys.stdin)), ensure_ascii=False))
+            return
         profile = args.repo / 'aim.profile.yaml'
         if not (args.provider or args.source) and profile.is_file():
             data, issues = read_repo_profile(args.repo)

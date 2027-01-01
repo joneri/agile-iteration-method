@@ -185,6 +185,8 @@ aimInstallManifest:
         - scripts/aim_story_links.py
         - scripts/aim_byob.py
         - scripts/aim_byob_remote.py
+        - scripts/aim_byob_connected.py
+        - scripts/aim_byob_mapping.py
         - scripts/aim_interaction.py
         - scripts/aim_ui_product.py
         - scripts/aim_legacy_cleanup.py

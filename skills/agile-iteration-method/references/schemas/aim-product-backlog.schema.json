@@ -2427,6 +2427,13 @@
   "additionalProperties": false,
   "description": "PO-owned Intent and Epic requirements, TDO-owned Stories and coherent delivery execution. Cross-record relationships, positive revisions and priorities, evidence fingerprints and gate sequencing are additionally enforced by aim_stories.py. This contract never grants user authority.",
   "properties": {
+    "backlogConnections": {
+      "description": "Per-source field mappings, permitted capabilities and connected operation receipts. Validated by aim_byob_connected.",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "backlogLinks": {
       "description": "External requirement snapshots and stable Story identities. Validated by aim_byob.",
       "items": {

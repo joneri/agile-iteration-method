@@ -1,4 +1,4 @@
-AIM 5.6.0 · 1 January 2027
+AIM 5.7.0 · 1 January 2027
 
 AIM is dead. Long live AIM!
 
@@ -33,8 +33,9 @@ still needs work and open older Done cards when I need them.
 In 5.5.3 I can see which Epics have work in progress. When I need an
 older one, I search All Epics by name or ID.
 
-In 5.6 I can keep my backlog in Trello or GitHub Issues. I can ask AIM
-to take the first card in Today and report progress on that card.
+With Universal BYOB in 5.7 I can ask AIM to pick up a task in a
+connected app and report progress there. I tested the same workflow
+in Asana, Trello, GitHub Issues and ChatGPT Plans.
 
 Watch the film and try AIM 5
 https://joneri.github.io/agile-iteration-method/

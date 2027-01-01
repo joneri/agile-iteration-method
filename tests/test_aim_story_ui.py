@@ -51,6 +51,27 @@ class StoryBoardModelTests(unittest.TestCase):
         self.assertEqual(trello, dict(label="Trello card", href="https://trello.com/c/TesT1234"))
         self.assertEqual(rejected, [None] * (len(samples) - 2))
 
+    def test_connected_source_links_require_the_bound_https_origin(self):
+        source = dict(provider="connected", connection="custom-planner", source="R&D", key="TEAM-12",
+                      origin="https://plan.example", url="https://plan.example/items/12?view=team#details")
+        samples = [source, dict(source, url=""), dict(source, key=["TEAM-12"]),
+                   dict(source, connection="<img>"), dict(source, source=""), dict(source, origin=None)]
+        samples.extend(dict(source, url=url) for url in [
+            "http://plan.example/item", "//plan.example/item", "https:///plan.example/item",
+            "https://plan.example:8080/item", "https://plan.example.evil.test/item",
+            "https://user:pass@plan.example/item", "https://@plan.example/item",
+            "https://plan.example/\\other", "https://plan.example/te\nam",
+            "https://plan.example/<script>", "javascript:alert(1)", "https://[",
+        ])
+        samples.extend(dict(source, origin=origin) for origin in [
+            "https://plan.example/", "https://plan.example/items", "https://user@plan.example",
+            "https://PLAN.example", "https://plan.example:443", "https://plan.example\n",
+        ])
+        link, reference, *rejected = self.evaluate(f"{json.dumps(samples)}.map(storyBacklogLink)")
+        self.assertEqual(link, dict(label="custom-planner · TEAM-12", href=source["url"]))
+        self.assertEqual(reference, dict(label=link["label"], href=None))
+        self.assertEqual(rejected, [None] * (len(samples) - 2))
+
     def test_cross_epic_priority_and_status_are_requirements_owned(self):
         board = self.board()
         result = self.evaluate(f"storyViewModel({json.dumps(board)})")

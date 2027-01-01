@@ -77,6 +77,8 @@ UI_PAYLOAD_SOURCES: tuple[Path, ...] = (
     Path("scripts/aim_story_links.py"),
     Path("scripts/aim_byob.py"),
     Path("scripts/aim_byob_remote.py"),
+    Path("scripts/aim_byob_connected.py"),
+    Path("scripts/aim_byob_mapping.py"),
     Path("scripts/aim_interaction.py"),
     Path("scripts/aim_http.py"),
     Path("scripts/aim_engineering.py"),

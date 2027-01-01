@@ -765,6 +765,10 @@ def validate_document(document):
     intents = {item["id"]: item for item in document["intents"]}
     epics = {item["id"]: item for item in document["epics"]}
     stories = {item["id"]: item for item in document["stories"]}
+    if "backlogConnections" in document or any(link.get('provider') == 'connected'
+                                             for link in document.get('backlogLinks', [])):
+        from aim_byob_connected import validate_connections
+        validate_connections(document)
     if "backlogLinks" in document:
         from aim_byob import validate_links
         validate_links(document["backlogLinks"], stories)
@@ -1570,6 +1574,10 @@ def _dispose(repo, document, command, request, *, cache=None):
 def _change(repo, document, command, request, *, cache=None, confirmed_stop=False, capture_writes=False):
     from aim_quality.delivery_policy import DEFAULT_POLICY, normalize_policy
     from aim_quality.goals import validate_goals
+    if command == "byob-connected":
+        from aim_byob_connected import evaluate
+        evaluate(document, request)
+        return
     if command == "byob-pull":
         from aim_byob import merge
         merge(document, request)
@@ -2301,6 +2309,9 @@ def _move_cards(repo, path, request, expected):
         change = {k:v for k,v in request.items() if k != 'ifUnchanged'}
         story_work.apply(document, 'move', change, bind=None, verify=None, now=stamp,
                          selection=(items, owners))
+        if 'backlogConnections' in document:
+            from aim_byob_connected import validate_connections
+            validate_connections(document)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         raise StoryError(str(exc)) from exc
     document.update(revision=document['revision'] + 1, updatedAt=stamp)
@@ -2510,7 +2521,7 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
             validate_links(changed_links, candidate, observed)
         # Import and refinement touch only unreserved requirements. Their
         # immutable evidence still participates in the full ledger audit.
-        live_id = "" if command in {"import", "refine", "move", "finish", "byob-pull"} else selected_delivery_id
+        live_id = "" if command in {"import", "refine", "move", "finish", "byob-pull", "byob-connected"} else selected_delivery_id
         if command not in ('move', 'finish'):
             verify_evidence(repo, candidate, cache=cache, live_id=live_id)
         # Derive the response before commit. A later evidence read failure must
@@ -2818,7 +2829,7 @@ def board_summary(repo, story_ids=()):
 
 def _project_cards(repo, result, document, *, index=None, placement=False):
     items, owners = index or _placement_index(document)
-    sources = {link["storyId"]: {k: link[k] for k in ("provider", "source", "key", "url")}
+    sources = {link["storyId"]: {k: link[k] for k in ("provider", "source", "key", "url", "connection", "origin") if k in link}
                for link in document.get("backlogLinks", [])}
     for story in sorted(document["stories"], key=lambda item: (item["priority"], item["id"])):
         owner = owners.get(story['id'], {})

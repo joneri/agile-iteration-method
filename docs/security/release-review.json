@@ -1,9 +1,9 @@
 {
-  "version": "5.6.0",
+  "version": "5.7.0",
   "reviewedOn": "2027-01-01",
-  "reviewer": "Codex, local AIM 5.6.0 release review",
-  "coverage": "Compared the skills.sh reports on 1 January 2027. Socket (23 December) still reports gptAnomaly and Snyk (27 December) W011 and W013. Retain the earlier W012. Neither report covers BYOB. Reviewed the change against the previous inventory. The agent can import remote text, invoke gh from PATH and write to external services within the assignment. Checked fixed hosts, Trello authorization headers and redirect blocking, argument boundaries, preview and revision guards, link validation, retry markers and the separation of external state from local approval. See tests/test_aim_byob.py and tests/test_aim_byob_remote.py. No new Python dependencies, installer execution, cleanup behavior or loopback write endpoints. Live tests covered GitHub issue #38 and Trello connector reads and writes. Direct Trello REST calls use fixtures. Remote reads and writes are separate, so check the final effect. Host permissions, a trusted gh installation, correct destination selection and review of outgoing content remain necessary.",
-  "sourceSha256": "8e8808cb6bb5ded613b8f8a0e5fb7e97bee218513a22cb3f6590e6a10ec0fe89",
+  "reviewer": "Codex, local AIM 5.7.0 release review",
+  "coverage": "Rechecked the skills.sh reports on 1 January 2027. Socket (23 December) reports gptAnomaly and Snyk (27 December) W011 and W013. Retain the earlier W012. These reports predate Universal BYOB. Reviewed the local candidate and the existing direct transport boundaries. The host chooses trusted app tools, supplies observations and performs authorized writes. Field paths are data. The local ledger limits capabilities, checks identifiers, origins and previews, records pending writes and verifies readbacks. Tests in test_aim_byob_connected.py and test_aim_byob_mapping.py cover ambiguity, stale writes, replay and permission loss. Real connected tests exercised GitHub Issues, Trello, a private Plan and Asana. No new dependencies, direct transports or UI write endpoints. Remote content can mislead agents. A local receipt cannot authenticate the host, prove search coverage or prevent concurrent remote edits. Check destination, membership, outgoing text, authorization and final effects.",
+  "sourceSha256": "659743b2962fa6ea2c5b38488ae28820fe4c61dcf1b11efd05d0d096c6c44437",
   "decisions": {
     "Socket/gptAnomaly": {
       "status": "mitigated",

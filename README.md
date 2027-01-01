@@ -1,4 +1,4 @@
-# Agile Iteration Method (AIM) 5.6.0
+# Agile Iteration Method (AIM) 5.7.0
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 
@@ -87,7 +87,7 @@ AIM can bring up earlier project findings when a similar risk returns. Ask “Wh
 
 Start in GitHub Copilot, run `/aim continue` in Codex and finish in Claude Code. Use the same checkout with its local `.aim` state. A fresh clone alone won’t carry it.
 
-**[Bring Your Own Backlog](docs/workflow/user-stories.md#bring-your-own-backlog-byob)** lets AIM work from Trello or GitHub Issues. Try “Take the first card in Today and report progress on the card.” AIM links the Story, checks for changed requirements and updates the source during authorized work. The local board works offline too.
+**[Universal BYOB](docs/workflow/user-stories.md#bring-your-own-backlog-byob)** lets AIM work from a connected backlog such as Asana, Trello, GitHub Issues or ChatGPT Plans. Try “Take the first card in Today and report progress on the card.” AIM maps the fields, checks for changed requirements and verifies writes using the actions your connection allows. The local board works offline too.
 
 [Backlog, In Progress, Review and Done](docs/workflow/user-stories.md#working-with-cards) track each Story independently. Move several cards together while others work on unrelated cards. Pausing preserves checks and decisions. For example, “I accept the map and inventory. Keep the bridge fix open.” Ship Auto can finish delegated technical work.
 

@@ -1,25 +1,25 @@
 {
   "guidanceReviewVersion": 2,
-  "productVersion": "5.6.0",
+  "productVersion": "5.7.0",
   "reviewedOn": "2027-01-01",
   "pages": [
     {
       "path": "index.html",
-      "sha256": "fda5fc231a2c42677b69ffed4a31fd1e8162fe41cecc6d51852bbea436594137"
+      "sha256": "3237d738622af72c3bf4c7788cbbc913f1d507267d9f20f62a7c3163f1467c8a"
     },
     {
       "path": "school.html",
-      "sha256": "0fd3f3259b0edf70a0abbd9cee3f313f64e1029f993e8666670823224b4dfc3a"
+      "sha256": "208ab1be25307a4fd405018f4918c410a262bb0392b592d9e7947caa994e6001"
     }
   ],
   "sources": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "80395a0018778eb8a45840fa0a5b90c99cc3dc65c29e4e22feb3928c0b312939"
+      "sha256": "fc70ee74b58c2cbfb6bcad4ad094eeffb789b4349f6fd7744d1ea161d44fa55a"
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "b9f33ace543ffaf45783c45ee1e881aa055d7bc423f9bb30d3133c28cb073321"
+      "sha256": "d0ba25aa67d6a5d7c1658cd9ac582c96dd63ba9b7164ace0d2c4bf2e68f5d4ac"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
@@ -31,7 +31,7 @@
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "c6c64bdab348b2e46833a04d135b6654344c31358a9e6cf88ee559b7dd1028a6"
+      "sha256": "e2857f2a6b70f07479ec689865b8a05fc8642e796944e1f6c3b383b26818b05f"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/workflow/version-and-installation.md",
-      "sha256": "6c0b4e5c35a43e180d8744dddec8c75f26a98afdfa6ed37d83d42475be85d2c5"
+      "sha256": "47508b49422bd6a053fe5fa216a343cc7c6ed5ef45d49c3468f1d0ed048043e0"
     },
     {
       "path": "docs/workflow/cost-control-mode.md",
@@ -77,7 +77,7 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "AIM School and the pinned installation example point to 5.6.0. All agents sharing a checkout must upgrade before the first external link. The existing first-use prompt and clipboard are unchanged. The official skills CLI verified package discovery and installation for Codex, Claude Code and GitHub Copilot."
+      "summary": "AIM School and the pinned installation example point to 5.7.0. All agents sharing a checkout must upgrade before saving a Universal BYOB connection. Existing 5.6.0 links still work. The first-use prompt and clipboard are unchanged."
     },
     "deliveryModes": {
       "conclusion": "current",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "BYOB leads the six homepage highlights. The agent links a Trello card or GitHub issue and checks for requirement changes during the assignment. The new link opens the School answer at 375 and 1280 pixels. Rotation, link selection, touch interaction and the fallback passed the homepage checks."
+      "summary": "The homepage leads with Universal BYOB. School explains which fields and permissions a connected app needs and keeps local acceptance separate from external status. Live assignments reached Done in Trello, GitHub Issues, ChatGPT Plans and Asana. The agent selected native actions and data mappings for each source."
     },
     "delegatedDecisions": {
       "conclusion": "current",

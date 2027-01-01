@@ -1,5 +1,20 @@
 # Changelog
 
+## 2027-01-01 - AIM release v5.7.0
+
+- **Universal Bring Your Own Backlog (BYOB).** Ask AIM to work from a
+  connected backlog. The agent maps fields and stages using the actions
+  available in your account. Tested with Trello, GitHub Issues, ChatGPT
+  Plans and Asana through the same contract.
+- Follow the original item from Story details. AIM reads back each change,
+  keeps unresolved writes visible to the agent and checks for duplicates
+  before retrying. External closure alone cannot approve a Story.
+- **Upgrade every agent sharing the checkout before connecting a new source.**
+  AIM 5.6.0 cannot read the new connection records. Existing links and direct
+  transports keep working. Local-only projects need no configuration.
+- See the [BYOB guide](docs/workflow/user-stories.md#bring-your-own-backlog-byob)
+  for required fields, permissions and recovery after an interrupted write.
+
 ## 2027-01-01 - AIM release v5.6.0
 
 - **Bring Your Own Backlog (BYOB).** Work from Trello cards or GitHub

@@ -53,6 +53,8 @@
     "scripts/aim_activation.py",
     "scripts/aim_backlog.py",
     "scripts/aim_byob.py",
+    "scripts/aim_byob_connected.py",
+    "scripts/aim_byob_mapping.py",
     "scripts/aim_byob_remote.py",
     "scripts/aim_catalog_repair.py",
     "scripts/aim_challenge.py",
@@ -142,7 +144,7 @@
     "validatedVersion": "1.5.17"
   },
   "productBacklogVersion": "1.0",
-  "productVersion": "5.6.0",
+  "productVersion": "5.7.0",
   "profileSchemaVersions": {
     "personalHints": "0.1",
     "projectRoles": "0.1",
@@ -155,7 +157,7 @@
     {
       "output": "SKILL.md",
       "source": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sourceSha256": "b9f33ace543ffaf45783c45ee1e881aa055d7bc423f9bb30d3133c28cb073321"
+      "sourceSha256": "d0ba25aa67d6a5d7c1658cd9ac582c96dd63ba9b7164ace0d2c4bf2e68f5d4ac"
     },
     {
       "output": "references/direct-delivery.md",
@@ -190,7 +192,7 @@
     {
       "output": "references/user-stories.md",
       "source": "docs/workflow/user-stories.md",
-      "sourceSha256": "c6c64bdab348b2e46833a04d135b6654344c31358a9e6cf88ee559b7dd1028a6"
+      "sourceSha256": "e2857f2a6b70f07479ec689865b8a05fc8642e796944e1f6c3b383b26818b05f"
     },
     {
       "output": "references/local-runtime-access.md",
@@ -320,7 +322,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "docs/workflow/version-and-installation.md",
-      "sourceSha256": "6c0b4e5c35a43e180d8744dddec8c75f26a98afdfa6ed37d83d42475be85d2c5"
+      "sourceSha256": "47508b49422bd6a053fe5fa216a343cc7c6ed5ef45d49c3468f1d0ed048043e0"
     },
     {
       "output": "references/schemas/aim-repo-profile.schema.json",
@@ -350,12 +352,12 @@
     {
       "output": "references/schemas/aim-product-backlog.schema.json",
       "source": "schemas/aim-product-backlog.schema.json",
-      "sourceSha256": "b4d168dcadcc8a98fd10bbb92cba1c79f2a5ea65f4ca3160e13137e09359fc8c"
+      "sourceSha256": "9cbb98ce8b858bcf10e7a9f2a72345de8f203381bbf503d8c357c6b4f3bc2585"
     },
     {
       "output": "references/install/aim-install-manifest.yaml",
       "source": "install/aim-install-manifest.yaml",
-      "sourceSha256": "c64e89fba2391cfd0c31c13f30b036055bd3f26f5b371b696b5ddd81275cb1df"
+      "sourceSha256": "3485007a48008b92b8b35f679cdbb66d8b20ca9b97c0947a8bbe770102fbffe1"
     },
     {
       "output": "references/LICENSE-DOCS",
@@ -365,7 +367,7 @@
     {
       "output": "references/version-and-installation.md",
       "source": "VERSION",
-      "sourceSha256": "e51f139763c0958d77e9454ad75fc927c601dad6512842bdf94a79a8e755374c"
+      "sourceSha256": "794a495980132b2741146c50652467ad5e5bf4b0e8f1695b2af12572c35d6008"
     },
     {
       "output": "references/version-and-installation.md",
@@ -375,7 +377,7 @@
     {
       "output": "manifest.json",
       "source": "scripts/build_public_skill.py",
-      "sourceSha256": "bf1beb0b2bea246fcc3a00d6196204720db5b46d0c42969d3d42e17aad39d9ac"
+      "sourceSha256": "5c1e1f2e703bc108a3e1fa1b62337bf0f9b39628d3843ac6b7b5ec9087ac7702"
     },
     {
       "output": "scripts/aim_route.py",
@@ -390,7 +392,7 @@
     {
       "output": "scripts/aim_stories.py",
       "source": "scripts/aim_stories.py",
-      "sourceSha256": "74b58be64871681a0fad8cbad19790ab617e43dd4c0b77ce78df3fae709bf6f1"
+      "sourceSha256": "0f9b0df09888b4fd730ea8de6a7f7b57bc160aa55946902e61dedd24edcb411b"
     },
     {
       "output": "scripts/aim_observations.py",
@@ -405,12 +407,22 @@
     {
       "output": "scripts/aim_byob.py",
       "source": "scripts/aim_byob.py",
-      "sourceSha256": "da128947ccb54e56bfbfb6a20f5cd3c759b2944572a674b62c03a9870d24b008"
+      "sourceSha256": "508ecaf4af3c8b23cb541bf51375b66c48af7bdefa0cbafeb519b4a5440f3a7b"
     },
     {
       "output": "scripts/aim_byob_remote.py",
       "source": "scripts/aim_byob_remote.py",
       "sourceSha256": "6460043cd0ea2d881921c710ae98bb1b0ccbb6b3b356132e80c06cc69b0fc7a2"
+    },
+    {
+      "output": "scripts/aim_byob_connected.py",
+      "source": "scripts/aim_byob_connected.py",
+      "sourceSha256": "f86f3425c6138aa754a4f68d184a55572958bd7c14f55c9a6c45dd803864395e"
+    },
+    {
+      "output": "scripts/aim_byob_mapping.py",
+      "source": "scripts/aim_byob_mapping.py",
+      "sourceSha256": "fa89cb43f78ecb86380ff3aecc107b3e7ce342813abe4ec5e3604570e331b5b9"
     },
     {
       "output": "scripts/aim_interaction.py",
@@ -745,7 +757,7 @@
     {
       "output": "scripts/aim_ui.py",
       "source": "scripts/aim_ui.py",
-      "sourceSha256": "e77d8a55fb0ca8c9f39e631165cfabb33224ad45456f895c0389cf5c5cb204cb"
+      "sourceSha256": "3273285e99894076d6a8c66f3df69f781766085ad80a31fc2bb92cf0ee54e56d"
     },
     {
       "output": "scripts/aim_ui_product.py",
@@ -760,7 +772,7 @@
     {
       "output": "scripts/aim_ui_control.py",
       "source": "scripts/aim_ui_control.py",
-      "sourceSha256": "420fda00c47f274d66fe1830114d756d082fc111e9210c7541d7e527d12fc4fa"
+      "sourceSha256": "b37adaaaa6b42a46ca42323023607ecc222ca83d34daa2e1ae5c5ae54c027002"
     },
     {
       "output": "scripts/aim_codex_bridge.py",
@@ -780,7 +792,7 @@
     {
       "output": "aim-ui/app.js",
       "source": "aim-ui/app.js",
-      "sourceSha256": "a5dba92c5c73d0f34774a2f6d430b01798c38f56fc7f4bf361de5071cc1608f0"
+      "sourceSha256": "bdfc2dae858eb9518eec9894802bce308fc24f282a06950f50880f5670994109"
     },
     {
       "output": "aim-ui/product-views.js",

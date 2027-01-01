@@ -45,6 +45,11 @@
       },
       "minItems": 0
     },
+    "backlogConnections": {
+      "type": "array",
+      "description": "Per-source field mappings, permitted capabilities and connected operation receipts. Validated by aim_byob_connected.",
+      "items": { "type": "object" }
+    },
     "backlogLinks": {
       "type": "array",
       "description": "External requirement snapshots and stable Story identities. Validated by aim_byob.",

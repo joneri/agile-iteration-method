@@ -842,6 +842,23 @@ function ownerReviewPrompt(handoff, stories = []) {
 
 function storyBacklogLink(item) {
   if (typeof item?.url !== "string" || typeof item.source !== "string") return null;
+  if (item.provider === "connected") {
+    if (typeof item.connection !== "string" || !/^[a-z0-9][a-z0-9._-]*$/i.test(item.connection)
+        || !item.source.trim() || typeof item.key !== "string" || !item.key.trim()
+        || /[\x00-\x1f\x7f-\x9f]/.test(item.key)) return null;
+    const label = `${item.connection} · ${item.key}`;
+    if (!item.url) return { label, href: null };
+    // URL parsers normalize backslashes, empty credentials and embedded whitespace.
+    if (!/^https:\/\/[^@/?#]+(?:[/?#]|$)/i.test(item.url)
+        || /[\s\x00-\x1f\x7f-\x9f\\<>"]/.test(item.url)) return null;
+    try {
+      const url = new URL(item.url);
+      if (url.origin !== item.origin || url.username || url.password) return null;
+      return { label, href: url.href };
+    } catch {
+      return null;
+    }
+  }
   if (item.provider === "github") {
     const issue = /^https:\/\/github\.com\/([a-z0-9-]+\/(?!\.\.?\/)[a-z0-9._-]+)\/issues\/([1-9]\d*)$/i.exec(item.url);
     if (issue && issue[1].toLowerCase() === item.source.toLowerCase() && issue[2] === item.key) {
@@ -914,7 +931,7 @@ function renderStoryCard(story, epic, index, existingCard) {
   summary.dataset.storyControl = "criteria";
   criteria.append(summary, needs);
   const source = storyBacklogLink(story.backlogSource);
-  if (source) {
+  if (source?.href) {
     const link = el("a", "", source.label);
     link.href = source.href;
     link.target = "_blank";
@@ -922,6 +939,8 @@ function renderStoryCard(story, epic, index, existingCard) {
     link.dataset.storyControl = "backlog-source";
     link.setAttribute("aria-label", `${source.label} for ${story.id} (opens in a new tab)`);
     criteria.append(link);
+  } else if (source) {
+    addFact(needs, "Backlog", source.label);
   }
   if (story.historyReason) criteria.append(el("p", "", story.historyReason));
   if (story.historical) criteria.append(el("p", "", `Recorded stage: ${statusLabel(story.status)}`));
