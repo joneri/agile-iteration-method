@@ -87,8 +87,9 @@ message the earlier thread for ordinary card administration.
 Use Universal BYOB for new connections. The agent handles discovery, mapping,
 synchronization and verification during the assignment. There is no background
 worker. Browse requests stay read-only. Local projects need no configuration.
-Upgrade all agents sharing this checkout to AIM 5.7.0 or later
-before first use. AIM 5.6.0 cannot read a ledger with `backlogConnections`.
+Upgrade all agents sharing this checkout to AIM 5.7.1 or later before
+using the new journal. It reads 5.7.0 reservations and receipts. Older
+agents cannot read the new attempt and reconciliation records.
 Keep existing links on their original path and avoid importing them twice.
 
 ### Universal BYOB
@@ -145,16 +146,45 @@ the following preview maps a sample from a new connection.
    Before creation or commenting, look for the exact marker in all descriptions
    including archived items or in the item's discussion. Reuse an exact match.
    Stop on conflicts or incomplete coverage. Otherwise perform the returned
-   action once with the same app, preserving markers. Use conditional writes
-   where supported.
+   action once with the same app, preserving markers. Use the reserved
+   revision as an atomic precondition where supported. Never silently
+   substitute a later revision. If preserving concurrent edits is required
+   and the app lacks that protection, stop before sending the update or
+   transition. A final read cannot prevent lost edits. Prefer a shared
+   ledger and use remote uniqueness controls where available. Independent
+   ledgers can both observe a missing marker.
 5. Read the actual destination again. Send `verify` with `operationId`, `row`
    and, for comments, all comment bodies in `comments`. Verification saves a
    receipt and binds creations. It needs no `apply`. A timeout leaves the
-   operation pending. Resume with `status` and verify before retrying. Only
-   after a definite non-write can `cancel` clear an operation. Supply its
-   `operationId`, `notApplied: true`, `reason` and unchanged `row`. For creation
-   supply all destination `rows` instead. For comments include all `comments`.
-   Both marker searches require `complete: true`. Report unresolved operations.
+   operation pending. Resume with `status` and verify before retrying.
+
+#### Recover a rejected write
+
+Use `cancel` only when the host never sent this attempt or the provider
+guarantees that it wrote nothing. Supply the pending `operationId`,
+`notApplied: true`, concrete evidence in `reason` and a fresh `row` from
+the same account, source and item. Its revision may have changed. For
+creation supply all destination `rows` instead. For comments include all
+`comments`. Both marker searches require `complete: true`. A timeout,
+changed revision or absent marker alone proves nothing about the outcome.
+Leave uncertain attempts pending and report them.
+
+Verify visible effects. If another writer reached the target state and
+changed the requirements, verification cannot confirm the original scope.
+With definite evidence of rejection, cancel that attempt without recording
+a successful write. A visible update or marker still prevents cancellation.
+
+Check `status.reconciliation` after cancellation. A changed title or body
+blocks moves and publication for that Story. Fetch the item again and
+`pull` it, supplying fresh `requirements` for an unplanned, unstarted ready
+Story. Planned and parked Stories also have frozen scope, even when marked
+ready. For frozen work, obtain a scope decision. Only if the owner keeps the current scope,
+send `pull` with the fresh `row` and their decision as nonempty text in
+`keepScope`, omitting `requirements`. AIM records the latest decision and
+updates the linked snapshot without rewriting the Story. Otherwise resolve
+the scope change before continuing. Preview and apply each step. Plan any
+new write from current data. Each new attempt has its own ID, even if the
+action and marker are identical. Never reuse evidence from a previous attempt.
 
 ### Existing 5.6 connected links
 

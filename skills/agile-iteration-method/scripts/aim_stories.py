@@ -1608,6 +1608,7 @@ def _change(repo, document, command, request, *, cache=None, confirmed_stop=Fals
         require(not any(item["id"] == request["id"] for item in document["deliveries"]), "Delivery identity is already allocated.")
         require(isinstance(request["storyIds"], list) and 1 <= len(request["storyIds"]), "Select one or more Stories.")
         unique(request["storyIds"], "selected Stories")
+        story_work.check_reconciled(document, request["storyIds"])
         for other in document["deliveries"]:
             if other["status"] in {"accepted", "cancelled", "completed"}:
                 continue
@@ -1724,6 +1725,10 @@ def _change(repo, document, command, request, *, cache=None, confirmed_stop=Fals
             from aim_quality.orchestration_runtime import check_activity, record_start
             from aim_quality.model_pool import observation_update
             if request.get("status") == "running" and not observation_update(request):
+                task = next((a for a in delivery.get("executionPlan", {}).get("activities", [])
+                             if a["id"] == request.get("activityId")), None)
+                if task:
+                    story_work.check_reconciled(document, task["storyIds"])
                 check_activity(document, delivery, request,
                                check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
             if request.get("status") == "completed":
@@ -1756,6 +1761,8 @@ def _change(repo, document, command, request, *, cache=None, confirmed_stop=Fals
     fields(request, ("deliveryId", *required[command]), optional.get(command, ()))
     delivery = _by_id(document, "deliveries", request["deliveryId"])
     status = delivery["status"]
+    if command in ("approve", "unblock", "accept"):
+        story_work.check_reconciled(document, (s["id"] for s in delivery["stories"]))
     if command == "approve":
         require(status == "planned", "Gate A/B approval requires a planned delivery.")
         delivery["approval"] = _authority(repo, request["authority"], delivery["scopeSha256"], cache=cache,
@@ -2831,6 +2838,7 @@ def board_summary(repo, story_ids=()):
 
 def _project_cards(repo, result, document, *, index=None, placement=False):
     items, owners = index or _placement_index(document)
+    conflicts = story_work.unreconciled(document)
     sources = {link["storyId"]: {k: link[k] for k in ("provider", "source", "key", "url", "connection", "origin") if k in link}
                for link in document.get("backlogLinks", [])}
     for story in sorted(document["stories"], key=lambda item: (item["priority"], item["id"])):
@@ -2860,11 +2868,14 @@ def _project_cards(repo, result, document, *, index=None, placement=False):
         activity = result["activityReport"]["stories"].get(story["id"])
         if activity:
             projected["activity"] = activity
-        movable = story_work.available(story, owner)
+        conflict = story['id'] in conflicts
+        movable = story_work.available(story, owner) and not conflict
         if movable:
             projected['moveToken'] = story_work.move_token(story, owner, items)
         waiting = story_work.waiting(story)
         attention = owner.get('reason') if owner.get('status') == 'blocked' and story['status'] != 'done' else None
+        if conflict and not attention:
+            attention = 'Reconcile changed requirements on the connected item.'
         if story['status'] == 'review' and story.get('work', {}).get('sources'):
             try:
                 _refs(Path(repo), story['work']['sources'], product=True)

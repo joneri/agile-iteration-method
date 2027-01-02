@@ -1,6 +1,6 @@
 Agile Iteration Method (AIM)
-Release version: 5.7.0
-1 January 2027
+Release version: 5.7.1
+2 January 2027
 Created by Jonas Eriksson
 
 You set the goal. AIM adapts.
@@ -17,7 +17,10 @@ For a larger request, AIM can start independent Stories together within
 the available budget and check the combined result. Teams can follow the
 work on the AIM UI board and review separate deliveries in their agent.
 
-AIM 5.7.0 introduces Universal Bring Your Own Backlog (BYOB). An agent
+AIM 5.7.1 can recover a rejected write after someone edits the card.
+The agent reconciles changed requirements before work resumes.
+
+AIM 5.7.0 introduced Universal Bring Your Own Backlog (BYOB). An agent
 can work from a connected app and report progress on the original task.
 AIM maps each source to the same Story workflow. Live tests covered
 Asana, Trello, GitHub Issues and ChatGPT Plans. The agent verifies each
@@ -70,7 +73,7 @@ AIM School
 https://joneri.github.io/agile-iteration-method/school.html
 
 Release
-https://github.com/joneri/agile-iteration-method/releases/tag/v5.7.0
+https://github.com/joneri/agile-iteration-method/releases/tag/v5.7.1
 
 December retest of the AIM 5.3 candidate
 https://joneri.github.io/agile-iteration-method/#sokoban-report

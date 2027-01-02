@@ -25,6 +25,15 @@ def owners(document):
                 and item.get('work',{}).get('deliveryId') == d['id'] for item in document['stories'])}
 
 
+def unreconciled(document):
+    return {sid for config in document.get('backlogConnections', [])
+            for sid in config.get('reconciliation', {})}
+
+
+def check_reconciled(document, ids):
+    need(unreconciled(document).isdisjoint(ids), 'Reconcile changed requirements before continuing work.')
+
+
 def earlier_writers(delivery):
     """Older runtimes could retry stale work before recording the writer's stop."""
     writers = {a["id"] for a in delivery.get("executionPlan", {}).get("activities", [])
@@ -162,6 +171,7 @@ def apply(document, command, request, *, bind, verify, now, selection=None):
     ids = request.get('storyIds')
     need(isinstance(ids, list) and ids and all(isinstance(i,str) for i in ids)
          and len(set(ids)) == len(ids), 'Name distinct Stories for this result.')
+    check_reconciled(document, ids)
     target = 'done' if finish else request.get('column')
     need(finish or target in ('backlog','in_progress','review'), 'Use finish for accepted results.')
     need(target in ('done','review') or not set(request).intersection(

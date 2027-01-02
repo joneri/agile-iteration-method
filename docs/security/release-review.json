@@ -1,9 +1,9 @@
 {
-  "version": "5.7.0",
-  "reviewedOn": "2027-01-01",
-  "reviewer": "Codex, local AIM 5.7.0 release review",
-  "coverage": "Rechecked the skills.sh reports on 1 January 2027. Socket (23 December) reports gptAnomaly and Snyk (27 December) W011 and W013. Retain the earlier W012. These reports predate Universal BYOB. Reviewed the local candidate and the existing direct transport boundaries. The host chooses trusted app tools, supplies observations and performs authorized writes. Field paths are data. The local ledger limits capabilities, checks identifiers, origins and previews, records pending writes and verifies readbacks. Tests in test_aim_byob_connected.py and test_aim_byob_mapping.py cover ambiguity, stale writes, replay and permission loss. Real connected tests exercised GitHub Issues, Trello, a private Plan and Asana. No new dependencies, direct transports or UI write endpoints. Remote content can mislead agents. A local receipt cannot authenticate the host, prove search coverage or prevent concurrent remote edits. Check destination, membership, outgoing text, authorization and final effects.",
-  "sourceSha256": "659743b2962fa6ea2c5b38488ae28820fe4c61dcf1b11efd05d0d096c6c44437",
+  "version": "5.7.1",
+  "reviewedOn": "2027-01-02",
+  "reviewer": "Codex, AIM 5.7.1 release review",
+  "coverage": "Compared the public skills.sh reports on 2 January 2027 with the existing inventory. Socket (23 December 2026) lists gptAnomaly and Snyk (1 January 2027) lists W011, W012 and W013. These reports predate the 5.7.1 changes. No live backlog calls. The helper still accepts observations and decisions from the trusted host. Offline concurrency tests cover exact identity, pending timeouts, marker searches, distinct attempts, stale moves and frozen scope decisions. Journal updates use the existing lock and digest check. The host must establish a definite non-write, fetch current source data and obtain actual owner decisions. Local checks cannot prove freshness, protect independent ledgers or prevent unconditional remote overwrites. Decision text stays in the local ledger and should exclude credentials. No new transport, dependency or UI write endpoint.",
+  "sourceSha256": "be683a968e721464db7d602787202bffb75194645c924fd6b172dfada7884119",
   "decisions": {
     "Socket/gptAnomaly": {
       "status": "mitigated",

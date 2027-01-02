@@ -1,4 +1,4 @@
-# Agile Iteration Method (AIM) 5.7.0
+# Agile Iteration Method (AIM) 5.7.1
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 

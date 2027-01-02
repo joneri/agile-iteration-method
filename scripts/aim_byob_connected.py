@@ -16,7 +16,7 @@ CAPABILITIES = {'list', 'read', 'create', 'update', 'transition', 'comment'}
 COMMON = ('op', 'connection', 'source', 'capabilities')
 ARGS = {
     'discover': ('samples', 'mapping', 'origin', 'statusMapping'),
-    'list': ('rows',), 'read': ('row',), 'pull': ('row', 'requirements'),
+    'list': ('rows',), 'read': ('row',), 'pull': ('row', 'requirements', 'keepScope'),
     'create': ('storyId',), 'update': ('storyId', 'row', 'title', 'body', 'requirements'),
     'push': ('storyId', 'row'), 'transition': ('storyId', 'row'),
     'comment': ('storyId', 'row', 'summary'),
@@ -79,37 +79,77 @@ def validate_config(config):
             'Done must have a distinct external state.')
 
 
+def intent_id(entry):
+    # 5.7.0 used the intent itself as the operation ID.
+    return digest([entry['storyId'], entry['storyRevision'], entry['action'], entry['requirements']])
+
+
+def operation_id(entry):
+    intent = intent_id(entry)
+    return digest([intent, entry['attempt']]) if 'attempt' in entry else intent
+
+
+def unstarted(document, story):
+    return (story['status'] in ('draft', 'ready') and not story.get('work')
+            and story['id'] not in ledger.story_work.owners(document))
+
+
 def validate_connections(document):
     configs = {}
     stories = {s['id']: s for s in document['stories']}
+    linked = {link['storyId']: link for link in document.get('backlogLinks', [])
+              if link.get('provider') == 'connected'}
     reserved = set()
     for config in document.get('backlogConnections', []):
-        fields(config, CONFIG + ('pending', 'receipts'))
+        fields(config, CONFIG + ('pending', 'receipts'), ('reconciliation', 'scopeDecisions'))
         validate_config(config)
         key = scope(config)
         require(key not in configs, 'Duplicate connection.')
         configs[key] = config
         pending, receipts = config['pending'], config['receipts']
         require(isinstance(pending, dict) and isinstance(receipts, dict), 'Invalid operation journal.')
+        conflicts = config.get('reconciliation', {})
+        decisions = config.get('scopeDecisions', {})
+        require(isinstance(conflicts, dict) and isinstance(decisions, dict), 'Invalid reconciliation records.')
+        for sid, record in decisions.items():
+            fields(record, ('uid', 'revision', 'storyRevision', 'decision'))
+            require(sid in stories and sid in linked and scope(linked[sid]) == key
+                    and record['uid'] == linked[sid]['uid'] and type(record['storyRevision']) is int
+                    and 0 < record['storyRevision'] <= stories[sid]['revision'], 'Invalid scope decision.')
+            for field in ('uid', 'revision', 'decision'):
+                text(record[field], field)
+        for sid, conflict in conflicts.items():
+            fields(conflict, ('revision', 'baseRevision', 'content'))
+            require(sid in stories and sid not in reserved and sid in linked and scope(linked[sid]) == key,
+                    'Invalid reconciliation target.')
+            text(conflict['revision'], 'Revision')
+            text(conflict['baseRevision'], 'Reserved revision')
+            require(re.fullmatch('[a-f0-9]{64}', text(conflict['content'], 'Content')),
+                    'Invalid reconciliation content.')
+            reserved.add(sid)
         for op_id, entry in pending.items():
-            fields(entry, ('storyId', 'action', 'storyRevision', 'operationId', 'requirements'))
+            fields(entry, ('storyId', 'action', 'storyRevision', 'operationId', 'requirements'), ('attempt',))
+            if 'attempt' in entry:
+                require(type(entry['attempt']) is int and 0 <= entry['attempt'] <= document['revision'],
+                        'Invalid operation attempt.')
             action = entry['action']
             sid = entry['storyId']
             require(sid in stories and sid not in reserved and stories[sid]['revision'] == entry['storyRevision'],
                     'Resolve the pending operation before changing requirements.')
             reserved.add(sid)
             if action['op'] == 'update':
-                require(stories[sid]['status'] in ('draft', 'ready') and not stories[sid].get('work')
-                        and sid not in ledger.story_work.owners(document),
+                require(unstarted(document, stories[sid]),
                         'Resolve the pending update before starting work.')
             if action['op'] == 'create':
                 require(not any(l['storyId'] == sid for l in document.get('backlogLinks', [])), 'Pending creation.')
             require(op_id == entry['operationId'] and op_id not in receipts and entry['storyId'] in stories
                     and scope(action) == key and action['op'] in ('create', 'update', 'comment', 'transition')
-                    and op_id == digest([entry['storyId'], entry['storyRevision'], action, entry['requirements']]),
+                    and op_id == operation_id(entry),
                     'Invalid pending operation.')
         for op_id, receipt in receipts.items():
-            fields(receipt, ('storyId', 'uid', 'revision', 'op', 'marker', 'observed'))
+            fields(receipt, ('storyId', 'uid', 'revision', 'op', 'marker', 'observed'), ('intent',))
+            if 'intent' in receipt:
+                require(re.fullmatch('[a-f0-9]{64}', text(receipt['intent'], 'Intent')), 'Invalid receipt intent.')
             require(re.fullmatch('[a-f0-9]{64}', op_id) and receipt['storyId'] in stories,
                     'Invalid operation receipt.')
     for link in document.get('backlogLinks', []):
@@ -132,6 +172,7 @@ def calibration(document, req, config):
     for sample in samples:
         item_from(sample, new)
     if config:
+        require(not config.get('reconciliation'), 'Reconcile changed requirements before rediscovery.')
         require(config['origin'] == new['origin'] and not config['pending'],
                 'Resolve outstanding operations and keep the original origin.')
         new['receipts'] = config['receipts']
@@ -176,7 +217,8 @@ def verified(document, req, config, item):
                 and any(byob.same_body(c, action['body']) for c in comments),
                 'Verify one exact comment on this item.')
     receipt = dict(storyId=sid, uid=item['uid'], revision=item['revision'], op=op,
-                   marker=action.get('marker'), observed=digest([item, req.get('comments')]))
+                   marker=action.get('marker'), observed=digest([item, req.get('comments')]),
+                   intent=intent_id(entry))
     config['receipts'][op_id] = receipt
     del config['pending'][op_id]
     return dict(receipt, verified=True, operationId=op_id)
@@ -199,8 +241,7 @@ def plan_action(document, req, config, allowed, story, item, column):
             'Changed requirements. Reconcile before publishing.')
     base.update(byob.pick(item, ('uid', 'key', 'revision')))
     if op == 'update':
-        require(story['status'] in ('draft', 'ready') and not story.get('work')
-                and sid not in ledger.story_work.owners(document),
+        require(unstarted(document, story),
                 'Cannot update active or completed requirements.')
         proposed = dict(item, title=text(req['title'], 'Title'), body=req['body'])
         validate_item(proposed)
@@ -227,31 +268,82 @@ def plan_action(document, req, config, allowed, story, item, column):
     return dict(base, op='comment', body=message+'\n\n'+marker, marker=marker)
 
 
-def cancel(config, req):
+def content_id(item):
+    return digest([item['title'], item['body'].replace('\r\n', '\n').rstrip()])
+
+
+def cancel(document, config, req):
     # A transport error alone cannot distinguish a lost response from a failed write.
     op_id = req['operationId']
     entry = config['pending'].get(op_id)
-    require(entry and req['notApplied'] is True and text(req['reason'], 'Non-write evidence'),
+    require(entry and req.get('notApplied') is True and text(req.get('reason'), 'Non-write evidence'),
             'Confirm a definite non-write before clearing a pending operation.')
     action = entry['action']
+    sid = entry['storyId']
+    changed = False
     if action['op'] == 'create':
         require(req.get('complete') is True and isinstance(req.get('rows'), list)
                 and not any(action['marker'] in item_from(r, config)['body'] for r in req['rows']),
                 'Reconcile the marker against the complete destination first.')
     else:
         item = item_from(req['row'], config)
-        require(all(item[k] == action[k] for k in ('uid', 'key', 'revision')),
-                'Remote identity or revision changed. Read the actual result.')
+        require(all(item[k] == action[k] for k in ('uid', 'key')), 'Remote identity changed.')
+        link = byob.find_link(document, item)
+        require(link and link['storyId'] == sid, 'Read the exact linked item.')
+        changed = not byob.same_requirements(link, item)
         if action['op'] == 'comment':
             require(req.get('complete') is True and isinstance(req.get('comments'), list)
                     and all(isinstance(c, str) and action['marker'] not in c for c in req['comments']),
                     'Check the complete discussion for the operation marker.')
-        if action['op'] == 'transition':
+        if action['op'] == 'transition' and not changed:
             require(item['state'] != action['state'], 'Verify the completed transition.')
         if action['op'] == 'update':
             require(not byob.same_requirements(action, item), 'Verify the completed update.')
+        if changed:
+            # Replace the reservation under the same lock. A saved move must
+            # not be able to start the old requirements between cancel and pull.
+            config.setdefault('reconciliation', {})[sid] = dict(
+                revision=item['revision'], baseRevision=action['revision'],
+                content=content_id(item))
     del config['pending'][op_id]
-    return dict(cancelled=op_id, storyId=entry['storyId'])
+    return dict(cancelled=op_id, storyId=sid, requirementsChanged=changed)
+
+
+def pull(document, config, req, item):
+    link = byob.find_link(document, item)
+    conflicts = config.get('reconciliation', {})
+    conflict = conflicts.get(link['storyId']) if link else None
+    if conflict:
+        # Revisions are opaque. Reject known old snapshots, including a
+        # re-preview of the old mapping which merge would treat as a no-op.
+        revision = item['revision']
+        if revision == conflict['revision']:
+            fresh = content_id(item) == conflict['content']
+        else:
+            fresh = revision not in (conflict['baseRevision'], link['revision'])
+        require(fresh, 'Stale observation. Read the current item before reconciliation.')
+    if 'keepScope' in req:
+        require(conflict and 'requirements' not in req,
+                'Only a frozen scope can be retained during reconciliation.')
+        decision = text(req['keepScope'], 'Owner decision')
+        sid = link['storyId']
+        story = ledger._by_id(document, 'stories', sid)
+        require(not unstarted(document, story), 'Only a frozen scope can be retained during reconciliation.')
+        require(story['revision'] == link['storyRevision'], 'Reconcile the local scope first.')
+        config.setdefault('scopeDecisions', {})[sid] = dict(
+            uid=item['uid'], revision=item['revision'], storyRevision=story['revision'], decision=decision)
+    else:
+        if conflict and not byob.same_requirements(link, item):
+            story = ledger._by_id(document, 'stories', link['storyId'])
+            require(unstarted(document, story),
+                    'Reconcile active or frozen work with an owner decision before continuing.')
+        sid = byob.merge(document, dict(item=item, mapping=req.get('requirements')))
+    if conflict:
+        # A human can restore the original requirements at a later revision.
+        # In that case merge leaves the Story and its old snapshot untouched.
+        link.update(byob.pick(item, byob.snapshot_keys(item)))
+        del conflicts[sid]
+    return dict(storyId=sid, item=item, story=ledger._by_id(document, 'stories', sid))
 
 
 def evaluate(document, req):
@@ -268,9 +360,9 @@ def evaluate(document, req):
     allowed = observed.intersection(config['capabilities'])
     if op == 'status':
         return dict(configuration=byob.pick(config, CONFIG), available=sorted(allowed),
-                    pending=list(config['pending'].values()))
+                    pending=list(config['pending'].values()), reconciliation=config.get('reconciliation', {}))
     if op == 'cancel':
-        return cancel(config, req)
+        return cancel(document, config, req)
     if op == 'list':
         require('list' in allowed and isinstance(req['rows'], list), 'Listing unavailable.')
         items = [item_from(row, config) for row in req['rows']]
@@ -286,11 +378,11 @@ def evaluate(document, req):
         require(not any(p['action'].get('uid') == item['uid'] or
                         (p['action']['op'] == 'create' and p['action']['marker'] in item['body'])
                         for p in config['pending'].values()), 'Verify the pending operation first.')
-        sid = byob.merge(document, dict(item=item, mapping=req.get('requirements')))
-        return dict(storyId=sid, item=item, story=ledger._by_id(document, 'stories', sid))
+        return pull(document, config, req, item)
     sid = req['storyId']
     story = ledger._by_id(document, 'stories', sid)
     for other in document.get('backlogConnections', []):
+        require(sid not in other.get('reconciliation', {}), 'Reconcile changed requirements before publishing.')
         for pending in other['pending'].values():
             if pending['storyId'] == sid:
                 return dict(storyId=sid, pending=True, operationId=pending['operationId'], action=None)
@@ -307,10 +399,14 @@ def evaluate(document, req):
         return dict(result, action=None, unavailable=action['op'])
     if action['op'] == 'comment' and any(r['marker'] == action['marker'] for r in config['receipts'].values()):
         return dict(result, action=None, alreadyVerified=True)
-    entry = dict(storyId=sid, storyRevision=story['revision'], action=action,
+    # The locked commit advances this revision. Preview and apply agree,
+    # but even an identical retry after cancellation is a different attempt.
+    entry = dict(storyId=sid, storyRevision=story['revision'], action=action, attempt=document['revision'],
                  requirements=req.get('requirements'))
-    op_id = digest([sid, story['revision'], action, entry['requirements']])
-    require(op_id not in config['receipts'], 'Stale observation. Read the item again.')
+    op_id = operation_id(entry)
+    intent = intent_id(entry)
+    require(not any(receipt.get('intent', key) == intent for key, receipt in config['receipts'].items()),
+            'Stale observation. Read the item again.')
     config['pending'][op_id] = dict(entry, operationId=op_id)
     return dict(result, operationId=op_id)
 

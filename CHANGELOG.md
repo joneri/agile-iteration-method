@@ -1,5 +1,15 @@
 # Changelog
 
+## 2027-01-02 - AIM release v5.7.1
+
+- Recover a rejected Universal BYOB write after someone edits the card,
+  even if they also moved it to the intended state. Uncertain writes stay pending.
+- The Board holds affected Stories until the agent reconciles changed
+  requirements. Keeping a frozen scope requires an explicit owner decision.
+- Each retry gets a distinct operation ID. Existing 5.7.0 pending writes
+  and receipts remain readable. Upgrade all agents sharing a checkout
+  before writing new records. See [recovery steps](docs/workflow/user-stories.md#recover-a-rejected-write).
+
 ## 2027-01-01 - AIM release v5.7.0
 
 - **Universal Bring Your Own Backlog (BYOB).** Ask AIM to work from a
