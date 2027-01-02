@@ -53,7 +53,7 @@ def resolve(repo, document, event):
     kind, data = event['event'], event['data']
     actor = dict(session=session, coordinatorSession=event['coordinatorSession'])
     if kind == 'start':
-        fields(data, ('actionKey',), ('modelSelection', 'dispatchId', 'reassessment'))
+        fields(data, ('actionKey',), ('modelSelection', 'dispatchId', 'reassessment', 'host'))
         require(attempt == (receipt['attempt']+1 if receipt else 1), 'Stale start attempt.')
         return 'activity', dict(target, **actor, status='running', **data)
 
@@ -134,6 +134,8 @@ def event_result(repo, event, expected, *, meter=None):
                     authorityGranted=False, target={k:event[k] for k in TARGET})
     if duplicate:
         return response
+    if 'execution' in result:
+        response['execution'] = result['execution']
     delivery = _by_id(result['document'], 'deliveries', event['deliveryId'])
     receipt = next(r for r in reversed(delivery["activityReceipts"])
                    if r["activityId"] == event["activityId"] and r["attempt"] == event["attempt"])
@@ -193,7 +195,7 @@ def handoff(repo, delivery_ids, source, resume):
     return dict(result, resumeArgs=['handoff','--repo','.', '--resume-from',ref['sha256']])
 
 
-def pulse(repo, *, slots, delivery_ids, selections=None, since=None, cost=None, resume=None, caller=None, routing=None):
+def pulse(repo, *, slots, delivery_ids, selections=None, since=None, cost=None, resume=None, caller=None, routing=None, host=None):
     """Project only material changes. The host supplies events, never a timer."""
     from aim_stories import load, require
     document, token = load(repo, check_evidence=False)
@@ -202,7 +204,7 @@ def pulse(repo, *, slots, delivery_ids, selections=None, since=None, cost=None, 
         scoped = [d for d in deliveries.values() if delivery_ids or d['status'] not in ('accepted','cancelled', 'completed')]
         cost = cost(scoped, caller is not None)
     wave = schedule(repo, slots=slots, delivery_ids=delivery_ids, selections=selections,
-                    caller=caller, routing=routing, meter=cost)
+                    caller=caller, routing=routing, meter=cost, host=host)
     require(token == wave['storeSha256'], 'Stale projection. Recompute after the concurrent update.')
     if resume is not None:
         from .source_request import read_context
@@ -305,6 +307,8 @@ def pulse(repo, *, slots, delivery_ids, selections=None, since=None, cost=None, 
                              resumeOn=['result', 'message', 'blocker', 'capacity', 'budget', 'interruption'])
     if since != cursor:
         reply.update(state)
+        if ready and host is None:
+            reply['hostCheck'] = 'Check live tools and authority before dispatch. Use the active plan. Supply checked capabilities and resources for bound assignments.'
     return reply
 
 

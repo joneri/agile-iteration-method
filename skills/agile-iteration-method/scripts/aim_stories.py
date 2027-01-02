@@ -1573,7 +1573,7 @@ def _dispose(repo, document, command, request, *, cache=None):
     document.update(candidate)
 
 
-def _change(repo, document, command, request, *, cache=None, confirmed_stop=False, capture_writes=False):
+def _change(repo, document, command, request, *, cache=None, confirmed_stop=False, capture_writes=False, scheduling=False, host_meter=None):
     from aim_quality.delivery_policy import DEFAULT_POLICY, normalize_policy
     from aim_quality.goals import validate_goals
     if command == "byob-connected":
@@ -1724,6 +1724,7 @@ def _change(repo, document, command, request, *, cache=None, confirmed_stop=Fals
         try:
             from aim_quality.orchestration_runtime import check_activity, record_start
             from aim_quality.model_pool import observation_update
+            execution = None
             if request.get("status") == "running" and not observation_update(request):
                 task = next((a for a in delivery.get("executionPlan", {}).get("activities", [])
                              if a["id"] == request.get("activityId")), None)
@@ -1731,6 +1732,17 @@ def _change(repo, document, command, request, *, cache=None, confirmed_stop=Fals
                     story_work.check_reconciled(document, task["storyIds"])
                 check_activity(document, delivery, request,
                                check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
+                from aim_quality.host_execution import check_session
+                check_session(document, request)
+                if delivery.get('orchestrationActivation', {}).get('hostExecution'):
+                    require('host' in request, 'This activation requires live host observations on every start.')
+                    if capture_writes or scheduling:
+                        from aim_quality.host_execution import check_meter
+                        check_meter(delivery['orchestrationActivation']['hostExecution'], host_meter)
+                if task and 'host' in request:
+                    from aim_quality.host_execution import check_start
+                    execution = check_start(repo, document, delivery, task, request, committing=capture_writes, scheduling=scheduling)
+                    request = {k: v for k, v in request.items() if k != 'host'}
             if request.get("status") == "completed":
                 from aim_quality.workspaces import bind_integration
                 from aim_quality.write_scope import check
@@ -1743,13 +1755,18 @@ def _change(repo, document, command, request, *, cache=None, confirmed_stop=Fals
                             check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache), document=document,
                             read_reference=lambda ref: (_ref(repo,ref,product=True,cache=cache),cache.payloads.get(ref['path']))[1])
             if request.get("status") == "running" and not observation_update(request):
+                if execution:
+                    from aim_quality.host_execution import reserve
+                    reserve(delivery, delivery["activityReceipts"][-1], execution)
+                    if capture_writes:
+                        execution['dispatchId'] = delivery['activityReceipts'][-1]['dispatchId']
                 if capture_writes:
                     from aim_quality.write_scope import capture
                     capture(repo, delivery, delivery["activityReceipts"][-1])
                 record_start(document, delivery, request, delivery["activityReceipts"][-1])
         except ValueError as exc:
             raise StoryError(str(exc)) from exc
-        return
+        return execution
     required = {"approve": ("authority",), "review": (), "validate": ("evidence",),
                 "acceptance": ("evidence",), "accept": ("authority",), "measure": ("qualityMeasurements",),
                 "rework": ("reason",), "block": ("reason",), "unblock": ("reason",)}
@@ -1933,7 +1950,7 @@ def dispatch_check(repo, request, expected_sha256=None):
     cache = _verification_cache(document)
     verify_evidence(repo, document, cache=cache, live_id=request["deliveryId"])
     candidate = copy.deepcopy(document)
-    _change(repo, candidate, "activity", request, cache=cache)
+    execution = _change(repo, candidate, "activity", request, cache=cache)
     validate_document(candidate)
     verify_evidence(repo, candidate, cache=cache, live_id=request["deliveryId"])
     delivery = _by_id(candidate, "deliveries", request["deliveryId"])
@@ -1945,6 +1962,7 @@ def dispatch_check(repo, request, expected_sha256=None):
     from aim_quality.sizing import assignment_packages
     packages = assignment_packages(delivery, delivery['activityReceipts'][-1])
     return {"eligible": True, "committed": False, "storeSha256": store_hash,
+            **({"execution": execution} if execution else {}),
             **({"workPackages": packages} if packages else {}),
             "deliveryId": delivery["id"], "scopeSha256": delivery["scopeSha256"],
             "advice": delivery_advice(repo, task["paths"], role=task["role"]),
@@ -2341,6 +2359,10 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
     aim.mkdir(exist_ok=True)
     path = repo / FILE
     with runtime_lock(path, timeout=5):
+        if (isinstance(request, dict) and isinstance(request.get('storyIds'), list)
+                and (command == 'finish' or (command == 'move' and request.get('column') == 'review'))):
+            from aim_quality.task_queue import require_integrated
+            require_integrated(repo, request['storyIds'])
         if (command == 'move' and isinstance(request, dict)
                 and set(request) <= {'storyIds', 'column', 'note', 'ifUnchanged'}):
             return _move_cards(repo, path, request, expected_sha256)
@@ -2366,6 +2388,7 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
             plan = stage_plan(repo, request)
             catalog = request.get('catalog')
             command, request = 'plan', plan
+        host_meter = None
         if worker_event:
             host_stop = request["data"].get("state") if request["event"] == "stopped" and isinstance(request["data"], dict) else None
             command, request = resolve(repo, document, request)
@@ -2375,7 +2398,8 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
                 delivery = _by_id(document,'deliveries',request['deliveryId'])
                 task = _by_id(delivery['executionPlan'],'activities',request['activityId'])
                 role = 'review' if is_review_task(task) else 'development'
-                allocate_start(meter([delivery]), role, request.get('modelSelection',{}).get('estimatedCost'))
+                host_meter = meter([delivery])
+                allocate_start(host_meter, role, request.get('modelSelection',{}).get('estimatedCost'))
             continuation_record['action'] = command
         if command=='continue':
             checked=_verification_cache(document)
@@ -2418,6 +2442,7 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
                                   check_reference=lambda ref: _ref(repo, ref, product=True, cache=cache))
             return _graph_receipt(graph) if brief_graph else graph
 
+        execution = None
         if command in ('move', 'finish'):
             _story_action(repo, candidate, command, request, cache)
         elif worker_event and command == "heartbeat":
@@ -2489,8 +2514,8 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
                 _finish_verification(repo, cache)
                 return result
         else:
-            _change(repo, candidate, command, request, cache=cache, capture_writes=True,
-                    confirmed_stop=worker_event and command=='activity' and request['status']=='failed')
+            execution = _change(repo, candidate, command, request, cache=cache, capture_writes=True, host_meter=host_meter,
+                                confirmed_stop=host_stop if worker_event else None)
         if worker_event and host_stop:
             delivery = _by_id(candidate, "deliveries", request["deliveryId"])
             receipt = next(r for r in reversed(delivery["activityReceipts"])
@@ -2538,6 +2563,8 @@ def execute(repo, command, request, expected_sha256=None, *, brief_graph=False, 
         quality = quality_result(repo, candidate, cache=cache, delivery_id=selected_delivery_id) if command == "measure" else None
         payload = _encode_store(candidate)
         result = status_result(candidate, hashlib.sha256(payload).hexdigest(), quality=quality, delivery_id=selected_delivery_id)
+        if execution:
+            result['execution'] = execution
         if accepted_recheck is not None:
             result['acceptedRecheck'] = accepted_recheck
         if revision_commit is not None:
@@ -2699,7 +2726,7 @@ def compact_result(result, *, receipt=False, delivery_id=None):
         confirmed["deliveries"] = deliveries
         return {"view": "receipt", "storeSha256": result["storeSha256"], "document": confirmed,
                 "nextStep": result["nextStep"], "progress":result.get("progress"), **({"quality": result["quality"]} if "quality" in result else {}),
-                **{key: result[key] for key in ("deliveryQuestion", "deliveryReminder", "acceptedRevision", "acceptedRecheck") if key in result},
+                **{key: result[key] for key in ("deliveryQuestion", "deliveryReminder", "acceptedRevision", "acceptedRecheck", "execution") if key in result},
                 **({"reviewContext": result["reviewContext"]} if "reviewContext" in result else {}),
                 **({"continuation":result["continuation"],"idempotent":result["idempotent"]} if "continuation" in result else {}),
                 **({"executionGraph": result["executionGraph"]} if "executionGraph" in result else {}),
@@ -2731,6 +2758,7 @@ def compact_result(result, *, receipt=False, delivery_id=None):
             **({"liveReadinessDeliveryId":result["liveReadinessDeliveryId"]} if "liveReadinessDeliveryId" in result else {}),
             **({"activityReport": result["activityReport"]} if "activityReport" in result else {}),
             "view": "active", "storeSha256": result["storeSha256"], "document": compact,
+            **({"execution": result["execution"]} if "execution" in result else {}),
             "totals": {key: len(document[key]) for key in ("intents", "epics", "stories", "deliveries")},
             "nextStep": result["nextStep"], "progress":result.get("progress"), "deferredDeliveries":result.get("deferredDeliveries",[])}
 

@@ -75,17 +75,20 @@ def _evidence(repo, key, record):
 
 def bind_integration(repo, delivery, request):
     """Bind the integrated revision automatically at checkpoint/completion, including continue."""
-    if not (repo / '.git/aim-workers').exists() and not (repo / '.git').is_file():
-        return request
     activity = request.get('activityId')
     receipt = next((r for r in reversed(delivery.get('activityReceipts', []))
                     if r['activityId'] == activity and r['status']=='running'), None)
     if not receipt:
         return request
+    required = receipt.get('hostRun', {}).get('workspace') == 'worktree'
+    if not (repo / '.git/aim-workers').exists() and not (repo / '.git').is_file():
+        require(not required, 'The selected worktree needs verified integration.')
+        return request
     binding = _identity(delivery, receipt)
     key = digest(binding)
     folder = git._folder(repo, key)
     if not (folder / 'worker.json').is_file():
+        require(not required, 'The selected worktree needs verified integration.')
         return request
     record = git._read(folder)
     require(record.get('commit') and record['binding']==binding, 'Finish checked integration before binding this work.')

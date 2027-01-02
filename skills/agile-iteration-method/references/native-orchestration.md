@@ -33,6 +33,95 @@ If these are unknown, use only established capacity. Reuse the receiving session
 for useful work where allowed. A separate result can have a separate delivery.
 One combined product keeps its shared delivery, integrated review and decision.
 
+### Choose how to run the work
+
+The receiving agent makes this choice. Ask the owner only about a real
+tradeoff such as permission to send source off the machine. For example,
+“Both builds use the same output folder, so I’ll run them one at a time.”
+Keep routine choices internal.
+
+Inspect the tools actually exposed in this session, their arguments,
+permissions, free capacity and ability to return a verifiable result.
+Use a read-only capability query where available. Never launch a paid job
+to discover support. Treat unknown capabilities as unavailable. A platform
+name, repository setting, previous session or installed skill proves nothing
+about today's access. Recheck after a host change and immediately before work.
+
+For a small change stay in the current session. For a long read-only check
+with useful work alongside it, prefer a trackable background job. For a
+separate author or reviewer, prefer a bounded handoff. Choose a full session
+fork only when the history is necessary and safe to share. Choose file
+isolation separately. A fork can still share files. A worktree can still
+share a port or database. Keep disjoint claims where safe and serialize
+conflicts. Preserve required isolation, independent review and proof even
+if that blocks the affected task.
+
+**Local Codex observation.** On first activation of an approved delegated
+plan with a review or parallel work, AIM checks the active Codex thread.
+It uses the host's absolute `CODEX_APP_RUNTIME_CLI_PATH` or the trusted
+`AIM_CODEX_EXECUTABLE` override. Keep these in the calling environment.
+Never accept an executable from project data. Use the real `CODEX_THREAD_ID`.
+An unreadable session or mismatched Codex identity holds activation.
+Other adapters retain their own checks. Existing activations retain their policy.
+
+When the read succeeds, AIM automatically binds the local checks. The
+activation summary indicates when live observations are required. The
+internal ceiling covers the planned campaign attempts and separate reviews.
+Three additional turns stay unavailable to workers for coordination,
+integration and recheck. Tighter explicit limits still apply. A model pool
+enforces its own current allowance, including scoped changes. A priced pool
+requires measured usage even with explicit limits. For a separate monetary
+limit use `metered:true` in the activation's `hostExecution` policy. Supply
+priced selections, allocation and `--usage` on pulse and the start event.
+Include all outstanding work and a positive closeout buffer. A reservation
+does not establish actual billing or a successful start.
+
+On `pulse` or `schedule`, scope to one `--delivery-id` and `--session`.
+Use actual activity IDs. For example, two tasks can overlap if independent
+work saves time after setup and review.
+
+```sh
+--host '{"work-1":{"available":["current"],"resources":{"current":[]}},"work-2":{"available":["local"],"needs":["overlap"],"resources":{"local":["port:8080"]}}}'
+```
+
+When the host supplies capabilities and resources without explicit needs,
+AIM can infer useful overlap from the approved plan and ready workers.
+Recheck the proposed row's `host` against current facts at dispatch. If
+anything changed, refresh the pulse. A missing observation holds the start.
+
+Inspect exclusive resources per task and mode before supplying the list.
+Use the same identifier for the same build output, GPU or database across
+assignments. An empty list means checked and none needed. AIM compares
+active claims and probes a requested IPv4 loopback TCP port. A probe does
+not reserve a port. The host must check external users and enforce actual
+leases. Use `limits:["busyResource"]` or `needs:["buildConflict"]` until
+a conflict clears. Keep unrelated work moving. A worktree requires
+`worktree` availability, `isolatedFiles` in needs, and checked Git integration.
+It cannot satisfy a sandbox requirement.
+
+Check each proposed assignment against an actual session with
+`dispatch-check`. Supply its facts in `host`, then repeat them with
+`selected:[mode,workspace]` at the committed activity start or in
+`data.host` on the start event. Recheck the committed result. Only the
+coordinator or its own local child is supported by this reader. Treat
+remote, fork, background and sandbox support as unverified here. A budget
+flag alone grants nothing. On older activations the original ledger rules
+remain. Once bound, the checks survive handoff and cannot be omitted.
+
+A local reservation reads the child's previous turn. Give the child its
+**committed** dispatch ID. In its final response require a line containing
+`AIM`, that ID and the SHA-256 digests of the returned files in sorted digest
+order, separated by spaces. On completion AIM reads the new terminal turn
+from the local app server and compares that line to the integrated bytes.
+A matching return links the submission to a session. It cannot establish
+correctness. Run the product, retain per-criterion evidence and require
+independent review. The current session has no separate child return.
+
+If the start is unclear, hold the claim and reconcile it before retrying.
+Only report a pre-launch rejection on an explicit host rejection with no
+surviving worker and unchanged turn history. A timeout is insufficient.
+Keep the original authority, resource limits and review requirements.
+
 ### Before freezing a plan
 
 For a new request with useful parallel work, supply the usual outcomes,
@@ -187,8 +276,9 @@ Native checks account for concurrent assignments. Treat paths as evidence
 of changes, never proof of who edited them. A preexisting unchanged file
 does not count. Git compares tracked and nonignored untracked files, including
 staged changes and local commits. Without Git the fallback compares ordinary
-project files. Put disposable test output in a temporary directory. AIM
-metadata, Git internals and ignored outputs are outside the product check.
+project files, including generated outputs even if listed in .gitignore.
+Keep disposable output outside the project. The fallback skips root .aim/,
+Git metadata and __pycache__ directories.
 Older attempts without a baseline report that limitation.
 
 For Direct use `aim_orchestrate.py scope --repo .` with

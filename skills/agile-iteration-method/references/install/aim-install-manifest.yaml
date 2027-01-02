@@ -157,12 +157,15 @@ aimInstallManifest:
         - scripts/aim_quality/story_work.py
         - scripts/aim_quality/approvals.py
         - scripts/aim_quality/scheduling.py
+        - scripts/aim_quality/host_execution.py
         - scripts/aim_quality/coordination.py
         - scripts/aim_quality/behavior.py
         - scripts/aim_quality/execution.py
         - scripts/aim_quality/write_scope.py
         - scripts/aim_quality/usage.py
         - scripts/aim_quality/sizing.py
+        - scripts/aim_quality/task_queue.py
+        - scripts/aim_quality/task_simulation.py
         - scripts/aim_quality/routing.py
         - scripts/aim_quality/isolation.py
         - scripts/aim_quality/workspaces.py

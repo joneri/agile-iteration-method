@@ -48,7 +48,7 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
-    def prepare(self, *, budget=6, duplicate=False, approve=True, automatic=False, axes=None):
+    def prepare(self, *, budget=6, duplicate=False, approve=True, automatic=False, axes=None, host_policy=None):
         goal, criteria = self.goals['FOREST'], [dict(id='AC-1', text='Check the current view')]
         names = ['FOREST', 'MAP', 'LIGHT', 'EXPORT']
         stories = ['US-'+name for name in names]
@@ -102,7 +102,8 @@ class ScheduleTests(unittest.TestCase):
             self.call('approve', dict(deliveryId='DI-VIEW', authority=self.decision('VIEW','approve')))
             proof = [self.evidence('VIEW','activate')]
             self.call('orchestrate', dict(deliveryId='DI-VIEW', action='activate', coordinatorSession='coord',
-                dispatchers=[dict(session='coord', capability=self.capability, evidence=proof)], evidence=proof))
+                dispatchers=[dict(session='coord', capability=self.capability, evidence=proof)], evidence=proof,
+                **({'hostExecution':host_policy} if host_policy else {})))
 
     def begin(self, key):
         return self.call('activity', dict(deliveryId='DI-VIEW', activityId=key, status='running',
@@ -148,6 +149,106 @@ class ScheduleTests(unittest.TestCase):
         for key,path in (('work-2', 'map.py'),('work-3', 'light.py'),('work-4', 'export.py')):
             self.complete(key, path)
         self.assertEqual([r['kind'] for r in self.wave()['ready']], ['review'])
+        from aim_stories import dispatch_check
+        review = self.wave()['ready'][0]
+        proof = [self.evidence('VIEW','enable')]
+        self.call('orchestrate', dict(deliveryId='DI-VIEW', action='activate', coordinatorSession='coord',
+            previousCoordinatorSession='coord', hostExecution=dict(turns=10, reserve=2),
+            dispatchers=[dict(session='coord', capability=self.capability, evidence=proof)], evidence=proof))
+        request = dict(deliveryId='DI-VIEW', activityId=review['activityId'], status='running',
+                       actionKey=review['actionKey'], coordinatorSession='coord', session='author-work-1',
+                       host=dict(available=['local'], resources={'local':[]}))
+        with self.assertRaisesRegex(ValueError, 'implementation session'):
+            dispatch_check(self.repo, request, self.token)
+        request['session'] = 'fresh-reviewer'
+        from unittest.mock import patch
+        with patch('aim_quality.host_execution.codex_turn',return_value=None):
+            self.assertEqual(dispatch_check(self.repo, request, self.token)['execution']['mode'], 'local')
+
+    def mixed_queue(self, *, linked_read=False):
+        from aim_quality.task_queue import execute
+        from aim_quality.task_simulation import fixture
+
+        self.prepare()
+        self.call('move', dict(storyIds=['US-DUEL'],column='in_progress'))
+        spec = fixture(4)
+        spec['storyId'] = spec['id'] = 'US-DUEL'
+        if linked_read:
+            spec['tree']['children'][0]['reads'] = ['linked.py']
+        else:
+            spec['tree']['children'][0]['writes'] = ['trees.py']
+            spec['tree']['children'][2]['reads'] = ['trees.py']
+
+        def queue(action, **fields):
+            return execute(self.repo,dict(id='US-DUEL',action=action,**fields))
+
+        queue('create',plan=spec)
+        return queue
+
+    def test_native_write_cannot_be_read_via_hardlinked_queue_input(self):
+        import os
+
+        queue = self.mixed_queue(linked_read=True)
+        (self.repo / 'trees.py').write_text('initial')
+        os.link(self.repo / 'trees.py', self.repo / 'linked.py')
+        self.begin('FOREST')
+        wave = queue('claim', slots=2)
+        self.assertEqual([j['id'] for j in wave['assignments']], ['t2'])
+        self.assertNotEqual(wave['states']['t1'], 'ready')
+
+    def test_native_running_writer_holds_only_overlapping_queue_assignment(self):
+        queue = self.mixed_queue()
+        self.begin('FOREST')
+        wave = queue('claim',slots=2)
+        self.assertEqual([j['id'] for j in wave['assignments']], ['t2'])
+        self.assertEqual(wave['states']['t1'],'occupied')
+        # An unrelated queue writer's checked bytes must not be attributed to FOREST.
+        job = wave['assignments'][0]
+        (self.repo/'out-2.txt').write_text('other')
+        queue('submit',ticket=job['ticket'],session='queue-dev',choice=job['choice'],cost=1)
+        self.complete('FOREST','trees.py')
+        self.assertEqual(queue('status')['states']['t1'],'occupied')
+
+    def test_queue_holds_native_dispatch_until_stop(self):
+        from aim_stories import dispatch_check
+        queue = self.mixed_queue()
+        job = queue('claim',slots=1)['assignments'][0]
+        start = dict(deliveryId='DI-VIEW',activityId='FOREST',session='dev',
+                     coordinatorSession='coord',status='running',actionKey='build')
+        with self.assertRaisesRegex(ValueError,'trees.py'):
+            dispatch_check(self.repo,start,self.token)
+        with self.assertRaisesRegex(ValueError,'trees.py'):
+            self.call('activity',start)
+        self.begin('MAP')
+        queue('stop',ticket=job['ticket'],session='queue-dev',cost=1,reason='confirmed stop')
+        self.begin('FOREST')
+
+    def test_legacy_delivery_cannot_reuse_a_reserved_host_session(self):
+        from unittest.mock import patch
+        from aim_stories import dispatch_check
+        self.prepare(host_policy=dict(turns=8,reserve=2))
+        self.plan('DUEL')
+        host=dict(available=['local'],resources={'local':[]},selected=['local','shared'])
+        with patch('aim_quality.host_execution.codex_turn',return_value=None):
+            self.call('activity',dict(deliveryId='DI-VIEW',activityId='FOREST',session='author-DUEL',
+                      coordinatorSession='coord',status='running',actionKey='build',host=host))
+        with self.assertRaisesRegex(ValueError,'occupied'):
+            dispatch_check(self.repo,self.start('DUEL'),self.token)
+        with self.assertRaisesRegex(ValueError,'occupied'):
+            self.call('activity',self.start('DUEL'))
+
+    def test_host_preview_never_uses_a_real_session_identity(self):
+        self.prepare()
+        self.call('activity', dict(deliveryId='DI-VIEW', activityId='FOREST', status='running',
+                  coordinatorSession='coord', actionKey='build-forest', session='preview-0'))
+        proof = [self.evidence('VIEW','enable')]
+        self.call('orchestrate', dict(deliveryId='DI-VIEW', action='activate', coordinatorSession='coord',
+            previousCoordinatorSession='coord', hostExecution=dict(turns=10, reserve=2),
+            dispatchers=[dict(session='coord', capability=self.capability, evidence=proof)], evidence=proof))
+        host = {key:dict(available=['local'],resources={'local':[]}) for key in ('MAP','LIGHT')}
+        wave = self.orchestrate('schedule', '--slots', '2', '--delivery-id', 'DI-VIEW',
+                                '--session', 'coord', '--host', json.dumps(host))
+        self.assertEqual([r['activityId'] for r in wave['ready']], ['MAP', 'LIGHT'])
 
     def test_no_silent_replacement_of_stale_native_writer(self):
         self.prepare()

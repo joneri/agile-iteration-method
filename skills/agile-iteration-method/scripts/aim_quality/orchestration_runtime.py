@@ -329,7 +329,7 @@ def validate_native_document(document):
         if activation is not None:
             graph = native_graph(delivery)
             _need(graph is not None, 'Native activation requires a frozen graph.')
-            _fields(activation, ('scopeSha256', 'coordinatorSession', 'dispatchers', 'evidence', 'at'), ('ownership',), label='Activation')
+            _fields(activation, ('scopeSha256', 'coordinatorSession', 'dispatchers', 'evidence', 'at'), ('ownership','hostExecution','hostFrom'), label='Activation')
             _need(activation['scopeSha256'] == delivery['scopeSha256'], 'Stale activation scope.')
             history = delivery.get('orchestrationActivationHistory', [])
             _need(isinstance(history, list), 'Activation history must be a list.')
@@ -339,6 +339,13 @@ def validate_native_document(document):
                 _need(prior['scopeSha256'] == delivery['scopeSha256'], 'Historical activation scope mismatch.')
             previous = None
             for current in [*history, activation]:
+                from .host_execution import validate_policy
+                validate_policy(current, previous)
+                if 'hostExecution' in current:
+                    boundary = current.get('hostFrom', 0)
+                    _need(type(boundary) is int and 0 <= boundary <= len(delivery.get('activityReceipts', []))
+                          and (not previous or 'hostExecution' not in previous
+                               or boundary==previous.get('hostFrom', 0)), 'Invalid host activation boundary.')
                 validate_ownership(delivery, current, previous)
                 previous = current
             sessions = []
@@ -514,7 +521,7 @@ def change_orchestration(document, delivery, request, *, bind_evidence, bind_sou
     common = ('deliveryId', 'action', 'coordinatorSession')
     _need(delivery['status'] not in {'accepted', 'completed', 'cancelled'}, 'Historical Native deliveries are immutable.')
     if action == 'activate':
-        _fields(request, common + ('dispatchers', 'evidence'), ('previousCoordinatorSession', 'ownership'), label='Activation request')
+        _fields(request, common + ('dispatchers', 'evidence'), ('previousCoordinatorSession', 'ownership', 'hostExecution'), label='Activation request')
         _need(delivery['status'] == 'in_progress', 'Activation requires approved work in progress.')
         previous = delivery.get('orchestrationActivation')
         if previous:
@@ -534,6 +541,17 @@ def change_orchestration(document, delivery, request, *, bind_evidence, bind_sou
         activation = dict(scopeSha256=delivery['scopeSha256'],
             coordinatorSession=request['coordinatorSession'], dispatchers=dispatchers,
             evidence=bind_evidence(request['evidence']), at=at)
+        from .host_execution import automatic_policy, validate_policy
+        policy = request.get('hostExecution', (previous or {}).get('hostExecution'))
+        if previous is None:
+            policy = automatic_policy(delivery, request['coordinatorSession'], policy)
+        if policy is not None or 'hostExecution' in request:
+            activation['hostExecution'] = copy.deepcopy(policy)
+            if previous and 'hostExecution' in previous:
+                activation['hostFrom'] = previous.get('hostFrom', 0)
+            else:
+                activation['hostFrom'] = len(delivery.get('activityReceipts', []))
+        validate_policy(activation, previous)
         if 'ownership' in request:
             activation['ownership'] = copy.deepcopy(request['ownership'])
             ownership = activation['ownership']
@@ -719,6 +737,8 @@ def summary(document, delivery=None):
             sourcePaths=[r['path'] for r in baseline['sourceBindings']],
             commit=baseline['sourceCheckpoint'].get('commit')) if baseline else None)
         if current and current.get('orchestrationActivation'):
+            if 'hostExecution' in current['orchestrationActivation']:
+                item['hostCheck'] = 'Supply live --host capabilities and resources on pulse. Recheck at dispatch.'
             item['ownerDecisionContext'] = dict(orchestrationDecisionVersion=1, operation='orchestration_decision',
                 scopeSha256=current['scopeSha256'], outcomeId=c['outcomeId'], contextSha256=item['contextSha256'],
                 coordinatorSession=current['orchestrationActivation']['coordinatorSession'], decision=None, actionKey=None)

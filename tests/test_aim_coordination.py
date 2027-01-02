@@ -45,6 +45,137 @@ class Events(unittest.TestCase):
     def pulse(self, *args):
         return self.run_cli('pulse', '--delivery-id', 'DI-VIEW', '--slots', '3', *args)
 
+    def test_host_check_cannot_downgrade_after_failure(self):
+        from aim_stories import dispatch_check
+        self.prepare(host_policy=dict(turns=6, reserve=2))
+        target = self.target()
+        data = dict(actionKey='build-forest')
+        request = {k:target[k] for k in ('deliveryId','activityId','session','coordinatorSession')}
+        request.update(status='running', **data)
+        with self.assertRaisesRegex(ValueError,'verification'):
+            dispatch_check(self.repo, dict(request, host=dict(available=['local'], limits=['missingProof'])), self.token)
+        self.send(target, 'start', data, reject='host observations')
+        with self.assertRaisesRegex(ValueError, 'host observations'):
+            self.call('activity',request)
+        proof = [self.evidence('VIEW','resume')]
+        self.call('orchestrate', dict(deliveryId='DI-VIEW', action='activate', coordinatorSession='coord',
+            previousCoordinatorSession='coord',
+            dispatchers=[dict(session='coord', capability=self.capability, evidence=proof)], evidence=proof))
+        self.send(target, 'start', data, reject='host observations')
+        self.assertFalse(self.pulse()['ready'])
+
+    def test_timeout_cannot_release_a_running_child_or_erase_its_reservation(self):
+        from unittest.mock import patch
+        from aim_stories import validate_document
+        self.prepare(host_policy=dict(turns=5,reserve=2))
+        facts = dict(available=['local'],resources={'local':['gpu:0']},selected=['local','shared'])
+        body = dict(deliveryId='DI-VIEW',activityId='FOREST',session='dev-FOREST',coordinatorSession='coord')
+        with patch('aim_quality.host_execution.codex_turn',return_value=None):
+            self.call('activity',dict(body,status='running',actionKey='build',host=facts))
+        before=(self.repo / FILE).read_bytes()
+        with patch('aim_quality.host_execution.codex_turn',return_value={'id':'still-working','status':'inProgress'}):
+            with self.assertRaisesRegex(ValueError,'terminal Codex turn'):
+                self.call('activity',dict(body,status='failed',reason='Timeout',attempt=1))
+        self.assertEqual((self.repo / FILE).read_bytes(),before)
+        state=json.loads(before)
+        receipt=state['deliveries'][0]['activityReceipts'][0]
+        del receipt['hostRun']
+        with self.assertRaisesRegex(ValueError,'host reservation'):
+            validate_document(state)
+
+    def test_rejected_dispatch_can_recover_only_with_matching_host_history(self):
+        from aim_quality.coordination import event_result
+        from unittest.mock import patch
+        self.prepare(host_policy=dict(turns=5,reserve=2))
+        facts=dict(available=['local'],resources={'local':[]},selected=['local','shared'])
+        target=self.target()
+        with patch('aim_quality.host_execution.codex_turn',return_value=None):
+            response=event_result(self.repo,dict(target,event='start',operationId='start-one',
+                                  data=dict(actionKey='build',host=facts)),self.token)
+            token=response['storeSha256']
+            stop=dict(target,event='stopped',operationId='rejected-one',
+                      data=dict(source='host',state='rejected',writerStopped=True,reason='Dispatch rejected'))
+            with patch('aim_quality.host_execution.codex_turn',return_value=dict(id='new',status='inProgress')):
+                with self.assertRaisesRegex(ValueError,'terminal Codex'):
+                    event_result(self.repo,stop,token)
+            self.assertEqual(event_result(self.repo,stop,token)['status'],'failed')
+
+    def test_metered_policy_stays_on_direct_activity(self):
+        self.prepare(host_policy=dict(turns=6,reserve=2,metered=True))
+        facts=dict(available=['local','budget'],resources={'local':[]},selected=['local','shared'])
+        self.send(self.target(), 'start', dict(actionKey='build',host=facts),reject='usage')
+        with self.assertRaisesRegex(ValueError,'usage'):
+            self.call('activity',dict(deliveryId='DI-VIEW',activityId='FOREST',session='dev-FOREST',
+                      coordinatorSession='coord',status='running',actionKey='build',host=facts))
+
+    def test_real_target_is_rechecked_before_a_worktree_start(self):
+        from aim_stories import dispatch_check
+        from test_aim_isolation import init
+        from unittest.mock import patch
+        self.prepare(host_policy=dict(turns=6,reserve=2))
+        init(self.repo)
+        target=self.target()
+        request = {k:target[k] for k in ('deliveryId','activityId','session','coordinatorSession')}
+        host=dict(available=['local','worktree'], needs=['isolatedFiles'], resources={'local':[]})
+        request.update(status='running',actionKey='build-forest',host=host)
+        with patch('aim_quality.host_execution.codex_turn',return_value=None):
+            preview = dispatch_check(self.repo, request,self.token)
+            self.assertEqual(preview['execution']['workspace'],'worktree')
+            self.assertFalse(preview['execution']['launched'])
+            host['selected']=['local','worktree']
+            (self.repo/'a').write_text('preserve')
+            with self.assertRaisesRegex(ValueError, 'Git target'):
+                self.call('activity',request)
+            host['available'].remove('worktree')
+            with self.assertRaisesRegex(ValueError,'isolation'):
+                self.call('activity',request)
+            host['needs']=[]
+            with self.assertRaisesRegex(ValueError,'selection'):
+                self.call('activity',request)
+            host['selected']=['local','shared']
+            self.call('activity',request)
+            with self.assertRaisesRegex(ValueError,'occupied'):
+                self.call('activity',dict(request,activityId='MAP',actionKey='build-map'))
+
+    def test_resource_and_turn_reservations_are_shared_by_the_wave(self):
+        self.prepare(host_policy=dict(turns=4, reserve=1))
+        host = {k:dict(available=['local'],resources={'local':['gpu:0']}) for k in ['FOREST','MAP','LIGHT']}
+        host['LIGHT']['resources']['local']=['gpu:1']
+        def wave():
+            return self.pulse('--session','coord','--host',json.dumps(host))
+        result=wave()
+        self.assertEqual([r['activityId'] for r in result['ready']],['FOREST','LIGHT'])
+        self.assertTrue(any('gpu:0' in r['reason'] for r in result['waiting']))
+        host['MAP']['resources']['local']=[]
+        self.assertEqual(len(wave()['ready']),2)
+        self.assertTrue(any('reserve' in r['reason'] for r in wave()['waiting']))
+        host['LIGHT'].update(available=['current','local'], needs=['overlap'])
+        host['LIGHT']['resources']['current']=[]
+        self.assertEqual(wave()['ready'][-1]['execution']['mode'],'current')
+
+    def test_live_host_projection_uses_only_supported_assignments(self):
+        self.prepare(host_policy=dict(turns=6,reserve=2))
+        before = (self.repo / FILE).read_bytes()
+        facts = dict(FOREST=dict(available=['current', 'local'],resources={'current':[],'local':[]}),
+                     MAP=dict(available=['local','current'], resources={'local':[],'current':[]}, needs=['overlap']),
+                     LIGHT=dict(available=['local', 'budget'], limits=['busyResource']))
+        def wave():
+            return self.pulse('--session', 'coord', '--host', json.dumps(facts))
+        result = wave()
+        self.assertEqual({r['activityId']:r['execution']['mode'] for r in result['ready']},
+                         {'FOREST':'current', 'MAP':'local'})
+        self.assertTrue(any('shared resource' in r['reason'] for r in result['waiting']))
+        self.assertNotIn('EXPORT', [r['activityId'] for r in result['ready']])
+        facts['MAP']['available'] = ['current']
+        self.assertEqual([r['activityId'] for r in wave()['ready']], ['FOREST'])
+        del facts['FOREST']
+        fallback = wave()['ready'][0]['execution']
+        self.assertEqual(fallback['mode'], 'current')
+        self.assertIn('sequential', fallback['reason'])
+        self.assertEqual(before, (self.repo / FILE).read_bytes())
+        start = dict(actionKey='build-map', host=dict(facts['MAP'], selected=['current','shared']))
+        self.send(dict(self.target('MAP'),session='coord'),'start',start,reject='Codex')
+
     def probe(self, identifiers, actual, path='trees.py'):
         cases = [dict(id=k, method='Open the saved view', expected='visible', observed=actual)
                  for k in identifiers]

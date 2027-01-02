@@ -12,7 +12,7 @@ from aim_quality.orchestration_runtime import prepare_plan, summary
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("handoff", "resume", "stage", "compare", "choose", "sizing", "usage", "event", "pulse", "probe", "coverage",
+    parser.add_argument("operation", choices=("handoff", "resume", "stage", "compare", "choose", "sizing", "tasks", "usage", "event", "pulse", "probe", "coverage",
                         "scope", "schedule", "prepare", "integrate", "cleanup", "workspaces", "default",
                         "validate", "assess", "plan", "status", "checkpoint", "activate", "observe", "decide"))
     parser.add_argument("--input", type=Path, help="JSON file; stdin when omitted")
@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--since", help="Previous pulse cursor")
     parser.add_argument("--wait-seconds", type=float, help="Block on a previously observed idle pulse")
     parser.add_argument("--slots", type=int, help="Currently available, authorized worker slots")
+    parser.add_argument("--host", help="Live per-activity capability observations as inline JSON for one delivery")
     parser.add_argument("--delivery-id", action="append", help="Select delivery, repeatable")
     parser.add_argument("--confirm-probe-stopped", metavar="ID", help="Host confirms this integrated check stopped")
     parser.add_argument("--sandbox-launcher", help="Absolute path to a trusted host check wrapper")
@@ -51,6 +52,13 @@ def main():
         if args.routing and (args.input or not args.session or len(args.delivery_id or [])!=1):
             raise ValueError('Automatic routing needs one delivery and the calling session, without manual selections.')
         options = dict(caller=args.session, routing=json.loads(args.routing.read_text()) if args.routing else None)
+        if args.host is not None:
+            if (args.operation not in ('pulse', 'schedule') or not args.session
+                    or len(args.delivery_id or []) != 1 or args.wait_seconds is not None):
+                raise ValueError('Use live --host observations on one pulse or schedule with --session and one delivery.')
+            options['host'] = json.loads(args.host)
+            if not isinstance(options['host'], dict):
+                raise ValueError('Map activity IDs to current host observations.')
         def meter(deliveries, scoped=True):
             from aim_quality.usage import summarize
             raw = json.loads(args.usage.read_text())
@@ -72,6 +80,22 @@ def main():
             raise ValueError('Use handoff or pulse to read a handoff.')
         if args.wait_seconds is not None and args.operation != 'pulse':
             raise ValueError('Only pulse can wait for a change.')
+        if args.operation == "tasks":
+            from aim_quality.task_queue import execute as task_event, plan_tasks
+            data = json.loads(args.input.read_text() if args.input else sys.stdin.read())
+            if not isinstance(data, dict):
+                raise ValueError('Supply a task request.')
+            if data.get('action') == 'simulate':
+                from aim_quality.task_simulation import simulate
+                result = simulate(**{k:v for k,v in data.items() if k!='action'})
+            elif data.get('action') == 'preview':
+                result = dict(tasks=plan_tasks(data['plan']), authorityGranted=False)
+            elif args.repo is not None:
+                result = task_event(args.repo, data)
+            else:
+                raise ValueError('Supply --repo for assignment queue operations.')
+            print(json.dumps(result, ensure_ascii=False))
+            return 0
         if args.operation == "usage":
             from aim_quality.usage import summarize
             data = json.loads(args.input.read_text() if args.input else sys.stdin.read())
@@ -175,7 +199,12 @@ def main():
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         data = json.loads(args.input.read_text() if args.input else sys.stdin.read())
-        if args.operation == "default":
+        if args.operation == "activate" and "stories" in data:
+            from aim_quality.task_queue import automatic_story
+            if not args.repo or not args.expected_sha256:
+                raise ValueError('Supply --repo and the inspected Story digest.')
+            result = automatic_story(args.repo, data, commit=True, expected=args.expected_sha256)
+        elif args.operation == "default":
             result = construct_default_graph(data["pattern"], data["outcomes"], data["coordinator"], data["policy"])
         elif args.operation == "validate":
             result = validate_graph(data)

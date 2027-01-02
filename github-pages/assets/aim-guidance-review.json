@@ -27,7 +27,7 @@
     },
     {
       "path": "docs/workflow/managed-delivery.md",
-      "sha256": "ece2c56a5a4981bdcd5640180097703b1719a314ec1eb33411a80bb3b6ef9ff5"
+      "sha256": "7b5eed96afdacac09493bc229bc9df54b6d55f40cc22de40d1f2a939ff6acc16"
     },
     {
       "path": "docs/workflow/user-stories.md",
@@ -35,7 +35,7 @@
     },
     {
       "path": "docs/workflow/native-orchestration.md",
-      "sha256": "8a8a290880e3f07cb843763c68b6f2c7d354d11a11c757279bee648f89616524"
+      "sha256": "2cd0a261827e2fec8ed4adc8682beba6f7bcf30577f09fc8e30f1127992cb63f"
     },
     {
       "path": "docs/workflow/skill-command-runtime.md",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "Role versus specialization is explicit with Unity and web examples and conditional availability of actual skills. BYOB describes read-only and supported writes, current mapping, conflicts/reconciliation and actual owner acceptance. A Trello walkthrough illustrates a supported host, not a performed external write. Non-Git ordinary-file scope fallback and safe disjoint/sequential alternatives are distinguished from Git-managed worktree integration."
+      "summary": "Role versus specialization is explicit with Unity and web examples and conditional availability of actual skills. BYOB describes read-only and supported writes, current mapping, conflicts/reconciliation and actual owner acceptance. A Trello walkthrough illustrates a supported host, not a performed external write. Non-Git ordinary-file scope fallback and safe disjoint/sequential alternatives are distinguished from Git-managed worktree integration. Checked the existing site and School examples against automatic execution selection. Direct work, independent review and owner decisions keep their stated boundaries. The public examples do not promise a specific adapter or worker count."
     },
     "delegatedDecisions": {
       "conclusion": "updated",

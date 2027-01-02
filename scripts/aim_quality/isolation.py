@@ -27,7 +27,7 @@ def _need(ok, message):
 
 def _git(root, *args):
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
-    env.update(GIT_TERMINAL_PROMPT='0', GIT_NO_REPLACE_OBJECTS='1')
+    env.update(GIT_TERMINAL_PROMPT='0', GIT_NO_REPLACE_OBJECTS='1', GIT_OPTIONAL_LOCKS='0')
     command = ['git', '-c', 'core.hooksPath=' + os.devnull, '-c', 'submodule.recurse=false',
                '-c', 'core.fsmonitor=false', '-C', str(root), *args]
     result = subprocess.run(command, capture_output=True, env=env, stdin=subprocess.DEVNULL)
@@ -109,6 +109,17 @@ def _detached(repo, path, *, creating=False):
 def _add(repo, path, commit):
     _git(repo, 'worktree', 'add', '--detach', str(path), commit)
     _need(_detached(repo, path, creating=True) == commit, 'Unexpected worktree base.')
+
+
+def check_target(repo):
+    """Check the existing target without creating a worker or touching the index."""
+    try:
+        _target(repo, dict(base=_head(repo), branch=_git(repo, 'symbolic-ref', 'HEAD')))
+        _git(repo, 'check-ignore', '-q', '.aim/product-backlog.json')
+        _git(repo, 'var', 'GIT_AUTHOR_IDENT')
+        _git(repo, 'var', 'GIT_COMMITTER_IDENT')
+    except (OSError, ValueError) as exc:
+        raise ValueError('Isolated Git target unavailable. Preserve it and recheck safe sequential work. ' + str(exc)) from exc
 
 
 def prepare(repo, key, paths, *, binding=None):

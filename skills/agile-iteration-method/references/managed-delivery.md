@@ -16,6 +16,20 @@ For Story tracking, existing results and handoffs, start with
 and `finish` for routine work. The orchestration instructions below apply
 when planning and coordinating actual product work.
 
+## Choose execution from the work
+
+Keep this decision with the receiving agent. Ask the owner about actual
+changes to cost, access or scope. Never ask them to choose a scheduler.
+
+- Keep small edits in the current session. Preserve any required reviewer.
+- Resume an existing delivery in its approved plan. Activation automatically
+  checks supported [local Codex access](native-orchestration.md#choose-how-to-run-the-work).
+- For an in-progress Story outside a delivery, inspect its outputs and checks.
+  If separate work could help, include those parts and observed capacity in
+  the ordinary [planning input](model-pools.md#run-independent-assignments-under-one-story).
+  Follow the route before editing. If the Story already has assignments,
+  resume them even when the available capacity has changed.
+
 ## Ship, Loop and Graph engineering
 
 For new Native work prefer `stage`, then `pulse` and `event` in

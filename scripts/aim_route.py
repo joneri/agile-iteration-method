@@ -140,7 +140,7 @@ def select(repo, managed=False):
             active = active_deliveries(document)
             route = dict(route="native", reason="Existing product work", item=current,
                          next="Match the request to its deliveryId or plan an independent Story alongside existing work.")
-            from aim_quality.story_work import waiting
+            from aim_quality.story_work import waiting, owners
             work = [s for s in document['stories'] if 'work' in s and s['status'] != 'done']
             pending = [d for d in document["deliveries"] if d["status"] == "acceptance"
                        and any(waiting(s) and s['id'] in {i['id'] for i in d['stories']} for s in document['stories'])]
@@ -149,6 +149,16 @@ def select(repo, managed=False):
                     next="Read aim_stories.py --repo . board and resume the named Story. Use move or finish without replanning.")
                 if not active:
                     route['item'] = next((s['id'] for s in work if s['status'] != 'ready'), work[0]['id'])
+            from aim_quality.task_queue import assignment_stories
+            planned = owners(document)
+            standalone = [s["id"] for s in work if s["status"] == "in_progress" and s["id"] not in planned]
+            if standalone:
+                route["standaloneStories"] = standalone
+            assigned = assignment_stories(repo, document)
+            if assigned:
+                route["assignmentStories"] = assigned
+                route["next"] = ("Match the requested Story. For an existing assignment use tasks status "
+                                 "before resuming. Preserve running tickets, reviewed work and cost.")
             if pending:
                 route["pendingOwnerDeliveryIds"] = [d["id"] for d in pending]
             if len(active) > 1 or (not active and len(pending) > 1):
@@ -199,9 +209,20 @@ def main():
             if spec is not None:
                 from aim_quality.sizing import sizing
                 result["sizingAdvice"] = sizing(spec)
-            if args.plan_input:
+            inputs = json.loads(args.plan_input.read_text()) if args.plan_input else None
+            if inputs is not None and any('parts' in s or s['id'] in result.get('standaloneStories', [])
+                                          for s in inputs['stories']):
+                from aim_quality.task_queue import automatic_story
+                result['execution'] = automatic_story(args.repo, inputs)
+                result['next'] = {
+                    'queue': 'Run aim_orchestrate.py activate with this same input and current store digest. Then use tasks under model-pools.md.',
+                    'resume': 'Use tasks status. Preserve tickets and spend. Recheck live authority and capacity before claiming.',
+                    'wait': 'Wait for the conflicting reservation. Recheck the files before starting.',
+                    'native': 'Resume the existing approved delivery.',
+                    'current': 'Keep one writer. Preserve review, isolation, budget and owner decisions.'
+                }[result['execution']['mode']]
+            elif args.plan_input:
                 from aim_quality.orchestration import auto_plan
-                inputs = json.loads(args.plan_input.read_text())
                 if spec is not None and len(inputs["stories"]) == 1 and spec['role']=='development':
                     from aim_quality.behavior import cases
                     story = inputs["stories"][0]
@@ -238,11 +259,16 @@ def main():
                     policy['current'] = dict(model=args.model, reasoningEffort=args.reasoning_effort)
                 result['modelAdvice'] = choose(policy)
             result["coordination"] = (
+                "Inspect live tools and permissions yourself. Never ask the owner to pick an agent type. "
+                "Stay in this session for small work. For useful overlap or separation, apply "
+                "native-orchestration.md#choose-how-to-run-the-work. Activation checks local Codex automatically. Supply --host facts on "
+                "bound pulse and recheck at dispatch. Unknown support is unavailable. "
                 "Use one coordinator. When delegated, choose role coordination before activation. After handoff, relay only. For a shared budget use --usage with allocation, including setup and review. "
                 "Respect exact owner settings. For approved pools use --routing per model-pools.md. "
                 "Group shared behavior. Name separate verification cases, shared writes and dependencies. "
                 "Give Luna short sequential workPackages using the same writer. Keep coupled cases together. "
                 "For model-specific checkpoints use --sizing-input per model-pools.md. Keep the same writer. "
+                "For separable work under one unplanned Story include inspected parts and capacity in --plan-input per model-pools.md. Follow execution and next. "
                 "For useful overlap, supply --plan-input before editing. Preserve existing plans. "
                 "For Native use stage, then after approval use aim_orchestrate.py pulse --slots (schedule --slots) "
                 "with free capacity. Launch authorized ready workers concurrently. Wait for events, refill on results. "

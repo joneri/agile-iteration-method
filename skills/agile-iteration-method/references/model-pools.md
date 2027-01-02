@@ -423,6 +423,172 @@ Never combine estimates and reported costs for the same tokens. Never add
 child reservations or overlapping campaign totals to usage or treat estimates
 as verified billing. Other tools and image generation need separate evidence.
 
+## Run independent assignments under one Story
+
+The coordinator inspects work and resources. The owner describes the
+result. Keep existing planned deliveries in their approved Native scheduler.
+For one Story in progress outside a delivery, run `aim_route.py --repo .
+--plan-input inspected.json` before editing. Use the normal outcomes,
+coordinator, policy and Story boundaries. Match the open Epic's Intent.
+Add `parts` to that Story when its outputs can be checked separately.
+Each part uses the same path, read, dependency and verification fields
+as a Story. Supply the actual exclusive resources for every part.
+
+For example, a fare calculator and ticket renderer can be tested separately.
+The Story owns both files and its verification checks the combined result.
+These are the fields to include on that Story.
+
+```json
+{
+  "paths":["price.py","ticket.py"],
+  "verification":["Reopen the saved fare"],
+  "parts":[
+    {"id":"price","paths":["price.py"],"resources":[],"verification":["Round price"]},
+    {"id":"ticket","paths":["ticket.py"],"resources":[],"verification":["Reopen ticket"]}
+  ]
+}
+```
+
+The coordinator supplies the already authorized `modelPool` and live
+`capacity` alongside `stories`. For example, a host that actually has two
+free slots, isolated workers and independent review can report
+`{"slots":2,"isolatedWorkers":true,"independentReview":true,"workerReserve":2,"reviewReserve":1}`.
+Use observed estimates in the pool's unit. Include the routed `choiceId`
+if multiple model pairs are available. Use only the remaining allowance
+after shared commitments and coordination. Never copy example permissions
+or costs into a real assignment.
+
+Follow `execution.mode` from the read-only route.
+
+- `current` keeps one writer for coupled work, linked behavior cases,
+  shared resources or insufficient capacity. Keep required checks and
+  permissions. `wait` holds conflicting work. `native` resumes an existing plan.
+- `queue` means the independent work and its checks fit. Run
+  `aim_orchestrate.py activate --repo . --input inspected.json --expected-sha256 DIGEST`
+  with the same inspected facts and returned `execution.storeSha256`.
+  Confirm the returned mode. Activation creates the assignments without
+  dispatching workers. Use [Drive and resume](#drive-and-resume) below.
+  Retries retain the approved model and share the start and cost limits.
+- `resume` or a matching entry in `assignmentStories` means read `tasks`
+  status and reconcile running attempts first. Recheck current permissions,
+  capacity and budget before each claim. Never start a second queue.
+
+The explicit assignment tree below remains available to adapters with
+their own approved model-specific breakdown.
+Each scheduler checks the other’s active file claims before dispatch.
+Use regular files for inputs, outputs and proof. Avoid symbolic and hard
+links to prevent two names from hiding a shared file. Shared services,
+build tools and other non-file resources still need host coordination.
+
+Try the queue without a backlog or a model account. This uses a temporary
+directory and synthetic worker and reviewer callbacks. It cannot spend credits.
+
+```sh
+echo '{"action":"simulate","size":4,"faults":true}' | python3 AIM_DIR/scripts/aim_orchestrate.py tasks
+echo '{"action":"simulate","size":96,"faults":true}' | python3 AIM_DIR/scripts/aim_orchestrate.py tasks
+```
+
+Four tasks exercise two independent starters, a dependent change and a final
+consumer. Sizes 1, 6, 24 and 96 partition the same 96 sample checks. For sizes
+above one, `faults` injects a confirmed early exit, a bad value and a record
+delimiter error that only breaks the combined file. Check `verifiedChecks`,
+`integrated`, `starts`, `peak`, `retries` and `escalations`. Simulated units and
+elapsed time say nothing about model performance. Never feed these results
+to a model calibration or claim owner acceptance from them.
+
+### Prepare the assignment tree
+
+Use `python3 AIM_DIR/scripts/aim_orchestrate.py tasks --repo . --input request.json`.
+Preview first with a request such as the following.
+
+```json
+{
+  "action": "preview",
+  "plan": {
+    "id":"US-FARE","storyId":"US-FARE","maxWorkers":2,
+    "modelPool":{"version":1,"budget":{"maxStarts":6,"costLimit":{"unit":"credits","amount":20}},
+      "choices":[{"id":"focused","model":"gpt-6-luna","reasoningEffort":"high"},
+                 {"id":"integration","model":"gpt-6.2-sol","reasoningEffort":"high"}]},
+    "profiles":{"focused":{"depth":1,"reserve":1},"integration":{"depth":0,"reserve":3}},
+    "route":["focused","focused","integration"],"reviewReserve":1,
+    "tree":{"id":"fare","goal":"Display the saved ticket total","children":[
+      {"id":"price","goal":"Calculate the fare","writes":["price.py"],"checks":["Round to cents"]},
+      {"id":"receipt","goal":"Print the saved fare","writes":["receipt.py"],"reads":["price.py"],
+       "dependsOn":["price"],"checks":["Reopen the original total after a restart"]}
+    ]},
+    "integrationCheck":"Quote, save and reopen a discounted ticket from a fresh process."
+  }
+}
+```
+
+The first choice selects a depth in the declared tree, starting at zero.
+The planner keeps every leaf goal and check and merges dependencies within
+a group. Later choices retry that same scope in fresh sessions. Specify the
+route, estimates and model/effort pairs from actual authority and observations.
+Depth and branching are project inputs. There is no universal model ratio.
+Give shared code a single writer. Use literal relative file paths. A read of
+another output implies a prerequisite. Declare additional edges by leaf ID.
+An investigation can write a report. Supply the real integration check separately.
+
+### Drive and resume
+
+For a new local Story, move the card to In Progress and use its ID for both
+IDs. Change the request action to `create` and add the same `id` beside
+`action`. The queue uses `.aim/assignments/<id>.json`. A scratch repository
+without a backlog can also host isolated exercises. Once created, send the
+queue ID with every action. For example, `{"action":"status","id":"US-FARE"}`.
+
+- The trusted host calls `aim_quality.task_queue.drive(repo, queue_id,
+  slots=capacity, worker=worker, review=review)` to refill slots as results
+  arrive. Supply the total capacity authorized for this queue. The driver
+  subtracts running reservations, including those from a previous process.
+  The worker callback receives one assignment and returns a submit or stop event. The separate review
+  callback receives a pending item or the final integration check and
+  returns a verification or correction event. Callbacks omit id and ticket.
+  The driver binds these to the active request. Only the host can launch
+  agents. Check actual permissions, model and effort, budget, workspace
+  isolation, write scope and session identity at every dispatch. Do not
+  execute code or load callbacks supplied in a plan or agent output.
+- For the CLI, pass only currently free slots to `claim`. Run each returned
+  assignment in a fresh session. Each reservation holds a slot until the host
+  reports its outcome. A worker gets the scoped goal, checks, input hashes,
+  writable paths, approved choice, prior feedback and ticket. Supply the
+  actual source files through the host's isolation mechanism.
+- After checking the returned files in the target, send `submit` with
+  `ticket`, actual `session`, observed `choice` including its ID, model and
+  reasoning effort, and numeric `cost`. This requests verification. A
+  confirmed exit without a candidate takes `stop` with ticket, session,
+  cost and `reason`. Add `blocked:true` to hold it until `unblock` with
+  `task` and the blocked attempt’s `ticket`. A lost connection leaves the
+  reservation running. Reconcile the original ticket before retrying.
+  A model mismatch consumes the attempt.
+- Run independent checks against the exact snapshot. Each successful
+  assessment supplies a unique repo-relative JSON `proof` file with
+  `ticket`, `snapshot`, independent `reviewer` and `checks`. For each
+  required ID provide `{"passed":true,"observation":"Saved and reopened 1250 cents"}`
+  using the real measured observation. Send `verify` with ticket, proof path
+  and review cost, or `reject` with ticket, reason and cost. For the
+  final `integration` use `integrate` with the same proof format, or
+  `rework` with ticket, affected task, reason and cost. Retain proof files.
+  The host attests observations. AIM checks completeness, identities and
+  matching file contents but cannot authenticate the person or the test.
+- Use `status` after interruptions and `history` for tickets, costs and
+  checks. Start the driver again to process pending assessments and ready
+  work. If the reviewer disconnects, the driver collects remaining worker
+  results and leaves the assessment pending. If files change during review,
+  the driver records the assessment cost and discards its verdict.
+  Previously verified tasks keep their status while their inputs,
+  outputs, proof and prerequisites remain current. An exhausted route
+  reports `escalate` and waits for a decision. A changed model allowance
+  requires a separate approved plan. Never reset spend by starting over.
+  Record setup and coordination through `overhead` with a stable `eventId`
+  and `cost`. The driver pauses new work and checks on `budgetHold` when
+  spend plus reserves exceeds the limit. Reserves cannot cap provider
+  billing. The host must enforce the real shared budget across queues.
+- Pausing the card holds new assignments. Review and finish check current
+  integration on a linked card. Product review, proof and owner decisions
+  still follow the normal Story workflow. A queue never accepts a Story.
+
 ## Compare checkpoints for one writer
 
 Keep Stories tied to user outcomes. A checkpoint is a place for the same

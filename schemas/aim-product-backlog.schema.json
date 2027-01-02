@@ -1715,6 +1715,8 @@
     "activityReceipt": {
       "type": "object",
       "properties": {
+        "hostRun": {"type": "object", "description": "Host reservation and exclusive resources bound to this attempt."},
+        "hostReturn": {"type": "object", "description": "Observed return bound to the same session, dispatch and product hashes."},
         "hostStop": {"enum": ["cancelled", "failed", "rejected", "terminated"]},
         "heartbeat": {
           "type": "object",

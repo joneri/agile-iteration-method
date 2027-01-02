@@ -142,6 +142,13 @@ def validate_activity_receipts(delivery):
     latest = {}
     for index, record in enumerate(records):
         identifier = record["activityId"]
+        activation = delivery.get('orchestrationActivation', {})
+        if 'hostExecution' in activation and index >= activation.get('hostFrom',0):
+            _require('hostRun' in record, 'Missing host reservation for this activation.')
+        _require('hostReturn' not in record or 'hostRun' in record, 'Orphan host return.')
+        if 'hostRun' in record:
+            from .host_execution import validate_run
+            validate_run(delivery, record)
         if "hostStop" in record:
             _require(record["status"] == "failed", "Host stops require a failed outcome.")
         if "heartbeat" in record:
@@ -579,6 +586,8 @@ def project_graph(repo, document, store_hash, delivery_id=None, *, check_referen
     if 'orchestration' in plan:
         _project_native(repo, document, delivery, result, check_reference)
     claims = _other_claims(active, delivery)
+    from .task_queue import assignment_claims
+    claims.extend(assignment_claims(repo, document))
     earlier = list(earlier_writers(delivery))
     if earlier:
         result["unresolvedWriters"] = [{k: r[k] for k in ("activityId", "attempt", "session")} for r in earlier]
@@ -784,11 +793,17 @@ def change_activity(repo, delivery, request, *, bind_sources, bind_evidence, at,
                 return payload
             report=read_handoff(repo, delivery, previous, evidence[0], bindings, read, completing=True)
             previous["reviewAssessment"]={k:copy.deepcopy(report[k]) for k in ("findings","outcomeAssessment") if k in report}
+        if 'hostRun' in previous:
+            from .host_execution import confirm_return
+            confirm_return(delivery, previous, bindings)
         previous["sourceBindings"] = bindings
         previous["evidence"] = evidence
     else:
         _require("sourcePaths" not in request and "evidence" not in request, "Failed activity takes a reason, not completion bindings.")
         _text(request.get("reason"), "Activity failure reason", 2000)
+        if 'hostRun' in previous:
+            from .host_execution import confirm_return
+            confirm_return(delivery, previous, [], failed=True, rejected=confirmed_stop=='rejected')
         previous["reason"] = request["reason"]
     previous.update(status=request["status"], updatedAt=at)
     if request["status"] == "completed" and task["kind"] == "write":

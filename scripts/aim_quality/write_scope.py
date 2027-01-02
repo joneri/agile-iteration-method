@@ -120,9 +120,16 @@ def inspect(repo, document, receipt, claims, current=None):
     before = json.loads(read_evidence(repo, ref['path']))
     paths = changed(repo, before, current or snapshot(repo))
     neighbors = list(_siblings(document, receipt))
+    queued = set()
+    if 'at' in receipt:
+        from datetime import datetime
+        from .task_queue import concurrent_outputs
+
+        start = datetime.fromisoformat(receipt['at'].replace('Z', '+00:00')).timestamp()
+        queued.update(concurrent_outputs(repo, start, paths))
     extra = [path for path in sorted(paths) if not _covered(path, claims)]
-    return dict(checked=True, outside=[p for p in extra if not _covered(p, neighbors)],
-                concurrent=[p for p in extra if _covered(p, neighbors)])
+    concurrent = [p for p in extra if p in queued or _covered(p, neighbors)]
+    return dict(checked=True, outside=sorted(set(extra) - set(concurrent)), concurrent=concurrent)
 
 
 def check(repo, document, delivery, request):

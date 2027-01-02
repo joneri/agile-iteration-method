@@ -53,7 +53,7 @@ def host_caller(caller, coordinator):
     return os.environ['CODEX_THREAD_ID']
 
 
-def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, routing=None, meter=None):
+def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, routing=None, meter=None, host=None):
     """Compute a greedy next wave. Recompute after starts, completions or host changes."""
     # Lazy import keeps this usable from the Story CLI without a circular import.
     from aim_stories import (_change, _verification_cache, _finish_verification,
@@ -75,10 +75,15 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, ro
             raise ValueError('Select distinct existing delivery IDs.')
         deliveries = {k: deliveries[k] for k in delivery_ids}
 
+    if host is not None and (len(deliveries) != 1 or not caller or not isinstance(host, dict)):
+        raise ValueError('Scope live host observations to one delivery and its coordinator.')
     ready, waiting, running, candidates = [], [], [], []
     busy = {r['session'] for d in document['deliveries'] if execution_active(document, d)
             for r in d.get('activityReceipts', [])
             if r['status'] == 'running'}
+    identities = {r['session'] for d in document['deliveries'] for r in d.get('activityReceipts', [])}
+    identities.update(d.get('orchestrationActivation', {}).get('coordinatorSession') for d in document['deliveries'])
+    preview_id = 0
     cache = _verification_cache(document)
     for key, delivery in deliveries.items():
         if not execution_active(document, delivery) or not native_graph(delivery):
@@ -140,9 +145,10 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, ro
         # model-pool exemption, even if the actual actor is called preview-0.
         session = actor
         if row['delegationAllowed']:
-            session = f'preview-{len(ready)}'
-            if session == actor:
-                session += '-child'
+            while f'preview-{preview_id}' in identities or f'preview-{preview_id}' == actor:
+                preview_id += 1
+            session = f'preview-{preview_id}'
+            preview_id += 1
         request = dict(deliveryId=key, activityId=activity, coordinatorSession=actor,
                        status='running', session=session, actionKey=row['actionKey'])
         if (key, activity) in choices:
@@ -154,6 +160,24 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, ro
                 decision = for_activity(routing, current, row)
                 request['modelSelection'] = row['modelSelection'] = decision.pop('modelSelection')
                 row['modelAdvice'] = decision
+            if host is not None:
+                from .host_execution import select
+                if activity not in host:
+                    raise ValueError('Check host capabilities for this assignment.')
+                current = next(d for d in preview['deliveries'] if d['id']==key)
+                facts = host[activity]
+                if (isinstance(facts, dict) and 'needs' not in facts and row['kind'] == 'write'
+                        and (slots > 1 or running) and len(candidates) + len(running) > 1
+                        and current['executionPlan'].get('parallelBenefit')
+                        and all(isinstance(v, dict) and 'needs' not in v for v in host.values())):
+                    facts = dict(facts, needs=['overlap'])
+                choice = select(current, row, request, facts)
+                if choice['mode'] in ('current', 'background'):
+                    if actor in busy:
+                        raise ValueError('The coordinator is occupied. Wait for sequential work.')
+                    request['session'] = actor
+                request['host'] = facts
+                row['host'] = dict(facts, selected=[choice['mode'], choice['workspace']])
             if meter and 'allocation' in meter:
                 from .usage import allocate_start
                 from fractions import Fraction
@@ -161,7 +185,9 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, ro
                 estimate = request.get('modelSelection',{}).get('estimatedCost')
                 budget = allocate_start(meter,role,estimate,planned=planned,planned_review=planned_review)
             candidate = copy.deepcopy(preview)
-            _change(repo, candidate, 'activity', request, cache=cache)
+            execution = _change(repo, candidate, 'activity', request, cache=cache, scheduling=True, host_meter=meter)
+            if execution:
+                row['execution'] = execution
             validate_document(candidate)
             verify_evidence(repo, candidate, cache=cache, live_id=key)
         except (OSError, ValueError) as exc:
@@ -177,7 +203,7 @@ def schedule(repo, *, slots, delivery_ids=None, selections=None, caller=None, ro
             if role=='review':
                 planned_review += Fraction(budget['estimate'])
         preview = candidate
-        if not row['delegationAllowed']:
+        if request['session'] == actor:
             busy.add(actor)
         ready.append(row)
     _finish_verification(repo, cache)

@@ -93,6 +93,14 @@
           ],
           "type": "object"
         },
+        "hostReturn": {
+          "description": "Observed return bound to the same session, dispatch and product hashes.",
+          "type": "object"
+        },
+        "hostRun": {
+          "description": "Host reservation and exclusive resources bound to this attempt.",
+          "type": "object"
+        },
         "hostStop": {
           "enum": [
             "cancelled",
