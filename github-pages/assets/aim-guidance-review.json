@@ -5,7 +5,7 @@
   "pages": [
     {
       "path": "index.html",
-      "sha256": "1ebe1483ba2315ae1eed9a71b0c6c9fb70bc175f7d3eb443dc115ec59b384125"
+      "sha256": "72b2cd966a06d244526a950f9839025d30a4dec470d4838ed7a02e6fb0418fd6"
     },
     {
       "path": "school.html",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The BYOB lesson explains that a rejected write with changed requirements pauses work for reconciliation. The shared journal protects a local Story. External writes still depend on app capabilities."
+      "summary": "The homepage explains how AIM automatically matches available project skills to four roles when coordinated work starts. The Unity and web store examples depend on the project's own tests. The BYOB lesson explains that a rejected write with changed requirements pauses work for reconciliation. The shared journal protects a local Story. External writes still depend on app capabilities."
     },
     "delegatedDecisions": {
       "conclusion": "current",

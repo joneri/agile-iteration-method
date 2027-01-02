@@ -4,6 +4,8 @@
 
 **You set the goal. AIM adapts.** Tell your coding agent what someone should be able to do and which decisions you keep. AIM 5 picks a way to deliver it, from one author testing a bounded fix to coordinated work with independent review. Use it with Codex, Claude Code or GitHub Copilot.
 
+**AIM automatically adapts its [specialists](#project-specialists) to your project.** When you start coordinated work, AIM uses your project’s tools, instructions and tests to match available skills to each of its four roles.
+
 After installing AIM, open an empty project folder and paste this into your coding agent's chat.
 
 > /aim start "Build a small browser to-do list from scratch. Let me add tasks, mark them done and remove them. Make it usable on a phone and show me how to open it."
@@ -75,9 +77,19 @@ Already using AIM? Run:
 /aim start "Let customers correct a delivery address before dispatch."
 ```
 
-For a managed start, AIM prepares applicable missing or stale knowledge, agents and available skills within the existing write footprint. Empty repos use provisional knowledge and bundled skills; use `/aim calibrate-repo` or `/aim configure-agents` for a later refresh.
+### Project specialists
 
-To keep a project rule for later runs, try `/aim remember-repo habits "Keep user-facing language direct and calm."`
+The four roles stay the same across projects. The Product Owner defines the outcome, the Technical Delivery Owner plans the work, the Developer builds it and the Reviewer checks the result.
+
+For example, a Reviewer on a Unity game could use the project’s balance tests to check how long it takes to earn an upgrade. On a web store, the same role could use browser tests to check that retrying a payment creates only one order.
+
+When you start a managed delivery, AIM automatically configures missing specialists and updates skill assignments that no longer fit. It respects your permissions and keeps your custom settings. In an empty repository, AIM starts with your goal and bundled skills, then verifies its assumptions as the project takes shape.
+
+If your setup uses `aim.roles.yaml`, you can inspect and edit each role’s expertise there. Use `/aim configure-agents` for a separate refresh. [How AIM configures project specialists](docs/workflow/project-agent-configuration.md)
+
+### Project knowledge and progress
+
+Use `/aim calibrate-repo` to refresh AIM’s understanding of the repository. To keep a project rule for later runs, try `/aim remember-repo habits "Keep user-facing language direct and calm."`
 
 On either path, AIM can use affected files and a technical question to find relevant project skills, tests and bounded shared advice. A focused search returns at most one prior lesson to check against the current product. [How AIM chooses checks](docs/workflow/engineering-delivery.md#choose-checks-for-the-current-risk)
 
@@ -99,21 +111,11 @@ For larger requests AIM can build fare rules and discounts in parallel, then che
 You review the complete result once. AIM uses available workers only when the work, host and budget allow it.
 [How AIM coordinates independent work](docs/workflow/native-orchestration.md#schedule-the-next-useful-work)
 
-Use one model throughout or [let AIM choose for each role](docs/workflow/model-pools.md#choose-a-model-for-the-work).
-[Track usage](docs/workflow/model-pools.md#compare-usage-by-role) and [set aside credits for review](docs/workflow/model-pools.md#share-one-credit-budget).
-Writers can [test smaller steps](docs/workflow/model-pools.md#compare-checkpoints-for-one-writer) before a fresh reviewer
-[checks the behavior](docs/workflow/native-orchestration.md#check-the-behavior) on screen and in exported files.
+Use one model throughout or [let AIM choose for each role](docs/workflow/model-pools.md#choose-a-model-for-the-work). [Track usage](docs/workflow/model-pools.md#compare-usage-by-role) and [set aside credits for review](docs/workflow/model-pools.md#share-one-credit-budget). Writers can [test smaller steps](docs/workflow/model-pools.md#compare-checkpoints-for-one-writer) before a fresh reviewer [checks the behavior](docs/workflow/native-orchestration.md#check-the-behavior) on screen and in exported files.
 
-You can also ask for [independent Stories in parallel](docs/workflow/user-stories.md#parallel-stories).
-For example, “Keep working on calendar reminders and start CSV export too.
-I want to try each separately.” Each can pause, pass review and get your
-approval in either order. AIM coordinates overlapping edits.
+You can also ask for [independent Stories in parallel](docs/workflow/user-stories.md#parallel-stories). For example, “Keep working on calendar reminders and start CSV export too. I want to try each separately.” Each can pause, pass review and get your approval in either order. AIM coordinates overlapping edits.
 
-When AIM asks about a verified result, try it and choose **accept**, **request
-changes** or **review later**. Acceptance records the version that met your
-criteria and moves its Stories to Done. Publishing and installing still need
-their own authority. Find outstanding results with `/aim approvals` or open
-**For your review** on the `/aim ui` Board. You can keep working on other Stories.
+When AIM asks about a verified result, try it and choose **accept**, **request changes** or **review later**. Acceptance records the version that met your criteria and moves its Stories to Done. Publishing and installing still need their own authority. Find outstanding results with `/aim approvals` or open **For your review** on the `/aim ui` Board. You can keep working on other Stories.
 
 For work split across owners, [Native orchestration](docs/workflow/native-orchestration.md) records responsibilities, dependencies and progress across restarts. Existing approved plans retain their behavior.
 
@@ -151,7 +153,7 @@ The standard installation adds the selected supplier skills and native project s
 | Claude Code | `.claude/skills/aim/` | `.claude/agents/aim-*.md` |
 | GitHub Copilot | `.github/skills/aim/` | `.github/agents/aim-*.agent.md` |
 
-All adapters share the same workflow selection, ownership rules and `/aim` commands. Supplier-specific files define how each project specialist works.
+All adapters share the same workflow selection, ownership rules and `/aim` commands. Each platform’s agent files load the same project role definitions from `aim.roles.yaml`.
 
 ## Write for the intended audience
 
