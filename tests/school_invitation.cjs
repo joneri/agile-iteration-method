@@ -25,7 +25,8 @@ async function visit(browser, mobile) {
   await shot('homepage');
   await activate(school);
   await page.waitForURL(url);
-  await page.getByRole('heading', {name: /birthday invitation/i, level: 1}).waitFor();
+  await page.getByRole('link', {name: /Try the invitation practice lab/}).click();
+  await page.getByRole('heading', {name: /birthday invitation/i, level: 2}).waitFor();
   await page.evaluate(() => document.fonts.ready);
   await shot('start');
 
