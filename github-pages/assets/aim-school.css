@@ -9,8 +9,8 @@ html { scroll-behavior: auto; }
   padding-block: clamp(42px, 5vw, 72px);
 }
 .intro-copy { align-self: end; }
-.school-intro h1 { font-size: clamp(44px, 5vw, 70px); }
-.school-intro h1 em { display: block; }
+.school-intro h2 { font-size: clamp(44px, 5vw, 70px); }
+.school-intro h2 em { display: block; }
 .school-intro .lead { max-width: 53ch; margin-block: 18px 22px; font-size: 18px; }
 .print {
   position: relative;
@@ -189,7 +189,7 @@ html { scroll-behavior: auto; }
   .school-intro { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 30px 20px; max-width: 540px; }
   .print { grid-area: auto; width: min(63%, 282px); margin-block: 4px 12px; }
   .school-intro .lead { font-size: 16px; margin: 14px 0 0; }
-  .school-intro h1 { font-size: clamp(33px, 9.5vw, 52px); }
+  .school-intro h2 { font-size: clamp(33px, 9.5vw, 52px); }
   .school-intro .eyebrow { font-size: 12px; margin-bottom: 10px; }
   .maker-tools .actions { font-size: 15px; gap: 0 16px; }
   .card-fields { gap: 10px; }

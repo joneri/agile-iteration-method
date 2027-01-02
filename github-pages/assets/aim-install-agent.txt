@@ -23,8 +23,9 @@ for subsequent AIM helpers; do not replace system Python or add pip packages.
    Use Loop when recurring owner feedback should guide the next increment.
    Preserve my decisions about authority, resources and acceptance.
 
-5. For managed Stories, show how to open AIM UI with /aim ui to follow the
-   current delivery, dependencies and evidence.
+5. For managed Stories, keep my existing backlog with BYOB when connected.
+   Use /aim status, /aim graph and /aim approvals in chat to follow progress,
+   dependencies and review decisions; AIM UI is optional.
 
 Use /aim calibrate-repo or /aim configure-agents for separate later refreshes.
 Use /aim upgrade for an existing installation. Never run a target-repository

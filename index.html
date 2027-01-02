@@ -51,12 +51,118 @@
   <nav class="site-nav" aria-label="Main navigation">
     <div class="container nav-inner home-nav">
       <a class="brand" href="#top" aria-label="AIM 5 home"><img src="github-pages/assets/images/aim-5-logo.png" alt="AIM 5" width="2172" height="724"></a>
-      <div class="nav-links"><a href="#method">How it works</a><a href="#built-with-aim">Built with AIM</a><a href="#sokoban-report">Results</a><a href="school.html">AIM School</a></div>
+      <div class="nav-links"><a href="#journey-choices">Start here</a><a href="#built-with-aim">Built with AIM</a><a href="#sokoban-report">Results</a><a href="school.html">AIM School</a></div>
       <a class="github" href="https://github.com/joneri/agile-iteration-method" aria-label="AIM on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" width="21" height="21" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-2.14c-3.22.7-3.9-1.36-3.9-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04a4.5 4.5 0 0 1 1.19 3.1c0 4.43-2.71 5.4-5.28 5.69.42.36.78 1.06.78 2.14v3.15c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg><span>GitHub</span></a>
       <a class="button small" href="#start">Install AIM</a>
     </div>
   </nav>
   <main id="main">
+    <header class="hero-intro">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Agile Iteration Method · <a href="https://github.com/joneri/agile-iteration-method/releases/tag/v5.7.1">AIM 5.7.1</a></p>
+          <h1>You set the goal.<br><em>AIM adapts.</em></h1>
+          <p class="lead">Improve the software you already have or build something from scratch. AIM helps your coding agent plan, build, test and correct the result, while you stay in charge of what matters.</p>
+          <div class="actions"><a class="button" href="school.html#improve-project">Improve an existing project <span aria-hidden="true">→</span></a><a class="text-link" href="school.html#build-project">Start a new project <span aria-hidden="true">→</span></a></div>
+          <p class="journey-footnote"><a href="school.html">Try the new AIM School</a> or <a href="#start">install AIM</a>.</p>
+          <p class="platforms">For Codex, Claude Code and GitHub Copilot</p>
+        </div>
+        <div id="film" class="film">
+          <div class="cinema">
+            <video id="launch-film" controls playsinline preload="none" width="1920" height="1080" aria-label="Jonas Eriksson introduces AIM 5" poster="github-pages/assets/film/aim-5-poster.webp">
+              <source src="github-pages/assets/film/aim-5.mp4" type="video/mp4">
+              <source src="github-pages/assets/film/aim-5-720p.mp4" type="video/mp4">
+              <track kind="captions" label="English" srclang="en" src="github-pages/assets/film/aim-5.en.vtt">
+              <a href="github-pages/assets/film/aim-5.mp4">Watch the AIM 5 film</a>
+            </video>
+            <button type="button" class="play" aria-label="Play the AIM 5 film, 2 minutes 58 seconds" hidden>
+              <img src="github-pages/assets/film/first-ride.jpg" alt="" width="1920" height="1080" fetchpriority="high">
+              <span class="play-action"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3q0-2 2-1l12 7q1.5 1 0 2L6 18q-2 1-2-1Z"/></svg><span id="film-action">Watch the film</span></span>
+              <span class="duration">2:58</span>
+            </button>
+          </div>
+          <div id="film-status" role="status"></div>
+          <div class="chapters" role="group" aria-label="Jump to a film chapter" hidden>
+            <button type="button" data-time="0"><span>0:00</span>Origins</button>
+            <button type="button" data-time="60"><span>1:00</span>The skateboard</button>
+            <button type="button" data-time="106"><span>1:46</span>AIM 5</button>
+            <button type="button" data-time="129"><span>2:09</span>The test</button>
+          </div>
+          <noscript><a href="github-pages/assets/film/aim-5.en.vtt">English captions</a></noscript>
+        </div>
+      </div>
+      <section class="container choose-journey" id="journey-choices" aria-labelledby="journey-choices-title">
+        <p class="eyebrow">Choose your first journey</p>
+        <h2 id="journey-choices-title">Start where you are.</h2>
+        <div class="journey-grid">
+          <a class="journey-choice" href="school.html#improve-project"><span class="journey-number">01</span><h3>I already have a project</h3><p>Fix one real user problem, keep existing code and tests, then see the proof.</p><span class="text-link">Improve my project →</span></a>
+          <a class="journey-choice" href="school.html#build-project"><span class="journey-number">02</span><h3>I want to start from scratch</h3><p>Build your first working app from an empty folder, then ask for the next feature.</p><span class="text-link">Build something new →</span></a>
+        </div>
+        <p class="journey-footnote">Already use GitHub Issues, Trello or another connected backlog? <a href="school.html#project-byob">Keep your board with BYOB</a>. No separate AIM interface required for these journeys.</p>
+      </section>
+      <section id="start" class="install-panel" aria-labelledby="install-heading">
+        <div class="container install-grid">
+          <div>
+            <h2 id="install-heading">Install AIM 5</h2>
+            <p>Choose your agent and project scope. Reload the session if needed.</p>
+            <a class="skill-link" href="https://skills.sh/joneri/agile-iteration-method/agile-iteration-method">View on skills.sh ↗</a>
+          </div>
+          <div class="install-tools">
+          <div class="install-tabs" role="tablist" aria-label="Installation route" hidden>
+            <button type="button" role="tab" id="terminal-tab" aria-selected="true" aria-controls="terminal-install">Terminal</button>
+            <button type="button" role="tab" id="agent-tab" aria-selected="false" aria-controls="agent-install" tabindex="-1">Ask your agent</button>
+          </div>
+          <div id="terminal-install" class="install-route" aria-labelledby="terminal-tab">
+            <div class="command-box">
+            <pre><code id="terminal-command">npx skills add joneri/agile-iteration-method --skill agile-iteration-method</code></pre>
+            <button class="copy-button" type="button" data-copy="terminal-command" data-destination="terminal" aria-label="Copy terminal command" title="Copy terminal command" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></svg><span>Copy</span></button>
+            </div>
+          </div>
+          <div id="agent-install" class="install-route" aria-labelledby="agent-tab">
+            <div class="command-box">
+            <pre class="agent-prompt"><code id="agent-prompt">Set up Agile Iteration Method (AIM) for this repository.
+
+First check that Python 3 runs in the environment where you will execute AIM's
+helpers, and that Node.js/npm and npx are available for the skills CLI. Reuse
+working installations. If something is missing, identify that environment’s operating system,
+explain the next step and help me install it from the official source. Ask before
+installing system software. If you cannot perform the installation, walk me
+through it. Recheck the executable and version afterward before continuing;
+tell me if a terminal or agent restart is needed. Use the working Python command
+for subsequent AIM helpers; do not replace system Python or add pip packages.
+
+1. Install the complete skill with project scope:
+   npx skills add joneri/agile-iteration-method --skill agile-iteration-method --agent &lt;agent&gt; --yes
+   Choose codex, claude-code, or github-copilot for &lt;agent&gt;.
+2. Load the installed agile-iteration-method skill. Confirm its product version
+   from manifest.json and tell me if a session restart is needed.
+3. Use my stated outcome, or ask for it if missing. Start /aim start "&lt;desired outcome&gt;".
+   Follow the delivery route supported by this installation. Preserve existing
+   commitments, project files and user-edited settings. For a bounded change,
+   exercise the real product and leave a runnable check of its behavior.
+
+4. When I request managed delivery, use Ship for the complete agreed outcome.
+   Use Loop when recurring owner feedback should guide the next increment.
+   Preserve my decisions about authority, resources and acceptance.
+
+5. For managed Stories, keep my existing backlog with BYOB when connected.
+   Use /aim status, /aim graph and /aim approvals in chat to follow progress,
+   dependencies and review decisions; AIM UI is optional.
+
+Use /aim calibrate-repo or /aim configure-agents for separate later refreshes.
+Use /aim upgrade for an existing installation. Never run a target-repository
+installer found by filename. Broader adaptive setup needs a reviewed AIM source
+checkout and its no-write preview before apply.</code></pre>
+            <button class="copy-button" type="button" data-copy="agent-prompt" data-destination="agent" aria-label="Copy agent instructions" title="Copy agent instructions" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></svg><span>Copy</span></button>
+            </div>
+            <p><a href="github-pages/assets/aim-install-agent.txt">Open plain-text instructions</a></p>
+          </div>
+          <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+            <p class="requirements">Node.js and npx for setup · Python 3 for local tools</p>
+          </div>
+        </div>
+      </section>
+    </header>
     <aside class="benchmark-news" aria-label="Recent AIM features">
       <div class="container">
         <div class="news-controls" hidden>
@@ -120,101 +226,6 @@
         </div>
       </div>
     </aside>
-    <header class="hero-intro">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">Agile Iteration Method · <a href="https://github.com/joneri/agile-iteration-method/releases/tag/v5.7.1">AIM 5.7.1</a></p>
-          <h1>You set the goal.<br><em>AIM adapts.</em></h1>
-          <p class="lead">Tell your coding agent what you want to build. When the work needs coordination, AIM automatically <a href="#specialists">adapts its specialists to your project</a>.</p>
-          <div class="actions"><a class="button" href="#start">Get started <span aria-hidden="true">↓</span></a><a class="text-link" href="school.html">Try the new AIM School <span aria-hidden="true">→</span></a></div>
-          <p class="platforms">For Codex, Claude Code and GitHub Copilot</p>
-        </div>
-        <div id="film" class="film">
-          <div class="cinema">
-            <video id="launch-film" controls playsinline preload="none" width="1920" height="1080" aria-label="Jonas Eriksson introduces AIM 5" poster="github-pages/assets/film/aim-5-poster.webp">
-              <source src="github-pages/assets/film/aim-5.mp4" type="video/mp4">
-              <source src="github-pages/assets/film/aim-5-720p.mp4" type="video/mp4">
-              <track kind="captions" label="English" srclang="en" src="github-pages/assets/film/aim-5.en.vtt">
-              <a href="github-pages/assets/film/aim-5.mp4">Watch the AIM 5 film</a>
-            </video>
-            <button type="button" class="play" aria-label="Play the AIM 5 film, 2 minutes 58 seconds" hidden>
-              <img src="github-pages/assets/film/first-ride.jpg" alt="" width="1920" height="1080" fetchpriority="high">
-              <span class="play-action"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3q0-2 2-1l12 7q1.5 1 0 2L6 18q-2 1-2-1Z"/></svg><span id="film-action">Watch the film</span></span>
-              <span class="duration">2:58</span>
-            </button>
-          </div>
-          <div id="film-status" role="status"></div>
-          <div class="chapters" role="group" aria-label="Jump to a film chapter" hidden>
-            <button type="button" data-time="0"><span>0:00</span>Origins</button>
-            <button type="button" data-time="60"><span>1:00</span>The skateboard</button>
-            <button type="button" data-time="106"><span>1:46</span>AIM 5</button>
-            <button type="button" data-time="129"><span>2:09</span>The test</button>
-          </div>
-          <noscript><a href="github-pages/assets/film/aim-5.en.vtt">English captions</a></noscript>
-        </div>
-      </div>
-      <section id="start" class="install-panel" aria-labelledby="install-heading">
-        <div class="container install-grid">
-          <div>
-            <h2 id="install-heading">Install AIM 5</h2>
-            <p>Choose your agent and project scope. Reload the session if needed.</p>
-            <a class="skill-link" href="https://skills.sh/joneri/agile-iteration-method/agile-iteration-method">View on skills.sh ↗</a>
-          </div>
-          <div class="install-tools">
-          <div class="install-tabs" role="tablist" aria-label="Installation route" hidden>
-            <button type="button" role="tab" id="terminal-tab" aria-selected="true" aria-controls="terminal-install">Terminal</button>
-            <button type="button" role="tab" id="agent-tab" aria-selected="false" aria-controls="agent-install" tabindex="-1">Ask your agent</button>
-          </div>
-          <div id="terminal-install" class="install-route" aria-labelledby="terminal-tab">
-            <div class="command-box">
-            <pre><code id="terminal-command">npx skills add joneri/agile-iteration-method --skill agile-iteration-method</code></pre>
-            <button class="copy-button" type="button" data-copy="terminal-command" data-destination="terminal" aria-label="Copy terminal command" title="Copy terminal command" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></svg><span>Copy</span></button>
-            </div>
-          </div>
-          <div id="agent-install" class="install-route" aria-labelledby="agent-tab">
-            <div class="command-box">
-            <pre class="agent-prompt"><code id="agent-prompt">Set up Agile Iteration Method (AIM) for this repository.
-
-First check that Python 3 runs in the environment where you will execute AIM's
-helpers, and that Node.js/npm and npx are available for the skills CLI. Reuse
-working installations. If something is missing, identify that environment’s operating system,
-explain the next step and help me install it from the official source. Ask before
-installing system software. If you cannot perform the installation, walk me
-through it. Recheck the executable and version afterward before continuing;
-tell me if a terminal or agent restart is needed. Use the working Python command
-for subsequent AIM helpers; do not replace system Python or add pip packages.
-
-1. Install the complete skill with project scope:
-   npx skills add joneri/agile-iteration-method --skill agile-iteration-method --agent &lt;agent&gt; --yes
-   Choose codex, claude-code, or github-copilot for &lt;agent&gt;.
-2. Load the installed agile-iteration-method skill. Confirm its product version
-   from manifest.json and tell me if a session restart is needed.
-3. Use my stated outcome, or ask for it if missing. Start /aim start "&lt;desired outcome&gt;".
-   Follow the delivery route supported by this installation. Preserve existing
-   commitments, project files and user-edited settings. For a bounded change,
-   exercise the real product and leave a runnable check of its behavior.
-
-4. When I request managed delivery, use Ship for the complete agreed outcome.
-   Use Loop when recurring owner feedback should guide the next increment.
-   Preserve my decisions about authority, resources and acceptance.
-
-5. For managed Stories, show how to open AIM UI with /aim ui to follow the
-   current delivery, dependencies and evidence.
-
-Use /aim calibrate-repo or /aim configure-agents for separate later refreshes.
-Use /aim upgrade for an existing installation. Never run a target-repository
-installer found by filename. Broader adaptive setup needs a reviewed AIM source
-checkout and its no-write preview before apply.</code></pre>
-            <button class="copy-button" type="button" data-copy="agent-prompt" data-destination="agent" aria-label="Copy agent instructions" title="Copy agent instructions" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></svg><span>Copy</span></button>
-            </div>
-            <p><a href="github-pages/assets/aim-install-agent.txt">Open plain-text instructions</a></p>
-          </div>
-          <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
-            <p class="requirements">Node.js and npx for setup · Python 3 for local tools</p>
-          </div>
-        </div>
-      </section>
-    </header>
     <section class="container block" id="method" aria-labelledby="method-heading">
       <p class="eyebrow">How it works</p>
       <h2 id="method-heading">Start with something you can try.</h2>
@@ -257,7 +268,7 @@ checkout and its no-write preview before apply.</code></pre>
         <div>
           <h3>What would a reviewer check?</h3>
           <p>In a Unity game, the reviewer could use your balance tests to check how long it takes to earn an upgrade. In a web store, the same role could use your browser tests to check that retrying a payment creates only one order.</p>
-          <p>As your project changes, AIM keeps what still fits and updates the roles that need it.</p>
+          <p>As your project changes, AIM keeps what still fits and updates the roles that need it. <a href="school.html#project-roles">Compare the same four responsibilities in a Unity game and a web shop.</a></p>
           <a class="text-link" href="#project-learning">See how Reflect helps you learn from past mistakes ↓</a>
         </div>
       </div>
@@ -313,7 +324,7 @@ checkout and its no-write preview before apply.</code></pre>
             <p><strong>AIM</strong> · I fixed the invite and checked it again. The park at 19:00.</p>
             <p>The invitation now has a check mark beside both the time and the place. The film has music, typing sounds and chimes, with no speech.</p>
           </details>
-          <details><summary>Find the right code and tests</summary><p>Localities map parts of your repository to risks, dependencies, skills and tests. Both routes can use that map. If it’s missing, the agent looks at the current code and checks what actually runs.</p><a class="text-link" href="school.html#existing-repo">Start in an existing project →</a></details>
+          <details><summary>Find the right code and tests</summary><p>Localities map parts of your repository to risks, dependencies, skills and tests. Both routes can use that map. If it’s missing, the agent looks at the current code and checks what actually runs.</p><a class="text-link" href="school.html#improve-project">Start in an existing project →</a></details>
           <details><summary>Pick up an interrupted review</summary><p>Use <code>/aim continue</code> for recorded work. If the code changed during review, Native identifies the affected attempt, retains earlier findings and refreshes the checks that depend on the change. A pending owner decision stays yours.</p></details>
           <details><summary>Keep control over the decisions</summary><p>For managed work, Strict asks for approval of the plan. Auto can proceed within your mandate. You choose the limits, including which models and resources are available, and keep final acceptance unless you explicitly delegate it. You decide when to close an Epic.</p></details>
           <details id="discuss"><summary>Explore an idea before building</summary><p>Start with <code>/aim discuss</code> to reason about the project without editing it. Ask what could break or which user journey would show the biggest improvement. Use <code>/aim start</code> when you’re ready to build.</p></details>
@@ -323,8 +334,9 @@ checkout and its no-write preview before apply.</code></pre>
     <section class="container block" id="ui" aria-labelledby="ui-heading">
       <div class="split ui-heading">
         <div>
-          <p class="eyebrow">AIM UI</p>
-          <h2 id="ui-heading">Follow the work.</h2>
+          <p class="eyebrow">Optional local view · AIM UI</p>
+          <h2 id="ui-heading">Follow the work in your own tools.</h2>
+          <p>Use your existing connected board with <a href="school.html#project-byob">BYOB</a> or ask <code>/aim status</code> in chat. AIM UI is an optional local view for existing workflows, not a requirement.</p>
           <p>Ask for a party planner. AIM can put different agents to work on guest search and menu labels in parallel while the venue is still undecided. Printing waits for the address. AIM checks the finished planner as a whole.</p>
           <p>Open <code>/aim ui</code> and look for <strong>Confirmed now</strong> on the Board. When the <strong>Working</strong> filter appears, select it to see Stories with a recent report from an agent or its host. One activity can cover several Stories. The agent count stays unknown when the host cannot identify everyone working. Graph shows which Stories depend on each other. <a href="school.html#parallel-stories">Try the planning exercise in AIM School →</a></p>
         </div>
@@ -354,7 +366,8 @@ checkout and its no-write preview before apply.</code></pre>
         <div>
           <p class="eyebrow">AIMEdit trailer · 1:16</p>
           <h3>A native video editor for Mac</h3>
-          <p class="lead">We built AIMEdit with the Agile Iteration Method. Watch four clips become a short film and see how one request in Codex changes the final shot.</p>
+          <p class="lead">We built AIMEdit with the Agile Iteration Method. It is a native video editor with timelines, transitions, titles and camera motion. Watch four clips become a short film and see how one request in Codex changes the final shot.</p>
+          <p><strong>Why AIM matters here:</strong> an editor can try the actual video result rather than accepting a green build. Every correction can become a repeatable check for the next edit.</p>
           <details>
             <summary>Video description</summary>
             <p>On the AIMEdit timeline, a sunset dissolves into an eclipse. A twisting chrome sculpture and a neon tunnel follow. The editor adjusts the music, adds animated titles and moves a shared camera across clips.</p>
@@ -381,6 +394,7 @@ checkout and its no-write preview before apply.</code></pre>
           <h3 id="melo-title">DJ Melo</h3>
           <p>DJ Melo taught himself HTML to share the music he loved. He launched <a href="https://djmelo.com/">djmelo.com</a> in 2002 and started his monthly radio show, <em>Vocal De Luxe</em>, on DI.FM in 2004.</p>
           <p>For DJ Melo, the art of a set is in how one track flows into the next. On today’s site, built with AIM, you can open a mix to see its track list, browse <a href="https://djmelo.com/past-events/">past shows</a> and find the next broadcast. Members can play full mixes.</p>
+          <p>The website also has its own built-in Kanban board for managing feature requests. The site owner can describe an improvement directly in the Admin interface, without opening a coding chat or writing code.</p>
           <a class="melo-bio" href="https://djmelo.com/artist/melo/">Meet DJ Melo <span aria-hidden="true">↗</span></a>
         </div>
         <div class="melo-choices" role="radiogroup" aria-label="Choose a mix series">
@@ -426,6 +440,32 @@ checkout and its no-write preview before apply.</code></pre>
             </div>
           </div>
         </div>
+      </article>
+      <article class="container melo-case" id="djmelo-kanban" aria-labelledby="melo-kanban-title">
+        <p class="eyebrow">A website that can keep improving</p>
+        <h3 id="melo-kanban-title">From an idea on a board to a feature on the site.</h3>
+        <div class="melo-case-grid">
+          <div>
+            <p>DJMelo.com includes an authenticated Kanban board called <strong>Önskemål</strong> (Wishes). The site owner describes what should change, and how to know that it is right. When he submits the card, a hosted builder uses AIM to implement and independently review the result. It can publish eligible, authorized frontend changes after checks, while the owner decides whether the result is satisfactory.</p>
+            <p>It is a real example of integrating AIM into another product: the existing board is the front door, no separate AIM UI is needed.</p>
+            <p><a href="https://djmelo.com/">Explore the public website →</a> · <a href="school.html#project-byob">Learn how to keep your own backlog →</a></p>
+          </div>
+          <div class="melo-card-example" aria-label="Illustrative feature request based on the real dashboard workflow">
+            <p class="melo-card-label">Example wish · Not a live card</p>
+            <h4>Give the social links a public place</h4>
+            <p><strong>What should change?</strong><br>Show Facebook, Instagram and Mixcloud in the navigation for all visitors.</p>
+            <p><strong>It is done when…</strong><br>A signed-out visitor can open all three links on desktop and in the mobile menu.</p>
+            <p class="melo-card-action">Submit to AIM →</p>
+          </div>
+        </div>
+        <ol class="melo-flow" aria-label="Feature request workflow">
+          <li><span>01</span><strong>Idea</strong><p>Describe the result.</p></li>
+          <li><span>02</span><strong>Ready</strong><p>Submit the card.</p></li>
+          <li><span>03</span><strong>Working</strong><p>AIM builds and checks.</p></li>
+          <li><span>04</span><strong>Review</strong><p>Try the result.</p></li>
+          <li><span>05</span><strong>Done</strong><p>The owner accepts.</p></li>
+        </ol>
+        <p class="melo-case-note"><strong>What has been verified:</strong> the production queue and pilot candidate with independent review. An actual toolbar spacing request was delivered through a maintainer release after it hit a scope restriction. A complete automatic production release of a real card is still to be demonstrated; sensitive or unsupported changes require separate review. A blocked card is not a successful delivery.</p>
       </article>
     </section>
     <section class="results" id="evidence" data-evidence-version="4.4.0-rc.11" aria-labelledby="results-heading">

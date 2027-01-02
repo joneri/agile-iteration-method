@@ -1,9 +1,10 @@
 # Preview and verify AIM School
 
-The six exercises work in a browser without installation. A visitor can
+The primary lessons guide a coding agent through a real existing project or
+an empty folder, then teach features with worked scenarios. The six optional
+practice exercises work in a browser without installation. A visitor can
 personalise and download a birthday invitation. Lesson 3 simulates a separate
-faulty app and never sends or downloads a file. The optional project track
-takes a coding agent from an empty practice folder to a tested app.
+faulty app and never sends or downloads a file.
 
 ## Local preview
 
@@ -102,3 +103,54 @@ page fingerprint and affected assessments in
 publication/guidance tests and required repository checks. Keep release version,
 source evidence and owner acceptance truthful. Publication uses the existing
 GitHub Pages workflow and its release-readiness gate.
+
+## 2 January 2027: independent real-project onboarding observations (AIM 5.7.1)
+
+Two fresh observers started at the rendered website, with no implementation
+notes. They independently chose the existing and new project links. Both
+reported initial confusion about where to enter prompts and how to invoke AIM
+when a host lacks slash-command routing. Both re-opened the revised page and
+confirmed the host-specific directions and plain-language fallback resolved
+that gap. They explained the six new worked scenarios, not merely a screenshot.
+
+- **New project:** The observer installed the publicly distributed project-scoped
+  skill via the official CLI, checked manifest productVersion 5.7.1, and loaded
+  the installed skill manually in the active coding agent. The installed route
+  helper chose Direct for both requests. A real Chromium test failed before a
+  basic browser to-do list was implemented, passed at 1280 and 375 px afterward,
+  then a new persistence regression failed before adding local storage and
+  passed afterward alongside the original test. Manually entered Buy milk and
+  Call Alex, completed only Buy milk, removed it, and confirmed Call Alex alone
+  was unfinished after reload. A separate application host with native slash
+  recognition was not launched. No external API or paid model call was made.
+- **Existing project:** The observer installed the same public 5.7.1 package
+  in an isolated existing Python coffee kiosk. Original test passed; actual
+  HTTP pickup for two cups returned SEK 11 instead of 7, and delivery returned
+  the correct 11. Discuss left sources/state unchanged; AIM's installed route
+  helper chose Direct. A new HTTP regression failed on the wrong total before
+  the product edit. After the one-line fix all three tests passed; the actual
+  pickup API returned SEK 7 and delivery SEK 11. Reflect returned read-only,
+  no prior recorded findings, proof of no benefit yet. No original user
+  repository was changed.
+- Both installs used local Python 3.9.6, Node 26.7.0/npm 11.19.0. The CLI
+  reported Socket gptAnomaly and three Snyk flags without technical details.
+  The existing 5.7.1 security review already inventories these reports. The
+  instructions now distinguish a scanner flag from a finding and preserve
+  the user's ability to review installation risk. Host restart and actual
+  native command registration remain unverified; so do external board writes,
+  Native coordination, every feature's execution, and artistic quality in
+  the game itself. These are not claims of broad benchmark superiority.
+
+Browser regressions:
+
+```sh
+python3 -m unittest discover -s tests -p test_onboarding_journeys.py
+# With the checkout served on loopback and Playwright installed:
+node tests/onboarding_journeys.cjs http://127.0.0.1:8766/
+```
+
+The new browser test uses the real links, deep links, setup, prompt copy or
+selection, BYOB, worked answers and showcase. Chromium passed at 1440, 390 and
+320 px; the existing practice invitation download passed Chromium desktop and
+mobile. WebKit could not start from the available cached browser and was not
+counted as passed. This does not substitute for native-host/provider trials.
