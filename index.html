@@ -62,9 +62,9 @@
         <div class="hero-copy">
           <p class="eyebrow">Agile Iteration Method · <a href="https://github.com/joneri/agile-iteration-method/releases/tag/v5.7.1">AIM 5.7.1</a></p>
           <h1>You set the goal.<br><em>AIM adapts.</em></h1>
-          <p class="lead">Improve the software you already have or build something from scratch. AIM helps your coding agent plan, build, test and correct the result, while you stay in charge of what matters.</p>
+          <p class="lead">Open your project in Codex or Claude Code. Once AIM is set up, tell it what you want people to be able to do. AIM works out how to build it, checks the result and shows you how to try it.</p>
           <div class="actions"><a class="button" href="school.html#improve-project">Improve an existing project <span aria-hidden="true">→</span></a><a class="text-link" href="school.html#build-project">Start a new project <span aria-hidden="true">→</span></a></div>
-          <p class="journey-footnote"><a href="school.html">Try the new AIM School</a> or <a href="#start">install AIM</a>.</p>
+          <p class="journey-footnote"><a href="#method">See one request from start to finish</a> · <a href="#start">Install AIM</a></p>
           <p class="platforms">For Codex, Claude Code and GitHub Copilot</p>
         </div>
         <div id="film" class="film">
@@ -92,31 +92,28 @@
         </div>
       </div>
       <section class="container choose-journey" id="journey-choices" aria-labelledby="journey-choices-title">
-        <p class="eyebrow">Choose your first journey</p>
+        <p class="eyebrow">AIM School</p>
         <h2 id="journey-choices-title">Start where you are.</h2>
         <div class="journey-grid">
           <a class="journey-choice" href="school.html#improve-project"><span class="journey-number">01</span><h3>I already have a project</h3><p>Fix one real user problem, keep existing code and tests, then see the proof.</p><span class="text-link">Improve my project →</span></a>
           <a class="journey-choice" href="school.html#build-project"><span class="journey-number">02</span><h3>I want to start from scratch</h3><p>Build your first working app from an empty folder, then ask for the next feature.</p><span class="text-link">Build something new →</span></a>
         </div>
-        <p class="journey-footnote">Already use GitHub Issues, Trello or another connected backlog? <a href="school.html#project-byob">Keep your board with BYOB</a>. No separate AIM interface required for these journeys.</p>
+        <p class="journey-footnote">Already use GitHub Issues, Trello or another connected backlog? <a href="school.html#project-byob">Keep your board with BYOB</a>. Start with one issue link.</p>
       </section>
       <section id="start" class="install-panel" aria-labelledby="install-heading">
         <div class="container install-grid">
           <div>
             <h2 id="install-heading">Install AIM 5</h2>
-            <p>Choose your agent and project scope. Reload the session if needed.</p>
+            <p><strong>Claude Code Desktop</strong> · Open Code in Claude Desktop, select your local computer and open the project folder.</p>
+            <p><strong>Codex Desktop</strong> · Choose Codex in the ChatGPT desktop app, open the folder and start a project chat.</p>
+            <p>Paste the setup instructions into that chat. When the agent confirms it can use AIM, <a href="#method">give it your first request</a>.</p>
+            <p><a href="school.html#real-projects">Desktop setup and first steps →</a></p>
             <a class="skill-link" href="https://skills.sh/joneri/agile-iteration-method/agile-iteration-method">View on skills.sh ↗</a>
           </div>
           <div class="install-tools">
           <div class="install-tabs" role="tablist" aria-label="Installation route" hidden>
-            <button type="button" role="tab" id="terminal-tab" aria-selected="true" aria-controls="terminal-install">Terminal</button>
-            <button type="button" role="tab" id="agent-tab" aria-selected="false" aria-controls="agent-install" tabindex="-1">Ask your agent</button>
-          </div>
-          <div id="terminal-install" class="install-route" aria-labelledby="terminal-tab">
-            <div class="command-box">
-            <pre><code id="terminal-command">npx skills add joneri/agile-iteration-method --skill agile-iteration-method</code></pre>
-            <button class="copy-button" type="button" data-copy="terminal-command" data-destination="terminal" aria-label="Copy terminal command" title="Copy terminal command" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></svg><span>Copy</span></button>
-            </div>
+            <button type="button" role="tab" id="agent-tab" aria-selected="true" aria-controls="agent-install">Desktop chat</button>
+            <button type="button" role="tab" id="terminal-tab" aria-selected="false" aria-controls="terminal-install" tabindex="-1">Terminal</button>
           </div>
           <div id="agent-install" class="install-route" aria-labelledby="agent-tab">
             <div class="command-box">
@@ -157,6 +154,12 @@ checkout and its no-write preview before apply.</code></pre>
             </div>
             <p><a href="github-pages/assets/aim-install-agent.txt">Open plain-text instructions</a></p>
           </div>
+          <div id="terminal-install" class="install-route" aria-labelledby="terminal-tab">
+            <div class="command-box">
+            <pre><code id="terminal-command">npx skills add joneri/agile-iteration-method --skill agile-iteration-method</code></pre>
+            <button class="copy-button" type="button" data-copy="terminal-command" data-destination="terminal" aria-label="Copy terminal command" title="Copy terminal command" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></svg><span>Copy</span></button>
+            </div>
+          </div>
           <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
             <p class="requirements">Node.js and npx for setup · Python 3 for local tools</p>
           </div>
@@ -181,7 +184,7 @@ checkout and its no-write preview before apply.</code></pre>
               <p class="benchmark-headline"><strong>Universal BYOB</strong></p>
               <p>Recover from a rejected update and check changed requirements before work resumes.</p>
             </div>
-            <a class="text-link" href="school.html#byob">Try BYOB <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="school.html#project-byob">Start from a card <span aria-hidden="true">→</span></a>
           </div>
           <div class="news-card" inert>
             <p class="eyebrow">AIM 5.5.3 <time datetime="2026-12-27">27 Dec 2026</time></p>
@@ -218,8 +221,8 @@ checkout and its no-write preview before apply.</code></pre>
           <div class="news-card" inert>
             <p class="eyebrow">AIM 5.4 <time datetime="2026-12-23">23 Dec 2026</time></p>
             <div>
-              <p class="benchmark-headline">One model or a team? <strong>You choose.</strong></p>
-              <p>Choose a model for each task or let AIM pick from the models you trust.</p>
+              <p class="benchmark-headline">Want to <strong>limit spending?</strong></p>
+              <p>Tell AIM what it can spend and how much to keep for review.</p>
             </div>
             <a class="text-link" href="#model-choice">See how it works <span aria-hidden="true">↓</span></a>
           </div>
@@ -228,63 +231,83 @@ checkout and its no-write preview before apply.</code></pre>
     </aside>
     <section class="container block" id="method" aria-labelledby="method-heading">
       <p class="eyebrow">How it works</p>
-      <h2 id="method-heading">Start with something you can try.</h2>
+      <h2 id="method-heading">One request. A result you can try.</h2>
       <div class="example">
         <div>
-          <p class="label">Your first request</p>
-          <p>After installing AIM, open an empty project folder in your coding tool. Paste this into the agent chat and wait for the app and instructions to open it.</p>
+          <p class="label">01 · What you type</p>
+          <p>With AIM loaded, try this in an empty project folder in Codex or the Code tab in Claude Desktop.</p>
           <p id="first-prompt">/aim start "Build a small browser to-do list from scratch. Let me add tasks, mark them done and remove them. Make it usable on a phone and show me how to open it."</p>
           <button type="button" class="text-link" data-copy="first-prompt" data-feedback="prompt-status" data-destination="agent" hidden>Copy prompt</button>
           <span id="prompt-status" role="status"></span>
+          <p>If your chat doesn’t recognize <code>/aim</code>, say “Use AIM to build…” and describe the same goal.</p>
         </div>
         <div>
-          <h3>What would prove it works?</h3>
-          <p>Add “Buy milk” and “Call Alex.” Mark only “Buy milk” as done, then remove it. “Call Alex” should remain unfinished. Try the same actions on a phone.</p>
-          <p>Once that works, you could ask for tasks to survive closing and reopening the app.</p>
-          <a href="school.html">Prefer a guided project? Make a birthday invitation in AIM School →</a>
+          <p class="label">02 · What AIM does automatically</p>
+          <h3>It picks the simplest way to deliver.</h3>
+          <p>For this list, one agent can build the app and test it in a browser. The important check is what happens to the <em>other</em> task when you remove one.</p>
+          <p>For a larger change, AIM checks existing work, matches available project skills to the jobs and coordinates independent work when that helps. It checks the parts together and brings in a separate reviewer when needed.</p>
+          <p>It works within your permissions and the tools actually available. You can leave the choice of agents to AIM.</p>
         </div>
       </div>
       <div class="split" id="assurance">
         <article>
-          <h3>One focused change</h3>
-          <p>With <strong>Direct</strong>, one agent can take the request all the way through the product. It looks at the user’s goal, the cases that need different answers, the code and the defects that might slip through.</p>
-          <p>It starts with the riskiest behavior and leaves a repeatable test. For a second opinion, ask for another agent to review the work.</p>
+          <p class="label">03 · What you can try</p>
+          <h3>Remove one task. Check the other.</h3>
+          <p>Open the app using the instructions you get back. Add “Buy milk” and “Call Alex”. Mark only “Buy milk” done and remove it.</p>
+          <p><strong>What we saw:</strong> “Call Alex” remained unchecked. We tried this in Chromium at desktop and phone widths. <a href="school.html#build-project">Build it and add saving next →</a></p>
         </article>
         <article>
-          <h3>Work that needs coordination</h3>
-          <p><strong>Native</strong> coordinates work across sessions. One agent can build a guest list while another works on the invitations. Each Story has its own checks, and a separate reviewer can try the result. <a href="#model-choice">Choose models and set a budget.</a></p>
-          <p>Ask for the whole result with <strong>Ship</strong>, the managed default. Choose <strong>Loop</strong> to try each working part and decide what comes next.</p>
+          <p class="label">04 · What you decide</p>
+          <h3>Is that what you wanted?</h3>
+          <p>Try it yourself. If the wrong task disappears, tell AIM exactly what happened. It can use that example to fix the problem and repeat the check.</p>
+          <p>For coordinated work, ask “What needs my decision?” to see pending reviews. You can accept, request changes or decide later. Acceptance alone never authorizes publication.</p>
         </article>
       </div>
-      <p class="takeaway">Describe the outcome in your own words. AIM checks existing commitments before choosing a route. <a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/product/what-is-aim.md">Explore the method ↗</a></p>
+      <details><summary>Can I see parts of the work as it goes?</summary>
+        <p>Yes. Say “Show me a working list before you add saving so I can try it first.” AIM can pause for feedback on each usable part (<strong>Loop</strong>). By default it works toward the whole agreed result (<strong>Ship</strong>).</p>
+        <p>You may see <strong>Direct</strong> for one focused change or <strong>Native</strong> when work needs coordination. AIM chooses the route. <a href="school.html#learn-features">See what else you can ask for →</a></p>
+      </details>
     </section>
     <section class="tint" id="specialists" aria-labelledby="specialists-title">
       <div class="container block split">
         <div>
           <p class="eyebrow">Project specialists</p>
-          <h2 id="specialists-title">Four roles. Different skills for each project.</h2>
-          <p>Product Owner, Technical Delivery Owner, Developer and Reviewer each have a clear job. When you start coordinated work, AIM checks your project’s tools, instructions and tests, then automatically matches available skills to each role.</p>
+          <h2 id="specialists-title">How does AIM know which skills to use?</h2>
+          <p>“Make it easier to see how many points I just earned.” AIM checks your project’s instructions, tools and tests. For coordinated work it automatically matches available skills to the Product Owner, Technical Delivery Owner, Developer and Reviewer roles.</p>
+          <p><a href="github-pages/assets/score-cue/index.html">Play the score demo</a> · <a href="github-pages/assets/score-cue/pace.html">Compare two reward speeds</a></p>
+          <details id="score-bindings"><summary>See what changed in aim.roles.yaml</summary>
+            <p>The installer gave both roles their bundled engineering skills. After inspecting two local design guides, we used a development preview to generate these entries. With AIM 5.7.1 you can try the saved profiles. The existing skills stayed in place.</p>
+            <pre><code>    dev:
+      skills:
++        - id: "score-layout"
++          source: project
++          status: available
++          path: "skills/score-layout.md"
+    reviewer:
+      skills:
++        - id: "score-review"
++          source: project
++          status: available
++          path: "skills/score-review.md"</code></pre>
+            <p><a href="https://github.com/joneri/agile-iteration-method/blob/main/examples/score-cue/before.yaml">Before</a> · <a href="https://github.com/joneri/agile-iteration-method/blob/main/examples/score-cue/after.yaml">After</a> · <a href="https://github.com/joneri/agile-iteration-method/tree/main/examples/score-cue">Try both profiles</a></p>
+          </details>
         </div>
         <div>
           <h3>What would a reviewer check?</h3>
           <p>In a Unity game, the reviewer could use your balance tests to check how long it takes to earn an upgrade. In a web store, the same role could use your browser tests to check that retrying a payment creates only one order.</p>
           <p>As your project changes, AIM keeps what still fits and updates the roles that need it. <a href="school.html#project-roles">Compare the same four responsibilities in a Unity game and a web shop.</a></p>
+          <p>In the demo, the developer kept the latest gain next to the score. <a href="school.html#score-review">See how a separate reviewer checked the result on a small screen.</a></p>
           <a class="text-link" href="#project-learning">See how Reflect helps you learn from past mistakes ↓</a>
         </div>
       </div>
     </section>
-    <section class="container block split" id="model-choice" aria-labelledby="model-choice-title">
-      <div>
-        <p class="eyebrow">Choosing models · AIM 5.4</p>
-        <h2 id="model-choice-title">Who should do the work?</h2>
-        <p>“Use my strongest model for the whole job, including review.” You can specify the model and reasoning level. An independent reviewer still needs a separate session.</p>
-      </div>
-      <div>
-        <h3>Or let AIM choose for each task</h3>
-        <p>One model can coordinate, another can make small edits, and a third can check the printed invitation for clipped names. AIM uses the models you approve and your tool supports. Past results on similar tasks can guide the next choice.</p>
-        <p>Set a shared budget and reserve credits for review. When an edit costs less than expected, AIM can use the difference for another check. This needs usage data and cost estimates from your setup.</p>
-        <a class="text-link" href="school.html#budget-lab">Try a 100-credit budget in AIM School →</a>
-      </div>
+    <section class="container" id="model-choice" aria-label="Optional controls">
+      <details>
+        <summary>Optional · Set a spending limit or name a model</summary>
+        <p>“Use only my approved models. Keep enough budget for an independent review and ask before spending more.” AIM checks what it can start against the usage and prices your tools report. Your provider controls billing.</p>
+        <p>You can also say “Use the same model throughout.” An independent reviewer still needs a separate session.</p>
+        <p><a href="school.html#project-budget">Set a budget in your project →</a> · <a href="school.html#budget-lab">Practise with simulated credits</a></p>
+      </details>
     </section>
     <section class="tint" id="repo-aware" aria-labelledby="repo-title">
       <div class="container block split" id="project-learning">
@@ -304,7 +327,7 @@ checkout and its no-write preview before apply.</code></pre>
           </div>
           <div id="reflect-status" role="status"></div>
           <p>You changed the party time to 19:00. Why did Lily’s guests still see 18:00? Reflect finds the gap in the earlier checks. You say <strong>“Fix it.”</strong> The next day, when you move the party to the park, AIM checks the invitation your guests will receive.</p>
-          <a class="text-link" href="school.html#lesson-3">Try it in AIM School →</a>
+          <a class="text-link" href="school.html#lesson-3">Try the simulated bug in AIM School →</a>
         </div>
         <div class="answers">
           <details open><summary>What do I type?</summary>
@@ -324,9 +347,9 @@ checkout and its no-write preview before apply.</code></pre>
             <p><strong>AIM</strong> · I fixed the invite and checked it again. The park at 19:00.</p>
             <p>The invitation now has a check mark beside both the time and the place. The film has music, typing sounds and chimes, with no speech.</p>
           </details>
-          <details><summary>Find the right code and tests</summary><p>Localities map parts of your repository to risks, dependencies, skills and tests. Both routes can use that map. If it’s missing, the agent looks at the current code and checks what actually runs.</p><a class="text-link" href="school.html#improve-project">Start in an existing project →</a></details>
-          <details><summary>Pick up an interrupted review</summary><p>Use <code>/aim continue</code> for recorded work. If the code changed during review, Native identifies the affected attempt, retains earlier findings and refreshes the checks that depend on the change. A pending owner decision stays yours.</p></details>
-          <details><summary>Keep control over the decisions</summary><p>For managed work, Strict asks for approval of the plan. Auto can proceed within your mandate. You choose the limits, including which models and resources are available, and keep final acceptance unless you explicitly delegate it. You decide when to close an Epic.</p></details>
+          <details><summary>Find the right code and tests</summary><p>Ask “Which test would catch this problem?” AIM checks the relevant files, project guidance and tools. Look for a test that fails on the old behavior and passes after the change.</p><a class="text-link" href="school.html#improve-project">Start in an existing project →</a></details>
+          <details><summary>Pick up an interrupted review</summary><p>Use <code>/aim continue</code> for recorded work. If the code changed during review, AIM identifies the affected attempt, retains earlier findings and refreshes the checks that depend on the change. A pending owner decision stays yours.</p></details>
+          <details><summary>Keep control over the decisions</summary><p>Say “Show me the plan before you edit anything.” AIM can pause for that approval and then continue within the limits you agreed. You keep final acceptance unless you explicitly delegate it.</p></details>
           <details id="discuss"><summary>Explore an idea before building</summary><p>Start with <code>/aim discuss</code> to reason about the project without editing it. Ask what could break or which user journey would show the biggest improvement. Use <code>/aim start</code> when you’re ready to build.</p></details>
         </div>
       </div>
@@ -338,7 +361,7 @@ checkout and its no-write preview before apply.</code></pre>
           <h2 id="ui-heading">Follow the work in your own tools.</h2>
           <p>Use your existing connected board with <a href="school.html#project-byob">BYOB</a> or ask <code>/aim status</code> in chat. AIM UI is an optional local view for existing workflows, not a requirement.</p>
           <p>Ask for a party planner. AIM can put different agents to work on guest search and menu labels in parallel while the venue is still undecided. Printing waits for the address. AIM checks the finished planner as a whole.</p>
-          <p>Open <code>/aim ui</code> and look for <strong>Confirmed now</strong> on the Board. When the <strong>Working</strong> filter appears, select it to see Stories with a recent report from an agent or its host. One activity can cover several Stories. The agent count stays unknown when the host cannot identify everyone working. Graph shows which Stories depend on each other. <a href="school.html#parallel-stories">Try the planning exercise in AIM School →</a></p>
+          <p>Open <code>/aim ui</code> and look for <strong>Confirmed now</strong> on the Board. When the <strong>Working</strong> filter appears, select it to see Stories with a recent report from an agent or its host. One activity can cover several Stories. The agent count stays unknown when the host cannot identify everyone working. Graph shows which Stories depend on each other. <a href="school.html#parallel-stories">See the optional party planner exercise →</a></p>
         </div>
         <div id="graph-engineering">
           <h3>Review a delivery</h3>
@@ -475,6 +498,7 @@ checkout and its no-write preview before apply.</code></pre>
           <h2 id="results-heading">The Sokoban retest</h2>
           <p class="lead">We asked a coding agent to build a six-level puzzle game and an editor. Only after it finished did we ask it to add recording and replay. Median build time fell from 22 minutes 25 seconds with AIM 5 RC4 to 13 minutes 40 seconds with the AIM 5.3 candidate we tested before release.</p>
           <p><strong>39%</strong> less build time. <strong>59%</strong> fewer build tokens. Compared with AIM 5 RC4, the 5.3 candidate gained one point each for product and code. Critical defects affected one of three builds, down from all three.</p>
+          <p><a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/plans/sokoban-longitudinal.md">Proposed follow-up over eight changes</a> · No runs or results yet.</p>
           <p class="benchmark-note" id="benchmark-scope">We ran three new builds with the candidate. All other results come from 13 December 2026. Each median has its range below. The last column counts builds with a critical defect. <span class="swipe-note">Scroll the table sideways for time, tokens and defects.</span></p>
           <div class="results-table-wrap" role="region" aria-label="Sokoban benchmark comparison" tabindex="0">
             <table class="benchmark-table" aria-label="Three builds per method" aria-describedby="benchmark-scope">
@@ -535,10 +559,12 @@ checkout and its no-write preview before apply.</code></pre>
     </section>
     <section class="container block split" id="get-started" aria-labelledby="more">
       <div>
-        <p class="eyebrow">New in AIM School</p>
-        <h2 id="more">Will your guests arrive an hour early?</h2>
-        <p>Make a birthday invitation, change the time and check the picture your guests receive. Learn to guide a coding agent in six interactive lessons, right in your browser. No installation needed.</p>
-        <a class="button" href="school.html">Start AIM School →</a>
+        <p class="eyebrow">AIM School</p>
+        <h2 id="more">What would you like to build?</h2>
+        <p>Bring a problem from your own app or start with an empty folder. Follow the steps in your desktop chat, then check the result yourself.</p>
+        <p><a class="button" href="school.html#improve-project">Fix an existing project →</a></p>
+        <p><a class="text-link" href="school.html#build-project">Build your first app →</a></p>
+        <p><a href="school.html#real-projects">Set up AIM in your project</a></p>
       </div>
       <div class="answers">
         <details><summary>Update an existing installation</summary><p>For a portable skill, run <code>npx skills update agile-iteration-method --yes</code> and reopen your agent. For an adaptive installation, use <code>/aim upgrade</code>. Existing deliveries keep their history and approvals.</p></details>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star run · AIM School</title>
+<style>
+  * { box-sizing:border-box }
+  :root { --ink:#081e39; --paper:#fffdf5; --gold:#ffbf40; --muted:#c0d1e2 }
+  body { margin:0; min-height:100svh; display:grid; place-items:center;
+    background:#f1f6fb; color:var(--ink); font:1rem/1.4 system-ui,sans-serif }
+  main { width:min(94%,35rem); padding:12px 0 }
+  nav, header, .values, .actions { display:flex; align-items:center; justify-content:space-between }
+  nav { margin:0 6px 10px; font-size:.9rem; font-weight:650; gap:8px }
+  a { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-underline-offset:4px }
+  article { background:var(--ink); color:var(--paper); padding:clamp(20px,6vw,40px);
+    box-shadow:0 16px 38px #071e3919; border-radius:22px; border-top:5px solid var(--gold) }
+  h1 { font:italic bold clamp(2rem,7vw,3rem)/1 Georgia,serif; margin:0; letter-spacing:-.05em }
+  header p { margin:0; font-weight:650; font-size:1.1rem; color:var(--gold) }
+  svg { width:100%; display:block; margin:10px auto 0 }
+  .star { stroke:#9db8d2; fill:var(--ink); stroke-width:2.5; stroke-linejoin:round }
+  .won { fill:var(--gold); stroke:var(--gold) }
+  .values { min-height:6rem; gap:6px; font-variant-numeric:tabular-nums; margin-top:6px }
+  .values div { display:grid; gap:6px; text-align:center }
+  .values div:first-child { text-align:left }
+  .values div:last-child { text-align:right }
+  .label { font-size:clamp(.8rem,3vw,1rem); color:var(--muted); font-weight:550 }
+  strong { font-size:clamp(2rem,8vw,3.5rem); line-height:1; letter-spacing:-.05em }
+  #gain, #gain .label { color:var(--gold) }
+  #gain[hidden] { display:none }
+  #message { margin:16px 0 20px; padding-top:16px; border-top:1px solid #ffffff30; font-size:.96rem }
+  .actions { gap:10px }
+  button { font:inherit; font-weight:750; cursor:pointer; border:1px solid #829bb6;
+    color:inherit; background:transparent; min-height:50px; padding:10px 14px; border-radius:10px }
+  button:hover { background:#203f5d }
+  #collect { flex:1; background:var(--gold); border-color:transparent; color:var(--ink) }
+  #collect:hover { background:#ffd477 }
+  #collect:disabled { cursor:default; background:#c1d5e9 }
+  :focus-visible { outline:3px solid #2672ea; outline-offset:4px }
+  button:focus-visible { outline-color:var(--paper) }
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="More examples">
+    <a href="../../../school.html#project-roles">AIM School</a>
+    <a href="pace.html">Compare pacing</a>
+  </nav>
+  <article aria-labelledby="title">
+    <header><h1 id="title">Star run</h1><p>Goal <span id="goal">30</span></p></header>
+    <svg viewBox="0 0 420 132" aria-hidden="true">
+      <defs>
+        <path id="spark" d="M0 -26 L8 -9 27 -8 13 5 17 24 0 15 -17 24 -13 5 -27 -8 -8 -9Z"/>
+        <path id="dot" d="M0 -6 1 -1 5 0 1 1 0 6 -1 1 -5 0 -1 -1Z"/>
+      </defs>
+      <path fill="none" stroke="#728ead" stroke-dasharray="2 6" stroke-linecap="round" stroke-width="2"
+        d="M2 111Q39 75 79 84T210 67T349 48T418 20"/>
+      <g fill="#a5bdd5">
+        <use href="#dot" x="24" y="46"/><use href="#dot" x="165" y="28"/>
+        <use href="#dot" x="286" y="98"/><use href="#dot" x="396" y="81"/>
+        <circle cx="116" cy="37" r="2"/><circle cx="245" cy="26" r="1.6"/>
+        <circle cx="141" cy="116" r="2"/><circle cx="310" cy="17" r="1.6"/>
+      </g>
+      <use class="star" href="#spark" x="79" y="84"/>
+      <use class="star" href="#spark" x="210" y="67"/>
+      <use class="star" href="#spark" x="349" y="48"/>
+    </svg>
+    <div role="status" aria-atomic="true">
+      <div class="values">
+        <div><span class="label">Score</span><strong id="total">0</strong></div>
+        <div id="gain" hidden><span class="label">Last gain</span><strong>+10</strong></div>
+        <div><span class="label">Remaining</span><strong id="remaining">30</strong></div>
+      </div>
+      <p id="message">Collect all three stars.</p>
+    </div>
+    <div class="actions">
+      <button id="collect" type="button">Collect 10 points</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </article>
+</main>
+<script>
+  const total = document.querySelector('#total');
+  const remaining = document.querySelector('#remaining');
+  const gain = document.querySelector('#gain');
+  const message = document.querySelector('#message');
+  const collect = document.querySelector('#collect');
+  const stars = document.querySelectorAll('.star');
+  const goal = Number(document.querySelector('#goal').textContent);
+  const prompt = message.textContent;
+  let score = 0;
+
+  function display(next) {
+    score = Math.min(goal, next);
+    total.textContent = score;
+    remaining.textContent = goal - score;
+    gain.hidden = score === 0;
+    stars.forEach((star, index) => star.classList.toggle('won', score >= (index + 1) * 10));
+    collect.disabled = score === goal;
+    message.textContent = score === goal ? 'Goal reached! All three stars won.'
+      : score === 20 ? 'One star to go.'
+      : score === 10 ? 'Two stars to go.' : prompt;
+  }
+  collect.addEventListener('click', () => display(score + 10));
+  document.querySelector('#reset').addEventListener('click', () => display(0));
+</script>
+</body>
+</html>

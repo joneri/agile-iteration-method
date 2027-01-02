@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AIM School — Learn to guide an AI coding agent</title>
-  <meta name="description" content="Learn AIM with a real existing or new project. Describe a useful result, challenge the plan, catch a hidden bug and decide whether the work is ready. Practice here without installing anything.">
+  <meta name="description" content="Start with a project in Codex or Claude Code. Ask for a change, try the result and give feedback. An optional browser lab lets you practise without setup.">
   <link rel="canonical" href="https://joneri.github.io/agile-iteration-method/school.html">
   <link rel="icon" type="image/png" href="github-pages/assets/images/aim-icon.png">
   <meta property="og:title" content="AIM School — Learn to guide an AI coding agent">
-  <meta property="og:description" content="Use AIM on a real project, or practise with an optional birthday invitation.">
+  <meta property="og:description" content="Fix a problem in an existing project or build a small app from scratch. See what to ask and how to check the result.">
   <meta property="og:image" content="https://joneri.github.io/agile-iteration-method/github-pages/assets/images/aim-5-preview.png">
   <meta property="og:url" content="https://joneri.github.io/agile-iteration-method/school.html">
   <meta property="og:type" content="website">
@@ -22,80 +22,91 @@
     <div class="container nav-inner">
       <a class="brand" href="index.html" aria-label="AIM 5 home"><img src="github-pages/assets/images/aim-5-logo.png" alt="AIM 5" width="2172" height="724"></a>
       <div class="nav-links"><a href="index.html#method">How it works</a><a href="index.html#evidence">Results</a><a href="school.html" aria-current="page">AIM School</a></div>
-      <a class="text-link setup-link" href="#quick-start">Project setup</a>
+      <a class="text-link setup-link" href="#real-projects">Project setup</a>
     </div>
   </nav>
   <main id="main">
     <header class="tint project-school-header">
       <div class="container block">
         <p class="eyebrow">AIM School · Learn by delivering</p>
-        <h1>Make something better.<br><em>Then make it work.</em></h1>
-        <p class="lead">Start in your own coding agent, with a real result you can try. You do not need to learn the method, create a new backlog or open a separate AIM interface first.</p>
+        <h1>Describe your goal.<br><em>Try the result.</em></h1>
+        <p class="lead">With AIM loaded in your project chat, say “Let customers change their delivery address before the order ships.”</p>
+        <p>AIM chooses how to build and test the change with the tools and permissions it has. It shows you what to try and what it couldn’t check. Here, save a new address and reopen the order. Then check that a shipped order stays locked.</p>
         <div class="journey-grid" aria-label="Choose your starting point">
           <a class="journey-choice" href="#improve-project"><span class="journey-number">01</span><h2>Improve an existing project</h2><p>Keep your code, tools and board. Deliver one change and learn from it.</p><span class="text-link">Start here →</span></a>
           <a class="journey-choice" href="#build-project"><span class="journey-number">02</span><h2>Build a project from scratch</h2><p>Go from an empty folder to a working product, then add a second feature.</p><span class="text-link">Start here →</span></a>
         </div>
-        <p class="journey-footnote">Not ready to install? <a href="#maker">Try the invitation practice lab</a>. It is a simulated lesson, not a coding agent running on your project.</p>
+        <p class="journey-footnote">First visit? <a href="#real-projects">Set up your desktop chat</a>. Already set up? Start with either project above. Just exploring? <a href="#maker">Try the simulated invitation lab</a>.</p>
       </div>
     </header>
     <section class="container block project-course" id="real-projects" aria-labelledby="real-projects-title">
       <p class="eyebrow">Your first useful result</p>
       <h2 id="real-projects-title">Install once. Work in the same project chat.</h2>
-      <p>Open your project in Codex, Claude Code or GitHub Copilot. Your agent needs access to its files and a way to run its checks. Ask it to install the full AIM skill if it is missing, verify Python 3 and Node.js/npm, and confirm the installed version. Do not start a build until setup succeeds.</p>
-      <div class="host-steps">
+      <p>Choose your existing project folder or create an empty one. Use the setup prompt below in a chat that can read that folder and run checks.</p>
+      <div class="host-steps" id="desktop-setup">
         <h3>Where do I type?</h3>
         <ul>
-          <li><strong>Codex desktop:</strong> open or add the folder as a project, then start a new chat for that project. In Codex CLI, open a terminal in the folder and start Codex.</li>
-          <li><strong>Claude Code:</strong> open a terminal in your project folder and start Claude Code.</li>
-          <li><strong>GitHub Copilot:</strong> open the project folder in your editor and use Copilot's coding-agent chat with access to the project.</li>
+          <li><strong>Claude Code Desktop</strong> · Open the <strong>Code</strong> tab in Claude Desktop. Start a session, choose your computer under <strong>Local</strong> in the environment menu, then choose <strong>Open folder…</strong> and select the project. <a href="https://code.claude.com/docs/en/desktop-quickstart">Claude desktop guide</a></li>
+          <li><strong>Codex Desktop</strong> · Select <strong>Codex</strong> in the ChatGPT desktop app. Open the project folder on this computer and start a coding chat for that folder. <a href="https://learn.chatgpt.com/docs/quickstart">Codex quickstart</a></li>
+          <li><strong>GitHub Copilot in VS Code</strong> · Use <strong>File → Open Folder</strong>, open Chat and start a new session with Copilot as the local agent. <a href="https://code.visualstudio.com/docs/agents/quickstart">VS Code guide</a></li>
         </ul>
-        <p>Project-scoped Codex installation can create a local <code>.agents/skills/agile-iteration-method/</code> folder and <code>skills-lock.json</code>; review these with your agent. Other hosts may use different skill locations. These are <strong>chat prompts</strong>, not shell commands. If your host does not recognize <code>/aim start</code> as a slash command, write “Use the agile-iteration-method skill to start this work: …” and give the same goal. Do the same for Discuss, Reflect and the other AIM intents. If the skill is missing, complete setup before trying again.</p>
+        <p>Paste the setup prompt in chat. Wait until the agent confirms it can read AIM and run the tools here. Reopen the project chat if needed. Each session can have different permissions.</p>
+        <details><summary>Prefer a terminal?</summary><p>Start Claude Code or Codex CLI in the project folder and use the same chat prompt. For manual setup, open <a href="index.html#start">Install AIM</a> and select <strong>Terminal</strong>.</p></details>
+        <details><summary>What if the chat does not recognize /aim?</summary><p>The examples use chat prompts. You can write “Use the agile-iteration-method skill to start this work” and add the goal in plain language. If the agent cannot read the skill, check setup before proceeding. Project-scoped Codex installation can create <code>.agents/skills/agile-iteration-method/</code> and <code>skills-lock.json</code>. Review these with your agent.</p></details>
       </div>
       <div class="school-command"><p class="command-label">Copy into your coding agent's chat</p><pre><code id="project-install">Check whether the agile-iteration-method skill is installed and readable in this project. Verify Python 3, Node.js/npm and npx. If AIM is missing, install the full skill with npx skills add joneri/agile-iteration-method --skill agile-iteration-method, selecting this agent and project scope. Ask before installing system software. Show me any security scanner alerts, explain what is known and unknown, and let me review them before accepting installation. Confirm the installed version (5.7.1 or later for Universal BYOB recovery). Tell me if I should reopen the session. Stop before changing product code.</code></pre><button type="button" class="copy-button" data-school-copy="project-install" data-copy-target="agent" hidden>Copy setup prompt</button><span class="school-copy-status" role="status"></span></div>
+      <p><strong>Start with one sentence.</strong> In an empty folder, try “Use AIM to build a task list I can open on my phone.” Add two tasks, remove one and check that the other stays. For an existing app, pick one problem you can reproduce.</p>
       <div class="project-track" id="improve-project">
         <p class="eyebrow">Track 01 · Existing project</p>
-        <h2>Fix one real user problem.</h2>
-        <p>Open the repository where you already work. If AIM is not set up, <a href="#real-projects">complete the setup prompt first</a>. Keep its uncommitted changes, existing Stories, accepted decisions and current tools. AIM should adapt to your project, not the other way around.</p>
+        <h2>Fix a problem you can reproduce.</h2>
+        <p>Open your existing project in Codex or Claude Code. If AIM is missing, <a href="#real-projects">set it up in this folder</a>.</p>
         <ol class="journey-steps">
-          <li><h3>Explore before changing.</h3><p>Find a real journey with a clear problem and learn how it is tested.</p><div class="school-command"><p class="command-label">Agent chat · Read-only</p><pre><code id="project-discover">/aim discuss "Inspect this project. Find one real user journey that could be improved, identify the existing tools, tests and active commitments, and propose the smallest useful change with a test I can try. Leave files unchanged."</code></pre><button type="button" class="copy-button" data-school-copy="project-discover" data-copy-target="agent" hidden>Copy discussion</button><span class="school-copy-status" role="status"></span></div></li>
-          <li><h3>Ask for the change in your own words.</h3><p>Replace the example below with your actual problem. For a small fix, AIM can choose Direct; when coordination or recorded decisions matter, it can use Native. It checks project context and configures missing project specialists when coordination is needed.</p><div class="school-command"><p class="command-label">Agent chat · Start work only after choosing the goal</p><pre><code id="project-improve">/aim start "Improve [the user journey you chose]. Preserve unrelated behavior. Before editing, reproduce the original problem and retain a reproducible failing check. Verify the corrected result through the real product, preserve nearby behavior and leave a repeatable check."</code></pre><button type="button" class="copy-button" data-school-copy="project-improve" data-copy-target="agent" hidden>Copy improvement prompt</button><span class="school-copy-status" role="status"></span></div></li>
-          <li><h3>Try it: verify the change yourself.</h3><p>Before the edit, run the real app the same way a user does and reproduce the original failure. After the fix, run the corrected journey and one nearby case that must still work. Ask the agent to show which repeatable test catches the old bug. Accept the result when it meets your expectation, or ask for a correction. For managed work, use <code>/aim approvals</code> to find pending decisions; the agent records your actual acceptance.</p></li>
-          <li><h3>Learn from the next change.</h3><p>Ask <code>/aim reflect</code> what the project missed before. It is read-only. Ask for a verified improvement if you agree. On later work, AIM can reuse relevant recorded lessons; it cannot learn from mistakes nobody observed.</p></li>
+          <li><h3>Describe the problem.</h3><p>Replace this example with something that happens in your app. Include what should stay the same.</p>
+            <div class="school-command"><p class="command-label">Example · Coffee shop checkout</p><pre><code id="project-improve">/aim start "Stop adding the delivery fee to pickup orders. Keep the fee for delivery."</code></pre><button type="button" class="copy-button" data-school-copy="project-improve" data-copy-target="agent" hidden>Copy improvement prompt</button><span class="school-copy-status" role="status"></span></div>
+            <p>Plain language works with AIM loaded, too. Try “Use AIM to fix the pickup total. Only delivery orders should include the fee.”</p>
+          </li>
+          <li><h3>See what AIM checked.</h3><p>In our test project, two coffees cost SEK 7. The checkout charged SEK 11 for both pickup and delivery. The agent reproduced the bug through the checkout API, added a failing test, fixed the calculation and ran all three tests again.</p></li>
+          <li><h3>Try it: compare the two totals.</h3><p>Use the same basket and change only the delivery option. We got SEK 7 for pickup and SEK 11 for delivery. Accept the fix if both totals are right in your version. Otherwise, tell AIM which order still fails.</p></li>
         </ol>
-        <p class="journey-outcome"><strong>Result:</strong> the project works better, you can reproduce the proof, and you have not had to change how you track work.</p>
+        <details><summary>What if I don’t know what to fix yet?</summary>
+          <p>Ask AIM to explore without editing. Pick one suggestion you can test, then ask for that change.</p>
+          <div class="school-command"><p class="command-label">Optional · Read-only</p><pre><code id="project-discover">/aim discuss "Find one problem a user could run into in this project. Show me how to reproduce it. Leave the files unchanged."</code></pre><button type="button" class="copy-button" data-school-copy="project-discover" data-copy-target="agent" hidden>Copy discussion</button><span class="school-copy-status" role="status"></span></div>
+        </details>
       </div>
-      <details id="without-git"><summary>My project uses Unity Version Control or no Git. Can I still use AIM?</summary><p>Yes: begin with Discuss, a bounded Direct improvement, existing tests, independent review where available and real evidence. AIM's write-scope checks compare ordinary files when Git is unavailable. Use your existing commit/check-in process and keep your own version-control decisions. Do not initialize a new Git repository over an established versioned workspace just to use AIM.</p><p>AIM-managed Git worktree integration needs Git. With other systems, let your existing host handle safe isolation and integration, or give writers disjoint paths or run sequentially. Review the integrated product. Do not assume Native can automatically merge arbitrary Unity Version Control branches.</p><p><a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/workflow/native-orchestration.md#check-actual-writes">Read the write-scope and host guidance →</a></p></details>
+      <details id="without-git"><summary>My project uses Unity Version Control or no Git. Can I still use AIM?</summary><p>Yes. Try “Use our existing version control. Fix this one issue and show me which files changed.” AIM can compare ordinary files without Git. Check the diff in your usual tool, run the project checks and try the fix before checking in. Keep your existing repository.</p><p>AIM needs Git for worktree integration. It cannot automatically merge Unity Version Control branches. Without safe isolation, AIM can keep writers on separate files or run conflicting changes one at a time. Review the combined result.</p><p><a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/product/without-git.md">See the Unity Version Control guide and run a file comparison without Git →</a></p></details>
       <div class="project-track" id="build-project">
         <p class="eyebrow">Track 02 · New project</p>
-        <h2>Build a small product you can actually use.</h2>
+        <h2>Build a task list you can use on a phone.</h2>
+        <p>Already built the list from the homepage? <a href="#try-list">Go straight to step 3.</a></p>
         <ol class="journey-steps">
           <li><h3>Start with a clean place.</h3><p>Create an empty folder called <code>task-list</code> outside existing repositories. Open it as a project in your coding tool. <a href="#real-projects">Complete the setup prompt first</a>.</p></li>
-          <li><h3>Make the first useful version.</h3><p>Give the agent a goal, not an architecture it has to guess. Ask it to show you how to run the result. This example does not need a database or a public deployment.</p><div class="school-command"><p class="command-label">Agent chat · First delivery</p><pre><code id="project-build">/aim start "Build a small browser to-do list from scratch. Let me add tasks, mark them done and remove them. Make it usable on a phone and show me how to open it. Verify the actual browser behavior and leave a runnable test."</code></pre><button type="button" class="copy-button" data-school-copy="project-build" data-copy-target="agent" hidden>Copy first delivery</button><span class="school-copy-status" role="status"></span></div></li>
-          <li><h3>Try it: test what the user sees.</h3><p>Add “Buy milk” and “Call Alex”. Mark only “Buy milk” done, then remove it. “Call Alex” must remain unfinished. Repeat on a narrow phone-sized screen. The agent should show the runnable test, not just report that the build succeeded. Accept when it works; request a correction if not.</p></li>
-          <li><h3>Iterate instead of starting again.</h3><p>Now ask for one new capability and preserve the original behavior. The previous request and verification give AIM context for its next decision.</p><div class="school-command"><p class="command-label">Agent chat · Second delivery</p><pre><code id="project-iterate">/aim start "Keep the tasks and their completed states when I close and reopen the app. Preserve add, complete and remove. Show me a check that proves both the old and new behavior."</code></pre><button type="button" class="copy-button" data-school-copy="project-iterate" data-copy-target="agent" hidden>Copy next delivery</button><span class="school-copy-status" role="status"></span></div></li>
+          <li><h3>Make the first useful version.</h3><p>Type your goal in the project chat. If slash commands are unavailable, start with “Use AIM to build…” instead.</p><div class="school-command"><p class="command-label">Agent chat · First delivery</p><pre><code id="project-build">/aim start "Build a small browser to-do list from scratch. Let me add tasks, mark them done and remove them. Make it usable on a phone and show me how to open it."</code></pre><button type="button" class="copy-button" data-school-copy="project-build" data-copy-target="agent" hidden>Copy first delivery</button><span class="school-copy-status" role="status"></span></div></li>
+          <li id="try-list"><h3>Try it: remove just one task.</h3><p>Add “Buy milk” and “Call Alex”. Mark only “Buy milk” done, then remove it. “Call Alex” must remain unfinished. Repeat on a narrow phone-sized screen. In our Chromium check at 375 and 1280 pixels, only “Call Alex” remained, still unchecked. Accept the result or describe what went wrong.</p></li>
+          <li><h3>Check whether your list survives a restart.</h3><p>Reopen the app. If your tasks are gone, ask for saving in the same chat. If they’re still there, try the check below. AIM can reuse the first check to catch regressions.</p><div class="school-command"><p class="command-label">Agent chat · Second delivery</p><pre><code id="project-iterate">/aim start "Remember my tasks and which ones are done when I reopen the app."</code></pre><button type="button" class="copy-button" data-school-copy="project-iterate" data-copy-target="agent" hidden>Copy next delivery</button><span class="school-copy-status" role="status"></span></div></li>
         </ol>
-        <p class="journey-outcome"><strong>Result:</strong> a usable app and a second verified improvement. From here, decide what is worth building next.</p>
+        <p class="journey-outcome"><strong>After the second change</strong> · Close and reopen the app. In our test, “Call Alex” was still there and “Buy milk” stayed deleted. Try marking a task done and reopening once more.</p>
       </div>
     </section>
     <section class="tint" id="project-byob" aria-labelledby="project-byob-title">
       <div class="container block project-course">
         <p class="eyebrow">Keep your board · Universal BYOB</p>
         <h2 id="project-byob-title">Use the backlog you already have.</h2>
-        <p>Connect your existing app to the coding agent. GitHub Issues, Trello, Asana and ChatGPT Plans have been tested. Jira and other backlogs can be used if the host offers the necessary read and write operations and stable item IDs, descriptions, states and revisions. Do not assume every tool or provider supports every action.</p>
-        <div class="school-command"><p class="command-label">Agent chat · Replace the link and choose a task</p><pre><code id="project-byob-prompt">Use AIM with the backlog at [link to my project board]. Find the first item I specify. Preview how its title, description, revision and status map to AIM. Tell me what you can read and write. Work on that task only and report verified progress back to the same item if authorized. Preserve changes made by others.</code></pre><button type="button" class="copy-button" data-school-copy="project-byob-prompt" data-copy-target="agent" hidden>Copy backlog prompt</button><span class="school-copy-status" role="status"></span></div>
+        <p>Open the project in your coding agent and connect the board if your tools support it. Copy a link to one item in Trello, GitHub Issues, Jira or another backlog. Replace the placeholder below. Start with a preview so you can check the item before work begins.</p>
+        <div class="school-command"><p class="command-label">Agent chat · Replace the item link</p><pre><code id="project-byob-prompt">Use AIM to read [link to one card or issue]. Show me its title, current requirements and status. Tell me which updates you can send back. Don’t change anything yet.</code></pre><button type="button" class="copy-button" data-school-copy="project-byob-prompt" data-copy-target="agent" hidden>Copy backlog prompt</button><span class="school-copy-status" role="status"></span></div>
+        <p>Check the title and requirements against the board. Then say “Work on this item. Show me the result and update this card with verified progress if you have permission.”</p>
         <div class="journey-grid compact">
           <article class="journey-choice"><h3>Without a connected board</h3><p>Describe the request in chat. AIM can keep local Story state when coordination is needed. Use <code>/aim status</code>, <code>/aim graph</code> and <code>/aim approvals</code>.</p></article>
           <article class="journey-choice"><h3>With a connected board</h3><p>Pick an item where your team already works. AIM reads the current requirements; the host writes permitted progress, then verifies it. A read-only connection can still support local work.</p></article>
         </div>
-        <details id="trello-example"><summary>Example: keep a Trello board that already works</summary><p>In your coding host, connect the Trello app if available. Open your own board, copy its URL and tell the AIM chat: “Use the existing board at [URL]. Read the next card in Ready named Add keyboard shortcuts; tell me its current description and completion conditions before changing code.”</p><p>If the mapping or card is ambiguous, ask the agent to show it first. When you authorize that specific work, the agent can link it to a local Story and report verified progress through the supported Trello operations. You still manage priorities in Trello. AIM keeps local execution/review evidence; you should not have to manually enter the same requirements twice.</p><p><strong>If the card changes while work is under way:</strong> refresh its actual contents. A changed requirement is a scope decision, not an instruction to silently overwrite the card or finish the old Story. If the host cannot safely preserve concurrent edits, it should stop that remote write. Use the existing owner decision to reconcile the scope, then verify the next action. An externally closed card is not an acceptance receipt.</p></details>
+        <details id="trello-example"><summary>Example: keep a Trello board that already works</summary><p>In your coding host, connect the Trello app if available. Open your own board, copy its URL and tell the AIM chat: “Use the existing board at [URL]. Read the next card in Ready named Add keyboard shortcuts; tell me its current description and completion conditions before changing code.”</p><p>If the mapping or card is ambiguous, ask the agent to show it first. When you authorize that specific work, the agent can link it to a local Story and report verified progress through the supported Trello operations. You still manage priorities in Trello. AIM keeps local execution/review evidence; you should not have to manually enter the same requirements twice.</p><p>Suppose you agreed on Enter to save. Before reporting progress, AIM checks the same card again. A teammate moved it up the list and changed the shortcut to Ctrl+Enter. AIM keeps the new priority and pauses the affected work for a decision. You can say “Use Ctrl+Enter to save. Enter should still add a line.” Try both keys in the editor.</p><p>AIM reports only authorized progress and checks the card after writing. If it cannot preserve concurrent changes, it stops the write. A missing reply means checking the card before retrying. Trello holds the team’s requirements and priority. AIM keeps the checks and acceptance decision. Closing a card cannot approve the result.</p></details>
         <p class="journey-outcome"><strong>Try it:</strong> select a small issue, check that AIM linked the right item, then inspect the reported progress on your board. A lost write response stays pending until verified. A changed requirement needs reconciliation; a remote closed item does not approve the delivered result. No background worker runs merely because BYOB is connected.</p>
         <p><a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/workflow/user-stories.md#bring-your-own-backlog-byob">Read the synchronization and recovery guide →</a></p>
       </div>
     </section>
     <section class="container block project-course" id="project-roles" aria-labelledby="project-roles-title">
       <p class="eyebrow">Specialists · One job, many skills</p>
-      <h2 id="project-roles-title">A role is a responsibility. A specialty is what it knows.</h2>
-      <p>When work needs coordination, AIM builds project-specific role bindings from the repository and available skills. It does not need a new organizational role every time your project uses a different technology. A suggested skill is not a capability until it is actually available.</p>
+      <h2 id="project-roles-title">Which skills will AIM use on my project?</h2>
+      <p>Ask “How will you check this change in my app?” For coordinated work, AIM matches available skills to each role using your project’s tools, tests and instructions. Ask to see which checks ran and which ones need access.</p>
       <div class="role-table-wrap"><table class="role-table"><caption>Example specializations for the same responsibilities</caption><thead><tr><th scope="col">Role</th><th scope="col">Unity game</th><th scope="col">web shop</th></tr></thead><tbody>
         <tr><th scope="row">Product Owner</th><td>Game feel, player progression, priorities</td><td>Customer journey, conversion, checkout recovery</td></tr>
         <tr><th scope="row">Technical Delivery Owner</th><td>Scene dependencies, asset pipeline, integration</td><td>API boundaries, rollout, integration tests</td></tr>
@@ -103,20 +114,34 @@
         <tr><th scope="row">Reviewer</th><td>Playtests, balance simulations, visual checks</td><td>Browser tests, accessibility, duplicate-order checks</td></tr>
       </tbody></table></div>
       <p><strong>Try it:</strong> Ask your agent to explain which actual skills it would bind to each role and which gaps remain. A Unity developer may specialize in art assets and scripting; a reviewer may specialize in testing combat and economy. The responsibility is unchanged. Use <code>/aim configure-agents</code> only when a separate refresh is needed. In a coordinated project, the same specialist may use several tools or delegate bounded work, without changing who owns the result.</p>
+      <h3 id="score-review">What can a playtest tell you?</h3>
+      <p><a href="github-pages/assets/score-cue/index.html">Play one round</a>. Collect once. Can you tell what you earned, your total and how much remains? Now <a href="github-pages/assets/score-cue/pace.html">try both reward speeds</a> before reading the findings.</p>
+      <details><summary>How two developers and one independent reviewer used the project skills</summary>
+        <p>Two separate developers each used the local score-layout guide to build one page. A third agent used score-review to play both. <a href="index.html#score-bindings">Inspect their role configuration</a>.</p>
+        <p>At 320 pixels wide, one collection showed +10, a total of 10 and 20 left. Restart cleared the gain. The two speeds reached 30 in six and three actions. Only a player can tell us which feels more satisfying.</p>
+        <p>For a phone decision, send one link the owner can access and one question. “<a href="github-pages/assets/score-cue/pace.html">Try both rounds</a>. Should we keep +5 or use +10?” Record the answer against that version. Keep private builds private. A preference alone does not authorize release.</p>
+        <p>Try <a href="https://github.com/joneri/agile-iteration-method/tree/main/examples/score-cue">the optional two-Story exercise</a>. A simulated owner accepts one result. Reopen the board to see the other still waiting.</p>
+      </details>
+      <details><summary>How to review sound, motion, visuals and balance</summary>
+        <p>Listen to two sound cues at matched volume during play. Can you hear the reward over the music? Watch a landing at normal speed, then check the frame where the foot touches down. Try the smallest screen and reduced motion. Ask a fresh player to read the gain aloud.</p>
+        <p>Count actions to the first reward, then ask which pace makes the player want another round. Record the build, what the reviewer saw or heard and what remains uncertain. If nobody could run the build or hear the audio, leave that question open.</p>
+      </details>
+      <details><summary>Do I need to keep every specialist session open?</summary>
+        <p>Keep reusable instructions, decisions and a repeatable check with the project. A new session can read them and verify the current build. Reuse an available specialist when its context still fits. Reserve a different reviewer and queue expensive builds when they share a machine. AIM checks what the host permits before proposing parallel work. You can set cost and sharing limits in ordinary language.</p>
+      </details>
     </section>
     <section class="tint" id="learn-features" aria-labelledby="learn-features-title">
       <div class="container block project-course">
         <p class="eyebrow">Learn features when you need them</p>
-        <h2 id="learn-features-title">Choose the problem you have now.</h2>
+        <h2 id="learn-features-title">What else can I ask for?</h2>
+        <p>These are optional follow-ups. You can leave the number of agents, the order of work and the choice of tools to AIM.</p>
         <div class="feature-map">
-          <article><h3>Plan or explore</h3><p><code>/aim discuss</code> is read-only. <code>/aim start</code> begins agreed work. <code>/aim to-backlog</code> imports planning candidates, not approval.</p><p><strong>Try:</strong> ask for two approaches and choose one.</p></article>
-          <article><h3>Deliver one thing or a team result</h3><p>Direct for bounded work; Native for coordination, Stories and dependencies. Independent review needs a different reviewer/session, not a role name.</p><p><strong>Try:</strong> compare a small bug with two independent features.</p></article>
-          <article><h3>Decide how involved you are</h3><p>Ship targets the whole result; Loop supports recurring feedback. Strict asks for plan approval, Auto acts within agreed authority. Final acceptance stays yours unless explicitly delegated.</p><p><strong>Try:</strong> ask to see one working increment before choosing the next.</p></article>
-          <article><h3>Respect time and cost</h3><p>Choose models and reasoning levels, or approve a pool and shared budget. Standard, Cost Control and Deep adapt verification and context depth. No guaranteed saving; the host must support usage data and limits.</p><p><strong>Try:</strong> set a budget and reserve some for independent review.</p></article>
-          <article><h3>Follow work and recover</h3><p><code>/aim status</code> shows recorded work, <code>/aim graph</code> its dependencies, <code>/aim continue</code> resumes authorized work; <code>/aim approvals</code> finds your decisions. A stopped or stale attempt is not permission to start duplicate work.</p><p><strong>Try:</strong> after restarting the agent, check the existing delivery before resuming.</p></article>
-          <article><h3>Learn about the project</h3><p>AIM calibrates relevant repository facts, finds tools and tests, then uses available specialty skills. <code>/aim calibrate-repo</code>, <code>/aim configure-agents</code>, <code>/aim remember-repo</code> and <code>/aim forget-repo</code> refresh specific knowledge.</p><p><strong>Try:</strong> ask what evidence supports an important repo fact.</p></article>
-          <article><h3>Stop repeating a mistake</h3><p><code>/aim reflect</code> looks for recorded findings. <code>/aim validate</code> verifies runtime conditions; it does not prove a product is good. Keep real tests that detect the defect before and after the fix.</p><p><strong>Try:</strong> compare a green build with the actual user experience.</p></article>
-          <article><h3>Maintain your installation</h3><p><code>/aim upgrade</code> preserves existing commitments. <code>/aim config</code>, <code>/aim mode</code>, <code>/aim cost</code>, <code>/aim replan</code> and <code>/aim help</code> are available for deliberate adjustments. Repair the catalog only after inspecting a preview and approving it.</p><p><strong>Try:</strong> ask the agent to explain the current settings before changing any.</p></article>
+          <article><h3>“Show me options first.”</h3><p>Ask for two ways to solve the problem without editing. AIM can compare the effect on your app. Pick the one that helps your users and ask AIM to build it.</p></article>
+          <article><h3>“Let me try the list before you add saving.”</h3><p>AIM normally works toward the complete agreed result. If you want to steer as you go, ask for a working part first. Try it, then decide what comes next.</p></article>
+          <article><h3>“Where did we leave off?”</h3><p>Reopen the same project. AIM checks recorded work and shows what is complete, waiting or blocked. Ask it to continue the existing work to avoid starting over.</p></article>
+          <article><h3>“What needs my decision?”</h3><p>For coordinated work, AIM gathers pending results in <code>/aim approvals</code>. Try the version shown. Accept it, describe a problem or come back later. Publishing needs separate permission.</p></article>
+          <article><h3>“What did we miss here?”</h3><p>AIM can look through earlier findings with <code>/aim reflect</code>. If it finds a repeated mistake, ask for a test that catches it. <a href="#lesson-3">See a simulated example</a>.</p></article>
+          <article id="project-budget"><h3>“Check the cost before starting.”</h3><p>In your project chat, say “Show me the expected cost, including review. Ask me before spending anything extra.” AIM checks available usage and pricing data. If either is missing, ask which costs remain unknown.</p><p>Set a limit in the units your provider reports. Keep a share for review. Check the provider’s billing controls for a hard cap. <a href="#budget-lab">Practise with simulated credits</a>.</p></article>
         </div>
         <article class="creative-quality" id="creative-quality">
           <h3>What if the result needs taste, not only passing tests?</h3>
@@ -125,10 +150,10 @@
           <p><a href="https://github.com/joneri/agile-iteration-method/blob/main/docs/workflow/engineering-delivery.md#integrated-product-quality-and-correction">Read the quality and correction contract →</a></p>
         </article>
         <div class="feature-check" id="check-understanding">
-          <h3>Can you use AIM without memorising commands?</h3>
+          <h3>Optional guide to the names you may see</h3>
           <p>Pick a scenario, decide what you would ask the agent for, then open the answer. These are worked examples, not claims about a live agent.</p>
-          <details><summary>One broken button, or three dependent features?</summary><p><strong>One broken button:</strong> start with a bounded outcome and a reproducible browser check. Direct may be sufficient. <strong>Three dependent features:</strong> ask AIM to plan the dependencies and separate Stories; Native coordinates them. A second agent should review material changes independently.</p></details>
-          <details><summary>I want the whole app finished, but my friend wants to try each small feature.</summary><p><strong>Ship</strong> delivers the agreed result. <strong>Loop</strong> lets a product owner steer between useful increments. Strict/Auto is a separate choice about approval and delegated authority; neither is permission to publish or spend beyond the mandate.</p></details>
+          <details><summary>One broken button, or three dependent features?</summary><p><strong>One broken button:</strong> describe what should happen when you press it. AIM can keep that fix with one author (<strong>Direct</strong>). For work that needs coordination, AIM can assign separate responsibilities, track dependencies and verify the integrated result (<strong>Native</strong>). An independent review requires a different reviewer.</p></details>
+          <details><summary>I want the whole app finished, but my friend wants to try each small feature.</summary><p>The usual managed delivery works toward the whole result (<strong>Ship</strong>). Say “Let me try each working part and choose what comes next” for <strong>Loop</strong>. Strict/Auto controls plan approval and delegated authority separately. Neither authorizes extra spending or publication.</p></details>
           <details><summary>My Unity team needs a game artist, gameplay coder and balance tester.</summary><p>Describe those needs and actual tools. AIM maps skills and activities to its responsibilities, for example Developer with art/gameplay specialties and Reviewer with simulation/playtest skills. It does not automatically invent a new responsibility or claim every suggested skill is installed.</p></details>
           <details><summary>We already keep work in Jira. Can I close the issue and call it accepted?</summary><p>Ask AIM to connect through the available host app, preview the mapping, and read the selected issue. If permitted, the host updates and verifies progress. Closing the external issue does not establish that the owner accepted the actual result. If the provider cannot safely preserve concurrent edits, stop the remote write.</p></details>
           <details><summary>The agent has spent too much and keeps missing the same bug.</summary><p>Set an available model pool, explicit resource budget and reserve for independent review. Ask <code>/aim reflect</code> for evidence of the old defect; ask for the smallest verified regression and correction. A cost mode is not a guarantee of savings or permission to skip essential checks.</p></details>
@@ -142,9 +167,9 @@
     <header class="school-hero tint" id="maker">
       <div class="container school-intro">
         <div class="intro-copy">
-          <p class="eyebrow">Optional practice lab · Six lessons</p>
+          <p class="eyebrow">Optional practice lab · Six simulated lessons</p>
           <h2 id="school-title">Make a <em>birthday invitation.</em></h2>
-          <p class="lead">Edit the card and download it. Or <a href="#lesson-1">start the lessons</a> to learn how to guide an AI coding agent through building this app. No setup needed.</p>
+          <p class="lead">The card and download work in this browser. The <a href="#lesson-1">six lessons</a> simulate working with an agent. They don’t run AIM on your project. <a href="#real-projects">Return to desktop setup</a>.</p>
         </div>
         <div class="print" hidden>
           <canvas id="invitation" width="1200" height="1440" role="img" aria-label="Birthday invitation"></canvas>
@@ -498,6 +523,6 @@
       </div>
     </div>
   </main>
-  <footer class="site-footer"><div class="container footer-inner"><strong>AIM School · Jonas Eriksson</strong><a href="#lesson-1">Back to lesson 1 ↑</a><a href="#quick-start">Project setup</a></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><strong>AIM School · Jonas Eriksson</strong><a href="#lesson-1">Back to lesson 1 ↑</a><a href="#real-projects">Project setup</a></div></footer>
 </body>
 </html>

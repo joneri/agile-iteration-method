@@ -1,0 +1,82 @@
+aimProjectRoles:
+  profileVersion: "0.1"
+  status: needs_calibration
+  source: installer-detection
+  project:
+    name: "score-cue"
+    technologies:
+      - To be verified during /aim calibrate-repo
+    validation:
+      - Use aim.profile.yaml after calibration
+  orchestration:
+    mainThreadOwnsRuntime: true
+    parallelPolicy: explicit-or-adapter-policy
+    maxDelegationDepth: 1
+    modelPolicy: inherit-supplier-default
+  roles:
+    po:
+      skills:
+        - id: aim-po-engineering
+          source: bundled
+          status: available
+      skillCandidates:
+        - capability: web-interface
+          status: inferred
+          confidence: low
+          source: "requirements.md"
+          line: 1
+      mission: Own user value, Epic intent, acceptance, and continuation decisions.
+      expertise:
+        - Product outcomes and repository-specific user context
+      writeScope: AIM Epic and acceptance decisions only
+    tdo:
+      skills:
+        - id: aim-tdo-engineering
+          source: bundled
+          status: available
+      skillCandidates:
+        - capability: web-interface
+          status: inferred
+          confidence: low
+          source: "requirements.md"
+          line: 1
+      mission: Turn the Epic into one coherent end-to-end Done Increment and validate delivery.
+      expertise:
+        - Architecture, delivery planning, risk, and project validation strategy
+      writeScope: AIM increment plans, synthesis, and decision records only
+    dev:
+      skills:
+        - id: aim-dev-engineering
+          source: bundled
+          status: available
+      skillCandidates:
+        - capability: web-interface
+          status: inferred
+          confidence: low
+          source: "requirements.md"
+          line: 1
+      mission: Implement exactly the approved Done Increment with project-native practices.
+      expertise:
+        - To be verified during /aim calibrate-repo
+      writeScope: Approved implementation files and Dev trace artifacts
+    reviewer:
+      skills:
+        - id: aim-reviewer-engineering
+          source: bundled
+          status: available
+      skillCandidates:
+        - capability: web-interface
+          status: inferred
+          confidence: low
+          source: "requirements.md"
+          line: 1
+      mission: Independently verify correctness, risk, regression coverage, and acceptance evidence.
+      expertise:
+        - To be verified during /aim calibrate-repo
+      validation:
+        - Use aim.profile.yaml after calibration
+      writeScope: Review evidence only; read-only product inspection by default
+  customization:
+    editable: true
+    updateIntent: /aim configure-agents
+    refreshAfter: dependency, framework, test-tool, architecture, or policy changes

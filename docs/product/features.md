@@ -203,6 +203,10 @@ See [project-agent configuration](../workflow/project-agent-configuration.md).
 
 ## Adaptive agent allocation and independent review
 
+- Describe the result and your limits. AIM checks what the current session can
+  do and [chooses how to run the work](../workflow/native-orchestration.md#choose-how-to-run-the-work).
+  For example, if two builds would overwrite each other, AIM can isolate them
+  or run them in sequence. Sending code elsewhere requires permission.
 - Assign activities according to dependency boundaries, risk and available
   capacity. Parallel implementation requires disjoint ownership and settled interfaces.
 - Material changes normally receive a separate permitted reviewer who did not

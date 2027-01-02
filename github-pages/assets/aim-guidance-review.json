@@ -5,11 +5,11 @@
   "pages": [
     {
       "path": "index.html",
-      "sha256": "6bc9787fa52fb4673f02106afe341ce6013b0aeea1026395724c27300db83da8"
+      "sha256": "059df31ed3c25cf9bd873160a21c82f2c18c63ad4365db20f1a0704890bcfa30"
     },
     {
       "path": "school.html",
-      "sha256": "5f8cdd45d441e992c78b53832d57b38225b1750ea00bb1d1842a9a91b28cfb40"
+      "sha256": "e9fca67bfda43f820399eb6a9756cbef1a105158977829b051f647a91883b3c2"
     }
   ],
   "sources": [
@@ -77,15 +77,15 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "Two newcomer observers independently opened the new existing/new project links and used the public project-scoped skill 5.7.1. Actual Direct delivery worked in both isolated projects; the installed skill was loaded manually by each agent, not through a separate native slash host. They identified missing host setup instructions and confirmed the revised instructions and plain-language fallback. Local setup files and scanner warnings are described. The original homepage first request and trial remain unchanged."
+      "summary": "Two newcomer observers independently opened the new existing/new project links and used the public project-scoped skill 5.7.1. Actual Direct delivery worked in both isolated projects; the installed skill was loaded manually by each agent, not through a separate native slash host. They identified missing host setup instructions and confirmed the revised instructions and plain-language fallback. Local setup files and scanner warnings are described. A fresh observer followed the revised homepage from the clipboard to the working task list. The same request appears in School. Desktop chat now comes first. Checked the local project steps against Claude Code desktop, ChatGPT Codex and VS Code documentation. No desktop skill activation or native slash registration is assumed."
     },
     "deliveryModes": {
       "conclusion": "updated",
-      "summary": "New project and repair tracks explain Direct versus coordinated Native. Both independently exercised Direct with a real result. The School distinguishes Ship/Loop from Strict/Auto and uses six worked scenario answers. Managed delivery itself was not rerun. The historical optional UI captures and invitation lab keep their labels."
+      "summary": "The first request shows automatic routing, one author for the list and separate review for coordinated work. Both project examples used Direct. The optional explanations separate whole-result delivery and incremental feedback from decision authority. No extra coordinated delivery was run for this guidance change. Practice remains separate from the two real journeys."
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "Role versus specialization is explicit with Unity and web examples and conditional availability of actual skills. BYOB describes read-only and supported writes, current mapping, conflicts/reconciliation and actual owner acceptance. A Trello walkthrough illustrates a supported host, not a performed external write. Non-Git ordinary-file scope fallback and safe disjoint/sequential alternatives are distinguished from Git-managed worktree integration. Checked the existing site and School examples against automatic execution selection. Direct work, independent review and owner decisions keep their stated boundaries. The public examples do not promise a specific adapter or worker count."
+      "summary": "Role versus specialization is explicit with Unity and web examples and conditional availability of actual skills. BYOB describes read-only and supported writes, current mapping, conflicts/reconciliation and actual owner acceptance. A Trello walkthrough illustrates a supported host, not a performed external write. Non-Git ordinary-file scope fallback and safe disjoint/sequential alternatives are distinguished from Git-managed worktree integration. Live host checks preserve the examples of independent review, available capacity and sequential fallback. Existing installation prompts need no new owner input. Pocket coins exercised two actual local Codex child turns and independent review on the Native board. That exercise does not verify remote or other desktop hosts. Automatic execution still depends on observed capabilities and authority. The example uses saved profiles with 5.7.1 and identifies the development preview separately."
     },
     "delegatedDecisions": {
       "conclusion": "updated",
@@ -97,7 +97,7 @@
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "Real new and existing isolated projects demonstrated red-to-green regressions, preserved neighboring behavior and actual browser/HTTP results. First use observations are recorded in docs/product/aim-school-verification.md. Chromium tested 1440/390/320 px and invitation downloads desktop/mobile; WebKit startup unverified. Creative quality requires product observation and owner judgment; no external BYOB write or Native host verification is claimed."
+      "summary": "Real new and existing isolated projects demonstrated red-to-green regressions, preserved neighboring behavior and actual browser/HTTP results. First use observations are recorded in docs/product/aim-school-verification.md. Chromium and matching WebKit tested project, BYOB and budget links at 1440/390/320 px. Separate earlier practice checks verified invitation downloads. Creative quality requires product observation and owner judgment; no external BYOB write or Native host verification is claimed. Score demo developers used distinct files and a separate reviewer played both on Chromium at 320px. Only the disposable replay simulates an acceptance. No player preference was measured."
     },
     "modelsAndEvidence": {
       "conclusion": "updated",
@@ -105,31 +105,27 @@
     }
   },
   "firstUse": {
-    "cardSha256": "dd734cc4cc5b9a01c220a79f021cfb637c7a44f407180e7ca2d191f85611e6b4",
+    "cardSha256": "a7cb44487f992a66d61e9fbf24fca9e56399c7363b785fbec1c6ac990ec138a2",
     "clipboard": "/aim start \"Build a small browser to-do list from scratch. Let me add tasks, mark them done and remove them. Make it usable on a phone and show me how to open it.\"",
     "implementers": [
       {
         "id": "homepage-author",
-        "session": "first-request-edit"
+        "session": "outcome-guide-edit"
       },
       {
-        "id": "app-builder",
-        "session": "recipient-two"
-      },
-      {
-        "id": "school-author",
-        "session": "school-invitations"
+        "id": "task-list-builder",
+        "session": "empty-project-recipient"
       }
     ],
     "coldStart": {
       "entry": "QC-JOURNEY",
       "observer": {
-        "id": "visitor-guided-project",
-        "session": "isolated-homepage-and-school"
+        "id": "first-visit-reader",
+        "session": "isolated-outcome-guide-visit"
       },
       "isolated": true,
-      "firstAction": "Opened the first request with AIM installed and an empty project as the starting point. Used Copy prompt and checked the actual clipboard before trying the app.",
-      "observed": "The prompt is unchanged. The visitor tried the previously generated app at 1250 × 840 and 390 × 844. Adding Buy milk and Call Alex, completing only Buy milk and removing it left only Call Alex unchecked. The guided alternative opened AIM School at 390 × 844. The visitor edited the card, copied the first discussion prompt, tried all six exercises and found the new PNG in Downloads.",
+      "firstAction": "Used Copy prompt in the homepage example and compared the clipboard on desktop and mobile.",
+      "observed": "A separate agent received the copied request and built a working list. The visitor tried the app at 1366 × 800 and simulated 390 × 844. Completing and deleting Buy milk left Call Alex unchecked. The visitor followed the link to the same request in School. The app location was supplied. Native desktop chat handoff was outside this check.",
       "missing": [],
       "completed": true
     }

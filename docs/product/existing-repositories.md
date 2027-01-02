@@ -5,6 +5,8 @@ already has. For a bounded change, Direct uses the current stack, real consumer 
 project test runner. For coordinated work, Native prepares the repository
 knowledge and roles described below.
 
+Using [Unity Version Control or working without Git](without-git.md)? Keep your existing workspace and check-in process.
+
 ## Start from the project you have
 
 Open the existing repository in your coding agent and

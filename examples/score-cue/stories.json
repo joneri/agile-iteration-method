@@ -1,0 +1,56 @@
+{
+  "intents": [
+    {
+      "id": "INT-SCORE",
+      "statement": "Try two small score interactions independently."
+    }
+  ],
+  "epics": [
+    {
+      "id": "EPIC-SCORE",
+      "intentId": "INT-SCORE",
+      "title": "Score feedback",
+      "outcome": "Test legibility and pace.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-PLAY",
+          "text": "Try both examples separately."
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-CUE",
+      "epicId": "EPIC-SCORE",
+      "title": "See the last gain",
+      "persona": "Player",
+      "need": "See the last gain",
+      "benefit": "Choose how rewards should feel.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-PLAY",
+          "text": "Earn 10, see the gain, total and remaining points, finish at 30 and reset at phone width."
+        }
+      ],
+      "priority": 1,
+      "status": "ready"
+    },
+    {
+      "id": "US-PACE",
+      "epicId": "EPIC-SCORE",
+      "title": "Compare reward pacing",
+      "persona": "Player",
+      "need": "Compare reward pacing",
+      "benefit": "Choose how rewards should feel.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-PLAY",
+          "text": "Play two identical 30-point rounds with increments of 5 and 10. See the action counts and reset each independently."
+        }
+      ],
+      "priority": 1,
+      "status": "ready"
+    }
+  ]
+}

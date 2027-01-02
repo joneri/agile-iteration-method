@@ -154,3 +154,51 @@ selection, BYOB, worked answers and showcase. Chromium passed at 1440, 390 and
 320 px; the existing practice invitation download passed Chromium desktop and
 mobile. WebKit could not start from the available cached browser and was not
 counted as passed. This does not substitute for native-host/provider trials.
+
+## 2 January 2027 desktop follow-up
+
+Checked the steps against the [Claude Code desktop quickstart](https://code.claude.com/docs/en/desktop-quickstart),
+[Codex quickstart](https://learn.chatgpt.com/docs/quickstart) and
+[VS Code agent guide](https://code.visualstudio.com/docs/agents/quickstart).
+These are documentation checks. We did not verify native slash registration,
+desktop installation, permissions or session restart inside those apps.
+
+The cached WebKit 2248 failed to create a page with the installed Playwright
+client. With a matching WebKit 2412 in temporary storage, the onboarding
+script passed in WebKit and Chromium at 320, 390 and 1440 CSS pixels. It
+exercises the desktop-first tab and keyboard switch to Terminal, follows
+both project paths, checks copy or selection and follows the two score
+pages back to School. A screenshot exposed dark host names on the dark
+install panel. We corrected the contrast and added a regression check.
+The separate invitation download script passed on desktop and mobile
+layouts in both engines. These are emulated widths, without a physical phone.
+
+For the [two actual assignments and score observations](../../examples/score-cue/),
+one session built each page and a separate reviewer played both. The
+disposable replay checks Story state across processes with one simulated
+decision. The [no-Git example](without-git.md) exercised ordinary files.
+No Unity client, external Trello write or remote agent was tested here.
+
+## 2 January 2027 first request and School links
+
+A new visitor used **Copy prompt** on the rendered homepage. A separate
+agent received just that request in an empty project and built the list.
+The visitor opened the resulting app at 1366 × 800 and a simulated 390 × 844,
+added Buy milk and Call Alex, completed only Buy milk and deleted it.
+Call Alex remained unchecked. The visitor followed the link to the same
+request in School. The builder included local saving on the first pass,
+so the guide asks readers to check for it before requesting a second change.
+
+Replay with Playwright and a fresh app that uses standard controls.
+
+```sh
+node tests/first_request.cjs http://127.0.0.1:8766/ /path/to/generated/index.html
+node tests/onboarding_journeys.cjs http://127.0.0.1:8766/
+```
+
+The first command repeated the result in Chromium at 1280 and 375 px.
+The second exercised the project links, setup, prompt, board guidance and
+the transition from a real budget request to simulated credits in Chromium
+and WebKit at 1440, 390 and 320 px. We supplied the app location for the
+visitor check. This trial did not test installation, desktop chat handoff,
+physical phones, external board writes or provider billing.

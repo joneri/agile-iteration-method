@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare pacing · Score cue</title>
+<style>
+  * { box-sizing: border-box }
+  :root { --navy:#0a203c; --gold:#ffc34b; --paper:#fffdf6 }
+  body { margin:0; background:var(--navy); color:var(--paper); font:16px/1.45 system-ui,sans-serif }
+  main { width:min(760px,92%); margin:clamp(8px,7vh,80px) auto 32px }
+  a { display:inline-flex; align-items:center; min-height:44px; color:var(--gold); font-weight:650; text-underline-offset:4px }
+  h1,h2,p { margin:0 }
+  h1 { font-size:clamp(30px,6vw,54px); letter-spacing:-.045em; line-height:1.1; margin:12px 0 }
+  main>p { color:#e0eaf7; max-width:54ch }
+  #rounds { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:24px 0 }
+  section { border-radius:18px; background:var(--paper); color:var(--navy); padding:clamp(16px,3vw,26px); font-variant-numeric:tabular-nums }
+  h2 { font-size:16px }
+  .score,.stats,.controls { display:flex; align-items:center; justify-content:space-between; gap:10px }
+  .score { margin:12px 0 }
+  .score b { font-size:clamp(36px,5vw,48px); letter-spacing:-.05em; line-height:1.1 }
+  .score small { font-size:20px; letter-spacing:0; color:#4a6177 }
+  .gain { background:#ffe6ac; border-radius:8px; padding:6px 10px; font-size:14px; font-weight:700 }
+  .track { height:10px; border-radius:6px; overflow:hidden; background:#dce3e9 }
+  .fill { height:100%; width:0; background:#116456 }
+  .stats { margin:9px 0 18px; color:#41576c; font-size:15px }
+  button { font:inherit; color:inherit; font-weight:700; border:none; padding:0 14px; min-height:46px; border-radius:10px; cursor:pointer }
+  .collect { flex:1; background:var(--gold) }
+  .reset { background:#e7ecf1 }
+  button:disabled { background:#116456; color:white; cursor:default }
+  button:enabled:hover { box-shadow:inset 0 0 0 2px var(--navy) }
+  :focus-visible { outline:3px solid #3280e3; outline-offset:3px }
+  @media(max-width:630px){
+    main { margin-top:6px }
+    #rounds { grid-template-columns:1fr; margin:16px 0; gap:12px }
+    h1 { margin:4px 0 8px }
+    .score { margin:6px 0 }
+    .stats { margin:6px 0 12px }
+  }
+</style>
+<main>
+  <a href="index.html">← Score cue</a>
+  <h1>Compare pacing</h1>
+  <p>Reach 30 points in each round. Which pace makes you want to play again?</p>
+  <div id="rounds"></div>
+  <p id="reflection" aria-live="polite"></p>
+</main>
+<template id="round">
+  <section>
+    <h2></h2>
+    <div role="status" aria-atomic="true">
+      <div class="score">
+        <b><span class="points"></span> <small>of 30</small></b>
+        <span class="gain" hidden></span>
+      </div>
+      <div class="track" aria-hidden="true"><div class="fill"></div></div>
+      <div class="stats"><span class="count"></span><span class="left"></span></div>
+    </div>
+    <div class="controls">
+      <button class="collect"></button>
+      <button class="reset">Reset</button>
+    </div>
+  </section>
+</template>
+<script>
+  const goal = 30;
+  const rounds = document.querySelector('#rounds');
+  const reflection = document.querySelector('#reflection');
+  function addRound(name, step) {
+    const panel = document.querySelector('#round').content.firstElementChild.cloneNode(true);
+    const find = selector => panel.querySelector(selector);
+    const collect = find('.collect');
+    const gain = find('.gain');
+    const reset = find('.reset');
+    const title = 'Round ' + name;
+    panel.setAttribute('aria-label', title);
+    find('h2').textContent = title + ' · ' + step + ' points per action';
+    reset.setAttribute('aria-label', 'Reset ' + title);
+    let total = 0;
+    function draw() {
+      const actions = total / step;
+      find('.points').textContent = total;
+      gain.hidden = total === 0;
+      gain.textContent = total ? 'Last gain +' + step : '';
+      find('.fill').style.width = total / goal * 100 + '%';
+      find('.count').textContent = actions + (actions === 1 ? ' action' : ' actions');
+      find('.left').textContent = (goal - total) + ' points left';
+      collect.disabled = total === goal;
+      collect.textContent = collect.disabled ? 'Goal reached' : 'Collect ' + step;
+      reflection.textContent = rounds.querySelectorAll('.collect:disabled').length === 2
+        ? 'Six actions or three? Try the rounds in reverse order and see if your preference changes.' : '';
+    }
+    collect.onclick = () => { total = Math.min(goal, total + step); draw(); };
+    reset.onclick = () => { total = 0; draw(); };
+    rounds.append(panel);
+    draw();
+  }
+  addRound('A', 5);
+  addRound('B', 10);
+</script>
+</html>

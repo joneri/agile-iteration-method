@@ -2,21 +2,26 @@
 
 ![AIM - Agile Iteration Method](github-pages/assets/images/aim-5-preview.png)
 
-**You set the goal. AIM adapts.** Tell your coding agent what someone should be able to do and which decisions you keep. AIM 5 picks a way to deliver it, from one author testing a bounded fix to coordinated work with independent review. Use it with Codex, Claude Code or GitHub Copilot.
+**You set the goal. AIM adapts.** Once AIM is loaded in your project, tell it what someone should be able to do. AIM checks what’s available, chooses how to build and test the change, and shows you how to try it. You don’t need to pick a workflow or a team size.
 
 **AIM automatically adapts its [specialists](#project-specialists) to your project.** When you start coordinated work, AIM uses your project’s tools, instructions and tests to match available skills to each of its four roles.
 
-After installing AIM, open an empty project folder and paste this into your coding agent's chat.
+Open an empty folder in Codex or the Code tab in Claude Desktop. [Set up AIM](#install), then try this in the project chat.
 
 > /aim start "Build a small browser to-do list from scratch. Let me add tasks, mark them done and remove them. Make it usable on a phone and show me how to open it."
 
-Add two tasks, mark one done and remove it. The other should remain unfinished.
+If your chat doesn’t recognize `/aim`, ask “Use AIM to build…” with the same goal. Open the app, add “Buy milk” and “Call Alex”, mark only “Buy milk” done and remove it. In our browser test, “Call Alex” stayed on the list, unchecked.
 
-[Watch Jonas introduce AIM 5](https://joneri.github.io/agile-iteration-method/#film) · [Make a birthday invitation in AIM School](https://joneri.github.io/agile-iteration-method/school.html) · [What AIM can check](docs/product/what-is-aim.md#ambition-executable-checks-and-judgment)
+[Improve an existing project in AIM School](https://joneri.github.io/agile-iteration-method/school.html#improve-project) · [Build your first app](https://joneri.github.io/agile-iteration-method/school.html#build-project) · [Watch Jonas introduce AIM 5](https://joneri.github.io/agile-iteration-method/#film) · [What AIM can check](docs/product/what-is-aim.md#ambition-executable-checks-and-judgment)
 
 ## Install
 
-Install the complete, self-contained AIM Agent Skill through the open skills ecosystem:
+**Start in desktop chat.** In Claude Code Desktop, select Code and open your local project folder. In Codex Desktop, choose Codex in the ChatGPT desktop app and open the folder. [Follow the setup prompt in AIM School](https://joneri.github.io/agile-iteration-method/school.html#real-projects). Once the agent can read AIM, describe the outcome in one sentence. If slash commands are unavailable, ask in plain language to use the agile-iteration-method skill.
+
+**Existing codebase?** [Unity Version Control or no Git](docs/product/without-git.md) · See [Use AIM in an existing repository](docs/product/existing-repositories.md) for managed calibration, project-specific PO/TDO/Dev/Reviewer skills and delivery.
+
+<details>
+<summary>Terminal setup, updates and other installation options</summary>
 
 [![skills.sh](https://skills.sh/b/joneri/agile-iteration-method)](https://skills.sh/joneri/agile-iteration-method)
 
@@ -24,15 +29,7 @@ Install the complete, self-contained AIM Agent Skill through the open skills eco
 npx skills add joneri/agile-iteration-method --skill agile-iteration-method
 ```
 
-Select your agent and project in the installer. Then tell the agent what you want:
-
-```text
-/aim start "Make checkout recovery clear when payment confirmation is delayed"
-```
-
-The standalone skill uses Node.js/npm for installation and Python 3 for local helpers. You can also copy [the agent setup instructions](github-pages/assets/aim-install-agent.txt).
-
-**Existing codebase?** See [Use AIM in an existing repository](docs/product/existing-repositories.md) for managed calibration, project-specific PO/TDO/Dev/Reviewer skills and delivery.
+Select your agent and project. The standalone skill uses Node.js/npm for installation and Python 3 for local helpers. You can also copy [the agent setup instructions](github-pages/assets/aim-install-agent.txt).
 
 Target one supported agent explicitly when needed:
 
@@ -65,17 +62,19 @@ python3 scripts/aim_install.py --dry-run
 
 Review the source and preview, then rerun with `--apply` only when the plan is correct. The installer asks for a repository and the adapters you use. Native project specialists can also be refreshed later through `/aim configure-agents` from `aim.roles.yaml`.
 
-Already using AIM? Run:
+For an existing adaptive installation, use `/aim upgrade`.
 
-```text
-/aim upgrade
-```
+</details>
 
 ## Start
+
+In an existing project, describe the user action and any important limit.
 
 ```text
 /aim start "Let customers correct a delivery address before dispatch."
 ```
+
+AIM looks for the existing order flow and checks that the change respects the dispatch rule. Try editing an address before dispatch, reopen the order to check the new address, then verify you can’t change it after dispatch. Tell AIM if a step fails.
 
 ### Project specialists
 
@@ -85,7 +84,7 @@ For example, a Reviewer on a Unity game could use the project’s balance tests 
 
 When you start a managed delivery, AIM automatically configures missing specialists and updates skill assignments that no longer fit. It respects your permissions and keeps your custom settings. In an empty repository, AIM starts with your goal and bundled skills, then verifies its assumptions as the project takes shape.
 
-If your setup uses `aim.roles.yaml`, you can inspect and edit each role’s expertise there. Use `/aim configure-agents` for a separate refresh. [How AIM configures project specialists](docs/workflow/project-agent-configuration.md)
+If your setup uses `aim.roles.yaml`, you can inspect and edit each role’s expertise there. Use `/aim configure-agents` for a separate refresh. [See a generated role profile before and after](examples/score-cue/) · [How AIM configures project specialists](docs/workflow/project-agent-configuration.md)
 
 ### Project knowledge and progress
 
@@ -99,17 +98,17 @@ AIM can bring up earlier project findings when a similar risk returns. Ask “Wh
 
 Start in GitHub Copilot, run `/aim continue` in Codex and finish in Claude Code. Use the same checkout with its local `.aim` state. A fresh clone alone won’t carry it.
 
-**[Universal BYOB](docs/workflow/user-stories.md#bring-your-own-backlog-byob)** lets AIM work from a connected backlog such as Asana, Trello, GitHub Issues or ChatGPT Plans. Try “Take the first card in Today and report progress on the card.” AIM maps the fields, checks for changed requirements and verifies writes using the actions your connection allows. The local board works offline too.
+Already using Trello, GitHub Issues, Asana or ChatGPT Plans? [Start with one card](https://joneri.github.io/agile-iteration-method/school.html#project-byob). Say “Read this card and show me the current requirements and status before changing anything.” With a connected backlog, AIM checks what it can update and verifies permitted writes. [How Universal BYOB handles conflicts](docs/workflow/user-stories.md#bring-your-own-backlog-byob)
 
 [Backlog, In Progress, Review and Done](docs/workflow/user-stories.md#working-with-cards) track each Story independently. Move several cards together while others work on unrelated cards. Pausing preserves checks and decisions. For example, “I accept the map and inventory. Keep the bridge fix open.” Ship Auto can finish delegated technical work.
 
 ## How much feedback do you want to give?
 
-For managed work, **Ship** completes the agreed outcome before final acceptance. Ask to try each working part and decide what comes next for **Loop**. Both include independent review and verification. Strict/Auto controls approvals separately.
+AIM normally works toward the whole agreed result (**Ship**). To steer along the way, say “Show me the first working part so I can try it before you continue” (**Loop**). Both include independent review in managed work. Strict/Auto controls approvals separately.
 
 For larger requests AIM can build fare rules and discounts in parallel, then check that a saved ticket charges the right price. You review the complete result once. AIM uses available workers only when the work, host and budget allow it. [How AIM coordinates independent work](docs/workflow/native-orchestration.md#schedule-the-next-useful-work)
 
-Use one model throughout or [let AIM choose for each role](docs/workflow/model-pools.md#choose-a-model-for-the-work). [Track usage](docs/workflow/model-pools.md#compare-usage-by-role) and [set aside credits for review](docs/workflow/model-pools.md#share-one-credit-budget). Writers can [test smaller steps](docs/workflow/model-pools.md#compare-checkpoints-for-one-writer) before a fresh reviewer [checks the behavior](docs/workflow/native-orchestration.md#check-the-behavior) on screen and in exported files.
+Optional · [Ask about cost before work starts](https://joneri.github.io/agile-iteration-method/school.html#project-budget). Use one model throughout or [let AIM choose for each role](docs/workflow/model-pools.md#choose-a-model-for-the-work). [Track usage](docs/workflow/model-pools.md#compare-usage-by-role) and [set aside credits for review](docs/workflow/model-pools.md#share-one-credit-budget). Writers can [test smaller steps](docs/workflow/model-pools.md#compare-checkpoints-for-one-writer) before a fresh reviewer [checks the behavior](docs/workflow/native-orchestration.md#check-the-behavior) on screen and in exported files.
 
 You can also ask for [independent Stories in parallel](docs/workflow/user-stories.md#parallel-stories). For example, “Keep working on calendar reminders and start CSV export too. I want to try each separately.” Each can pause, pass review and get your approval in either order. AIM coordinates overlapping edits.
 
@@ -117,11 +116,11 @@ When AIM asks about a verified result, try it and choose **accept**, **request c
 
 For work split across owners, [Native orchestration](docs/workflow/native-orchestration.md) records responsibilities, dependencies and progress across restarts. Existing approved plans retain their behavior.
 
-Learn the short start and six practical lessons with [Professor AIM in AIM School](https://joneri.github.io/agile-iteration-method/school.html). Agent-owner decisions require explicit human delegation; existing work keeps its frozen policy. See [delivery and owner contracts](docs/workflow/user-stories.md).
+[See what else you can ask AIM to do](https://joneri.github.io/agile-iteration-method/school.html#learn-features). Only a human can explicitly delegate owner decisions. See [delivery and owner contracts](docs/workflow/user-stories.md).
 
 ## How AIM works
 
-For a bounded change, one author can use **Direct**. Start with a repeatable check of the first important user action, build the change and try it through the real product. A consequential risk calls for an independent reviewer when available within the mandate.
+AIM can choose **Direct** for a bounded change. One author makes the important user action repeatable, builds the change and tries it through the real product. A consequential risk calls for an independent reviewer when available within the mandate.
 
 **Native** coordinates work when responsibilities are split or decisions need a durable record. Run `/aim ui` to follow **User Stories as moving cards**, with Epic context and individual evidence.
 

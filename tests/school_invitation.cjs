@@ -19,13 +19,14 @@ async function visit(browser, mobile) {
   page.setDefaultTimeout(6000);
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(new URL('.', url).href);
-  const school = page.locator('.hero-copy').getByRole('link', {name: /new AIM School/i});
+  const school = page.locator('.nav-links').getByRole('link', {name: 'AIM School', exact: true});
   await school.waitFor();
   await page.evaluate(() => document.fonts.ready);
   await shot('homepage');
   await activate(school);
   await page.waitForURL(url);
-  await page.getByRole('link', {name: /Try the invitation practice lab/}).click();
+  await activate(page.getByRole('link', {name: 'Try the simulated invitation lab'}));
+  await page.waitForURL('**/school.html#maker');
   await page.getByRole('heading', {name: /birthday invitation/i, level: 2}).waitFor();
   await page.evaluate(() => document.fonts.ready);
   await shot('start');
@@ -85,7 +86,7 @@ async function visit(browser, mobile) {
   assert.ok(!personal.equals(changed));
   assert.match(await card.getAttribute('aria-label'), /Zoë.*Lindström.*2 August.*19:00.*Malmö/);
   assert.equal(visitorsDownloads.length, 4, 'Invalid fields must prevent export');
-  await activate(page.getByRole('link', {name: 'start the lessons', exact: true}));
+  await activate(page.locator('#maker').getByRole('link', {name: 'six lessons', exact: true}));
   await page.waitForURL('**#lesson-1');
   await activate(page.locator('#lesson-1 .lesson-next a'));
   await activate(page.locator('#lesson-2 .lesson-next a'));

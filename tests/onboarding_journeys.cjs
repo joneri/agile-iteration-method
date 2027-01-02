@@ -18,6 +18,66 @@ const output = process.argv[3] || '/tmp/aim-onboarding-proof';
         const page = await browser.newPage({viewport:{width,height:900},isMobile:width<500,hasTouch:width<500});
         const errors = [];
         page.on('pageerror', e => errors.push(e.message));
+        async function landed(anchor) {
+          await page.waitForURL('**/school.html#'+anchor);
+          await page.waitForFunction(id => {
+            const box = document.getElementById(id).getBoundingClientRect();
+            return box.height > 0 && box.top >= -2 && box.top < innerHeight;
+          }, anchor, {timeout:5000});
+          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+        }
+        for (const from of ['.hero-copy .actions', '#get-started']) {
+          for (const target of ['improve-project', 'build-project']) {
+            await page.goto(url);
+            await page.locator(from+' a[href="school.html#'+target+'"]').click();
+            await landed(target);
+          }
+        }
+        await page.goto(url);
+        await page.locator('.hero-copy a[href="#method"]').click();
+        await page.locator('#first-prompt').scrollIntoViewIfNeeded();
+        await page.screenshot({path:path.join(output,`${label}-${width}-method.png`)});
+        const first = await page.locator('#first-prompt').textContent();
+        await page.locator('#method a[href="school.html#build-project"]').click();
+        await landed('build-project');
+        assert.equal(await page.locator('#project-build').textContent(),first);
+        await page.locator('#build-project a[href="#try-list"]').click();
+        await landed('try-list');
+        await page.goto(new URL('school.html',url).href);
+        await page.screenshot({path:path.join(output,`${label}-${width}-school.png`)});
+        await page.locator('.setup-link').click();
+        await landed('real-projects');
+        await page.goto(new URL('index.html#model-choice',url).href);
+        await page.locator('#model-choice summary').click();
+        await page.locator('#model-choice a[href="school.html#project-budget"]').click();
+        await landed('project-budget');
+        assert.match(await page.locator('#project-budget').innerText(), /expected cost/);
+        await page.locator('#project-budget a[href="#budget-lab"]').click();
+        await landed('budget-lab');
+        await page.locator('#desktop-setup summary').filter({hasText:'Prefer a terminal?'}).click();
+        await page.locator('#desktop-setup a[href="index.html#start"]').click();
+        await page.waitForURL('**/index.html#start');
+        await page.locator('#agent-tab').waitFor({state:'visible'});
+        assert.ok(await page.locator('#agent-install').isVisible());
+        assert.ok(await page.locator('#terminal-install').isHidden());
+        const labels = page.locator('#start strong');
+        assert.equal(await labels.count(),2);
+        assert.ok(await labels.evaluateAll(nodes => nodes.every(el =>
+          getComputedStyle(el).color !== getComputedStyle(el.closest('#start')).backgroundColor)));
+        await page.locator('#agent-tab').press('ArrowRight');
+        assert.ok(await page.locator('#terminal-install').isVisible());
+        await page.locator('#terminal-tab').press('ArrowLeft');
+        await page.locator('#agent-tab').scrollIntoViewIfNeeded();
+        await page.screenshot({path:path.join(output,`${label}-${width}-desktop.png`)});
+        await page.locator('#score-bindings summary').click();
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+        await page.getByRole('link',{name:'Play the score demo'}).click();
+        await page.locator('#collect').click();
+        assert.equal(await page.locator('#remaining').textContent(),'20');
+        await page.getByText('Compare pacing').click();
+        await page.getByText('← Score cue').click();
+        await page.getByText('AIM School').click();
+        await page.waitForURL('**/school.html#project-roles');
         for (const [anchor, name, prompt] of [['improve-project','Improve my project','project-improve'], ['build-project','Build something new','project-build']]) {
           await page.goto(url);
           await page.screenshot({path:path.join(output,`${label}-${width}-homepage.png`)});
@@ -53,7 +113,8 @@ const output = process.argv[3] || '/tmp/aim-onboarding-proof';
         }
         await page.goto(url);
         await page.getByRole('link', {name:/Keep your board with BYOB/}).click();
-        await page.waitForURL('**/school.html#project-byob');
+        await landed('project-byob');
+        assert.match(await page.locator('#project-byob-prompt').innerText(), /Don’t change anything yet/);
         assert.ok((await page.locator('#project-byob').textContent()).includes('does not approve'));
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
         await page.screenshot({path:path.join(output,`${label}-${width}-byob.png`)});
@@ -69,7 +130,7 @@ const output = process.argv[3] || '/tmp/aim-onboarding-proof';
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
         await page.screenshot({path:path.join(output,`${label}-${width}-djmelo.png`)});
         assert.deepEqual(errors,[]);
-        console.log(`${label} ${width}px: both project paths, setup, copy, BYOB and page errors PASS`);
+        console.log(`${label} ${width}px: CTAs, matching first request, budget, desktop tabs, score links, both project paths, setup, copy, BYOB and page errors PASS`);
         await page.close();
       }
     } finally { await browser.close(); }
