@@ -107,12 +107,37 @@
       <p class="eyebrow">Specialists · One job, many skills</p>
       <h2 id="project-roles-title">Which skills will AIM use on my project?</h2>
       <p>Ask “How will you check this change in my app?” For coordinated work, AIM matches available skills to each role using your project’s tools, tests and instructions. Ask to see which checks ran and which ones need access.</p>
-      <div class="role-table-wrap"><table class="role-table"><caption>Example specializations for the same responsibilities</caption><thead><tr><th scope="col">Role</th><th scope="col">Unity game</th><th scope="col">web shop</th></tr></thead><tbody>
-        <tr><th scope="row">Product Owner</th><td>Game feel, player progression, priorities</td><td>Customer journey, conversion, checkout recovery</td></tr>
-        <tr><th scope="row">Technical Delivery Owner</th><td>Scene dependencies, asset pipeline, integration</td><td>API boundaries, rollout, integration tests</td></tr>
-        <tr><th scope="row">Developer</th><td>C#, Unity tools, animation or art skills</td><td>Frontend, backend, database tools</td></tr>
-        <tr><th scope="row">Reviewer</th><td>Playtests, balance simulations, visual checks</td><td>Browser tests, accessibility, duplicate-order checks</td></tr>
-      </tbody></table></div>
+      <div class="role-table-wrap">
+        <!-- Keep table roles when narrow screens display each row as a card. -->
+        <table class="role-table" role="table">
+          <caption>How the same roles specialize in a Unity game and a web shop</caption>
+          <thead role="rowgroup">
+            <tr role="row"><th scope="col">Role</th><th scope="col">Unity game</th><th scope="col">Web shop</th></tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <th scope="row" role="rowheader">Product Owner</th>
+              <td role="cell"><span class="project-label" aria-hidden="true">Unity game</span>Game feel, player progression, priorities</td>
+              <td role="cell"><span class="project-label" aria-hidden="true">Web shop</span>Customer journey, conversion, checkout recovery</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">Technical Delivery Owner</th>
+              <td role="cell"><span class="project-label" aria-hidden="true">Unity game</span>Scene dependencies, asset pipeline, integration</td>
+              <td role="cell"><span class="project-label" aria-hidden="true">Web shop</span>API boundaries, rollout, integration tests</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">Developer</th>
+              <td role="cell"><span class="project-label" aria-hidden="true">Unity game</span>C#, Unity tools, animation or art skills</td>
+              <td role="cell"><span class="project-label" aria-hidden="true">Web shop</span>Frontend, backend, database tools</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">Reviewer</th>
+              <td role="cell"><span class="project-label" aria-hidden="true">Unity game</span>Playtests, balance simulations, visual checks</td>
+              <td role="cell"><span class="project-label" aria-hidden="true">Web shop</span>Browser tests, accessibility, duplicate-order checks</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p><strong>Try it:</strong> Ask your agent to explain which actual skills it would bind to each role and which gaps remain. A Unity developer may specialize in art assets and scripting; a reviewer may specialize in testing combat and economy. The responsibility is unchanged. Use <code>/aim configure-agents</code> only when a separate refresh is needed. In a coordinated project, the same specialist may use several tools or delegate bounded work, without changing who owns the result.</p>
       <h3 id="score-review">What can a playtest tell you?</h3>
       <p><a href="github-pages/assets/score-cue/index.html">Play one round</a>. Collect once. Can you tell what you earned, your total and how much remains? Now <a href="github-pages/assets/score-cue/pace.html">try both reward speeds</a> before reading the findings.</p>

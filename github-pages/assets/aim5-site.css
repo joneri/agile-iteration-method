@@ -160,11 +160,11 @@ figcaption{font-size:14px;line-height:1.45;color:var(--muted);margin-top:15px}
 .results .eyebrow,.results summary::after{color:var(--gold)}
 .results .lead{margin-block:20px 28px}
 .results-table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
-caption{text-align:left;font-size:14px;margin-bottom:12px}
-th,td{text-align:right;font-size:17px;padding:16px;border-bottom:1px solid #36506e}
-thead th{font-weight:500;font-size:15px;color:#c3d4eb}
-th:first-child{text-align:left;position:sticky;left:0;background:var(--ink)}
+:where(.results) table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+:where(.results) caption{text-align:left;font-size:14px;margin-bottom:12px}
+:where(.results) :is(th,td){text-align:right;font-size:17px;padding:16px;border-bottom:1px solid #36506e}
+:where(.results) thead th{font-weight:500;font-size:15px;color:#c3d4eb}
+:where(.results) th:first-child{text-align:left;position:sticky;left:0;background:var(--ink)}
 .results details th:first-child{position:static;white-space:normal;min-width:12rem}
 .winner,.winner th:first-child{background:#164988;color:white;font-weight:700}
 .results-table-wrap+p{margin:22px 0 13px;max-width:83ch}
@@ -208,7 +208,8 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--ink)}
   .install-grid{gap:22px;padding-block:34px}.install-panel h2{font-size:34px}
   .nav-inner{min-height:72px;gap:18px}.nav-links{gap:16px}.brand{width:124px}
   .github span{display:none}.github{border:0;padding:0}.nav-inner{font-size:14px}
-  .block{padding-block:56px}th,td{font-size:15px;padding:14px}
+  .block{padding-block:56px}
+  :where(.results) :is(th,td){font-size:15px;padding:14px}
 }
 @media (max-width:760px){
   .home-nav{flex-wrap:wrap;padding-block:10px;row-gap:10px}
@@ -253,8 +254,24 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--ink)}
 .journey-steps{padding-left:30px;margin-block:26px;display:grid;gap:28px}.journey-steps li::marker{font-size:20px;color:var(--blue);font-weight:750}.journey-steps h3{font-size:23px}
 .journey-outcome{background:#e5f1ff;border-left:4px solid var(--blue);padding:19px 22px;margin-top:26px;color:var(--ink)}
 .feature-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-block:26px}.feature-map article{background:white;border:1px solid var(--line);border-radius:11px;padding:22px;min-width:0}.feature-map h3{font-size:22px}
-.role-table-wrap{overflow-x:auto;margin-block:24px}.role-table{border-collapse:collapse;width:100%;font-size:16px;text-align:left}.role-table caption{text-align:left;font-weight:650;margin-bottom:12px;color:var(--muted)}.role-table :is(th,td){border-bottom:1px solid var(--line);padding:12px;vertical-align:top}.role-table thead{background:var(--ice)}
-@media (max-width:700px){.journey-grid,.feature-map{grid-template-columns:1fr}.choose-journey{padding-bottom:36px}.journey-steps{padding-left:22px}.role-table{font-size:14px}.role-table :is(th,td){padding:8px}.project-school-header .block{padding-block:32px}.project-track{margin-top:36px;padding-top:28px}}
+.role-table-wrap{margin-block:24px}
+.role-table{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.role-table caption{text-align:left;font-weight:650;margin-bottom:12px;color:var(--muted)}
+.role-table :is(th,td){text-align:left;vertical-align:top;padding:14px;border-bottom:1px solid var(--line)}
+.role-table thead{background:var(--ice)}
+.role-table thead th:first-child{width:26%}
+.role-table .project-label{display:none}
+@media (max-width:700px){
+  .role-table,.role-table caption,.role-table tbody{display:block}
+  .role-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .role-table tbody tr{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .role-table tbody tr+tr{margin-top:16px}
+  .role-table tbody th{background:var(--ice);font-size:18px}
+  .role-table td{border:0}
+  .role-table td+td{padding-top:0}
+  .role-table .project-label{display:block;font-weight:700;color:var(--muted);font-size:14px}
+}
+@media (max-width:700px){.journey-grid,.feature-map{grid-template-columns:1fr}.choose-journey{padding-bottom:36px}.journey-steps{padding-left:22px}.project-school-header .block{padding-block:32px}.project-track{margin-top:36px;padding-top:28px}}
 
 .host-steps{margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:11px;background:var(--ice)}.host-steps ul{padding-left:22px;margin-block:15px}.host-steps li+li{margin-top:10px}.feature-check{margin-top:32px;background:white;border:1px solid var(--line);border-radius:11px;padding:22px}.feature-check details:last-child{border-bottom:0}.feature-check details p{line-height:1.55}.feature-check h3{margin-bottom:10px}
 
