@@ -200,3 +200,12 @@
   .melo-choices { display: none; }
   .melo-cover { max-width: 380px; margin: 60px auto; }
 }
+
+/* A concrete product case, separate from the mix-series visual. */
+.melo-case{margin-top:24px;padding:clamp(23px,4vw,50px);border:1px solid var(--line);border-radius:16px;background:white}
+.melo-case>h3{font:700 clamp(28px,4vw,48px)/1.08 var(--display);margin-bottom:20px}
+.melo-case-grid{display:grid;grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);gap:30px;align-items:start}
+.melo-card-example{padding:22px;border-radius:12px;background:#102c50;color:white;border:1px solid #6792bf}.melo-card-example h4{font-size:21px;line-height:1.2;color:white}.melo-card-example p{color:#d8e6f4;font-size:15px}.melo-card-example strong{color:white}.melo-card-example .melo-card-label{color:#ffcb6b;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;margin:0 0 12px}.melo-card-example .melo-card-action{color:#b4d7ff;font-weight:750;border-top:1px solid #5881ae;padding-top:12px}
+.melo-flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:26px 0}.melo-flow li{background:var(--ice);padding:16px 13px;border-top:3px solid var(--blue);border-radius:7px;min-width:0}.melo-flow span{font:700 13px/1 var(--mono);color:var(--blue);display:block;margin-bottom:10px}.melo-flow strong{font-size:19px}.melo-flow p{font-size:14px;margin:6px 0 0;line-height:1.4}.melo-case-note{border-top:1px solid var(--line);padding-top:18px;font-size:15px}
+@media (max-width:760px){.melo-case-grid{grid-template-columns:1fr}.melo-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.melo-case p{overflow-wrap:anywhere}}
+@media (max-width:380px){.melo-flow{grid-template-columns:1fr}}

@@ -69,6 +69,20 @@ class OnboardingJourneys(unittest.TestCase):
         for text in ('Product Owner', 'Technical Delivery Owner', 'Developer', 'Reviewer', 'Unity', 'web', 'available skills'):
             self.assertIn(text, body)
 
+    def test_feature_check_comes_with_answers(self):
+        school = Page('school.html')
+        body = school.content('check-understanding')
+        for concept in ('Direct', 'Native', 'Ship', 'Loop', 'Strict/Auto', 'Unity', 'Jira', 'reflect', 'status', 'approvals'):
+            self.assertIn(concept, body)
+        self.assertIn('Where do I type?', school.content('real-projects'))
+
+    def test_djmelo_case_describes_real_builder_without_claiming_unproven_publish(self):
+        home = Page('index.html')
+        story = home.content('djmelo-kanban')
+        for phrase in ('Kanban board', 'independently review', 'owner accepts', 'still to be demonstrated', 'Not a live card'):
+            self.assertIn(phrase, story)
+        self.assertIn('school.html#project-byob', home.links)
+
 
 if __name__ == '__main__':
     unittest.main()

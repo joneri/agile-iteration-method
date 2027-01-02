@@ -5,11 +5,11 @@
   "pages": [
     {
       "path": "index.html",
-      "sha256": "72b2cd966a06d244526a950f9839025d30a4dec470d4838ed7a02e6fb0418fd6"
+      "sha256": "6bc9787fa52fb4673f02106afe341ce6013b0aeea1026395724c27300db83da8"
     },
     {
       "path": "school.html",
-      "sha256": "2092cef0e6c7f2ab843d01d4b7493ed06a9d38ee959bcc438aaf73916e7bb4f4"
+      "sha256": "5f8cdd45d441e992c78b53832d57b38225b1750ea00bb1d1842a9a91b28cfb40"
     }
   ],
   "sources": [
@@ -77,31 +77,31 @@
   "assessments": {
     "installationAndStart": {
       "conclusion": "updated",
-      "summary": "The homepage, AIM School and pinned installation guide point to release 5.7.1. School calls out the need to upgrade all agents sharing a checkout before writing the new recovery records. The startup prompts are unchanged."
+      "summary": "Two newcomer observers independently opened the new existing/new project links and used the public project-scoped skill 5.7.1. Actual Direct delivery worked in both isolated projects; the installed skill was loaded manually by each agent, not through a separate native slash host. They identified missing host setup instructions and confirmed the revised instructions and plain-language fallback. Local setup files and scanner warnings are described. The original homepage first request and trial remain unchanged."
     },
     "deliveryModes": {
-      "conclusion": "current",
-      "summary": "The homepage shows how Native coordinates independent Stories across sessions. The Board and Graph illustrate parallel work, an invitation awaiting review and one dependent printing Story. In School, Direct can handle a focused change. Lesson 4 distinguishes Ship and Loop feedback timing from Strict and Auto approval authority. Browser exercises grant no authority over projects."
+      "conclusion": "updated",
+      "summary": "New project and repair tracks explain Direct versus coordinated Native. Both independently exercised Direct with a real result. The School distinguishes Ship/Loop from Strict/Auto and uses six worked scenario answers. Managed delivery itself was not rerun. The historical optional UI captures and invitation lab keep their labels."
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "The homepage explains how AIM automatically matches available project skills to four roles when coordinated work starts. The Unity and web store examples depend on the project's own tests. The BYOB lesson explains that a rejected write with changed requirements pauses work for reconciliation. The shared journal protects a local Story. External writes still depend on app capabilities."
+      "summary": "Role versus specialization is explicit with Unity and web examples and conditional availability of actual skills. BYOB describes read-only and supported writes, current mapping, conflicts/reconciliation and actual owner acceptance. A Trello walkthrough illustrates a supported host, not a performed external write. Non-Git ordinary-file scope fallback and safe disjoint/sequential alternatives are distinguished from Git-managed worktree integration."
     },
     "delegatedDecisions": {
-      "conclusion": "current",
-      "summary": "One owner response can cover the named verified Stories. Technical Ship Auto work requires an explicit mandate. A copied prompt, host switch or administrative move grants no new authority."
+      "conclusion": "updated",
+      "summary": "Owners choose what to accept; external close cannot establish acceptance, Auto and Ship do not authorize deployment or budget expansion. The new feature answers retain those boundaries. DJMelo case shows a submitted wish and review, not a live card or unconditional publication."
     },
     "resourceUse": {
-      "conclusion": "current",
-      "summary": "The practice slider starts with 100 credits and subtracts 10 for coordination, 30 protected for review, 5 for the buffer and variable costs for the fix. It never starts a real task. Actual decisions also need price, counters and unfinished work estimates. Provider billing limits are separate. Existing lesson prompts retain their cumulative limits, including the single conditional reviewer start."
+      "conclusion": "updated",
+      "summary": "Feature map explains host-dependent resource usage and reserve for review without guaranteed saving. The optional practice slider and cumulative limits remain unchanged and no model sessions are started by browser practice. Independent project tests did not call paid APIs."
     },
     "verificationAndAcceptance": {
       "conclusion": "updated",
-      "summary": "School distinguishes rejected writes from timeouts and keeps external closure separate from acceptance. The recovery answer and release footer fit Chromium layouts at 390 and 1250 pixels. Offline tests exercise conflict recovery and retries."
+      "summary": "Real new and existing isolated projects demonstrated red-to-green regressions, preserved neighboring behavior and actual browser/HTTP results. First use observations are recorded in docs/product/aim-school-verification.md. Chromium tested 1440/390/320 px and invitation downloads desktop/mobile; WebKit startup unverified. Creative quality requires product observation and owner judgment; no external BYOB write or Native host verification is claimed."
     },
     "modelsAndEvidence": {
-      "conclusion": "current",
-      "summary": "The model choice section explains model choice within host support and the approved pool. Comparable observations guide future choices. The 22 December report remains a 5.3 comparison against frozen 13 December results. Each median, range and critical count refers to three builds. All three candidate builds used Direct. Token counts and prices remain separate. The original film and October Enigma assessment retain their historical context. The example Board and Graph captures retain their original version labels."
+      "conclusion": "updated",
+      "summary": "Approved model pool and resource limits depend on host. The site preserves historic Sokoban and Enigma reports and labels their scope. The DJMelo real integration is described with explicit published-state limits: production queue and pilot review verified; toolbar result maintainer-published; complete automatic real-card publication unproven. Worked scenarios and example wish are illustrative, not live model or board results."
     }
   },
   "firstUse": {

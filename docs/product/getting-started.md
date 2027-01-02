@@ -18,15 +18,20 @@ knowledge and four questions about value, boundaries, implementation and risk.
 Ask to see a runnable check through the real product. **Native** handles work
 with shared responsibility or recorded decisions, including existing deliveries.
 
-Prefer a guided example? [AIM School](https://joneri.github.io/agile-iteration-method/school.html) lets you make a birthday invitation and check the downloaded picture. Six lessons with Professor AIM cover planning, delegated decisions, resource limits, independent review and acceptance. You can try every exercise before installing AIM.
+Start with a [real project journey in AIM School](https://joneri.github.io/agile-iteration-method/school.html).
+Choose [improve an existing repository](https://joneri.github.io/agile-iteration-method/school.html#improve-project)
+or [build a new project from an empty folder](https://joneri.github.io/agile-iteration-method/school.html#build-project).
+Both guide you through installation, a first working result and verification.
+The six-lesson birthday invitation is an optional browser practice lab, not a
+live coding agent.
 
-Open **AIM UI** with `/aim ui` to follow Stories, the current delivery and its
-evidence. The **Graph** view shows recorded dependencies, blockers and bounded
-next assignments. Graph engineering makes ownership and prerequisites explicit;
-it does not grant agents permission to decide. Chat and terminal remain complete
-paths. Continue resumes authorized work and never approves a waiting decision.
-See [User Stories](../workflow/user-stories.md) and [AIM UI](aim-ui.md).
-
+Keep your existing backlog with [Universal BYOB](https://joneri.github.io/agile-iteration-method/school.html#project-byob)
+when your host supports the source and operations. In chat use `/aim status`,
+`/aim graph`, `/aim approvals` and `/aim continue`; AIM UI remains an optional
+local control room, not a prerequisite. Graph identifies recorded dependencies,
+blockers and bounded assignments rather than granting decision authority.
+Continue resumes authorized work and does not approve a waiting decision. See
+[User Stories](../workflow/user-stories.md) and [AIM UI](aim-ui.md).
 
 ## 1. Install AIM
 

@@ -366,7 +366,8 @@ checkout and its no-write preview before apply.</code></pre>
         <div>
           <p class="eyebrow">AIMEdit trailer · 1:16</p>
           <h3>A native video editor for Mac</h3>
-          <p class="lead">We built AIMEdit with the Agile Iteration Method. Watch four clips become a short film and see how one request in Codex changes the final shot.</p>
+          <p class="lead">We built AIMEdit with the Agile Iteration Method. It is a native video editor with timelines, transitions, titles and camera motion. Watch four clips become a short film and see how one request in Codex changes the final shot.</p>
+          <p><strong>Why AIM matters here:</strong> an editor can try the actual video result rather than accepting a green build. Every correction can become a repeatable check for the next edit.</p>
           <details>
             <summary>Video description</summary>
             <p>On the AIMEdit timeline, a sunset dissolves into an eclipse. A twisting chrome sculpture and a neon tunnel follow. The editor adjusts the music, adds animated titles and moves a shared camera across clips.</p>
@@ -393,6 +394,7 @@ checkout and its no-write preview before apply.</code></pre>
           <h3 id="melo-title">DJ Melo</h3>
           <p>DJ Melo taught himself HTML to share the music he loved. He launched <a href="https://djmelo.com/">djmelo.com</a> in 2002 and started his monthly radio show, <em>Vocal De Luxe</em>, on DI.FM in 2004.</p>
           <p>For DJ Melo, the art of a set is in how one track flows into the next. On today’s site, built with AIM, you can open a mix to see its track list, browse <a href="https://djmelo.com/past-events/">past shows</a> and find the next broadcast. Members can play full mixes.</p>
+          <p>The website also has its own built-in Kanban board for managing feature requests. The site owner can describe an improvement directly in the Admin interface, without opening a coding chat or writing code.</p>
           <a class="melo-bio" href="https://djmelo.com/artist/melo/">Meet DJ Melo <span aria-hidden="true">↗</span></a>
         </div>
         <div class="melo-choices" role="radiogroup" aria-label="Choose a mix series">
@@ -438,6 +440,32 @@ checkout and its no-write preview before apply.</code></pre>
             </div>
           </div>
         </div>
+      </article>
+      <article class="container melo-case" id="djmelo-kanban" aria-labelledby="melo-kanban-title">
+        <p class="eyebrow">A website that can keep improving</p>
+        <h3 id="melo-kanban-title">From an idea on a board to a feature on the site.</h3>
+        <div class="melo-case-grid">
+          <div>
+            <p>DJMelo.com includes an authenticated Kanban board called <strong>Önskemål</strong> (Wishes). The site owner describes what should change, and how to know that it is right. When he submits the card, a hosted builder uses AIM to implement and independently review the result. It can publish eligible, authorized frontend changes after checks, while the owner decides whether the result is satisfactory.</p>
+            <p>It is a real example of integrating AIM into another product: the existing board is the front door, no separate AIM UI is needed.</p>
+            <p><a href="https://djmelo.com/">Explore the public website →</a> · <a href="school.html#project-byob">Learn how to keep your own backlog →</a></p>
+          </div>
+          <div class="melo-card-example" aria-label="Illustrative feature request based on the real dashboard workflow">
+            <p class="melo-card-label">Example wish · Not a live card</p>
+            <h4>Give the social links a public place</h4>
+            <p><strong>What should change?</strong><br>Show Facebook, Instagram and Mixcloud in the navigation for all visitors.</p>
+            <p><strong>It is done when…</strong><br>A signed-out visitor can open all three links on desktop and in the mobile menu.</p>
+            <p class="melo-card-action">Submit to AIM →</p>
+          </div>
+        </div>
+        <ol class="melo-flow" aria-label="Feature request workflow">
+          <li><span>01</span><strong>Idea</strong><p>Describe the result.</p></li>
+          <li><span>02</span><strong>Ready</strong><p>Submit the card.</p></li>
+          <li><span>03</span><strong>Working</strong><p>AIM builds and checks.</p></li>
+          <li><span>04</span><strong>Review</strong><p>Try the result.</p></li>
+          <li><span>05</span><strong>Done</strong><p>The owner accepts.</p></li>
+        </ol>
+        <p class="melo-case-note"><strong>What has been verified:</strong> the production queue and pilot candidate with independent review. An actual toolbar spacing request was delivered through a maintainer release after it hit a scope restriction. A complete automatic production release of a real card is still to be demonstrated; sensitive or unsupported changes require separate review. A blocked card is not a successful delivery.</p>
       </article>
     </section>
     <section class="results" id="evidence" data-evidence-version="4.4.0-rc.11" aria-labelledby="results-heading">
