@@ -107,9 +107,7 @@ Start in GitHub Copilot, run `/aim continue` in Codex and finish in Claude Code.
 
 For managed work, **Ship** completes the agreed outcome before final acceptance. Ask to try each working part and decide what comes next for **Loop**. Both include independent review and verification. Strict/Auto controls approvals separately.
 
-For larger requests AIM can build fare rules and discounts in parallel, then check that a saved ticket charges the right price.
-You review the complete result once. AIM uses available workers only when the work, host and budget allow it.
-[How AIM coordinates independent work](docs/workflow/native-orchestration.md#schedule-the-next-useful-work)
+For larger requests AIM can build fare rules and discounts in parallel, then check that a saved ticket charges the right price. You review the complete result once. AIM uses available workers only when the work, host and budget allow it. [How AIM coordinates independent work](docs/workflow/native-orchestration.md#schedule-the-next-useful-work)
 
 Use one model throughout or [let AIM choose for each role](docs/workflow/model-pools.md#choose-a-model-for-the-work). [Track usage](docs/workflow/model-pools.md#compare-usage-by-role) and [set aside credits for review](docs/workflow/model-pools.md#share-one-credit-budget). Writers can [test smaller steps](docs/workflow/model-pools.md#compare-checkpoints-for-one-writer) before a fresh reviewer [checks the behavior](docs/workflow/native-orchestration.md#check-the-behavior) on screen and in exported files.
 
@@ -127,8 +125,7 @@ For a bounded change, one author can use **Direct**. Start with a repeatable che
 
 **Native** coordinates work when responsibilities are split or decisions need a durable record. Run `/aim ui` to follow **User Stories as moving cards**, with Epic context and individual evidence.
 
-Use `/aim graph` or the UI's **Graph** tab to see what can start, what blocks the delivery,
-and which proof needs updating. [How AIM Graph works](docs/workflow/adaptive-execution.md#aim-graph).
+Use `/aim graph` or the UI's **Graph** tab to see what can start, what blocks the delivery, and which proof needs updating. [How AIM Graph works](docs/workflow/adaptive-execution.md#aim-graph).
 
 Existing Epic/Increment work keeps its original state and approvals in Delivery control. Nothing is automatically migrated or relabelled. See [the requirements model](docs/workflow/user-stories.md).
 
