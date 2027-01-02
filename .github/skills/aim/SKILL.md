@@ -64,8 +64,12 @@ a routing error before choosing work.
 
 ## Proportionate tools
 
+For external integrations, use the service's MCP tools first, then an
+authorized API or CLI. If neither works, report the gap. Never fall back to
+Computer Use or browser automation, even via MCP. Playwright UI tests remain allowed.
+
 Use exposed native discovery for needed tools and source-side result limits.
-Reuse unchanged capability knowledge. For large results or routing uncertainty,
+Reuse unchanged capability knowledge. For large results or routing uncertainty, or before API/CLI fallback,
 load `docs/workflow/tool-efficiency.md`: use supported programmatic filtering
 with inspectable evidence, partial errors and safe ordering, or bounded ordinary
 fallback. Keep small calls direct; code grants no extra authority.

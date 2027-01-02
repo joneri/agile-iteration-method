@@ -160,7 +160,7 @@
     {
       "output": "SKILL.md",
       "source": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sourceSha256": "d0ba25aa67d6a5d7c1658cd9ac582c96dd63ba9b7164ace0d2c4bf2e68f5d4ac"
+      "sourceSha256": "e8695474d395281e68ed739864d54c119a51cd042ec7d205ca8da1c490c70ef9"
     },
     {
       "output": "references/direct-delivery.md",
@@ -185,7 +185,7 @@
     {
       "output": "references/tool-efficiency.md",
       "source": "docs/workflow/tool-efficiency.md",
-      "sourceSha256": "59eef183b927083c6b18b0ae630180a7cb0242a56d0f0db30dc40c0f8915e018"
+      "sourceSha256": "0bc84bedf0d80a3f4f8c2d30e9539af3fb4cfd570d402f4c19a8ae7673710b7d"
     },
     {
       "output": "references/project-checks.md",
@@ -195,7 +195,7 @@
     {
       "output": "references/user-stories.md",
       "source": "docs/workflow/user-stories.md",
-      "sourceSha256": "8aded33dcd62996664c184cb84f76fbc82979be6326a792dc57edde1d8b8c15a"
+      "sourceSha256": "387796250a05899d29a75dc4efc12a5c085d4d0553b46e1ae0fc28bc0d6fc0ea"
     },
     {
       "output": "references/local-runtime-access.md",
@@ -230,22 +230,22 @@
     {
       "output": "references/role-skill-po.md",
       "source": "docs/workflow/role-skill-po.md",
-      "sourceSha256": "a39efd5a50f37fc63d08d5fcc8f497f71c8ac2080a62c3f08bc396ec12e7e6f8"
+      "sourceSha256": "a5ea5fb539bb2af069f4f7d2d2477236c29b5185cfc0e22f3ae9c3105fe60cc5"
     },
     {
       "output": "references/role-skill-tdo.md",
       "source": "docs/workflow/role-skill-tdo.md",
-      "sourceSha256": "b4550c09e5fe760beba94d4db3c3a88334a541faaf66920733ffda0ae451a3c7"
+      "sourceSha256": "fcb2088791f0607e3543a4525cd0b005a81f654642dd7749f816a749dd0f345e"
     },
     {
       "output": "references/role-skill-dev.md",
       "source": "docs/workflow/role-skill-dev.md",
-      "sourceSha256": "b51cb0074765c01d410a60f8f8770b1fa4c9eae48a322efe458894ff9e4df2ae"
+      "sourceSha256": "f206dda2aee5ff39556ff217eb229fe92b1128b4f3513f5d6073bf2a88c00966"
     },
     {
       "output": "references/role-skill-reviewer.md",
       "source": "docs/workflow/role-skill-reviewer.md",
-      "sourceSha256": "b11a81cdb20f790a56884d3a7fb5f49a40e30a8780ecc3d8c6d830905726884f"
+      "sourceSha256": "98461fa32dc50dddc7d1a7b70a22890878982874453fb4126cac529596a7170b"
     },
     {
       "output": "references/skill-user-guide.md",
@@ -265,7 +265,7 @@
     {
       "output": "references/agile-iteration-method.md",
       "source": "docs/workflow/agile-iteration-method.md",
-      "sourceSha256": "ea334f331f38f81ddb028ad42672377a136e2dce965a8f710c07aa192e7d14ff"
+      "sourceSha256": "cde407ac90e7570624519a53fa2690f52ef5b5bfd634d12e5c55d4442bd4be87"
     },
     {
       "output": "references/adapter-command-contract.md",

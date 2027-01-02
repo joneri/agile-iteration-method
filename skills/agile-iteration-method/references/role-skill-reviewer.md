@@ -9,6 +9,9 @@ Source: docs/workflow/role-skill-reviewer.md
 
 Skill id: `aim-reviewer-engineering`. Bundled with AIM; applies to review.
 
+Before accessing an external service, follow the
+[external integration rules](tool-efficiency.md#external-integrations).
+
 Check which combinations the evidence actually exercises. Try a different
 input or transition that should change the outcome. Give each open material
 finding a stable ID, reproduction steps, expected effect and observed failure.

@@ -1301,6 +1301,13 @@ solely because it affects a label, one file or one user perspective.
 
 ## Platform adapters
 
+All adapters and delegated agents follow the
+[external integration rules](tool-efficiency.md#external-integrations).
+Prefer the service's MCP tools, then an authorized API or CLI. If neither
+supports the operation, report the limitation. Never fall back to Computer
+Use or browser automation, including browser tools exposed through MCP.
+Playwright remains available for product UI tests.
+
 AIM prefers one shared conceptual flow across platforms:
 
 1. detect repo root and classify the requested intent

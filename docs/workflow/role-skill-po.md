@@ -3,6 +3,9 @@
 Skill id: `aim-po-engineering`. Bundled with AIM; applies to product framing
 and acceptance. Read binding requirements and the current acceptance evidence.
 
+Before accessing an external service, follow the
+[external integration rules](tool-efficiency.md#external-integrations).
+
 ## Shared check
 
 What would the user still be unable to finish if the requested control worked?

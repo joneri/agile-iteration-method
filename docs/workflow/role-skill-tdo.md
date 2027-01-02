@@ -3,6 +3,9 @@
 Skill id: `aim-tdo-engineering`. Bundled with AIM; applies to architecture,
 technical planning and evidence synthesis.
 
+Before accessing an external service, follow the
+[external integration rules](tool-efficiency.md#external-integrations).
+
 For Native execution, record [heartbeat events](skill-user-guide.md#check-current-activity-and-recover-an-interrupted-session)
 from direct worker or host confirmation. Check `activity-status` on resumption.
 Never release a reservation on silence or elapsed time.

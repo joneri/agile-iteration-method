@@ -19,7 +19,7 @@
     },
     {
       "path": "adapters/portable/agile-iteration-method/SKILL.md",
-      "sha256": "d0ba25aa67d6a5d7c1658cd9ac582c96dd63ba9b7164ace0d2c4bf2e68f5d4ac"
+      "sha256": "e8695474d395281e68ed739864d54c119a51cd042ec7d205ca8da1c490c70ef9"
     },
     {
       "path": "docs/workflow/direct-delivery.md",
@@ -31,7 +31,7 @@
     },
     {
       "path": "docs/workflow/user-stories.md",
-      "sha256": "8aded33dcd62996664c184cb84f76fbc82979be6326a792dc57edde1d8b8c15a"
+      "sha256": "387796250a05899d29a75dc4efc12a5c085d4d0553b46e1ae0fc28bc0d6fc0ea"
     },
     {
       "path": "docs/workflow/native-orchestration.md",
@@ -85,7 +85,7 @@
     },
     "orchestration": {
       "conclusion": "updated",
-      "summary": "Role versus specialization is explicit with Unity and web examples and conditional availability of actual skills. BYOB describes read-only and supported writes, current mapping, conflicts/reconciliation and actual owner acceptance. A Trello walkthrough illustrates a supported host, not a performed external write. Non-Git ordinary-file scope fallback and safe disjoint/sequential alternatives are distinguished from Git-managed worktree integration. Live host checks preserve the examples of independent review, available capacity and sequential fallback. Existing installation prompts need no new owner input. Pocket coins exercised two actual local Codex child turns and independent review on the Native board. That exercise does not verify remote or other desktop hosts. Automatic execution still depends on observed capabilities and authority. The example uses saved profiles with 5.7.1 and identifies the development preview separately. Checked the four specialist rows and both examples on desktop and narrow screens. Labels on compact cards repeat the table headings."
+      "summary": "Role versus specialization is explicit with Unity and web examples and conditional availability of actual skills. BYOB describes read-only and supported writes, current mapping, conflicts/reconciliation and actual owner acceptance. A Trello walkthrough illustrates a supported host, not a performed external write. Non-Git ordinary-file scope fallback and safe disjoint/sequential alternatives are distinguished from Git-managed worktree integration. Live host checks preserve the examples of independent review, available capacity and sequential fallback. Existing installation prompts need no new owner input. Pocket coins exercised two actual local Codex child turns and independent review on the Native board. That exercise does not verify remote or other desktop hosts. Automatic execution still depends on observed capabilities and authority. The example uses saved profiles with 5.7.1 and identifies the development preview separately. Checked the four specialist rows and both examples on desktop and narrow screens. Labels on compact cards repeat the table headings. The homepage and School use connected backlogs without automated browser login."
     },
     "delegatedDecisions": {
       "conclusion": "updated",

@@ -77,6 +77,26 @@ class AdapterSkillBootstrapTests(unittest.TestCase):
                 self.assertIn(core_reference, content)
                 self.assertIn("aim.roles.yaml", content)
 
+    def test_external_integration_policy_reaches_every_adapter(self) -> None:
+        workflow = REPO_ROOT / "docs/workflow"
+        guide = (workflow / "tool-efficiency.md").read_text(encoding="utf-8")
+        section = guide.split("## External integrations\n", 1)[-1].split("\n## ", 1)[0]
+        rule = " ".join(section.strip().split("\n\n", 1)[0].split())
+        self.assertIn("service's MCP tools first, then an authorized API or CLI", rule)
+        self.assertIn("Never fall back to Computer Use or browser automation", rule)
+        self.assertIn("even via MCP", rule)
+        self.assertIn("Playwright UI tests remain allowed", rule)
+        for path in (*SKILLS.values(), "adapters/portable/agile-iteration-method/SKILL.md"):
+            with self.subTest(entry=path):
+                entry = (REPO_ROOT / path).read_text(encoding="utf-8")
+                self.assertIn(rule, " ".join(entry.split()))
+
+        for name in ("agile-iteration-method", "user-stories", "role-skill-po",
+                     "role-skill-tdo", "role-skill-dev", "role-skill-reviewer"):
+            with self.subTest(contract=name):
+                text = (workflow / f"{name}.md").read_text(encoding="utf-8")
+                self.assertIn("tool-efficiency.md#external-integrations", text)
+
     def test_authoring_starts_route_before_the_managed_workflow(self) -> None:
         starts = (*SKILLS.values(), ".github/agents/aim.agent.md",
                   ".github/prompts/start-aim.prompt.md", ".claude/commands/start-aim.md")

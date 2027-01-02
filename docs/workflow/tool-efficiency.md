@@ -4,6 +4,26 @@ Shared adapter contract for discovering tools and processing results, including
 MCP. Load for a large catalog/result, unclear host support or an evidence/routing
 problem. It adds no role, gate, permission or routine per-call administration.
 
+## External integrations
+
+For external integrations, use the service's MCP tools first, then an
+authorized API or CLI. If neither works, report the gap. Never fall back to
+Computer Use or browser automation, even via MCP. Playwright UI tests remain allowed.
+
+Apply this order to each read or write, including delegated work. Check that
+the tool supports the operation for the intended account and target. If the
+service's MCP tools lack that capability, use its official API or CLI within
+the same authorization. Preserve existing links and permission limits.
+After an uncertain write, reconcile the original operation before retrying
+or switching tools.
+
+If no permitted route exists, leave the operation pending, explain which
+connection, permission or capability is missing and continue independent work.
+Never automate a login or operate the service's UI to complete the integration.
+For example, if a deployment status is available only in a web dashboard,
+report that limitation. Playwright via CLI or MCP can still exercise the
+product's own deployment status view in a UI test.
+
 ## Actual capability and route
 
 Distinguish what the host exposes, what the agent may choose and what AIM can

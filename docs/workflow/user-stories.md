@@ -83,6 +83,12 @@ message the earlier thread for ordinary card administration.
 
 ## Bring Your Own Backlog (BYOB)
 
+Apply the [external integration rules](tool-efficiency.md#external-integrations)
+to each backlog operation. Prefer the provider's MCP tools. Use a supported
+API or CLI only when authorized for the same account and source. Keep pending
+writes on their original connection until reconciled. If access is missing,
+report the blocked operation and continue authorized local work.
+
 “Take the next card in Today” and “Work on issue 42” are Story requests.
 Use Universal BYOB for new connections. The agent handles discovery, mapping,
 synchronization and verification during the assignment. There is no background

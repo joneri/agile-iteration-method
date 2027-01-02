@@ -266,7 +266,9 @@ Codex:
 - uses the shipped `agile-iteration-method` skill as the recommended `/aim` launcher when the skill is installed and enabled
 - reports bundled-skill install status during first-run AIM commands, validation, status, config, and install flows
 - may expose bounded subagent capability where runtime support exists
-- may expose adapter-specific tools such as MCP-backed browser automation
+- may expose Playwright via MCP for product UI tests. All adapters follow
+  the [external integration rules](tool-efficiency.md#external-integrations)
+  and never use browser automation as an integration fallback.
 
 Copilot:
 - uses `.github/agents/aim*.agent.md` as native Copilot AIM packaging

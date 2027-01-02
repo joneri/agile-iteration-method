@@ -2,6 +2,9 @@
 
 Skill id: `aim-dev-engineering`. Bundled with AIM; applies to implementation.
 
+Before accessing an external service, follow the
+[external integration rules](tool-efficiency.md#external-integrations).
+
 For Native assignments, relay a fresh confirmation when you actually begin
 work and during long work when directly observable. The coordinator records
 [heartbeat events](skill-user-guide.md#check-current-activity-and-recover-an-interrupted-session).
